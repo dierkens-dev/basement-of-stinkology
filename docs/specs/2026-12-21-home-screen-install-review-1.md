@@ -1,6 +1,6 @@
 ---
 title: Make the app installable and findable from the home screen
-status: active
+status: superseded
 date: 2026-12-21
 Supersedes: docs/specs/2026-12-21-home-screen-install.md
 ---

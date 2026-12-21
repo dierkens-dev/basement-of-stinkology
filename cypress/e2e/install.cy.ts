@@ -443,6 +443,42 @@ describe("Installable app", () => {
           configurable: true,
         });
         Object.defineProperty(win.navigator, "maxTouchPoints", {
+          value: 5,
+          configurable: true,
+        });
+      },
+    });
+
+    deviceCards().first().should("have.attr", "data-cy", "install-device-ipad");
+    cy.get('[data-cy="install-device-ipad"]')
+      .should("have.attr", "data-matched", "true")
+      .and("have.class", "ring-2")
+      .and("have.class", "ring-primary");
+    cy.get('[data-matched="true"]').should("have.length", 1);
+    cy.get('[data-cy="matched-device-badge"]').should("have.length", 1);
+    cy.get('[data-cy="install-device-desktop"]')
+      .should("have.attr", "data-matched", "false")
+      .and("not.have.class", "ring-2")
+      .and("not.have.class", "ring-primary");
+    cy.get('[data-cy="install-device-ipad"]')
+      .nextAll('[data-cy^="install-device-"]')
+      .each((card) => {
+        cy.wrap(card).should("have.attr", "data-matched", "false");
+        cy.wrap(card).should("not.have.class", "ring-2");
+        cy.wrap(card).should("not.have.class", "ring-primary");
+      });
+
+    cy.visit("/install", {
+      onBeforeLoad(win) {
+        setUserAgent(
+          win,
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+        );
+        Object.defineProperty(win.navigator, "platform", {
+          value: "MacIntel",
+          configurable: true,
+        });
+        Object.defineProperty(win.navigator, "maxTouchPoints", {
           value: 1,
           configurable: true,
         });
