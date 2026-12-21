@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { escapeDialog } from "~/utils/escapeDialog";
+import { trackEvent } from "~/utils/analytics";
 
 const { params } = useRoute();
 
@@ -38,6 +39,7 @@ interface Movie {
 
 function handleMovieClick(movie: Movie) {
   selectedMovie.value = movie;
+  trackEvent("event-movie-picked");
 }
 
 const isSubmitting = ref(false);
@@ -60,6 +62,8 @@ async function handleLogMovieClick() {
         eventSlug: slug,
       },
     });
+
+    trackEvent("movie-logged");
 
     await navigateTo(
       {

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { escapeDialog } from "~/utils/escapeDialog";
+import { trackEvent } from "~/utils/analytics";
 
 useHead({
   title: () => "Add Movie - Basement of Stinkology",
@@ -62,6 +63,8 @@ async function handleAddMovieClick() {
         moviedbId: selectedMovie.value.id,
       },
     });
+
+    trackEvent("watchlist-add", { surface: "add-movie" });
 
     await navigateTo(
       {

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { isEditor } from "~/services/prisma.client";
+import { trackEvent } from "~/utils/analytics";
 
 useHead({
   title: () => "What to Watch - Movies - Basement of Stinkology",
@@ -35,6 +36,8 @@ async function handleAddMovieClick(moviedbId: number) {
         moviedbId,
       },
     });
+
+    trackEvent("watchlist-add", { surface: "what-to-watch" });
 
     await refresh();
   } finally {

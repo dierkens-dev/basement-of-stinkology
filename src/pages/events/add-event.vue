@@ -5,6 +5,7 @@ import { FetchError } from "ofetch";
 import { componentBindsConfig } from "~/features/forms";
 import { useForm } from "vee-validate";
 import { escapeDialog } from "~/utils/escapeDialog";
+import { trackEvent } from "~/utils/analytics";
 const { path } = useRoute();
 useHead({
   title: () => `Add Event - Basement of Stinkology`,
@@ -31,6 +32,8 @@ const onSubmit = handleSubmit(async (values) => {
       method: "POST",
       body: values,
     });
+
+    trackEvent("event-created");
 
     await navigateTo({
       path: `/events`,
