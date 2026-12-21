@@ -23,6 +23,8 @@ jobs:
       - run: gcloud auth configure-docker gcr.io
       - uses: docker/setup-buildx-action@v3.11.1
       - uses: pulumi/actions@v5.5.1
+        env:
+          PULUMI_DIY_BACKEND_IGNORE_DEPRECATION_ERROR: "1"
         with:
           pulumi-version: 3.274.1
           cloud-url: gs://bos-pulumi-state-bucket
