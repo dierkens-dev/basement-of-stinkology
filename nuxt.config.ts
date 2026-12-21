@@ -9,6 +9,20 @@ const __dirname = dirname(__filename);
 export default defineNuxtConfig({
   app: {
     head: {
+      link: [
+        { rel: "manifest", href: "/manifest.webmanifest" },
+        {
+          rel: "apple-touch-icon",
+          href: "/apple-touch-icon.png",
+          sizes: "180x180",
+        },
+      ],
+      meta: [
+        { name: "theme-color", content: "#1c4f82" },
+        { name: "apple-mobile-web-app-title", content: "Stinkology" },
+        { name: "apple-mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      ],
       script: [
         {
           src: "https://analytics.dierkens.dev/script.js",

@@ -13,6 +13,9 @@ import {
   emailSchema,
   passwordSchema,
 } from "~/features/forms";
+import { useInstalledMode } from "~/composables/useInstalledMode";
+
+const { installed } = useInstalledMode();
 
 useHead({
   title: () => "Sign In - Basement of Stinkology",
@@ -82,6 +85,16 @@ const onSubmit = handleSubmit(async (values) => {
             <NuxtLink class="link hover:link-primary" to="/password-reset">
               Reset Password
             </NuxtLink>
+            <template v-if="!installed">
+              <span>or</span>
+              <NuxtLink
+                class="link hover:link-primary"
+                to="/install"
+                data-cy="sign-in-install-link"
+              >
+                Add to Home Screen
+              </NuxtLink>
+            </template>
           </AuthCardLinks>
         </AuthCardActions>
       </form>
