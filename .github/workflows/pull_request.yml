@@ -20,6 +20,7 @@ jobs:
       - run: gcloud auth configure-docker gcr.io
       - uses: pulumi/actions@v5.5.1
         with:
+          pulumi-version: 3.274.1
           cloud-url: gs://bos-pulumi-state-bucket
           command: preview
           comment-on-pr: false
