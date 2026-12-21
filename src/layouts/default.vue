@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useInstalledMode } from "~/composables/useInstalledMode";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
@@ -6,7 +7,7 @@ const { data } = useAuth();
 const route = useRoute();
 const { installed } = useInstalledMode();
 
-const user = data.value?.user;
+const user = computed(() => data.value?.user);
 const { data: activeEvent } = await useFetch("/api/events/active");
 const refresh = async (event: any) => {
   try {

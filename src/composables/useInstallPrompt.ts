@@ -1,4 +1,4 @@
-import { computed, shallowRef, type ComputedRef } from "vue";
+import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -13,20 +13,32 @@ export function setInstallPrompt(event: BeforeInstallPromptEvent | null): void {
 
 export function useInstallPrompt(): {
   canInstall: ComputedRef<boolean>;
+  isPrompting: Ref<boolean>;
   promptInstall: () => Promise<void>;
 } {
   const canInstall = computed(() => deferredPrompt.value !== null);
+  const isPrompting = ref(false);
 
   async function promptInstall() {
-    const event = deferredPrompt.value;
-    if (!event) {
+    if (isPrompting.value || !deferredPrompt.value) {
       return;
     }
 
-    await event.prompt();
-    await event.userChoice;
-    deferredPrompt.value = null;
+    const event = deferredPrompt.value;
+    isPrompting.value = true;
+
+    try {
+      await event.prompt();
+      await event.userChoice;
+    } catch {
+      // A stale or rejected prompt is spent; clear it so the button recovers.
+    } finally {
+      if (deferredPrompt.value === event) {
+        deferredPrompt.value = null;
+      }
+      isPrompting.value = false;
+    }
   }
 
-  return { canInstall, promptInstall };
+  return { canInstall, isPrompting, promptInstall };
 }

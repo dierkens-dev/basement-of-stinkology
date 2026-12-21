@@ -12,7 +12,7 @@ useHead({
 });
 
 const { installed } = useInstalledMode();
-const { canInstall, promptInstall } = useInstallPrompt();
+const { canInstall, isPrompting, promptInstall } = useInstallPrompt();
 const matchedDevice = ref<DeviceKey | null>(null);
 
 type DeviceInstructions = {
@@ -113,6 +113,7 @@ onMounted(() => {
         type="button"
         class="btn btn-primary self-start"
         data-cy="install-button"
+        :disabled="isPrompting"
         @click="promptInstall"
       >
         Install app
