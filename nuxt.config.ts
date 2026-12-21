@@ -7,6 +7,19 @@ const __dirname = dirname(__filename);
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+  app: {
+    head: {
+      script: [
+        {
+          src: "https://analytics.dierkens.dev/script.js",
+          defer: true,
+          "data-website-id": "8bad0fb6-541f-4eef-855a-d215c75d27b3",
+          "data-domains": "basementofstinkology.app",
+          "data-exclude-search": "true",
+        },
+      ],
+    },
+  },
   auth: {
     globalAppMiddleware: true,
     baseUrl: "http://localhost:3000",
