@@ -1,4 +1,4 @@
-import { adminAuth } from "~/features/auth";
+import { adminAuth } from "~/services/firebase-admin.server";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async () => {

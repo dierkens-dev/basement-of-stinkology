@@ -7,10 +7,8 @@ definePageMeta({
 
 import { componentBindsConfig } from "~/features/forms";
 import { FetchError } from "ofetch";
-import {
-  type PasswordResetPostErrors,
-  passwordResetPostSchema,
-} from "~/features/auth";
+import type { PasswordResetPostErrors } from "~/features/auth/password-reset.post.schema";
+import { passwordResetPostSchema } from "~/features/auth/password-reset.post.schema";
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import { readFetchError } from "~/utils/read-fetch-error.util";

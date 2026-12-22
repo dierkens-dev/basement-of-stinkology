@@ -1,4 +1,4 @@
-import { adminAuth } from "~/features/auth";
+import { adminAuth } from "~/services/firebase-admin.server";
 import { transport } from "~/services/nodemailer";
 
 export async function sendEmailVerification(email: string, host: string) {
