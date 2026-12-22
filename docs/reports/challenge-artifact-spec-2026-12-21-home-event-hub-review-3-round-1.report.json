@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub-review-3.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Diff from docs/specs/2026-12-21-home-event-hub-review-2.md shows only frontmatter (status draft, Supersedes review-2), the review-fix source line, the preview metadata template line (line 221), and test 4 (line 352). All three approved plan slices and five human decisions remain intact and traceable to docs/plans/2026-12-21-home-event-hub.md."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision introduces no new product, scope, or behavior decision outside plan lines 57 and 67. Adding an explicit separator and asserting the combined metadata line are mechanical fixes for R4-T1; however, the chosen unconditional separator is incorrect for the missing-year case, recorded under spec-touchpoints and spec-shapes."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Line 221 places an unconditional interpolation {{ \" \" }} between the year span and contributor span. Compiled with @vue/compiler-sfc 3.5.21, the template emits a cached createTextVNode(\" \") outside the v-if span even when movieYear(item.releaseDate) is null, so the metadata textContent is \" 2 interested\" with a leading space. This contradicts the same line's claim that without a year it renders only 2 interested with no leading space, and leaves R4-T1's no-leading-space requirement unmet. Current src/pages/index.vue lines 253-260 match the pre-fix shape and the spec line 221 maps to that touchpoint. The new data-cy home-preview-year attribute does not break existing selectors."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "The rendered metadata contract at line 221 is internally inconsistent: with a year it yields \"2020 2 interested\", but with releaseDate null it yields a leading-space text node before the contributor span. A conditional separator is required so year-present renders one space and year-absent renders \"2 interested\" with no leading or trailing space. Data shapes for buildHomePreview and /api/events/active are unchanged and valid."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Line 352 asks to \"Add a pure buildHomePreview case with missing releaseDate asserting the rendered/template expectation has no leading space (or assert metadata markup includes explicit space separator)\". buildHomePreview returns only { movieId, title, poster, releaseDate, interestedCount } and never renders or inspects template whitespace, so a pure spec (cypress/e2e/home-preview.cy.ts, test 4b) cannot assert either rendered metadata text or CSS/markup separation. The parenthetical alternative also would not catch the missing-year leading space defect. Existing test 4 has only a year-present fixture, so the missing-year rendered text is untested. The combined line assertion for [data-cy=\"home-preview-movie\"] p also should name per-item indexing or items(), since that selector matches three paragraphs in test 4."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at lines 395-431 remain aligned with package.json scripts and repo Cypress setup: pnpm build, pnpm typecheck, and cypress run --spec for events, home, active-event-response, home-preview, add-movie, plus optional auth. Touched-file typecheck list includes cypress/e2e/home.cy.ts. No new command is needed for this revision. Build, typecheck, and Cypress runs were not executed in this challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain None (line 435). The revision changes template spacing and test assertions only; no glossary term, ADR, Prisma schema, migration, generated file, environment variable, or release note is affected. Rollback and stop points at lines 437-442 stay accurate."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision is confined to preview metadata rendering at line 221 and test 4 at line 352. It stays within plan slice 2's preview scope and adds no auth, email, domain mapping, tracker, nav/layout, watch-list endpoint, viewer policy, Help/FAQ, #300, or #301 work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None (line 446). R4-T1 is mapped to concrete template and test lines, though the fix is incomplete as recorded in findings. The recorded follow-up for watch-list and What to Watch 500 responses without an active event remains explicitly out of scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status draft, date 2026-12-21, and Supersedes docs/specs/2026-12-21-home-event-hub-review-2.md. Earlier dated spec files were not rewritten. No prior challenge-artifact-spec-2026-12-21-home-event-hub-review-3-round-* report exists, so this is round 1 for artifact key 2026-12-21-home-event-hub-review-3. Only this report was written."
+    }
+  ],
+  "findings": [
+    {
+      "id": "CF-1",
+      "severity": "high",
+      "summary": "The template fix at line 221 uses an unconditional {{ \" \" }} separator, so when releaseDate is absent the metadata line renders a leading space before the contributor span, contradicting the spec's own no-leading-space claim and leaving R4-T1's middle requirement unmet. Fix direction: make the separator conditional on movieYear(item.releaseDate) being truthy, for example render the space only when the year span renders, or keep the space inside the v-if year span. Keep the contributor span free of leading or trailing whitespace. Location: docs/specs/2026-12-21-home-event-hub-review-3.md line 221; trigger: preview item with releaseDate null (buildHomePreview yields releaseDate null); consequence: rendered textContent is \" 2 interested\" instead of \"2 interested\", and a strict combined assertion for the missing-year case fails after implementation; evidence: @vue/compiler-sfc 3.5.21 compile of the line 221 markup emits a cached createTextVNode(\" \") outside the v-if span.",
+      "evidence": "docs/specs/2026-12-21-home-event-hub-review-3.md:221; docs/reports/review-change-302-home-event-hub-round-4.report.json finding R4-T1; compiled line 221 template with @vue/compiler-sfc 3.5.21 emits: (_ctx.movieYear(_ctx.item.releaseDate)) ? createElementBlock(\"span\", ...) : createCommentVNode(\"v-if\", true), _cache[0] || (_cache[0] = _createTextVNode(_toDisplayString(\" \"), -1)), createElementVNode(\"span\", {\"data-cy\":\"home-preview-contributors\"}, ...); current src/pages/index.vue:253-260 has the pre-fix multiline spans with no separator.",
+      "location": "docs/specs/2026-12-21-home-event-hub-review-3.md line 221"
+    },
+    {
+      "id": "CF-2",
+      "severity": "medium",
+      "summary": "Test 4's new missing-releaseDate requirement at line 352 cannot be implemented as a pure buildHomePreview case because that helper returns data only and never renders template whitespace; the parenthetical alternative of asserting an explicit separator also cannot distinguish year-present from year-absent output. Consequence: an implementer either writes a vacuous data test or skips the missing-year rendered check, so the leading-space defect escapes. Fix direction: keep the pure home-preview spec limited to asserting releaseDate null and interestedCount, and add a rendered home.cy.ts case with a preview fixture item missing releaseDate asserting the metadata paragraph exact text is \"2 interested\" with no leading or trailing space; specify per-item selectors (for example cy.get('[data-cy=\"home-preview-movie\"] p').eq(i)) for the three combined-line assertions. Location: docs/specs/2026-12-21-home-event-hub-review-3.md line 352; trigger: implementing test 4 literally; consequence: missing-year rendering stays untested and combined-selector assertion is ambiguous across three paragraphs; evidence: src/features/movies/home-preview.ts buildHomePreview shape returns { movieId, title, poster, releaseDate, interestedCount } and has no template access; line 352 asks for a pure buildHomePreview case to assert rendered/template expectation.",
+      "evidence": "docs/specs/2026-12-21-home-event-hub-review-3.md:352; docs/specs/2026-12-21-home-event-hub-review-3.md:145-158 buildHomePreview return shape; docs/reports/review-change-302-home-event-hub-round-4.report.json finding R4-T1 requests combined metadata test including missing year case.",
+      "location": "docs/specs/2026-12-21-home-event-hub-review-3.md line 352"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The separator fix is a template-only change in src/pages/index.vue plus test updates in cypress/e2e/home.cy.ts and cypress/e2e/home-preview.cy.ts, within approved plan slice 2 preview behavior.",
+      "impact": "low",
+      "validation": "Apply corrected conditional separator and missing-year rendered assertion during implement-ticket, then run home.cy.ts and home-preview.cy.ts."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in plan reports but do not apply to candidate 3 because this ticket touches no auth providers, email delivery, domain mapping, or tracker setup.",
+      "impact": "low",
+      "validation": "Confirm disposition at the spec approval gate if repo policy requires explicit acknowledgment of inherited audits."
+    },
+    {
+      "text": "Authenticated Cypress specs, build, typecheck, the role/session prototype, and manual QA were not executed in this challenge.",
+      "impact": "medium",
+      "validation": "Run pnpm build and pnpm typecheck, then the five Cypress specs with admin credentials and an active event, the role prototype, and ticket #302 manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in fresh context against docs/specs/2026-12-21-home-event-hub-review-3.md, its diff from review-2, the approved plan docs/plans/2026-12-21-home-event-hub.md, ticket #302, review-change round 4 finding R4-T1, prior challenge reports, current implementation at HEAD 5260007 including src/pages/index.vue, src/features/movies/home-preview.ts, the five Cypress specs, and a direct @vue/compiler-sfc 3.5.21 compile of the line 221 markup. The template-level defect is proven: the separator text node is unconditional and emits a leading space when the year is absent. Risks left open: authenticated Cypress specs, build/typecheck, the role/session prototype, and manual QA were not run; the fix is pending implementation; five inherited discovery audits remain recorded but do not apply to candidate 3 (production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS ownership, tracker configuration). What would raise confidence: make the separator conditional, add the rendered missing-year exact-text assertion, then rerun pnpm build, pnpm typecheck, and the five Cypress specs with credentials and an active event. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with a high finding: the R4-T1 missing-year separator requirement is not met by the proposed template and the spec states a false rendered-text claim.",
+      "Missing-year rendered test path is unimplementable as written and needs correction before implementation.",
+      "Authenticated Cypress specs, build/typecheck, role prototype, and ticket #302 manual QA were not executed in this challenge.",
+      "Five inherited discovery missing audits remain recorded in plan reports though candidate 3 does not depend on them."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 87,
+      "findings_total": 2,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

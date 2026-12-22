@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision keeps all three approved plan slices and the five human decisions: Events playlist (lines 24-41), active-event home hub with additive /api/events/active fields and pure builders (lines 43-224), and AddMovie search states (lines 226-301). A diff against docs/specs/2026-12-21-home-event-hub-review-1.md shows only frontmatter status/Supersedes, the review-fix source line, and test 14 (line 373) changed; all are traceable to review-change-302-home-event-hub-round-2 finding T1 and leave approved behavior and scope intact."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is introduced. Test 14 (line 373) only corrects the assertion for the already-approved all-watched state: home-preview-empty exists, home-preview-list does not exist, and the home-preview container lacks Watched Movie, matching plan lines 57 and 67 and src/pages/index.vue lines 224-234."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "cypress/e2e/home.cy.ts exists at HEAD 0934d9e and is assigned tests 3-15 and 15b at line 222; its current test at lines 426-438 contains the failing not.contain assertion on absent home-preview-list, exactly the location test 14 (line 373) corrects. Template touchpoints at src/pages/index.vue lines 187-234 expose data-cy home-preview, home-preview-empty, and home-preview-list as the spec describes. Other cited files exist and match the spec: src/pages/events/index.vue, src/features/events/active-event-response.ts, src/server/api/events/active.get.ts, src/features/movies/home-preview.ts, src/components/movie/AddMovie.vue, and the five Cypress specs."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Response and helper shapes are unchanged by the revision. Test 14's all-watched fixture { results: { watched: previewFixture.results.watched } } has movie._count.movieViewing 2, so buildHomePreview returns [] and src/pages/index.vue renders home-preview-empty instead of home-preview-list. The new assertion uses existing data-cy selectors and valid case-sensitive Chai not.contain on the present home-preview section, whose empty copy does not include Watched Movie."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test 14 (line 373) fixes T1 directly: it removes the impossible not.contain assertion on the absent home-preview-list and adds assertions that home-preview-empty exists, home-preview-list does not exist, and the present home-preview section lacks Watched Movie. The test still fails before implementation because the current HEAD assertion times out on the absent list. No other test case requires adjustment; test 13 and test 15b already assert the empty/list states consistently."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands remain aligned with package.json: pnpm build, pnpm typecheck, pnpm exec cypress run --spec cypress/e2e/home.cy.ts, and the other four specs. The touched-file typecheck list at line 404 includes cypress/e2e/home.cy.ts and all new helper modules and specs. This test-only T1 fix needs no new command. Build, typecheck, and authenticated Cypress runs were not executed in this challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain None (line 435). A test-assertion fix changes no glossary term, ADR, Prisma schema, migration, generated file, environment variable, or release note, and the rollback/stop points at lines 437-442 stay accurate."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision is confined to frontmatter/source metadata and the test 14 assertion for /api/events/active all-watched preview state. It adds no auth, email, domain mapping, tracker, nav/layout, watch-list endpoint, viewer-policy, Help/FAQ, #300, or #301 work. Advisory round-2 findings R1/R2/T2-T5 and earlier A1-A3 are explicitly kept as follow-ups (line 15)."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None (line 446). Review round-2 finding T1 is mapped to a concrete assertion at line 373, and remaining findings are advisory follow-ups recorded in the source line. The watch-list and What to Watch 500 responses without an active event remain recorded as the plan follow-up, not hidden here."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title Turn the home page into an active-event hub, status draft, date 2026-12-21, and Supersedes docs/specs/2026-12-21-home-event-hub-review-1.md. Earlier dated spec files were not rewritten. No prior challenge-artifact-spec-2026-12-21-home-event-hub-review-2-round-* report exists, so this is round 1 for artifact key 2026-12-21-home-event-hub-review-2. Only this report was written."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The T1 fix is a test-only assertion change in cypress/e2e/home.cy.ts; no production code, API shape, or approved plan behavior changes.",
+      "impact": "low",
+      "validation": "Apply test 14 as written in review-2 line 373 during implement-ticket; run home.cy.ts with credentials and an active event."
+    },
+    {
+      "text": "Chai/Cypress should('not.contain', 'Watched Movie') is case-sensitive and retries only as needed; the present home-preview section renders the empty message without the watched fixture title.",
+      "impact": "low",
+      "validation": "The empty-state assertion waits for preview resolution, then the container assertion checks the rendered section."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in plan reports but do not apply to candidate 3 because this ticket touches no auth providers, email delivery, domain mapping, or tracker setup.",
+      "impact": "low",
+      "validation": "Confirm disposition at the spec approval gate if repo policy requires explicit acknowledgment of the inherited audits."
+    },
+    {
+      "text": "Authenticated Cypress specs, build, typecheck, the role/session prototype, and manual QA were not executed in this challenge.",
+      "impact": "medium",
+      "validation": "Run pnpm build and pnpm typecheck, then the five Cypress specs with admin credentials and an active event, the role prototype, and ticket #302 manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-21-home-event-hub-review-2.md, its diff from docs/specs/2026-12-21-home-event-hub-review-1.md, the approved plan docs/plans/2026-12-21-home-event-hub.md, ticket #302 via gh, the review-change round-1 and round-2 reports, prior challenge reports, and current implementation files at HEAD 0934d9e including src/pages/index.vue, src/pages/events/index.vue, src/features/events/active-event-response.ts, src/server/api/events/active.get.ts, src/features/movies/home-preview.ts, src/components/movie/AddMovie.vue, src/server/api/watch-lists/movies.get.ts, src/services/prisma.client.ts, src/server/middleware/auth.ts, package.json scripts, and all five Cypress specs. T1 is addressed exactly: the current failing lines cypress/e2e/home.cy.ts:434-437 are replaced by assertions that home-preview-empty exists, home-preview-list does not exist, and the home-preview container lacks Watched Movie, which matches the rendered template and the review report's requested fix. Risks left open: authenticated Cypress specs, build/typecheck, the role/session prototype, and manual QA were not run; the test fix is pending implementation; the active-event endpoint handler-level null path is covered by pure builder tests rather than an actual Prisma absence run. Five inherited discovery missing audits remain recorded but do not apply to candidate 3: production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS mapping ownership, and tracker configuration. What would raise confidence: apply the test-14 assertion change and run pnpm build, pnpm typecheck, home.cy.ts with credentials and an active event, the role prototype, and manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "The revised spec is clear for the human spec approval gate before implement-ticket; this challenge does not approve the spec itself.",
+      "Authenticated Cypress specs, build/typecheck, the role/session prototype, and ticket #302 manual QA were not executed in this challenge.",
+      "Five inherited discovery missing audits remain recorded in plan reports though candidate 3 does not depend on them."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

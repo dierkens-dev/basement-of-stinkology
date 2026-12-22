@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision keeps all three approved plan slices: Events playlist placement (lines 24-41), active-event home hub plus additive /api/events/active fields and the pure response builder (lines 43-193), and AddMovie search states (lines 195-270). The five human decisions recorded in the plan stay intact: playlist on /events, hub with stats and top-3 unwatched preview, 200 with data null when no active event exists, verified-editor gating with read-only note, and Add a movie linking to the existing watch-list modal. The recorded watch-list no-active-event 500 follow-up remains out of scope (lines 399, 414)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Extracting buildActiveEventResponse and transforming the preview response inside home's preview asyncData handler before storing { preview } are routine implementation choices that follow the plan's no-change rule for /api/watch-lists/movies and the review report's conservative page-level S1 path. No product, scope, or policy decision is introduced beyond the approved plan and issue #302. The four human decisions and AddMovie behavior remain unchanged."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Finding F3: line 192 assigns Test cases 3-15 plus 4b, 15c, and 15d to cypress/e2e/home.cy.ts, but lines 193 and 345-346 assign 15c-15d to the new cypress/e2e/active-event-response.cy.ts. The verification touched-file list at line 373 still names only the four pre-existing files and omits the new src/features/events/active-event-response.ts and the new Cypress spec. Other cited files match HEAD a392e77: src/pages/index.vue:49-54 was the old iframe (now moved), src/pages/events/index.vue has the playlist block, src/server/api/events/active.get.ts:4-41 has the current handler, and src/components/movie/AddMovie.vue matches the specified state chain."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding F1: ActiveEventResponseInput types movie.runtime as number | null (line 54), but the specified handler passes the direct result of prisma.activeEvent.findFirst with the computed runtime field (lines 98-116). In this repo the computed runtime from src/services/prisma.server.ts is inferred as JsonValue | JsonArray | ... | undefined. Compiling the exact builder type and select against src/services/prisma.server.ts produced TS2345 at the buildActiveEventResponse(activeEvent) call: the Prisma result is not assignable to ActiveEventResponseInput because movie.runtime is not assignable to number | null. The exact spec code therefore adds a new typecheck error in src/server/api/events/active.get.ts, contradicting the no-new-errors expectation for that touched file. HomePreviewItem and { preview } shapes otherwise match the template fields and template references, and /api/events/active caller compatibility is preserved."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F2: test 4b (line 322) claims to catch storing the untransformed /api/watch-lists/movies response in the SSR payload, but it runs after client-side navigation from /events. Nuxt client navigation writes the asyncData result to nuxtApp.payload.data in memory (node_modules/nuxt/dist/app/composables/asyncData.js:356-357, revived at node_modules/nuxt/dist/app/plugins/revive-payload.client.js:42) and never rewrites the #__NUXT_DATA__ script or document.innerHTML; SSR payload serialization happens only in the server renderer (node_modules/nuxt/dist/core/runtime/nitro/utils/renderer/payload.js). The test therefore passes against the pre-fix implementation because the UI never renders member emails, so it does not guard S1. The T1 fixes in tests 11-12 correctly keep the failure flag true through the error assertion, matching ofetch 1.4.1 GET retry 1 and the 500 retry status set; test 20b and test 16b add the T3/T4 clear-after-error and client-navigation empty-request checks; tests 15c-15d cover the builder null and runtime aggregation branches, though the actual endpoint handler is not executed for those branches."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands match package.json and the repo layout, and the active-event-response spec is added to the run list (line 388). However the stated expected outcome at lines 371-373, no new typecheck errors in touched files including src/server/api/events/active.get.ts, is contradicted by F1's exact code adding TS2345 in active.get.ts. The touched-file list also omits the new builder file and new Cypress specs (F3). The five manual QA checks and auth regression command are consistent with the plan and ticket #302."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain None (line 403), consistent with the plan. No Prisma schema, migration, environment variable, generated file, glossary term, ADR, or release note is required. Rollback steps are concrete for all three slices and now delete src/features/events/active-event-response.ts and its Cypress spec on Slice 2 rollback (line 408)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision stays within the three approved plan slices and issue #302. Adding the pure response builder and active-event-response.cy.ts plus the small tests 4b, 15c, 15d, 16b, and 20b is mechanical review-fix work, not scope expansion. No auth provider, email, domain mapping, tracker setup, Prisma schema, nav/layout, watch-list endpoint, viewer policy, Help/FAQ page, #300, or #301 work is added."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None (line 414) with the known /api/users/me/watch-list and /api/watch-lists/movies 500 responses without an active event explicitly recorded as the plan's follow-up and excluded from this spec's failure criteria (lines 399, 414). No hidden product question or unresolved behavior decision is left to implementation. The F1 type mismatch and F2 ineffective regression test are concrete spec defects reported as findings, not product gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title Turn the home page into an active-event hub, status draft, date 2026-12-21, and Supersedes docs/specs/2026-12-21-home-event-hub.md. The path docs/specs/2026-12-21-home-event-hub-review-1.md matches the date and review revision. No earlier challenge reports exist for this review-1 artifact key, so this is round 1 and no earlier report was overwritten. The original spec, approved plan, code, other docs, and tracker state were not modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "fix: ActiveEventResponseInput types movie.runtime as number | null at spec line 54 while the active.get.ts handler passes the direct Prisma computed-runtime result at lines 98-118. Trigger: implementing the exact specified builder type and handler produces TS2345 in src/server/api/events/active.get.ts because src/services/prisma.server.ts infers runtime as JsonValue/array/undefined. Consequence: pnpm typecheck adds a new error in a file the spec explicitly requires to stay at baseline, forcing an unplanned type workaround. Fix direction: widen the builder input's runtime to unknown (or normalize the Prisma runtime in the handler) while keeping the typeof number check, and update test 15d accordingly.",
+      "evidence": "Spec lines 47-56, 92-118, 346, 373. Temporary tsc check importing /Users/chris/Code/Personal/basement-of-stinkology-302/src/services/prisma.server.ts and the exact select returned: Argument of type '({ event: { movieViewing: { movie: { runtime: JsonValue | ... | undefined } } ... } }) | null' is not assignable to parameter of type 'ActiveEventResponseInput | null'; Type 'undefined' is not assignable to type 'number | null'.",
+      "location": "docs/specs/2026-12-21-home-event-hub-review-1.md:47-56,92-118"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "fix: Test 4b (line 322) inspects documentElement.innerHTML after client-side navigation to / and claims this catches storing the untransformed /api/watch-lists/movies response in the SSR payload. Trigger: run test 4b against the current pre-fix implementation that stores the full response in useLazyAsyncData. Consequence: Nuxt writes the client-navigation asyncData result only to runtime payload memory (window.__NUXT__.data) and does not serialize it back into #__NUXT_DATA__ or the DOM, so test 4b passes even when full member rows are stored and does not guard the S1 privacy fix. Fix direction: assert the SSR payload directly on a direct / load (extend test 15b to inspect the home-preview asyncData payload or #__NUXT_DATA__ for only { preview } / no users or email keys), or test a pure preview-transform helper that receives the full fixture and returns only the minimal summaries.",
+      "evidence": "Spec lines 125-152, 317, 322. Nuxt 3.19.2: node_modules/nuxt/dist/app/composables/asyncData.js:356-357 writes nuxtApp.payload.data on client navigation; node_modules/nuxt/dist/app/plugins/revive-payload.client.js:42 assigns window.__NUXT__ = nuxtApp.payload; node_modules/nuxt/dist/core/runtime/nitro/utils/renderer/payload.js serializes payload only during SSR. The client-navigation flow from /events never changes the #__NUXT_DATA__ script text, and the template never renders item.users email fields, so the fixture strings hidden1@example.com through hidden4@example.com are absent from innerHTML both before and after the fix."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "fix: The Slice 2 touchpoint at line 192 says cypress/e2e/home.cy.ts covers Test cases 3-15 plus 4b, 15c, and 15d, while lines 193 and 345-346 create cypress/e2e/active-event-response.cy.ts for 15c-15d. Line 373's touched-file list also omits the new src/features/events/active-event-response.ts and the new Cypress specs. Trigger: an implementer follows the checklists literally. Consequence: duplicate or misplaced 15c-15d tests and incomplete typecheck comparison scope. Fix direction: remove 15c and 15d from the home.cy.ts touchpoint, keep them on active-event-response.cy.ts, and include the new builder file and new specs in the touched-file/typecheck list.",
+      "evidence": "Spec lines 192-193, 345-346, 373.",
+      "location": "docs/specs/2026-12-21-home-event-hub-review-1.md:192-193,345-346,373"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "T2 is treated as addressed by extracting the null and runtime aggregation branches into buildActiveEventResponse and testing them directly in tests 15c-15d, not by executing GET /api/events/active against the database for the null branch. Test 15b does exercise the real active-event endpoint through its non-null request precheck and direct-load hydration.",
+      "impact": "medium",
+      "validation": "If the review owner requires handler-level null coverage, run the handler with a stubbed Prisma findFirst returning null or assert the actual endpoint null response in an environment where the singleton ActiveEvent row can be absent."
+    },
+    {
+      "text": "The T1 retry fix matches ofetch 1.4.1 behavior: GET requests default to one retry including status 500, so keeping failActiveEvent or failPreview true through the Cypress error assertion makes both the original and retried requests fail before the flag flips.",
+      "impact": "low",
+      "validation": "Run cypress/e2e/home.cy.ts tests 11-12 against a built app with admin credentials."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in the plan and earlier reports but do not apply to candidate 3 because this ticket touches no auth providers, email delivery, domain mapping, or tracker setup. This challenge only wrote the new round-1 spec report and changed no artifact, code, docs, or tracker state.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at the spec gate if repo policy requires every artifact to acknowledge all five audits."
+    },
+    {
+      "text": "Authenticated Cypress specs, the visibilitychange role prototype, and manual QA were not executed in this challenge. Nuxt 3.19.2, ofetch 1.4.1, Cypress 13.17 source and the repo Prisma types were inspected, and an isolated tsc check confirmed F1.",
+      "impact": "medium",
+      "validation": "Install/use the existing node_modules, run pnpm build and pnpm typecheck against the baseline, run the four Cypress specs with credentials and an active event, run the role prototype, and complete the manual QA checklist."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated against docs/specs/2026-12-21-home-event-hub-review-1.md, docs/plans/2026-12-21-home-event-hub.md, the original spec, issue #302, the review-change round-1 report, plan challenge round 3, spec challenge round 5, and current code at HEAD a392e77 including the three Cypress specs and Nuxt 3.19.2, ofetch 1.4.1, Cypress 13.17 source. F1 was confirmed with an isolated tsc check using the repo's src/services/prisma.server.ts and exact Prisma select. F2 was confirmed from Nuxt's client payload and SSR renderer source. Findings F1 and F2 require spec revision before implementation. Risks left open: the builder tests do not execute the endpoint handler's null branch; authenticated Cypress specs and the role/session prototype were not run; manual QA for mobile, live TMDB search, iframe, and active-null callers is pending; /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event as the recorded follow-up. Five inherited discovery missing audits remain recorded but are not required for candidate 3: production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS mapping ownership, and tracker configuration. What would raise confidence: fix F1-F3, rerun typecheck against baseline, execute the four Cypress specs with credentials and an active event, run the role prototype and manual QA, and decide whether handler-level T2 coverage is required. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Challenge verdict is revise with medium findings F1 (spec code adds a Prisma-to-builder typecheck error) and F2 (the S1 regression test cannot detect the SSR payload leak), plus low finding F3 (misassigned test file touchpoints).",
+      "Confidence 68 is below the default automatic progression threshold, and authenticated Cypress specs, the visibilitychange role prototype, and manual QA were not executed in this challenge.",
+      "Five inherited discovery audits remain recorded though candidate 3 does not depend on them; T2 endpoint handler-level null coverage is only assumed through builder unit tests."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 68,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

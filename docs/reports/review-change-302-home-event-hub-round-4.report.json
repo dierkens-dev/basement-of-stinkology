@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/302-home-event-hub round 4",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/302-home-event-hub at HEAD 526000742b5d52de15c683b4e69c943f59235946; tree clean ignoring docs/reports/*.report.json; diff def4a1e..5260007."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses ran after verification whitespace commit: behavior no findings; architecture no findings; security no findings; tests 1 medium fix finding."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge compiled template with @vue/compiler-sfc 3.5.21 and verified built SSR output: year and contributor spans have no separator, yielding 20202 interested. Verdict revise, confidence high."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior lens verified full diff implementation and tests conform to plan/spec; no findings."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture lens verified pure helpers, additive active API, PII-free payload, null skip; previous advisories remain tracked; no findings."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "Meta line renders year and contributor count concatenated because whitespace inside contributor span was removed and Vue drops newline-only whitespace between sibling spans; tests assert spans separately so 30/30 pass despite visible 20202 interested defect. Need explicit separator and combined metadata assertion including missing year case."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens confirmed PII stripping, minimal active fields, role gating, AddMovie input behavior, unchanged playlist sandbox; no findings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-T1",
+      "severity": "medium",
+      "summary": "fix: Preview metadata line renders year and contributor count concatenated (20202 interested) after commit 5260007 removed whitespace inside contributor span; add explicit separator outside contributor span and test combined metadata line, including no leading/trailing space when year absent.",
+      "evidence": "src/pages/index.vue:254-259 emits sibling spans with no separator; @vue/compiler-sfc 3.5.21 compile and built SSR output confirm; home.cy.ts asserts each span separately so defect escapes.",
+      "location": "src/pages/index.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Fix stays within approved plan behavior; requires review-fix spec revision review-3 updating template and test 4 assertions.",
+      "impact": "low",
+      "validation": "Route to write-spec review-3, implement, run all specs, fresh review round 5."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Judge and tests lens verified compiled template and built SSR output; fix is mechanical separator plus assertion. Previous behavior/security/architecture lenses clean; authenticated specs now all 30 passing via local admin session cookie in verification run. Five inherited discovery audits out of scope. What would raise confidence: apply separator fix and combined metadata assertions, rerun all specs. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with medium user-visible rendering fix required."
+    ]
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 95,
+    "review.audits_missing": 5,
+    "review.escalations": 0
+  }
+}

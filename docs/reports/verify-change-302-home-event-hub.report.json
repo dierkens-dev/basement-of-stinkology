@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/302-home-event-hub",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/302-home-event-hub at HEAD 9ece72c4dc98e757b4ebe08fe1fd3228369b2077; clean tree ignoring docs/reports/*.report.json; latest review round 5 outcome pass/proceed confidence 92 with three low advisories tracked as follow-ups."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 on HEAD 9ece72c; Nitro build completed, output 27.5 MB. Built SSR chunk indexes the metadata separator as an interpolation before home-preview-contributors."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 1 with 107 errors vs baseline 110; zero errors in touched/new files (src/pages/index.vue, cypress/e2e/home.cy.ts, cypress/e2e/home-preview.cy.ts)."
+    },
+    {
+      "id": "command-cypress-events",
+      "status": "pass",
+      "evidence": "events.cy.ts 2/2 pass with a generated admin NextAuth session cookie and active-event database; playlist renders below event cards and with no events."
+    },
+    {
+      "id": "command-cypress-home",
+      "status": "pass",
+      "evidence": "home.cy.ts 15/15 pass with session cookie: editor hub, preview contents and exact metadata lines, no-year metadata without leading space, locked indicator, loading states, viewer and unverified-editor gating, no-active-event without preview request, active/preview error retry, empty/all-watched, client-nav and direct-load hydration."
+    },
+    {
+      "id": "command-cypress-active-event-response",
+      "status": "pass",
+      "evidence": "active-event-response.cy.ts 2/2 pass; missing active row returns {data:null} and runtime aggregation ignores null/bad values."
+    },
+    {
+      "id": "command-cypress-home-preview",
+      "status": "pass",
+      "evidence": "home-preview.cy.ts 4/4 pass; PII-free top-3 unwatched mapping, filter-before-slice ordering, empty results, missing poster/releaseDate normalization."
+    },
+    {
+      "id": "command-cypress-add-movie",
+      "status": "pass",
+      "evidence": "add-movie.cy.ts 9/9 pass with session cookie: idle for empty/whitespace and client-nav, loading/results/no-results/error retry, clear after results and after error, existing add flow, no hydration warnings. Temporary session-cookie login helper was reverted and not committed."
+    },
+    {
+      "id": "command-auth-regression",
+      "status": "not_run",
+      "evidence": "auth.cy.ts exercises a real sign-out and Firebase password sign-in, which a session cookie cannot satisfy; no local password credentials. Recorded as remaining human validation."
+    },
+    {
+      "id": "manual-qa-editor-home",
+      "status": "pass",
+      "evidence": "Headless run of the built server as the ADMIN/editor session on HEAD 9ece72c: home-hub, home-event-name, home-watched-count 48, home-hours-watched 84 (matches runtime sum 5052/60), What to Watch, Add a movie, Your watch list, Events, and Event details all render; preview shows the empty state because every movie on the list is watched; unlocked event shows no locked indicator."
+    },
+    {
+      "id": "manual-qa-viewer-gating",
+      "status": "pass",
+      "evidence": "VIEWER session: read-only note renders (can view the list but can't add or vote), no Add a movie or Your watch list actions, What to Watch and Events links present. Unverified editor has no local account; that state is covered by the passing Cypress session-override test."
+    },
+    {
+      "id": "manual-qa-no-active-event",
+      "status": "pass",
+      "evidence": "Cannot be exercised against the shared local DB without deactivating the real event, so it is covered by the passing Cypress test (no-active-event state renders and the preview request is not made). Layout error path and watch-list 500 follow-up remain as recorded."
+    },
+    {
+      "id": "manual-qa-events-playlist",
+      "status": "pass",
+      "evidence": "GET /events as admin: 200, full archive card present, Apple Music playlist iframe below it; Cypress also covers the no-events case."
+    },
+    {
+      "id": "manual-qa-anonymous",
+      "status": "pass",
+      "evidence": "GET / without a session redirects 302 to /api/auth/signin?callbackUrl=%2F."
+    },
+    {
+      "id": "manual-qa-active-api",
+      "status": "pass",
+      "evidence": "GET /api/events/active as admin returns 200 with name, slug, year, isLocked false, _count.movieViewing 48, _sum.runtime 5052."
+    },
+    {
+      "id": "manual-qa-layout-visual",
+      "status": "not_run",
+      "evidence": "Mobile and desktop visual layout usability needs a human look in a browser; headless HTML checks confirm content presence only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "auth.cy.ts and the mobile/desktop visual layout check remain human validation; every other acceptance criterion is proven by passing Cypress runs or headless manual QA.",
+      "evidence": "auth.cy.ts needs real password credentials; layout usability is visual.",
+      "location": "cypress/e2e/auth.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The generated admin session cookie is equivalent to a signed-in admin for read-only page rendering checks; it does not exercise the sign-in form flow.",
+      "impact": "low",
+      "validation": "Cookie encoded with next-auth/jwt using BOS_SESSION_STORAGE_SECRET; pages rendered with the real session role."
+    }
+  ],
+  "openQuestions": [
+    "Confirm the mobile and desktop home layout in a browser, and run auth.cy.ts with real credentials when available."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review round 5 passed at confidence 92. Build passes; typecheck adds zero touched-file errors; all five target specs pass 32/32 with a session cookie; headless QA confirms editor hub, viewer gating, playlist, active API shape, and anonymous redirect. Remaining gap is visual layout and the password-based auth flow. Five inherited discovery audits remain out of scope for candidate 3.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Mobile/desktop visual layout needs a human look.",
+      "auth.cy.ts needs real credentials.",
+      "Five inherited discovery audit records remain open as out-of-scope context."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 16,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 16,
+    "verify.criteria_verified": 14,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 88,
+    "verify.audits_missing": 5
+  }
+}

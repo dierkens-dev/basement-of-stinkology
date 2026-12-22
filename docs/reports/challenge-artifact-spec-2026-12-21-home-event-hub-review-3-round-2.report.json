@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Diff from docs/specs/2026-12-21-home-event-hub-review-2.md touches only frontmatter (status draft, Supersedes review-2), the review-fix source line (line 15), the preview metadata template (line 221), the home spec test-case listing (line 222), and tests 4, 4c, 4b (lines 352-354). All three approved plan slices and five human decisions remain intact and traceable to docs/plans/2026-12-21-home-event-hub.md lines 20-27, 57, 67, and 96-100."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision introduces no product, scope, or behavior decision. The conditional separator in line 221 and the combined-line assertions in tests 4 and 4c are mechanical corrections to review-change round 4 finding R4-T1, matching plan line 57's requirement to show year when known and contributor count."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Compiled line 221 markup with @vue/compiler-sfc 3.5.21 in both client and SSR modes. Client emits the year v-if span, then createTextVNode(movieYear(...) ? \" \" : \"\"), then the contributor span; SSR emits the year span conditionally, then ssrInterpolate(movieYear(...) ? \" \" : \"\"), then the contributor span. With a year the textContent is \"2020 2 interested\"; with releaseDate null it is \"2 interested\" with no leading space, and Vue runtime-core hydrateNode explicitly inserts empty text nodes for v-if-adjacent empty text vnodes (runtime-core.cjs.js:1742-1749), so the conditional separator also avoids hydration mismatch. Current src/pages/index.vue:253-260 is the pre-fix shape this touchpoint targets; cypress/e2e/home.cy.ts:183-239 is the current test 4 that line 352 extends. The new data-cy home-preview-year attribute matches test 4c's absence assertion and does not break existing selectors."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The rendered metadata contract at line 221 is now internally consistent: year present yields one space between year and contributor spans, year absent yields no leading or trailing space. HomePreviewItem, HomePreviewApiResponse, ActiveEventResponseInput/Data, and the /api/events/active response shape are unchanged. Test 4c's bare fixture is valid for buildHomePreview (movie._count.movieViewing 0, poster and releaseDate null, users length 1 yields interestedCount 1 and releaseDate null)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "CF-2 is addressed. Test 4 (line 352) now asserts the combined metadata paragraph per item with cy.get('[data-cy=\"home-preview-movie\"]').eq(0/1/2).find(\"p\") exact text 2020 2 interested, 2021 1 interested, 2022 1 interested, and keeps the contributor span assertion. Test 4c (line 353) adds a rendered home.cy.ts case with releaseDate null asserting the paragraph text is exactly 1 interested, home-preview-year is absent, and the contributor span is 1 interested. Test 4b remains a pure buildHomePreview test with data assertions only and adds filter-before-slice ordering coverage. Test 4 fails at HEAD 5260007 because built SSR output emits adjacent year and contributor spans with no separator (20202 interested); test 4c is a guard for the missing-year negative case paired with that failing year-present assertion. The misleading pure-helper rendered-text requirement from round 1 is gone."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands at lines 396-432 remain aligned with package.json scripts and repo Cypress setup: pnpm build, pnpm typecheck against the 110-error baseline, server start on port 3000, cypress run --spec for events, home, active-event-response, home-preview, add-movie, optional auth, and ticket #302 manual QA. Touched-file list includes cypress/e2e/home.cy.ts and all helper modules. This revision is template and test only, so no new command is needed. Build, typecheck, Cypress, and manual QA were not executed in this challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain None (line 435). The revision changes template spacing and test assertions only; no glossary term, ADR, Prisma schema, migration, generated file, environment variable, or release note is affected. Rollback and stop points at lines 437-443 stay accurate."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The revision is confined to frontmatter/source metadata, preview metadata rendering at line 221, and tests 4, 4c, 4b. It stays within plan slice 2 preview behavior (plan lines 57 and 67) and adds no auth, email, domain mapping, tracker, nav/layout, watch-list endpoint, viewer-policy, Help/FAQ, #300, or #301 work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None (line 446). R4-T1 is mapped to concrete template and rendered-test lines; the watch-list and What to Watch 500 responses without an active event remain explicitly recorded as the follow-up from the plan and outside this spec. No hidden gaps found."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title, status draft, date 2026-12-21, and Supersedes docs/specs/2026-12-21-home-event-hub-review-2.md. Earlier dated spec files were not rewritten. Existing report is challenge-artifact-spec-2026-12-21-home-event-hub-review-3-round-1.report.json, so this is round 2 for artifact key 2026-12-21-home-event-hub-review-3. Only this new report is written."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The conditional separator fix is a template-only change in src/pages/index.vue plus test updates in cypress/e2e/home.cy.ts, within approved plan slice 2 preview behavior; implementation is still pending at HEAD 5260007.",
+      "impact": "low",
+      "validation": "Implement the line 221 template and test 4/4c changes, then run home.cy.ts and home-preview.cy.ts."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in plan reports but do not apply to candidate 3 because this ticket touches no auth providers, email delivery, domain mapping, or tracker setup.",
+      "impact": "low",
+      "validation": "Confirm disposition at the spec approval gate if repo policy requires explicit acknowledgment of inherited audits."
+    },
+    {
+      "text": "Build, typecheck, authenticated Cypress specs, the role/session prototype, and ticket #302 manual QA were not executed in this challenge; test 4c is a negative-case regression guard while test 4 provides the failing-before-implementation year-present combined assertion.",
+      "impact": "medium",
+      "validation": "Run pnpm build and pnpm typecheck, then the five Cypress specs with admin credentials and an active event, the role prototype, and ticket #302 manual QA."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in fresh context against docs/specs/2026-12-21-home-event-hub-review-3.md, its diff from review-2, docs/plans/2026-12-21-home-event-hub.md, ticket #302 via gh, review-change round 4 finding R4-T1, prior challenge report round 1, current implementation at HEAD 5260007 including src/pages/index.vue, src/features/movies/home-preview.ts, src/features/events/active-event-response.ts, src/server/api/events/active.get.ts, the five Cypress specs, built SSR output, and a direct @vue/compiler-sfc 3.5.21 client and SSR compile of the revised line 221 markup plus Vue runtime-core hydration handling of empty text vnodes. CF-1 is addressed: the separator is now conditional and renders one space with a year and no leading space without one. CF-2 is addressed: rendered combined-line assertions and a missing-year exact-text test are specified, and the pure helper spec stays data-only. Risks left open: authenticated Cypress specs, build/typecheck, role prototype, and manual QA were not run; the fix is pending implementation; five inherited discovery missing audits remain recorded but do not apply to candidate 3 (production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS ownership, tracker configuration). What would raise confidence: implement the template and test changes, then rerun pnpm build, pnpm typecheck, and the five Cypress specs with credentials and an active event. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "The revised spec is clear for the human spec approval gate before implement-ticket; this challenge does not approve the spec itself.",
+      "Authenticated Cypress specs, build/typecheck, the role/session prototype, and ticket #302 manual QA were not executed in this challenge.",
+      "Five inherited discovery missing audits remain recorded in plan reports though candidate 3 does not depend on them."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 89,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

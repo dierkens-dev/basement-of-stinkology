@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/302-home-event-hub round 3",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/302-home-event-hub at HEAD bf387f88c312ae03f4a4b828e5fd2d46d668080d; tree clean ignoring docs/reports/*.report.json; diff def4a1e..bf387f8."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses ran: behavior and plan conformance no findings; security and data safety no findings; tests and edge cases no new findings; architecture 2 low advisory findings and duplicate-query claim rejected."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge adjudicated round 3 findings: verdict pass, confidence 86; accepted A1 retry edge and A2 log-movie divergence as low advisory; rejected A1 duplicate active-event query as spec-conformant recorded plan tradeoff."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected duplicate /api/events/active query and extra SSR payload entry: plan line 105 records explicit home-active-event key tradeoff and spec mandates key for interceptable client tests."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior lens verified home hub, empty/error/loading states, retries, role gating, active endpoint null/summary response, playlist move, AddMovie states across full diff def4a1e..bf387f8; no findings."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Only low advisory findings remain: retryActiveEvent refreshes explicit home-active-event key while layout fetch keeps stale Watch Lists label until reload/navigation; Log Movie search flow diverges from AddMovie and is out of plan/spec scope."
+    },
+    {
+      "id": "concern-tests",
+      "status": "pass",
+      "evidence": "T1 fix at cypress/e2e/home.cy.ts:433-435 matches spec test 14; no new defects; earlier advisory R2/T2-T5 documented as follow-ups. Authenticated specs remain unrun due missing credentials (open verification item)."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens confirmed preview PII stripping, minimal active endpoint fields/null response, role gating, AddMovie trimming/abort behavior, no new mutations/secrets, unchanged playlist sandbox; no findings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1-retry",
+      "severity": "low",
+      "summary": "advisory: retryActiveEvent refreshes home-active-event key only; layout's separate active-event fetch means Watch Lists label can stay stale until reload/navigation. Follow up with shared key/composable or refresh both caches.",
+      "evidence": "src/pages/index.vue retryActiveEvent calls refreshActiveEvent on key home-active-event; src/layouts/default.vue fetches /api/events/active with default key. Plan line 105 accepts separate-key tradeoff; spec mandates exact key.",
+      "location": "src/pages/index.vue"
+    },
+    {
+      "id": "A2-log-movie",
+      "severity": "low",
+      "summary": "advisory: log-movie.vue retains old unguarded movie search while AddMovie gained trimmed queries and states; consider shared search composable/component as follow-up.",
+      "evidence": "src/pages/events/[slug]/log-movie.vue unchanged; plan scopes Slice 3 to AddMovie.vue and excludes broader movie discovery changes.",
+      "location": "src/pages/events/[slug]/log-movie.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Authenticated Cypress specs, role/session prototype, and manual QA remain unexecuted locally due missing credentials; this is an open verification item for verify-change/release, not a review blocker.",
+      "impact": "medium",
+      "validation": "Run authenticated specs with credentials and active event, role prototype, manual QA, and existing auth.cy.ts."
+    }
+  ],
+  "openQuestions": [
+    "Run authenticated Cypress specs and manual QA with local credentials and active event.",
+    "Decide whether to schedule advisory follow-ups A1-retry (shared active-event key/composable), A2-log-movie (shared search flow), R1/R2/T2-T5."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Judge verdict pass at confidence 86. Behavior and security lenses clean; tests lens confirms T1 fix; architecture advisories low. Authenticated Cypress specs were not executed locally due missing credentials; build/typecheck previously passed with no new touched-file errors. Five inherited discovery audits remain recorded but out of scope for candidate 3: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: run authenticated specs with credentials, role prototype, and manual QA. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Authenticated Cypress specs, role prototype, and manual QA remain unrun due missing local credentials.",
+      "Inherited discovery audit records remain open as out-of-scope context."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 2,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 1,
+    "review.confidence": 86,
+    "review.audits_missing": 5,
+    "review.escalations": 0
+  }
+}

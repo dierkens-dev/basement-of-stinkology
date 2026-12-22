@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision keeps all three approved plan slices: playlist on /events (lines 24-41), active-event home hub with additive /api/events/active fields and a pure response builder (lines 43-224), and AddMovie search states (lines 226-301). It maps directly to the review-change round-1 fixes: T1 retry tests (lines 370-371), S1 preview payload transform (lines 119-186), T2 helper tests (lines 376-377), T3 clear-after-error (line 391), and T4 client-navigation empty-request check (line 386). The five human decisions and the recorded watch-list no-active-event 500 follow-up remain intact (lines 431, 446)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Extracting buildActiveEventResponse and buildHomePreview into pure modules and transforming the preview response inside the preview asyncData handler before storing { preview } are mechanical implementation choices that follow the review report's conservative page-level S1 path and the spec's existing data flow. No product, scope, or policy choice is introduced beyond the approved plan and issue #302; the plan's human decisions and AddMovie behavior remain unchanged."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round-1 finding F3 is fixed: line 222 assigns Test cases 3-15 and 15b to cypress/e2e/home.cy.ts, line 223 assigns 15c-15d to cypress/e2e/active-event-response.cy.ts, and line 224 assigns 4b to cypress/e2e/home-preview.cy.ts, matching test sections at lines 353, 376-377. Line 404's touched-file/typecheck list now includes src/features/events/active-event-response.ts, src/features/movies/home-preview.ts, and all five Cypress specs. The new import paths under ~/features resolve against srcDir ./src; active.get.ts imports the builder from ~/features/events/active-event-response, home imports ~/features/movies/home-preview, and the template at line 221 uses the minimal HomePreviewItem fields (item.poster, item.title, item.releaseDate, item.interestedCount) matching the helper shape. Current HEAD a392e77 already contains the Slice 1 playlist target state, so no touchpoint conflicts with current files."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round-1 finding F1 is fixed: ActiveEventResponseInput now types movie.runtime as unknown (line 54), so the direct Prisma result from the specified select at lines 98-114 is assignable to ActiveEventResponseInput | null without a cast. An isolated strict tsc compile using the repo's src/services/prisma.server.ts and the exact builder and handler code exited 0 with no errors, removing the prior TS2345. Test 15d's null, number, and string runtime inputs compile against unknown and expect _sum.runtime 210. HomePreviewItem is { movieId, title, poster, releaseDate, interestedCount }; the preview handler returns { preview: [] } when active is null and { preview: buildHomePreview(response) } otherwise; GET /api/watch-lists/movies remains unchanged and no full member records are stored in the asyncData return. The /api/events/active response shape stays additive and compatible with existing callers."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round-1 finding F2 is fixed through the review report's accepted pure-helper path: buildHomePreview is tested in cypress/e2e/home-preview.cy.ts (test 4b, line 353) with the PII-bearing previewFixture and asserts the exact minimal deep-equal output, absence of hidden/email/role/users strings, empty-results [], missing poster/releaseDate nulls, filtering watched items, and the 3-item limit; the home handler contract at lines 165-186 stores only { preview }, and tests 3-4 and 15b exercise the home rendering path. T1 is addressed: tests 11-12 (lines 370-371) keep failActiveEvent/failPreview true through the error assertion and flip them only in .then before clicking retry, so ofetch's GET 500 retry cannot render success before error assertions. T2 is addressed by tests 15c-15d (lines 376-377) covering the null branch and runtime aggregation with non-number entries. T3/T4 are addressed by test 20b (line 391) and test 16b (line 386). Each test states concrete assertions and fails before implementation (missing helper modules or missing data-cy state markers)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match package.json (pnpm build, pnpm typecheck, pnpm exec cypress run) and repo layout. The Cypress run list at lines 416-422 includes events.cy.ts, home.cy.ts, active-event-response.cy.ts, home-preview.cy.ts, and add-movie.cy.ts; expected outcomes at line 423 state auth skips when credentials are absent and unauthenticated pure specs run without credentials. The touched-file typecheck list at line 404 includes both new feature modules and all five specs, and F1's prior contradiction is gone because the specified builder and handler compile cleanly. Manual QA and auth regression steps match the plan and issue #302."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain None (line 435), consistent with the plan; no Prisma schema, migration, environment variable, generated file, glossary term, ADR, or release note changes. Slice 2 rollback at line 440 now deletes src/features/events/active-event-response.ts, src/features/movies/home-preview.ts, and their Cypress specs alongside restoring the endpoint and home page."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "All revision additions are mechanical review-fix work: two pure helper modules, their tests, retry-flag updates, test 4b, tests 15c-15d, 16b, and 20b. No auth provider, email delivery, domain mapping, tracker setup, Prisma schema, nav/layout, watch-list endpoint, viewer policy, Help/FAQ page, #300, or #301 work is added. Advisory A1-A3 remain recorded follow-ups (line 15)."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None (line 446). Every review-change round-1 fix request T1, S1, T2, T3, and T4 is routed to concrete spec changes or tests, and advisory A1-A3 are explicitly left as follow-ups. The watch-list and What to Watch 500 responses without an active event remain the plan's recorded follow-up and are excluded from failure criteria (lines 431, 446). No hidden product decision or unresolved behavior gap is left to implementation."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title Turn the home page into an active-event hub, status draft, date 2026-12-21, and Supersedes docs/specs/2026-12-21-home-event-hub.md. The path docs/specs/2026-12-21-home-event-hub-review-1.md matches the dated review revision; the original spec and dated records were not rewritten. Round 1 exists for this artifact key, so this is round 2 and no earlier challenge report was overwritten. The artifact, code, docs, and tracker state were left unchanged apart from this round-2 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "T2 is treated as addressed by extracting the null branch and runtime aggregation into buildActiveEventResponse and testing them directly in tests 15c-15d, not by executing GET /api/events/active against the database for the null branch. Test 15b still exercises the real non-null endpoint through its cy.request precheck and direct-load hydration.",
+      "impact": "medium",
+      "validation": "If the review owner requires handler-level null coverage, run the handler with a stubbed Prisma findFirst returning null or assert the endpoint null response in an environment where the singleton ActiveEvent row can be absent."
+    },
+    {
+      "text": "The S1 regression guard relies on test 4b exercising the pure buildHomePreview transform plus the page contract that stores only { preview }; it does not directly assert the SSR #__NUXT_DATA__ payload for PII. Tests 3, 4, and 15b exercise rendering of the transformed shape.",
+      "impact": "low",
+      "validation": "Optionally extend test 15b to inspect the direct-load SSR payload for absence of member fields if payload-level regression coverage is desired."
+    },
+    {
+      "text": "The T1 retry fix matches ofetch 1.4.1 behavior (GET default retry 1 including 500 status) as recorded in the review report; keeping the failure flag true through the error assertion works whether or not the request is retried.",
+      "impact": "low",
+      "validation": "Run cypress/e2e/home.cy.ts tests 11-12 against a built app with admin credentials and an active event."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in the plan and earlier reports but do not apply to candidate 3 because this ticket touches no auth providers, email delivery, domain mapping, or tracker setup. This challenge only wrote the new round-2 spec report and changed no artifact, code, docs, or tracker state.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at the spec gate if repo policy requires every artifact to acknowledge all five audits."
+    },
+    {
+      "text": "Authenticated Cypress specs, pnpm build/typecheck against the implemented revision, the visibilitychange role prototype, and manual QA were not executed in this challenge. The isolated strict tsc check of the revised builder and handler passed, and Nuxt 3.19.2, ofetch 1.4.1, Cypress 13.17 source, the repo Prisma types, and current code at HEAD a392e77 were inspected.",
+      "impact": "medium",
+      "validation": "Run pnpm build and pnpm typecheck, then the five Cypress specs with credentials and an active event, the role prototype, and the manual QA checklist."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-21-home-event-hub-review-1.md, docs/plans/2026-12-21-home-event-hub.md, the original spec, issue #302, the review-change round-1 report, the round-1 challenge report, plan challenge round 3, spec challenge round 5, and current code at HEAD a392e77 including active.get.ts, index.vue, events/index.vue, AddMovie.vue, watch-lists/movies.get.ts, users/me/watch-list.vue, prisma.server.ts, prisma.client.ts, layouts/default.vue, three Cypress specs, Nuxt 3.19.2, ofetch 1.4.1, and Cypress source. Round-1 findings F1-F3 are resolved: F1 by changing builder runtime to unknown and removing the prior TS2345, confirmed by an isolated strict tsc compile using the repo Prisma client; F2 by adding the pure buildHomePreview transform and test 4b with PII-bearing fixture plus handler-level { preview } storage; F3 by fixing Cypress test-file assignments and the touched-file typecheck list. T1, T2, T3, and T4 review fixes are present in tests 11-12, 15c-15d, 20b, and 16b. Risks left open: endpoint handler-level null branch is covered via builder tests rather than executed against Prisma; test 4b guards the transform rather than serializing SSR payload directly; authenticated Cypress specs, build/typecheck, the role/session prototype, and manual QA were not run in this challenge; /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event as the recorded follow-up. Five inherited discovery missing audits remain recorded but do not apply to candidate 3: production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS mapping ownership, and tracker configuration. What would raise confidence: run pnpm build, pnpm typecheck against baseline, the five Cypress specs with credentials and an active event, the role prototype, and manual QA; optionally add handler-level null coverage and direct SSR payload assertion. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "The spec is clear for the human spec approval gate before implement-ticket; this challenge does not approve the spec itself.",
+      "Confidence 86 is above the automatic progression threshold, but build, typecheck, authenticated Cypress specs, the role/session prototype, and manual QA were not executed in this challenge.",
+      "Five inherited discovery missing audits remain recorded in the plan round-3 report though candidate 3 does not depend on them, and T2 endpoint handler-level null coverage is assumed through builder tests."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}
