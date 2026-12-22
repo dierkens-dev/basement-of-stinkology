@@ -154,6 +154,9 @@ const refresh = async (event: any) => {
       <div class="pt-16">
         <slot />
       </div>
+      <footer class="mt-auto border-t border-base-300 py-4 text-center text-sm">
+        <NuxtLink class="link link-hover" to="/privacy">Privacy</NuxtLink>
+      </footer>
     </div>
 
     <div class="drawer-side lg:hidden mt-16">
