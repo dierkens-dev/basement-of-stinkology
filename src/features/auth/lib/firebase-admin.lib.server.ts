@@ -1,11 +1,13 @@
 import admin from "firebase-admin";
-import { applicationDefault } from "firebase-admin/app";
+import { applicationDefault, getApps } from "firebase-admin/app";
 import { invariant } from "~/utils/invariant";
 
-admin.initializeApp({
-  projectId: "basement-of-stinkology",
-  credential: applicationDefault(),
-});
+if (getApps().length === 0) {
+  admin.initializeApp({
+    projectId: "basement-of-stinkology",
+    credential: applicationDefault(),
+  });
+}
 
 invariant(process.env.BOS_TENANT_ID, "BOS_TENANT_ID should be set");
 
