@@ -431,10 +431,8 @@ describe("Home hub", () => {
     });
 
     cy.get('[data-cy="home-preview-empty"]').should("exist");
-    cy.get('[data-cy="home-preview-list"]').should(
-      "not.contain",
-      "Watched Movie",
-    );
+    cy.get('[data-cy="home-preview-list"]').should("not.exist");
+    cy.get('[data-cy="home-preview"]').should("not.contain", "Watched Movie");
   });
 
   it("renders the editor home through client navigation without hydration warnings", function () {
