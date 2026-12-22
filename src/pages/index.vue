@@ -122,7 +122,7 @@ function movieYear(releaseDate?: string | null) {
           </span>
         </h1>
 
-        <div class="stats">
+        <div class="stats stats-vertical sm:stats-horizontal">
           <div class="stat">
             <div class="stat-value text-primary" data-cy="home-watched-count">
               {{ activeEvent._count.movieViewing }}
