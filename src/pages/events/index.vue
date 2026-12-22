@@ -59,5 +59,15 @@ const user = data.value?.user;
         </div>
       </div>
     </div>
+    <div class="mt-4" data-cy="events-playlist">
+      <h2 class="text-2xl font-bold mb-2">Playlist</h2>
+      <iframe
+        title="Stinkfest Playlist"
+        allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+        class="w-full h-[450px] card card-bordered shadow"
+        sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+        src="https://embed.music.apple.com/us/playlist/stinkfest-25/pl.u-kv9lKEVC7e33Dr"
+      ></iframe>
+    </div>
   </div>
 </template>

@@ -7,13 +7,22 @@ useHead({
 });
 
 const search = ref("");
+const trimmedSearch = computed(() => search.value.trim());
+const hasQuery = computed(() => trimmedSearch.value.length > 0);
 const selectedMovie = ref<Movie | null>(null);
 
-const { data } = await useFetch(`/api/movies/search`, {
+const { data, error, pending, refresh } = await useFetch(`/api/movies/search`, {
   query: {
-    search,
+    search: trimmedSearch,
   },
-  watch: [search],
+  immediate: false,
+  watch: false,
+});
+
+watch(trimmedSearch, (value) => {
+  if (value.length > 0) {
+    refresh();
+  }
 });
 
 function handleSearchUpdateValue(value: string) {
@@ -97,8 +106,49 @@ async function handleAddMovieClick() {
         @update:value="handleSearchUpdateValue"
       />
 
+      <p
+        v-if="!hasQuery"
+        class="text-sm text-base-content/70 py-4"
+        data-cy="add-movie-idle"
+      >
+        Search by title to add a movie.
+      </p>
+
+      <div
+        v-else-if="pending"
+        data-cy="add-movie-loading"
+        class="flex justify-center py-4"
+      >
+        <div class="loading loading-bars loading-lg"></div>
+      </div>
+
+      <div
+        v-else-if="error"
+        data-cy="add-movie-error"
+        class="alert alert-error flex justify-between items-center"
+      >
+        <span>Couldn't search movies right now.</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-cy="add-movie-retry"
+          @click="refresh()"
+        >
+          Try again
+        </button>
+      </div>
+
+      <p
+        v-else-if="!data?.results?.length"
+        class="text-sm text-base-content/70 py-4"
+        data-cy="add-movie-no-results"
+      >
+        No movies found for that title. Try another title.
+      </p>
+
       <ul
-        v-if="data?.results?.length"
+        v-else
+        data-cy="add-movie-results"
         class="menu px-1 bg-base-200 max-h-52 rounded-box overflow-y-auto flex-nowrap gap-1"
       >
         <li v-for="movie in data.results" :key="movie.id">

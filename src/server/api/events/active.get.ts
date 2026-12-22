@@ -9,20 +9,34 @@ export default defineEventHandler(async () => {
           name: true,
           slug: true,
           year: true,
+          isLocked: true,
+          _count: { select: { movieViewing: true } },
+          movieViewing: {
+            select: { movie: { select: { runtime: true } } },
+          },
         },
       },
     },
   });
 
   if (!activeEvent) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: "Internal Server Error",
-      cause: "No active event",
-    });
+    return { data: null };
   }
 
+  const { movieViewing, ...event } = activeEvent.event;
+
   return {
-    data: activeEvent.event,
+    data: {
+      ...event,
+      _sum: {
+        runtime: movieViewing.reduce(
+          (sum, view) =>
+            typeof view.movie.runtime === "number"
+              ? sum + view.movie.runtime
+              : sum,
+          0,
+        ),
+      },
+    },
   };
 });
