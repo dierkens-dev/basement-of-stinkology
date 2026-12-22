@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import { useInstalledMode } from "~/composables/useInstalledMode";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
 const { data } = useAuth();
 const route = useRoute();
+const { installed } = useInstalledMode();
 
-const user = data.value?.user;
+const user = computed(() => data.value?.user);
 const { data: activeEvent } = await useFetch("/api/events/active");
 const refresh = async (event: any) => {
   try {
@@ -79,6 +82,11 @@ const refresh = async (event: any) => {
               </li>
               <li>
                 <NuxtLink to="/events">Events</NuxtLink>
+              </li>
+              <li v-if="!installed">
+                <NuxtLink to="/install" data-cy="nav-install-desktop"
+                  >Add to Home Screen</NuxtLink
+                >
               </li>
 
               <div class="dropdown dropdown-end">
@@ -171,6 +179,11 @@ const refresh = async (event: any) => {
         </li>
 
         <li><NuxtLink to="/movies/what-to-watch">What to Watch</NuxtLink></li>
+        <li v-if="!installed">
+          <NuxtLink to="/install" data-cy="nav-install-mobile"
+            >Add to Home Screen</NuxtLink
+          >
+        </li>
 
         <li v-if="isEditor(user)" class="menu-title">
           <span class="divider my-1"></span>

@@ -1,0 +1,21 @@
+# Release Contract
+
+- **Release action:** Merge to `main` auto-deploys the development stack. Pushing a version tag matching `v[12].[0-9]+.[0-9]+` runs production database migrations, then deploys the production stack.
+- **Environments:**
+  - Development: Pulumi stack `dev` from `.github/workflows/main.yml`; `AUTH_ORIGIN` is `dev.basementofstinkology.app` in `infrastructure/app/compute/web-cloud-run.ts:145-150`.
+  - Production: Pulumi stack `production` from `.github/workflows/version_tag.yml`; `AUTH_ORIGIN` is `basementofstinkology.app`.
+  - Pull requests run Pulumi `preview` against `dev` from `.github/workflows/pull_request.yml`.
+- **Commands:**
+  - CI installs with `pnpm install`, authenticates with `google-github-actions/auth`, configures Docker for `gcr.io`, and runs `pulumi up` or `pulumi preview` from `infrastructure/app` using state bucket `gs://bos-pulumi-state-bucket`.
+  - Production migration job runs `pnpm prisma migrate deploy` after starting `mattes/gce-cloudsql-proxy-action` against `basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6`.
+  - Local app commands from `README.md` and `package.json`: `pnpm dev`, `pnpm build`, `pnpm start`, `pnpm typecheck`, `pnpm e2e`. Local deploy: `pnpm pulumi up` from the repo root after selecting the stack.
+  - No lint, typecheck, unit, or E2E step currently runs in the CI workflows.
+- **Feature flags and rollout:** Unknown. No feature flag system was found in the repo. Pulumi builds the Docker image from `Dockerfile` and updates the Cloud Run service `bos-web-service` for the selected stack; no traffic-splitting or canary configuration is in the repo.
+- **Rollback path:** Revert the release commit on `main` to redeploy dev. For production, revert the commit on `main` and push a new patch tag (for example `v1.5.11`) to redeploy the production stack; if a faster rollback is needed, route traffic to the previous Cloud Run revision after owner confirmation. This release has no database migrations, so rollback does not lose data.
+- **Observability and health signals:** Unknown. No dashboards, alerts, health endpoint, or metrics configuration were found in the repo. Cloud Run logs and service status live in GCP outside the repo. The production app is reachable at `https://basementofstinkology.app` (observed 2026-12-21).
+- **Post-release checks and success signals:**
+  - Open `https://basementofstinkology.app` and confirm it reaches the sign-in page.
+  - Check `https://basementofstinkology.app/api/auth/providers` for expected providers.
+  - Exercise the changed flow in the deployed environment and check Cloud Run logs in GCP.
+  - Development URL `https://dev.basementofstinkology.app` is inferred from `AUTH_ORIGIN` and has not been verified live.
+- **Follow-up window:** 24 hours after the production deploy. Check immediately after deploy and again before the window closes.
