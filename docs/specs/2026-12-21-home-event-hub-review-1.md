@@ -1,6 +1,6 @@
 ---
 title: Turn the home page into an active-event hub
-status: active
+status: superseded
 date: 2026-12-21
 Supersedes: docs/specs/2026-12-21-home-event-hub.md
 ---
