@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec still traces all three approved plan slices and the five human decisions: the playlist moves to /events below the archive; the active-event hub covers name, year, lock state, watched count, hours, editor-gated actions, read-only note, and a top-3 unwatched What to Watch preview; /api/events/active returns 200 { data: null } when no active event exists; Add a movie links to the existing watch-list modal route; AddMovie gains idle, loading, no-results, error/retry, and clear-to-idle states. Round 1 F4 is addressed by the visibilitychange prototype instruction, explicit 8b/9b env-account fallback cases, named MANUAL-QA-ROLE-VIEWER and MANUAL-QA-ROLE-UNVERIFIED fallback, and the updated stop point. Round 1 F6 is addressed by the manual QA and Open gaps caveat that /api/users/me/watch-list still returns 500 without an active event and is the recorded follow-up. Plan non-goals stay out of scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every product and behavior choice comes from the approved plan and issue #302: playlist placement, hub content, stats, top-3 preview, null active-event response, verified-editor gating with read-only note, Add a movie route, preview and search retry actions, and no active-event watch-list request. Copy, markup, data-cy names, and test fixture shapes are mechanical detail. No new product decision or unresolved behavior choice is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round 1 F1 is fixed against the repo's pinned Nuxt 3.19.2 source: the AddMovie useFetch now sets watch:false, which makes useFetch pass an empty watch source and a frozen initial key to useAsyncData, so clearing or changing trimmedSearch cannot trigger an automatic empty-query or duplicate request; the manual watch(trimmedSearch) calls refresh() only for non-empty trimmed values. The active.get.ts handler still matches the singleton ActiveEvent schema and the Events runtime sum, and its destructuring strips movieViewing while keeping _count and adding _sum. src/pages/index.vue, src/pages/events/index.vue, src/components/movie/AddMovie.vue, cypress/e2e/auth.cy.ts, cypress/support/commands.ts, src/layouts/default.vue, and src/pages/users/me/watch-list.vue match the cited line references and current code. The home script uses explicit home-active-event and home-watch-list-preview keys; the preview watcher skips refresh when activeEvent is null."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round 1 F5 is fixed: the spec now gives exact stats markup with data-cy home-watched-count and home-hours-watched on the .stat-value elements, matching the Events page stats structure and test 3's equality assertions of 3 and 6. The /api/events/active response shape { data: null } or { data: { name, slug, year, isLocked, _count: { movieViewing }, _sum: { runtime } } } matches the handler code and existing optional-chaining callers in src/layouts/default.vue and src/pages/users/me/watch-list.vue. HomePreviewItem and the /api/watch-lists/movies result shape match src/server/api/watch-lists/movies.get.ts, and HomePreviewItem uses the movie._count.movieViewing === 0 filter that matches What to Watch. AddMovie posts { moviedbId } and navigates to parentPath plus hash exactly as src/components/movie/AddMovie.vue does. No schema, migration, or environment variable change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 1 F2 is fixed: tests 5-14 use signInAndOpenEvents and navigateHomeFromEvents with the 1280px viewport, test 2 has an explicit /users/me/profile starting point, and tests 16-22 state guard, login, viewport, and visit /users/me/watch-list/add-movie. Round 1 F3 is partly fixed by scoping test 19's failing response to the exact matrix query, but the flag reset still lacks Cypress command-queue sequencing (F2 below). Round 1 F4 and F5 are fixed by the fallback cases and exact stats markup. Two supported new test defects remain (F1 delayed fixtures lose their bodies; F2 test 19 flag mutation runs before queued commands), plus one low-coverage gap (F3 test 4 omits poster, release-year, and preview-link assertions required by the plan)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are from the repo and match package.json: pnpm build, pnpm typecheck, and pnpm exec cypress run --spec for events.cy.ts, home.cy.ts, add-movie.cy.ts, and optional auth.cy.ts, on Node 22 / pnpm 10. The server start command uses the built .output/server/index.mjs with local .env, PORT=3000, and HOST=127.0.0.1. The typecheck baseline comparison to the neighboring #301 plan's 110 pre-existing errors matches the approved plan, and the manual QA checklist carries the plan's watch-list 500 follow-up caveat and role fallback. The expected all-tests-pass outcome depends on correcting the test defects in spec-tests."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema migration, generated file, release note, glossary term, or ADR is required. The spec records Docs and generated updates: None, consistent with the plan's slice docs updates and the plan round-3 check that README and GLOSSARY have no affected behavior or new terms. Rollback steps are concrete for all three slices."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope remains within the three approved plan slices and issue #302: events playlist move, active-event home hub plus additive /api/events/active fields, and AddMovie search states with Cypress coverage. No schema, auth provider, email, nav, watch-list endpoint, viewer-policy, Help/FAQ, #300, or #301 work is added. Per-slice rollback and stop points are present, including prototype failure with no env accounts."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The plan has no open product questions, issue #302 has no comments, and the spec introduces no hidden product gap. Round 1 F6 is fixed: the watch-list and What to Watch no-active-event 500 responses are explicitly recorded as the plan's follow-up and excluded from this spec's failure criteria in manual QA and Open gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status draft, date 2026-12-21. Path docs/specs/2026-12-21-home-event-hub.md matches the date and slug. Round 1 report exists at its round-1 path and was not overwritten; this is round 2 at docs/reports/challenge-artifact-spec-2026-12-21-home-event-hub-round-2.report.json. This challenge wrote only this report and changed no spec, plan, code, other docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:263-264. Trigger: tests 6 and 7 pass { ...activeEventFixture, delay: 500 } and { ...previewFixture, delay: 500 } to navigateHomeFromEvents, which forwards the object directly as the cy.intercept static response. Cypress 13 treats any plain object containing a StaticResponse key such as delay as a StaticResponse and serializes only its body/fixture property, so the fixture's data/results properties are discarded and the response body is empty. Consequence if accepted: test 6 receives an empty active-event body and renders the no-active-event state instead of Stinkfest 26, and test 7 receives an empty preview body and renders the empty preview instead of the list, so both required loading-state tests fail or verify the wrong state. Fix direction: pass { body: activeEventFixture, delay: 500 } and { body: previewFixture, delay: 500 }, or use a request callback with req.reply({ body, delay }); state the body wrapper explicitly in the shared fixture guidance so any fixture carrying delay cannot be mistaken for a StaticResponse.",
+      "evidence": "Spec lines 240-244 forward activeRoute and previewRoute to cy.intercept; lines 263-264 spread activeEventFixture and previewFixture with a top-level delay. package.json:69 declares cypress ^13.6.0. Cypress 13 static-response handling defines STATIC_RESPONSE_KEYS as body, fixture, statusCode, headers, forceNetworkError, throttleKbps, delay, and delayMs; if any key is present the object is a StaticResponse and unrecognized keys such as data or results are not used as the response body. Bare fixtures without delay work because Cypress wraps objects with no StaticResponse key as { body: object }.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:263-264"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:293. Trigger: test 19 says to type matrix, assert the error, then set failFinalSearch = false and click retry. In Cypress, cy commands are queued, so a literal top-level assignment after the queued assertion executes synchronously before typing and before the matrix request is sent. The handler then sees failFinalSearch already false, returns results instead of 500, and the error state never appears. Consequence if accepted: test 19 times out on the missing add-movie-error element even though the production code is correct, leaving the error/retry path unverified. Fix direction: pin the flag change inside a Cypress command continuation after the error assertion, for example cy.get('[data-cy=\"add-movie-error\"]').should(...).then(() => { failFinalSearch = false; }), then click retry; alternatively fail only the first request whose query is exactly matrix and succeed on the next exact-matrix request, so no mutable flag reset ordering is needed.",
+      "evidence": "Spec line 293 places the assertion and the plain JavaScript flag assignment in the same sequence; Cypress only executes queued cy commands after the spec body returns to the command queue. Spec lines 137-141 and plan line 170 keep one refresh per trimmedSearch change, so typing matrix emits intermediate searches plus the final matrix search; the flag controls whether that final query returns 500. The handler runs in the browser at request time, after the top-level assignment would already have completed.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:293"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:261. Trigger: test 4 checks titles, order, exclusions, contributor counts, and list/empty markers, but never asserts the poster image, the release year, or the preview Open What to Watch link that the approved plan requires for the preview. Consequence if accepted: an implementation that omits the poster figure, year span, or home-preview-link could pass test 4 while missing plan acceptance criteria, and a regression in those fields would not be caught. Fix direction: add assertions in test 4 that each preview item renders its poster image source or alt text, that release years 2020, 2021, and 2022 appear for the three items, and that [data-cy=\"home-preview-link\"] has href /movies/what-to-watch.",
+      "evidence": "Plan lines 57 and 160 require the preview to show poster, title, year when known, and contributor count, with a link to the full What to Watch page. Spec lines 128-132 define the poster figure, year span, and home-preview-link markup. Spec test 4 at line 261 asserts only movie titles, order, absence of Movie Four and Watched Movie, contributor text, and list/empty state.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:261"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This worktree has no installed node_modules, so Nuxt 3.19.2 useFetch behavior, @sidebase/nuxt-auth 0.6.7 session refresh behavior, and Cypress 13 static-response behavior were verified from the matching packages installed in the neighboring worktree and from the pinned package.json ranges. The Cypress specs and prototypes were not executed.",
+      "impact": "medium",
+      "validation": "Install dependencies in this worktree and run the AddMovie clear-search/typing prototype, the Cypress active/preview delay tests, and the visibilitychange session-override prototype before implementation."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in the plan round-3 report and are not required for candidate 3 because this ticket does not touch auth providers, email delivery, domain mapping, or tracker setup. The spec statement that no missing audits apply is read in that narrow sense.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at spec approval if repo policy requires every artifact to acknowledge all inherited audits."
+    },
+    {
+      "text": "Issue #302 has the approved plan block, plan status active, approval date 2026-12-21, and no comments; the spec source line matches the plan round-3 pass confidence of 85.",
+      "impact": "low",
+      "validation": "Recheck issue #302 if it is edited again before spec approval."
+    },
+    {
+      "text": "The 110-error pnpm typecheck baseline comes from the neighboring #301 branch plan and was not rerun locally because node_modules is absent.",
+      "impact": "low",
+      "validation": "Install dependencies and capture pnpm build and pnpm typecheck baselines on this branch before changing code."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-21-home-event-hub.md, the approved plan docs/plans/2026-12-21-home-event-hub.md, issue #302 via gh, the plan round-3 challenge report, the spec round-1 challenge report, and the cited repo files including src/pages/index.vue, src/pages/events/index.vue, src/components/movie/AddMovie.vue, src/server/api/events/active.get.ts, src/server/api/events/index.get.ts, src/server/api/watch-lists/movies.get.ts, src/server/api/users/me/watch-list.get.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/search.get.ts, src/pages/users/me/watch-list.vue, src/pages/movies/what-to-watch.vue, src/layouts/default.vue, src/services/prisma.client.ts, src/services/prisma.server.ts, src/server/middleware/auth.ts, src/components/TextField.tsx, prisma/schema.prisma, nuxt.config.ts, package.json, cypress config/support/auth spec, and tracker config. Round 1 findings F1-F6 were rechecked and fixed: AddMovie now uses watch:false plus guarded manual refresh (Nuxt 3.19.2 fetch.js and asyncData.js verified); Cypress setup/navigation is explicit; test 19 is scoped to the matrix query; viewer/unverified fallback cases and manual QA are present; stats data-cy placement is exact; the watch-list no-active-event 500 caveat is recorded. Three new findings remain: two medium test defects (F1 delayed fixtures omit body; F2 test 19 flag reset is not queued after the error assertion) and one low coverage gap (F3 preview poster/year/link assertions). Risks left open: no local node_modules so build, typecheck, and Cypress were not executed; Nuxt and Cypress behavior are source-verified but not runtime-tested; the visibilitychange role prototype is unexecuted; manual QA for mobile layout, live TMDB search, real iframe, and auth.cy.ts is unrun; /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event (recorded follow-up). Five inherited missing audits remain recorded but are not required for candidate 3: production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery; live domain/DNS mapping ownership; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F3, install dependencies, run the delay and retry specs plus the visibilitychange prototype, rerun pnpm build/typecheck baseline, and complete manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1: tests 6 and 7 spread fixture data with delay, which Cypress 13 treats as a StaticResponse without a body, breaking both loading-state checks.",
+      "Medium finding F2: test 19's failFinalSearch flag reset must be sequenced inside a Cypress command continuation or the matrix request never returns 500.",
+      "Low finding F3: test 4 omits plan-required poster, release-year, and preview-link assertions.",
+      "Confidence 78 is below the 80 automatic progression threshold, and the Cypress specs, build, typecheck baseline, and role prototype were not executed in this worktree.",
+      "Five inherited discovery missing audits remain recorded though candidate 3 does not depend on them, and the watch-list no-active-event 500 remains the recorded follow-up."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

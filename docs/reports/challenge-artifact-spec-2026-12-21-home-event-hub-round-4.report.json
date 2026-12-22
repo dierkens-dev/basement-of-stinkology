@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec traces all three approved plan slices and the five human decisions: playlist moved to /events below the archive (lines 24-39), active-event hub with stats, editor-gated actions, read-only note, top-3 unwatched preview, and 200 { data: null } no-active-event state (lines 43-149), and AddMovie idle/loading/no-results/error-with-retry states (lines 153-226). Round 3 F1 is fixed by movieYear using getUTCFullYear (line 110) and test 4 expecting 2020-2022 (line 277). Round 3 F2 is fixed: lines 301 and 360 use the same three-part stop condition (override fails, env accounts absent, no real viewer/unverified accounts for manual QA), matching plan line 161. Round 3 F3's immediate watcher is removed and test 15b adds direct / hydration coverage (line 299). The remaining new preview fetch defect is tracked under spec-touchpoints and spec-tests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every product and behavior choice still comes from the approved plan and issue #302: playlist placement, hub content and stats, top-3 unwatched preview filter, null active-event response, verified-editor gating with read-only note, Add a movie route to the existing watch-list modal, retry actions, and skipped empty-query AddMovie requests. The new useLazyAsyncData/waiting approach, DOM markup, data-cy names, helper functions, and fixtures are routine implementation detail, not new product decisions. No new product gap is decided in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited touchpoints match current code: src/pages/index.vue:49-54 is the old iframe; src/pages/events/index.vue:24-61 is the event v-for; src/server/api/events/active.get.ts:4-27 is the old handler; src/components/movie/AddMovie.vue:12-17 and 97-137 match the fetch and results-only markup; src/services/prisma.client.ts:19-21 is isEditor; layout and watch-list callers use optional chaining; runtime sum mirrors src/server/api/events/index.get.ts:29-44. Nuxt 3.19.2 source confirms the AddMovie watch:false approach freezes the asyncData key and skips automatic option watching. However F1: on client-side navigation from /events to /, useLazyFetch queues its initial fetch in onBeforeMount and the useLazyFetch call returns an asyncDataPromise built from the still-undefined nuxtApp._asyncDataPromises entry. await activeRequest at spec line 101 therefore resolves before the active-event request completes, so the preview handler sees activeEvent null, returns null, and never requests /api/watch-lists/movies. F3: returning null from useLazyAsyncData also triggers Nuxt's dev server warning and a duplicate client-side handler run when hydrating a null payload."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "GET /api/events/active shape { data: null } or { data: { name, slug, year, isLocked, _count: { movieViewing }, _sum: { runtime } } } matches the specified handler and existing optional-chaining callers in src/layouts/default.vue and src/pages/users/me/watch-list.vue. HomePreviewItem and /api/watch-lists/movies result shape match src/server/api/watch-lists/movies.get.ts, and movie._count.movieViewing === 0 matches src/pages/movies/what-to-watch.vue:72-86. AddMovie still posts { moviedbId } and navigates to parentPath plus hash as src/components/movie/AddMovie.vue:52-81 does. No Prisma schema, migration, environment variable, or extra public API change. The spec permits casting the Object.values result if TypeScript needs it."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 2 and round 3 test fixes remain: delayed fixtures use { body, delay }, test 19 flips failFinalSearch inside .then() after the error assertion, test 4 asserts poster alt/src, years, and preview link, and test 15b covers direct / load. Three defects remain. F1: tests 4, 7, and 12 use the shared client-navigation helper from /events to / and expect /api/watch-lists/movies data, loading, or error states, but the specified useLazyFetch/useLazyAsyncData handler resolves before the active request completes, so those tests fail and tests 13-14 pass without ever requesting the preview endpoint. F2: test 15b accepts either home-hub or home-no-active-event, so on a database with no active event it never exercises the active-event SSR preview hydration path it describes. F3: test 15b and test 22 assert no /hydration/i console call, which the new preview null return can only trigger on the server dev warning, not in browser state; the client-side duplicate handler run is unasserted."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are from the repo and match package.json: pnpm build, pnpm typecheck, pnpm exec cypress run --spec for events.cy.ts, home.cy.ts, add-movie.cy.ts, and optional auth.cy.ts, Node 22/pnpm 10, and the .output/server/index.mjs server with local .env, PORT=3000, HOST=127.0.0.1. The typecheck baseline comparison to the #301 plan's 110 pre-existing errors matches the approved plan. Expected outcomes include the viewer/unverified prototype/fallback outcome and manual QA per ticket #302, including the recorded watch-list no-active-event 500 caveat. The expected all-tests-pass outcome will not hold until F1 is fixed in the specified implementation, tracked under spec-touchpoints and spec-tests."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema migration, generated file, release note, glossary term, or ADR is required. The spec records Docs and generated updates: None, consistent with the plan and unchanged README/GLOSSARY behavior. Rollback steps are concrete for all three slices, including restoring the active handler and page files without a migration."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the three approved plan slices and issue #302: events playlist move, active-event home hub plus additive /api/events/active fields, and AddMovie search states with Cypress coverage. No schema, auth provider, email, nav layout, watch-list endpoint, viewer-policy, Help/FAQ, #300, or #301 work is smuggled in. The revised manual QA and stop-point wording is consistent with the plan's fallback."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The plan has no open product questions, issue #302 has the approved plan record, and the spec introduces no hidden product gap. The known /api/users/me/watch-list and /api/watch-lists/movies 500 responses without an active event are explicitly recorded as the plan's follow-up and excluded from this spec's failure criteria in manual QA and Open gaps (lines 349 and 364)."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status draft, date 2026-12-21. Path docs/specs/2026-12-21-home-event-hub.md matches the date and slug. Rounds 1-3 spec reports exist at their round-specific paths and were not overwritten. This round-4 challenge wrote only docs/reports/challenge-artifact-spec-2026-12-21-home-event-hub-round-4.report.json and changed no spec, plan, code, other docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:91-108,276-277,280,295. Trigger: client-side navigation from /events to / (the path used by tests 3-15) with an active event. Nuxt 3.19.2 useLazyFetch sets lazy:true, so on client navigation useAsyncData queues initialFetch in onBeforeMount and returns an asyncDataPromise resolved from nuxtApp._asyncDataPromises[key], which is still undefined; the promise resolves immediately before the active-event request completes. The preview handler's await activeRequest at line 101 therefore does not wait for the active fetch, activeEvent.value is still null, and the handler returns null without requesting /api/watch-lists/movies. Consequence if accepted: on every client-side visit to home the active-event hub renders with the preview empty message instead of the top 3 unwatched movies, and Cypress tests 4, 7, and 12 fail while tests 13-14 pass without making the preview request. Fix direction: make the preview wait on the actual active fetch completion, for example use non-lazy useFetch for the active-event request so its returned promise tracks the request (keeping the template pending state), or explicitly drive preview loading from active-event resolution with an SSR-safe, hydration-safe trigger; then add or keep a client-navigation test that asserts /api/watch-lists/movies is requested and the preview list renders.",
+      "evidence": "Spec line 91 uses useLazyFetch; lines 100-106 await activeRequest in useLazyAsyncData; line 108 claims the handler waits for the active request. Nuxt 3.19.2 node_modules/nuxt/dist/app/composables/fetch.js:77-88 sets lazy:true; asyncData.js:106-111 queues initialFetch in instance._nuxtOnBeforeMountCbs when options.lazy and immediate are true; asyncData.js:166 builds asyncDataPromise from Promise.resolve(nuxtApp._asyncDataPromises[key.value]).then(() => asyncReturn) without updating that promise when execute later assigns _asyncDataPromises[key.value] at lines 376-377. No local node_modules in this worktree; Nuxt 3.19.2 source read from sibling worktree basement-of-stinkology-300.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:91-108,276-277,280,295"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:299. Trigger: direct / load in test 15b when the local database has no active event. The test waits for either home-hub or home-no-active-event and passes on the no-active-event branch, so it never exercises the active-event SSR preview hydration path that the line's parenthetical says must be checked for an empty-to-loading flip. Consequence if accepted: a regression in active-event SSR preview hydration could pass the specified test suite whenever the test database has no active event, leaving the hydration acceptance check conditional on local data. Fix direction: make test 15b require the active-event state (seed or assert an active event and wait for home-hub with preview list or preview empty), or split into explicit active-event and no-active-event hydration checks and record which state ran.",
+      "evidence": "Spec line 299 says wait until either [data-cy=\"home-hub\"] or [data-cy=\"home-no-active-event\"] exists and notes in parentheses that when the database has an active event the SSR preview state and hydrated state must match. Spec lines 293 and 296 define separate no-active-event and preview states; issue #302 and plan line 160 require both hub preview and empty states. Local .env database state is not pinned by the spec or verification commands.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:299"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:100-107. Trigger: SSR render or hydration when activeEvent is null (no active event or active-event error). The preview useLazyAsyncData handler returns null, which Nuxt explicitly warns against because a null result is treated as missing hydration payload data; the dev server logs a 'must return a value (it should not be undefined or null)' warning, and during hydration Nuxt re-runs the handler on the client because hasCachedData is false for null. Consequence if accepted: dev QA and test runs can see a server warning, and the preview handler executes twice on direct no-active-event loads; if the guard is later changed this becomes a real duplicate preview request. Fix direction: return a non-null empty preview shape such as { results: {} } when activeEvent is null, or skip the preview handler/client execution in that case, and document the chosen stabilized return shape in Data and interface shapes.",
+      "evidence": "Spec lines 100-106 return null when !activeEvent.value. Nuxt 3.19.2 node_modules/nuxt/dist/app/composables/asyncData.js:335-339 warns when import.meta.dev && import.meta.server && result == null; createAsyncData computes hasCachedData = initialCachedData != null (line 301), so a null payload is not cached and the hydration branch queues initialFetch; asyncData.d.ts useAsyncData docs state the handler must return a truthy value or the request may be duplicated on the client side.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:100-107"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This worktree has no installed node_modules, so Nuxt 3.19.2 useFetch, useLazyFetch, useLazyAsyncData, useRequestFetch, asyncData hydration, and @sidebase/nuxt-auth 0.6.7 behavior was checked from the matching packages installed in sibling worktree basement-of-stinkology-300. The Cypress specs and prototype checks were not executed.",
+      "impact": "medium",
+      "validation": "Install dependencies in this worktree and run the home client-navigation preview check, direct-load hydration check, AddMovie state/clear/retry checks, and the visibilitychange session-override prototype before implementation."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in the plan round-3 report and are not required for candidate 3 because this ticket does not touch auth providers, email delivery, domain mapping, or tracker setup. The spec's 'No missing audits apply to this spec' is read in that narrow sense.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at the spec gate if repo policy requires every artifact to acknowledge all inherited audits."
+    },
+    {
+      "text": "Issue #302 has the approved plan block, plan status active, approval comment from Chris on 2026-12-21, and no unresolved product questions; the spec source line matches the plan round-3 pass report at confidence 85.",
+      "impact": "low",
+      "validation": "Recheck issue #302 if edited again before spec approval."
+    },
+    {
+      "text": "The 110-error pnpm typecheck baseline comes from the neighboring #301 branch plan and was not rerun locally because node_modules is absent.",
+      "impact": "low",
+      "validation": "Install dependencies and capture pnpm build and pnpm typecheck baselines on this branch before changing code."
+    },
+    {
+      "text": "This is a fresh-context round 4 explicitly authorized by the human after the three-round cap, so the round-4 verdict is evaluated as a fresh check rather than automatically mapping to the previous cap failure.",
+      "impact": "medium",
+      "validation": "At the human gate, decide whether to request a round-5 check after fixing F1-F3 or route the spec back to planning."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-21-home-event-hub.md, the approved plan docs/plans/2026-12-21-home-event-hub.md, issue #302 via gh, the plan round-3 challenge report, spec rounds 1-3 challenge reports, and cited repo source including src/pages/index.vue, src/pages/events/index.vue, src/server/api/events/active.get.ts, src/server/api/events/index.get.ts, src/server/api/watch-lists/movies.get.ts, src/server/api/users/me/watch-list.get.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/search.get.ts, src/pages/users/me/watch-list.vue, src/pages/movies/what-to-watch.vue, src/pages/users/me/profile.vue, src/layouts/default.vue, src/components/movie/AddMovie.vue, src/components/TextField.tsx, src/services/prisma.client.ts, src/services/prisma.server.ts, src/server/middleware/auth.ts, prisma/schema.prisma, nuxt.config.ts, package.json, cypress config/support/auth spec, and Nuxt 3.19.2, @sidebase/nuxt-auth 0.6.7, Vue 3.5.21, and Cypress 13 runtime source from sibling worktree basement-of-stinkology-300. Round 3 findings were checked: F1 fixed by UTC year extraction, F2 fixed by consistent stop/fallback wording, F3's hydration mismatch design is removed and direct-load test 15b added. One high finding remains: client-navigation preview never waits for the lazy active request and never calls /api/watch-lists/movies; two low findings cover conditional active-event hydration coverage and the null return from useLazyAsyncData. Risks left open: no local node_modules so build, typecheck, and Cypress were not executed; Nuxt behavior is source-verified but not runtime-tested; the visibilitychange role prototype is unexecuted; manual QA for mobile layout, live TMDB search, real iframe, and auth.cy.ts is unrun; /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event (recorded follow-up). Five inherited missing audits remain recorded but are not required for candidate 3: production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery; live domain/DNS mapping ownership; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F3, install dependencies, run the client-navigation preview, direct-load hydration, AddMovie state, and visibilitychange role checks, rerun pnpm build/typecheck baseline, and complete manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1: awaiting the useLazyFetch promise in setup resolves before the active-event request on client navigation, so home preview never requests /api/watch-lists/movies and tests 4, 7, and 12 fail.",
+      "Low findings F2 and F3: direct-load hydration test is conditional on an active event, and the preview handler returns null from useLazyAsyncData causing a dev warning and duplicate client handler run.",
+      "Confidence 70 is below the 80 automatic progression threshold, and build, typecheck, Cypress specs, and role prototype were not executed in this worktree.",
+      "Five inherited discovery missing audits remain recorded though candidate 3 does not depend on them, and the watch-list no-active-event 500 remains the recorded follow-up."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 4,
+      "confidence": 70,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

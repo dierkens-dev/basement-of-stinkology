@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The spec traces all three approved plan slices and the five human decisions: playlist moved to /events, active-event home hub with stats and top-3 unwatched preview, 200 { data: null } no-active-event state, verified-editor gating with read-only note, and Add a movie linking to the existing watch-list modal route. It also keeps the plan's non-goals out of scope. However F4: plan Slice 2 verification (docs/plans/2026-12-21-home-event-hub.md:161) requires a slash test fallback to optional CYPRESS_viewer_user/CYPRESS_viewer_password and unverified env accounts plus manual QA when the visibilitychange session override prototype fails, while spec tests 8-9 only define the stubbed-session path and spec line 288 only says the home spec must report the prototype/fallback outcome. That required verification branch is dropped from the test cases."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every product and scope choice in the spec comes from the approved plan and ticket #302: playlist placement, hub content, stats, top-3 preview, null active-event response, editor-only actions, read-only note, AddMovie states, retry actions, and no schema/auth/docs changes. Copy choices and data-cy names are routine implementation detail, and the spec adds no new product decision or open behavior choice. The event-detail link is required by issue #302 done criteria and matches plan line 49."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited touchpoints match current code: src/pages/index.vue:49-54 is the iframe block; src/pages/events/index.vue:24-61 is the event-card v-for; src/server/api/events/active.get.ts:4-27 matches the old handler; src/components/movie/AddMovie.vue:12-17 uses useFetch with search, and 97-101 renders results only; isEditor is src/services/prisma.client.ts:19-21; callers in src/layouts/default.vue:8,62,185 and src/pages/users/me/watch-list.vue:14,35-39 use optional chaining; the runtime sum mirrors src/server/api/events/index.get.ts:30-43. However F1: the replacement AddMovie fetch block at spec lines 125-141 keeps a reactive computed in query while adding a manual watch(refresh) and dropping watch:[search]. Nuxt 3.19.2 (package.json:78) always watches _fetchOptions in useFetch unless watch:false, so query changes still auto-execute fetches; clearing the search fires an empty-query request and each keystroke issues duplicate/aborted requests. The specified component change is wrong against the repo's Nuxt version."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "The /api/events/active response shape and additive fields match the plan and existing callers; the preview shape matches src/server/api/watch-lists/movies.get.ts:17-105 and what home reads; no schema, migration, env var, or extra public API is added; AddMovie POST body { moviedbId } and parentPath hash navigation match src/components/movie/AddMovie.vue:52-81 and src/server/api/users/me/watch-list.post.ts:5-7,31-99. Two defects remain. F1: spec line 201 says empty and whitespace-only input sends no request, but spec lines 125-141 allow Nuxt's _fetchOptions watcher to request search=\"\" when a non-empty query is cleared. F5: spec line 105 does not define exact stats markup or where data-cy home-watched-count/home-hours-watched sits, while test 3 asserts those markers equal 3 and 6; putting the marker on the .stat container includes the stat title text and breaks the assertion."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "The 22 test cases cover the plan's required behaviors and failure paths and would mostly fail before implementation, with guards defined for authenticated tests and edge cases for preview empty/all watched, both retries, white-space input, and hydration/console checks. Four supported defects remain: F2 (tests 5-7, 10-14 say 'navigate to /' instead of the required client-navigation setup; tests 17-21 omit the cy.visit('/users/me/watch-list/add-movie') step; test 2 omits its starting page), F3 (test 19's counter-based intercept conflicts with per-keystroke search refresh, so the first 500 is followed by a successful request during typing and the error state never settles), F4 (no test cases for the plan's env-account fallback), and F5 (stats data-cy assertion is not pinned by exact markup)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands are from the repo and match package.json: pnpm build, pnpm typecheck, pnpm exec cypress run --spec, Node 22/pnpm 10, and the server start command with PORT/HOST. Expected typecheck comparison to the #301 plan's 110-error baseline matches plan line 136. However F2 affects verification (home intercept tests must use client nav because Nuxt 3.19.2 still executes lazy fetches during SSR and reuses payload, so direct cy.visit('/') bypasses browser intercepts); F4 leaves expected viewer/unverified fallback outcome vague ('home spec must report the prototype/fallback outcome'); and F6 leaves manual QA item 5 ('no active event rendering on both home and layout/watch-list pages') without the plan's caveat that /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event (plan lines 181 and 194)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema, migration, generated file, release note, glossary term, or ADR is required. The spec states 'None' for docs and generated updates, consistent with plan lines 151, 162, 173, 179-186 and the plan round-3 report's check that README has no home/navigation behavior documentation and GLOSSARY.md only defines Installed mode. The plan and existing docs remain unchanged."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the three approved plan slices and issue #302: home hub, additive /api/events/active change, playlist move, AddMovie states, and Cypress specs. No schema, auth provider, nav layout, watch-list API, Help/FAQ, viewer-policy, #300, or #301 work is smuggled in. Rollback steps per slice are concrete and reversible; stop points cover the Cypress role/session prototype, conflicting main changes, and active-caller divergence. Routine implementation scope is otherwise mechanical, with the stats markup ambiguity tracked under F5."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The plan has no open product questions (plan lines 188-190), issue #302 is approved with all five decisions recorded, and the spec records no new open product gap. The known no-active-event watch-list endpoint 500 is a plan-recorded follow-up candidate (plan lines 181 and 194), not an undisclosed open question; its missing caveat in spec manual QA wording is tracked as F6 rather than a hidden product gap. F4 is a dropped plan verification branch tracked under spec-plan-fit and spec-tests."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status draft, date 2026-12-21. Path docs/specs/2026-12-21-home-event-hub.md matches the date and slug. No earlier spec challenge report exists for this key, so this is round 1 at docs/reports/challenge-artifact-spec-2026-12-21-home-event-hub-round-1.report.json. This challenge wrote only this report and did not edit the spec, plan, code, other docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:125-141,201,258. Trigger: the spec replaces AddMovie's fetch with useFetch('/api/movies/search', { query: { search: trimmedSearch }, immediate: false }) plus an explicit watch(trimmedSearch, ... refresh()) and removes watch:[search]. Nuxt 3.19.2's useFetch always includes its reactive _fetchOptions object in the asyncData watch sources unless watch:false (packages/nuxt/src/app/composables/fetch.ts sets watch: [...(watchSources || []), _fetchOptions]; asyncData.ts registers that watcher regardless of immediate). trimmedSearch is inside query, so changing it still auto-executes a fetch: clearing a non-empty query auto-requests /api/movies/search?search= (violating the spec shape 'empty and whitespace-only input sends no request' and failing test 20), and every non-empty keystroke triggers both the internal watcher and the explicit refresh, producing duplicate/aborted requests. Consequence if accepted: implementation following the spec fails its own no-request-on-clear assertion and plan behavior, and search timing/retry tests are flaky or wrong. Fix direction: disable useFetch's automatic option watcher (for example watch:false in the useFetch options, or switch to explicit $fetch/state), keep the explicit trimmed-search guard so clearing never fetches, and add a test/precondition asserting zero requests after clearing.",
+      "evidence": "package.json:78 pins nuxt 3.19.2. Nuxt 3.19.2 packages/nuxt/src/app/composables/fetch.ts assigns _asyncDataOptions.watch = [...(watchSources || []), _fetchOptions] when watch is not false and passes reactive({ ...fetchOptions }) containing query; packages/nuxt/src/app/composables/asyncData.ts always registers watch(options.watch, () => asyncData._execute({ cause: 'watch' })) on the client regardless of immediate. Spec lines 125-141 define query: { search: trimmedSearch }, immediate:false, and watch(trimmedSearch, () => refresh()); spec lines 201 and 258 require no request for empty input or clearing. Plan line 170 repeats the no-request-on-empty requirement.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:125-141,201,258"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:218-260. Trigger: several Cypress cases omit required setup. Tests 5-7 and 10-14 say only 'navigate to /' instead of using the fixture helper's client-navigation sequence (login, cy.visit('/events'), register intercepts, click the brand NuxtLink at a >=1280 viewport); tests 8-9 say client-navigate but do not restate the desktop viewport; tests 17-21 never say cy.visit('/users/me/watch-list/add-movie'); test 2 has no starting page after login. Because Nuxt 3.19.2 useAsyncData still runs lazy useFetch on the server when immediate is true (server branch ignores lazy and uses onServerPrefetch) and hydration reuses payload, a direct cy.visit('/') cannot be stubbed by browser cy.intercept; and an AddMovie test that types without visiting the modal targets nothing. Consequence if accepted: the new specs fail or test the wrong page, requiring rework and leaving role/preview/AddMovie states unverified. Fix direction: state the exact setup for every test: use the client-navigation helper for all home hub intercept scenarios (tests 5-14), include the 1280x800 viewport for every desktop brand/nav click, and add the guarded login plus cy.visit('/users/me/watch-list/add-movie') precondition to each of tests 17-21 and an explicit starting page/client link for test 2.",
+      "evidence": "Spec lines 226-243 define client-navigation setup and explicit client-navigate language for tests 3, 4, 8, 9, but tests 5-7 and 10-14 use only 'navigate to /' or 'Navigate to /'; tests 17-21 run after test 16's visit line without restating login/visit; test 2 says 'navigate to /events via client navigation' without a starting page. Plan lines 138, 140, and 161 state browser intercepts only see browser requests and require starting on /events and client-navigating to /; Nuxt 3.19.2 asyncData.ts server branch conditions on import.meta.server && fetchOnServer && options.immediate without checking options.lazy, so useLazyFetch still runs during SSR.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:218-260"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:257. Trigger: test 19 uses a counter-based intercept that returns 500 on the first /api/movies/search request and results on the second, types 'matrix' character by character, then asserts add-movie-error before clicking retry. The spec's AddMovie code refreshes on every trimmedSearch change (the plan explicitly keeps the existing per-change trigger), so typing 'matrix' sends multiple searches (at least six; two per keystroke as written under F1). Only the first request gets the 500; the second succeeds, so the error state does not persist and the retry click never has an error state to recover from. Consequence if accepted: test 19 is flaky or fails even after F1 is fixed, and the AddMovie error/retry path is not reliably verified. Fix direction: scope the failing intercept to the final query (route matcher on req.query.search === 'matrix' with a counter) or fail all requests until a flag is flipped after the error assertion and before the retry click, instead of counting every keystroke request."
+      ,
+      "evidence": "Spec lines 137-141 call refresh() from watch(trimmedSearch) on every non-empty change, matching plan line 109's 'Keep AddMovie's existing search trigger' and current src/components/movie/AddMovie.vue:12-17 watch:[search]. Spec test 19 returns status 500 only on the first request and results on the second; cy.type('matrix') fires six input updates. Test 17/18/21 use fixed bodies so multiple requests do not change their expected final state, but test 19 depends on the first request being the only one before retry.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:257"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:233-244,288,307. Trigger: the approved plan requires a prototype check of the visibilitychange /api/auth/session override before writing home role specs and, if it does not switch auth state, a fallback to optional CYPRESS_viewer_user/CYPRESS_viewer_password and unverified env accounts when present plus manual QA, stopping only if neither path works (plan line 161). The spec defines tests 8-9 only with the session stub and visibilitychange helper; its stop point mentions optional accounts only as a stop condition, and verification line 288 refers vaguely to the prototype/fallback outcome without specifying fallback tests or manual QA steps. Consequence if accepted: if the prototype fails and env accounts are available, the implementer has no mechanical spec for exercising viewer/unverified gating or the fallback verification and must invent one or skip coverage. Fix direction: add explicit fallback test cases/steps for optional viewer and unverified env accounts (or a named manual QA procedure) and state the prototype-check step and outcome rule in verification."
+      ,
+      "evidence": "Plan line 161 requires the prototype check and env-account/manual-QA fallback. Spec lines 233-244 define viewer and unverified tests solely via intercept GET **/api/auth/session* and visibilitychange; spec line 288 says 'The home spec must report the prototype/fallback outcome for the viewer and unverified tests described in the plan'; spec line 307 only stops if the override does not switch auth state and no optional accounts are available.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:233-244,288,307"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:105,228. Trigger: the home template describes DaisyUI stats only as 'stat for data-cy=\"home-watched-count\" showing {{ activeEvent._count.movieViewing }} and title Movies Watched' (and likewise home-hours-watched), without exact markup or where data-cy attaches. Test 3 asserts [data-cy=\"home-watched-count\"] equals 3 and [data-cy=\"home-hours-watched\"] equals 6. Existing events/index.vue:45-58 puts the value in .stat-value and the title in .stat-title inside .stat; putting data-cy on the .stat container makes the element text include 'Movies Watched' or 'Hours Watched', failing an equality/contains assertion written against the value only. Consequence if accepted: implementer and spec author can both follow the spec and still fail test 3, causing rework. Fix direction: give exact stat markup with data-cy on the .stat-value element (matching the existing events markup) or scope test 3 to the child .stat-value and state that selector."
+      ,
+      "evidence": "Spec line 105 leaves stat markup and data-cy placement unspecified. Spec line 228 asserts the data-cy markers equal 3 and 6. Current src/pages/index.vue:32-46 and src/pages/events/index.vue:45-58 structure each stat as .stat > .stat-value and .stat-title.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:105,228"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:296,300,309. Trigger: manual QA item 5 says 'no active event rendering on both home and layout/watch-list pages' with no caveat, but the approved plan explicitly records that /api/watch-lists/movies and /api/users/me/watch-list still return 500 without an active event and defers the empty state as a follow-up not part of this ticket (plan lines 181 and 194). Current src/server/api/users/me/watch-list.get.ts:4-15 and src/server/api/watch-lists/movies.get.ts:4-15 both throw 500. Consequence if accepted: an implementer running manual QA can read the spec as requiring a watch-list endpoint fix, causing scope creep or a failed verification gate, or can record a false pass without distinguishing the known 500. Fix direction: add a note in manual QA and open-gaps/rollback context that the watch-list empty-state 500 is the recorded follow-up and QA verifies only that the active-event null response introduces no new error on layout/watch-list pages."
+      ,
+      "evidence": "Plan line 181: '/api/watch-lists/movies and /api/users/me/watch-list still throw when no active event exists... remains a follow-up candidate, not part of this ticket.' Plan line 194 records the follow-up. Spec line 296 asks for no-active-event rendering on home and layout/watch-list pages; spec line 309 says 'Open gaps: None.' Current watch-list.get.ts:9-15 and watch-lists/movies.get.ts:9-15 throw 500 when ActiveEvent is missing.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:296,300,309"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The Nuxt 3.19.2 useFetch/useAsyncData behavior for reactive query watching and SSR execution was verified from the pinned package version in package.json:78 and the upstream v3.19.2 source because this worktree has no installed node_modules and the challenge is read-only.",
+      "impact": "medium",
+      "validation": "Install dependencies and run the AddMovie clear-search/typing prototype and the home client-navigation prototype before implementing or revising the spec."
+    },
+    {
+      "text": "The five inherited missing audits from the plan round-3 report (production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS mapping ownership, tracker configuration) remain recorded, but candidate 3 and this spec do not touch those systems, matching the plan's statement. The spec's 'No missing audits apply to this spec' is read in that narrow sense.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at spec approval if the repo requires all audits acknowledged on every artifact."
+    },
+    {
+      "text": "Issue #302 now includes the approved plan block and updated done criteria/manual QA, and has no comments. The spec's source line matches plan status active, approval date 2026-12-21, and plan round-3 pass confidence 85.",
+      "impact": "low",
+      "validation": "Recheck issue #302 if the ticket is edited again before spec approval."
+    },
+    {
+      "text": "The build/typecheck baseline of 110 pre-existing errors comes from the neighboring #301 branch plan and was not rerun locally because node_modules is absent. Cypress specs were not executed.",
+      "impact": "low",
+      "validation": "Install dependencies and capture pnpm build and pnpm typecheck baselines on this branch before implementation."
+    }
+  ],
+  "openQuestions": [
+    "Should the spec add explicit env-account fallback Cypress cases or route the viewer/unverified fallback to a named manual QA step if the visibilitychange prototype fails?",
+    "Should the spec record the watch-list no-active-event 500 follow-up boundary in manual QA and open-gaps context so verification does not widen this ticket?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated against docs/specs/2026-12-21-home-event-hub.md, approved plan docs/plans/2026-12-21-home-event-hub.md, issue #302 via gh, plan challenge round 3 report, and cited repo files including src/pages/index.vue, src/pages/events/index.vue, src/pages/events/[slug].vue, src/server/api/events/active.get.ts, src/server/api/events/index.get.ts, src/server/api/watch-lists/movies.get.ts, src/server/api/users/me/watch-list.get.ts, src/server/api/users/me/watch-list.post.ts, src/pages/users/me/watch-list.vue, src/pages/movies/what-to-watch.vue, src/layouts/default.vue, src/components/movie/AddMovie.vue, src/components/TextField.tsx, src/services/prisma.client.ts, src/server/middleware/auth.ts, prisma/schema.prisma, nuxt.config.ts, package.json, cypress config/support/auth spec, and tracker config. The pinned Nuxt 3.19.2 useFetch.ts and asyncData.ts source was fetched read-only to check reactive query watching and SSR lazy behavior. One high finding (F1: AddMovie reactive query still auto-refetches, breaking empty-query/no-request and causing duplicate requests), four medium findings (F2 incomplete Cypress navigation/setup, F3 test 19 counter vs per-keystroke requests, F4 missing env-account fallback specification, F5 ambiguous stats data-cy markup), and one low finding (F6 missing watch-list no-active-event follow-up caveat) require revision. Risks left open: no local node_modules so build/typecheck and Cypress were not executed; the Nuxt fetch behavior is source-verified but not runtime-tested; the Cypress visibilitychange role prototype is unexecuted; manual QA (mobile, live TMDB search, real iframe) is unrun; the watch-list endpoint 500 follow-up remains. Missing audits inherited from the round-3 discovery/plan reports (not newly required by candidate 3): production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery test; live domain/DNS mapping ownership check; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F6, install dependencies and execute the AddMovie clear-search/typing and Cypress client-navigation/role prototypes, rerun pnpm build/typecheck baseline, and complete manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1 requires correcting the AddMovie fetch code so clearing search sends no request and keystrokes do not trigger duplicate/aborted searches under Nuxt 3.19.2.",
+      "Medium findings F2-F5 require completing Cypress setup/navigation, fixing test 19's counter intercept, specifying the plan's viewer/unverified fallback, and pinning stats markup/data-cy placement.",
+      "Low finding F6 requires carrying the plan's watch-list no-active-event 500 follow-up boundary into manual QA.",
+      "Confidence 68 is below the 80 automatic progression threshold, and the Cypress specs/build/typecheck were not executed locally.",
+      "Five inherited discovery audits remain recorded in the plan round-3 report, though candidate 3 does not depend on them."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 68,
+      "findings_total": 6,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

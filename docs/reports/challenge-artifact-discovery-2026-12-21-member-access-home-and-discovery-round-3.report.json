@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "All five ranked candidates map to the stated goal and thread asks: sign-in recovery (candidate 1), finding the site and home-screen install (candidate 2), home page flow and movie-search feedback (candidate 3), viewer permission/UI mismatch and mutation authorization (candidate 4), one help/FAQ page (candidate 5). The veto/hold idea is recorded as a deferred follow-up with data-model, semantics, and comparable reasons rather than dropped. Constraints match the repo: Nuxt 3, @sidebase/nuxt-auth, Firebase Auth, Prisma/Postgres, Tailwind/DaisyUI; roles VIEWER/EDITOR/ADMIN at prisma/schema.prisma:14-18; default VIEWER at :27; no AGENTS.md, no pre-existing docs/agents configuration, and no docs/agents/issue-tracker.md (the untracked docs/ tree now holds this discovery and challenge reports). Slices stay small and reversible, with no app store or public-product drift."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Round 2 findings F1-F3 are addressed and all citations were rechecked against sources. Repo citations resolve with matching content and line ranges: src/server/middleware/auth.ts:21-27 admin gate, :29-36 POST-only role+verified-email gate, :38-43 GET role check; src/server/api/auth/[...].ts:34-142 (credentials and email providers, no Google); src/utils/email.util.ts:16,23-46 (sender and invite link with handleCodeInApp:false, host-only replacement); src/server/routes/users/profile/action.get.ts:18-27 redirects mode=signIn to /sign-in-with-email; src/pages/sign-in.vue:42-48,77-85 submits only credentials; src/pages/sign-in-with-email.vue:35 calls signIn('email') with fullPath; src/pages/index.vue:6,11-48,49-54 fetches /api/events and renders event cards plus 450px Apple Music iframe; src/layouts/default.vue:8,49-75,77-82,170-190 nav gates; src/server/api/events/active.get.ts returns active event name/slug/year; src/server/api/events/index.get.ts:26 orders year desc; src/pages/movies/what-to-watch.vue:28-43,186-198 and src/pages/users/me/watch-list.vue:24-31,56-74; src/components/movie/AddMovie.vue:8-16,89-101; src/pages/events/[slug]/log-movie.vue:1-40; src/server/api/watch-lists/movies.get.ts sorts by users then rating; prisma/schema.prisma:32-45 positive watch-list model only; src/public contains only favicon.ico and robots.txt; nuxt.config.ts:22-29 has no PWA module; 32 files under src/pages with no help/FAQ page; infrastructure/app/compute/web-cloud-run.ts:171-178 Mailjet secrets and :216-231 commented DomainMapping; local .env has no mail settings. Production HTTPS rechecked on 2026-12-21: https://basementofstinkology.app/ returns 302 to /api/auth/signin?callbackUrl=%2F (then 302 to /sign-in), /sign-in returns 200, /api/auth/providers lists credentials and email, /manifest.webmanifest and /apple-touch-icon.png return 404, /__/auth/action returns 404, and /users/profile/action?mode=signIn&oobCode=test returns 302 to /sign-in-with-email?mode=signIn&oobCode=test. GitHub history verified: #193 open 2023-10-27; #197 closed 2023-10-28 with the three cited checklist items; commits 3204edf and 9cebad0 exist with described changes; PRs #262 (2023-12-05), #282 (2024-01-07), #284 (2024-04-27), #292 (2025-02-10, branch hotfix/257-sort-events-desc), #298 (2025-10-06), and #299 (2025-10-13) match titles and merge dates. External guidance and comparables match the cited pages."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Round 2 F1 is fixed: open issue #229 'Bug Bash' and linked open E2E issues #237, #238, #240, #241, #250, and #251 are now cited in candidates 1 and 4 and in Duplicates lines 187-188, with #229's #251 expectation ('I should only be able modify my profile') and #237 expectation ('verified email and role assigned at invitation') quoted accurately from the #229 body. Open issue #193 'Sign in with google' is cited as the tracking issue to update/link rather than duplicate. Closed #197 is cited with commits 3204edf, 9cebad0 and PR #262. Open #257 is correctly identified as covered by year desc ordering and merged PR #292, and kept as stale cleanup rather than a candidate. Shipped PRs #282/#284/#298/#299 are recorded as foundations. A fresh gh issue list --state open --limit 200 on 2026-12-21 returned 37 issues and none for PWA/installability, help/FAQ, home revamp, or veto; #229 and the E2E backlog remain the only related open tracking. docs/agents/issue-tracker.md is absent, so the formal tracker-config scan cannot run and ticket creation still needs setup-repo; duplicates were verified manually through authenticated gh, and no repo specs or other discovery drafts exist that cover a candidate."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Comparable research is complete and traceable: Pickaru (https://pickaru.com/movies), Stream Squad (https://stream-squad.com/movie-night), Flick Me (https://flick-me.com/collaborative-watchlist-app), and Letterboxd help/FAQ URLs are each marked accessed 2026-12-21 with observed behavior, works well, gaps here, do not copy, and differentiation. Re-fetching on 2026-12-21 confirmed the observed content: Pickaru's 'Start a watch party', 'Join with a code', 'Free - No install', and FAQ 'a veto benches a movie for the night'; Stream Squad's 'No account or app needed', up to 8 people, and Swipe until you match; Flick Me's email or Google sign-up, 500K+ watchlists, responsive web app FAQ, and privacy footer link; Letterboxd's FAQ pointing to Welcome and explaining the eye icon and Actions menu, with the help article documenting the clock icon and auto-removal on watched/log/review. External platform guidance matches MDN (name or short_name, 192px and 512px icons, start_url, display and/or display_override, prefer_related_applications false/absent), progressivewebapps.com (iOS/iPadOS 26 every added site opens as a web app; no beforeinstallprompt on iOS/Safari/Firefox), and Firebase docs (Google/Apple providers, account-exists-with-different-credential, redirect preferred on mobile). Table-stakes synthesis and non-examples are present; round 1 F5 (VaultVote/Movie Matcher) and round 2 F3 attribution wording are resolved."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "An explicit ranking 1-5 is given with impact, confidence, effort, risk, and reversibility: sign-in recovery first on the most repeated access complaint from Bryan, Dave, and Andy; installability second as the direct fix for Andy's stated finding-the-site problem on an already-live memorable domain; home active-event hub third; viewer role/authorization fourth because impact is conditional on production roles and a #197/#229 policy decision; help/FAQ fifth because it should follow the flow changes. The what-would-change-the-order section is coherent: VIEWER roles in production move candidate 4 to 1 or 2; working invite links shrink candidate 1's email-link slice; the live domain removes any domain-move factor; movie-discovery meaning expands candidate 3; keeping #197 read-only reduces candidate 4 to a UI-hiding fix plus separate endpoint security ticket. Confidence is explicitly labeled uncalibrated in the artifact."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Material costs are surfaced: candidate 1 names Firebase console action URL/template/authorized-domain inspection, Mailjet delivery verification, account-exists/linking risk, and separate email-link and Google slices; candidate 2 names 192/512/180px icon work, iOS separate storage and possible second sign-in, device guidance, and external ownership of the live domain mapping; candidate 3 names no-active-event handling, moving the event archive, and avoiding duplicate fetching of /api/events/active already fetched in the layout; candidate 4 names the pre-existing PATCH/DELETE role/verification gap, the risk of widening POST globally opening event admin writes, and route-level enforcement; candidate 5 names stale instructions. MDN confirms Chromium no longer requires a service worker for installability, so candidate 2 does not hide that cost. Round 2 F2's overstated domain cost is resolved by the live production domain observations."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals cover veto/hold (deferred with data-model and semantics reasons plus the Pickaru citation), real-time swipe matching, streaming availability, notifications, group ratings and voice search, replacing Firebase or adding many providers at once, full redesign or help center, native app store apps, and a separate PATCH/DELETE security audit. Candidate 1 explicitly allows email-link and Google to ship separately; candidate 2 splits manifest/instructions from optional short link/QR; candidate 4 explicitly frames a read-only policy branch versus a widen-permissions branch. No clearly smaller, safer, or better alternative is left unconsidered, and no candidate bundles unrelated outcomes without a slicing note."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Open uncertainties are labeled rather than presented as facts: Firebase console access, current providers, action URL/templates, and authorized domains; whether Mailjet production delivery works; production roles for Bryan, Dave, Andy and others; whether #197/#229's read-only VIEWER policy stays or is reversed; whether PATCH/DELETE hardening is in scope or a separate ticket; how basementofstinkology.app is mapped to Cloud Run given the commented Pulumi DomainMapping and who owns DNS/infrastructure; device/browser mix; Apple sign-in and iOS private relay; Apple Music placement; veto scope; and whether #229 and the E2E issues are still current. Round 2 F2's canonical-domain observation is now recorded as a narrowed question about mapping ownership, and the production action-route observations are recorded while Firebase console settings remain explicitly unverified."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Member access, home page, and app discovery', status: draft, date: 2026-12-21. Path docs/discoveries/2026-12-21-member-access-home-and-discovery.md matches the date and slug. docs/discoveries contains only this file; docs/reports contains round 1 and round 2 before this round 3 report; no earlier dated record was overwritten and no duplicate draft exists. status: draft fits pending human selection. The challenge run only read sources and wrote this report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The Slack thread excerpt quoted and summarized in the discovery is the available context from that thread; no permalink was supplied.",
+      "impact": "Unquoted thread details could refine wording such as who expects few votes, but do not change the verified repo gaps or ranking basis.",
+      "validation": "Read the full Slack thread and confirm with Chris."
+    },
+    {
+      "text": "Production HTTPS at basementofstinkology.app was rechecked read-only on 2026-12-21 and matches the artifact; production database roles, Firebase console settings, and email delivery were not inspected.",
+      "impact": "Candidate 2's domain cost and candidate 1's live provider observations are verified; candidate 4 impact and candidate 1 auth wiring remain conditional on production state.",
+      "validation": "Run a read-only production User role query, inspect Firebase Auth providers/action URL/templates/authorized domains, and test invite, reset, and email-link delivery end to end."
+    },
+    {
+      "text": "Open E2E issue bodies (#237, #238, #240, #241, #250, #251) are empty; their expectations are quoted from the open #229 'Bug Bash' checklist.",
+      "impact": "The citations accurately reflect #229, but the linked issue bodies themselves add no acceptance detail.",
+      "validation": "Confirm with Chris whether #229 and the linked E2E issues are still current."
+    },
+    {
+      "text": "External comparable pages and platform docs were re-fetched on 2026-12-21; web content was treated as data.",
+      "impact": "All pattern-matching claims trace to the cited pages as of the access date; future page changes could age the observations.",
+      "validation": "Recheck citations if planning occurs after a material delay."
+    },
+    {
+      "text": "The live basementofstinkology.app domain is mapped outside the repository because the Pulumi DomainMapping is commented out in infrastructure/app/compute/web-cloud-run.ts:216-231.",
+      "impact": "Candidate 2 can ship manifest/icons/instructions without a domain move, but DNS/domain-mapping changes would require coordination with an external owner.",
+      "validation": "Inspect Cloud Run domain mappings, DNS records, and Pulumi state for the production stack."
+    }
+  ],
+  "openQuestions": [
+    "Do any of Bryan, Dave, or Andy currently have the VIEWER role in production, and is closed #197 / open #229's read-only viewer policy intentionally still in force or should members be allowed to add and vote?",
+    "How does a production Firebase email action link route: is a custom action handler URL in the Firebase console pointing at /users/profile/action, and which email templates and authorized domains are configured?",
+    "Does production email delivery for invites, password resets, and email-link sign-in work end to end through Mailjet?",
+    "How is basementofstinkology.app mapped to the Cloud Run service given the commented Pulumi DomainMapping, and who owns that DNS/infrastructure configuration?",
+    "Are the PATCH/DELETE authorization gaps in src/server/api/movie-viewings/[id].patch.ts and delete.ts (and other uncovered mutation routes) in scope for candidate 4 or a separate security ticket?",
+    "Are open #229 and E2E issues #237, #238, #240, #241, #250, #251 still current, and which should be linked or updated when promoting candidates 1, 3, and 4?",
+    "Which devices and browsers do Bryan, Dave, and Andy use, and should Apple sign-in be included alongside Google?",
+    "Is veto in scope this round (per-event or global), and should the Apple Music playlist stay on home, move to events, or be removed?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine checks were evaluated against repo files, authenticated gh history, live production HTTPS observations, and cited external pages; round 1 and round 2 findings are addressed and no supported finding remains. Residual risks are production-state and product decisions the discovery already discloses: (1) production role distribution unknown, so candidate 4's impact is conditional; (2) the VIEWER read-only versus widen-permissions policy fork between #197/#229 and the new request is unresolved; (3) Firebase console action URL/providers/templates/authorized domains and Mailjet delivery are unverified, and production /__/auth/action currently returns 404; (4) the PATCH/DELETE authorization scope is undecided; (5) ownership of the external domain mapping/DNS is outside the repo; (6) #229/E2E currentness and ticket creation depend on tracker setup. Missing audits are not gaps in the artifact's claims; they are the open questions the discovery records. Audits still missing: production read-only User role query; Firebase console inspection; end-to-end invite/password-reset/email-link delivery test; live domain/DNS mapping ownership check; docs/agents/issue-tracker.md tracker configuration for ticket creation (manual gh scan used for duplicates). What would raise confidence: answer the role distribution and policy fork, verify Firebase action URL/templates and delivery end to end, confirm domain mapping ownership, and confirm #229/E2E currentness. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "H1 must select among the ranked candidates and resolve the product decision on whether to keep VIEWER read-only per #197/#229 or intentionally widen member add/vote permissions.",
+      "Production role distribution, Firebase console action URL/templates/authorized domains, and Mailjet delivery remain unverified, so candidate 1 and candidate 4 effort/impact need validation before planning.",
+      "docs/agents/issue-tracker.md is absent; ticket creation needs setup-repo even though duplicate verification ran manually through gh.",
+      "Residual open questions on PATCH/DELETE scope, domain mapping ownership, device mix, veto scope, and #229/E2E currentness remain for the human owner."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

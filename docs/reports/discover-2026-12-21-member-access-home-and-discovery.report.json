@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "b559431c35a700fcf7c6b9643242688e805992a226ce33826d9b84ef8f2f917f",
+  "subject": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read README, package.json, nuxt.config.ts, prisma/schema.prisma, src/pages and layout/nav components, auth routes and pages, invitation/email utilities, server middleware, event/watch-list APIs, infrastructure Cloud Run config, src/public, and git/PR history. No AGENTS.md or docs/agents/issue-tracker.md exists in the repo as of 2026-12-21. New dated discovery created; no earlier discovery existed."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "setup-repo completed on 2026-12-21: docs/agents/issue-tracker.md, AGENTS.md pointer, docs/agents/release.md, and required labels were created; gh 2.103.2 is authenticated. Manual read-only gh queries covered open issues including #193, #229 Bug Bash and linked E2E issues #237/#238/#240/#241/#250/#251, #257, closed #197 RBAC policy, and PR merge history #262/#282/#284/#292/#298/#299. Selected tickets #300 and #301 were created; #193 is linked from #300."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Audited 4 live public comparables on 2026-12-21: Pickaru (pickaru.com/movies), Stream Squad (stream-squad.com/movie-night), Flick Me (flick-me.com/collaborative-watchlist-app), and Letterboxd Help Center/FAQ (support.letterboxd.com, letterboxd.com/faq). Recorded URLs, access dates, observed features, works well, gaps here, do not copy, and differentiation, plus PWA and Firebase platform guidance."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Fresh-context challenge round 3 passed at confidence 88 with no findings. Evidence included repo citations, gh issue/PR state, production HTTPS checks on 2026-12-21 (basementofstinkology.app live; manifest/icon/__/auth/action 404; /users/profile/action 302 to /sign-in-with-email), and cited external pages."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Ranked 5 evidence-backed candidates with impact, confidence, effort, risk, reversibility, unknowns, and what would change each ranking, followed by an explicit rank order and order-change triggers. Candidate 1 sign-in first, candidate 2 installability second, candidate 3 home hub third, candidate 4 viewer policy/authorization fourth, candidate 5 help/FAQ fifth."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Discovery written at docs/discoveries/2026-12-21-member-access-home-and-discovery.md, now status active with selection recorded. Challenge reports exist for rounds 1-3; latest pass is docs/reports/challenge-artifact-discovery-2026-12-21-member-access-home-and-discovery-round-3.report.json. Selected backlog tickets #300 and #301 created; no stage labels assigned."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Sign-in only exposes email and password, while an email-link provider and page exist and invite links have an unverified production action route.",
+      "evidence": "src/pages/sign-in.vue:42-48 and :77-85 only submit credentials and link sign-up/reset password. src/server/api/auth/[...].ts:92-141 has an email provider and src/pages/sign-in-with-email.vue:35 calls signIn('email'). Production /api/auth/providers lists credentials and email only; /__/auth/action returns 404 while /users/profile/action?mode=signIn redirects to /sign-in-with-email. Open issue #193 tracks Google sign-in. Thread: Bryan asks how to access; Dave had to recover login.",
+      "location": "src/pages/sign-in.vue"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "The production app has no home-screen install metadata or help pages, and home duplicates the events list with no primary action.",
+      "evidence": "Production /manifest.webmanifest and /apple-touch-icon.png return 404; src/public has only favicon.ico and robots.txt; nuxt.config.ts has no PWA module. src/pages/index.vue:6-54 duplicates src/pages/events/index.vue and ends with an Apple Music iframe. No help/FAQ page exists under src/pages. Thread: Andy loses the site unless it is open in a Chrome tab.",
+      "location": "src/pages/index.vue"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "The documented read-only VIEWER policy disagrees with the What to Watch control, and middleware does not gate PATCH/DELETE mutation routes.",
+      "evidence": "Closed issue #197 required editor-or-above to add and hiding unusable UI; open #229/#251 expects viewers to only modify their profile. Middleware gates POST only (src/server/middleware/auth.ts:29-36) and GET role (:38-43). What to Watch renders the add/vote control for any signed-in user (src/pages/movies/what-to-watch.vue:186-198); PATCH/DELETE handlers such as src/server/api/movie-viewings/[id].patch.ts and .delete.ts have no middleware role check. Production roles for Bryan, Dave, and Andy are unknown.",
+      "location": "src/server/middleware/auth.ts"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Movie discovery and add-movie search have no initial suggestions, browse path, or visible empty/error state.",
+      "evidence": "src/components/movie/AddMovie.vue:8-16 searches TMDB by title, :89-95 renders the input, and :97-101 only renders results when results exist. The same search pattern is used in src/pages/events/[slug]/log-movie.vue. Thread: Dave said he has to look up other movies to determine interest level.",
+      "location": "src/components/movie/AddMovie.vue"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "The veto/hold request is recorded as a deferred follow-up rather than a ranked candidate.",
+      "evidence": "prisma/schema.prisma:32-45 has only positive UserWatchListMovie rows; no negative signal model. Thread: Andy asks for a hold vote and Chris proposes a rarely used veto that does not block watching. Pickaru FAQ describes a veto benching a movie for the night.",
+      "location": "prisma/schema.prisma"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The Slack thread excerpt pasted on 2026-12-21 is the full context available; no permalink was supplied.",
+      "impact": "Unquoted thread context could refine minor wording, but repo and production gaps are verified."
+    },
+    {
+      "text": "Production https://basementofstinkology.app is live as observed on 2026-12-21; Firebase console, Mailjet delivery, and database roles were not inspected.",
+      "impact": "Email-link action routing and role impact remain unverified until those audits run."
+    },
+    {
+      "text": "Fix the discovery covers both finding the app/site and finding movies to add.",
+      "impact": "If it means only one, candidate 2 or candidate 3 scope changes."
+    }
+  ],
+  "openQuestions": [
+    "Do any active members currently have the VIEWER role, and should #197/#229 read-only policy stay or be reversed?",
+    "Does the Firebase console action handler URL point at /users/profile/action, and does Mailjet deliver invite/reset links end to end?",
+    "How is basementofstinkology.app mapped to Cloud Run given the commented Pulumi mapping, and who owns that configuration?",
+    "Are #229 and E2E issues #237, #238, #240, #241, #250, #251 current and should they be linked or updated?",
+    "Are PATCH/DELETE authorization gaps in scope for candidate 4 or a separate security ticket?",
+    "Is veto in scope this round, and is it per event or global?",
+    "Should the Apple Music playlist stay on home, move to events, or be removed?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context challenge round 3 passed at confidence 88 with no findings, verified repo citations, gh issue/PR state, production HTTPS observations on 2026-12-21, and cited comparables/external guidance. Human selected candidates 1 and 2 and setup-repo completed tracker config, AGENTS.md, release contract, and labels; tickets #300 and #301 were created. Remaining non-gating unknowns before planning: production read-only User role query for Bryan, Dave, and Andy; Firebase console inspection for providers, email templates, action handler URL, and authorized domains; end-to-end invite, password-reset, and email-link delivery test with Mailjet; ownership/config source for the live basementofstinkology.app domain mapping. Unresolved later decision: keep VIEWER read-only per #197/#229 or widen permissions (candidate 4, not selected). What would raise confidence: complete those audits during planning.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Four non-gating audits remain for planning: production role query, Firebase console/action routing, end-to-end email delivery, and live domain mapping ownership.",
+      "Unresolved product decision for unselected candidate 4: keep VIEWER read-only per #197/#229 or intentionally widen voting permissions."
+    ]
+  },
+  "metrics": {
+    "discovery.candidates": 5,
+    "discovery.comparables": 4,
+    "discovery.tickets_created": 2,
+    "discovery.confidence": 88,
+    "discovery.audits_missing": 4
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-21-home-event-hub.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-home-event-hub.md is active and approved 2026-12-21; plan challenge round 3 passed at confidence 85 with no findings. Five inherited discovery audits remain recorded in the plan report but do not apply to candidate 3 because the ticket touches no auth providers, email delivery, domain mapping, or tracker setup."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 outcome pass, recommendation proceed, confidence 85. Spec challenge round 5 outcome pass, recommendation proceed, confidence 85 with no findings after rounds 1-4 findings were addressed and human authorized continued revision after the round cap."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec grounded in current home, events, active event API, watch-list API, AddMovie component, auth middleware, role helper, Prisma schema, Nuxt 3.19.2 useFetch/useLazyAsyncData/useRequestFetch source, @sidebase/nuxt-auth 0.6.7, Cypress 13, and repo test setup."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exact changes for src/pages/index.vue, src/pages/events/index.vue, src/server/api/events/active.get.ts, src/components/movie/AddMovie.vue, and cypress specs events.cy.ts, home.cy.ts, add-movie.cy.ts. Round 4 findings fixed: non-lazy useFetch starts the active request synchronously for preview await; preview returns { results: {} } when no active event; movieYear uses getUTCFullYear."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "22 numbered test cases cover events playlist, editor hub links/stats/preview/lock, loading states, viewer and unverified gating with session override plus env/manual fallback precedence, no active event, active and preview errors with retry, preview empty/all watched, direct-load hydration requiring active event, AddMovie idle/loading/no-results/error-retry/clear/add flow/hydration, and old archive absence."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Build, typecheck baseline comparison, server start with local env and active event, Cypress events/home/add-movie specs with credential guard, optional auth regression, and manual QA checklist are defined with expected outcomes."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanics trace to the approved plan and recorded decisions; no new product or scope decisions. Round 5 challenge passed spec checklist with no findings."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Build, typecheck, Cypress specs, and the visibilitychange role prototype were not executed locally because the worktree has no node_modules; verification commands and slice checks cover them during implementation.",
+      "impact": "medium",
+      "validation": "Run pnpm build, pnpm typecheck compared to baseline, the three new Cypress specs with credentials and an active event, the role prototype, and manual QA during implementation."
+    },
+    {
+      "text": "Test 15b requires an active event in the test database and fails loudly if absent; verification commands note this precondition.",
+      "impact": "low",
+      "validation": "Ensure an active event exists before running cypress/e2e/home.cy.ts."
+    }
+  ],
+  "openQuestions": [
+    "Approve the spec for implementation, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec challenge round 5 passed all checklist ids at confidence 85 with no findings. Residual risks: build/typecheck/Cypress and the visibilitychange role prototype were not run locally; manual QA remains for mobile layout, live TMDB search, real iframe, active-null callers, and auth.cy.ts. Five inherited discovery audits remain recorded but do not apply to candidate 3: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. The watch-list no-active-event 500 remains the recorded plan follow-up. What would raise confidence: run the verification commands and manual QA during implementation. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implement-ticket.",
+      "Residual verification work and manual QA remain for implementation."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 22,
+    "spec.touchpoints": 8,
+    "spec.confidence": 85,
+    "spec.audits_missing": 5,
+    "spec.gaps": 0
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/plans/2026-12-21-home-event-hub.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #302, discovery candidate 3, latest discovery challenge round 3 (pass/proceed, confidence 88), tracker config, AGENTS.md, and GLOSSARY.md. Discovery report records five inherited missing audits and human review; candidate 3 does not depend on those audits because it touches no auth providers, email delivery, domain mapping, or tracker setup. Ticket planned with stage:plan."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified home, events archive, active event API, watch-list API, AddMovie modal, auth middleware, layout, Prisma schema, role helpers, nuxt config, page auth middleware, Cypress setup, and installed @sidebase/nuxt-auth 0.6.7 behavior. Plan cites exact files and line ranges. Baseline pnpm build/typecheck not rerun because this worktree has no node_modules; prior #301 baseline recorded and re-check required before implementation."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "One grilling round resolved all five human decisions: move playlist to Events page; home hub with stats and top-3 unwatched preview; /api/events/active returns null with 200 and home shows empty state; gate Add a movie and Your watch list to verified editors with a read-only note for others; link Add a movie to existing /users/me/watch-list/add-movie modal. Routine choices recorded for stats extension, preview filter/limit, skipping preview request without active event, retry states, loading states, and preserving search/add behavior."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan has draft frontmatter date 2026-12-21, Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, 3 vertical slices with value/scope/behavior/acceptance/verification/rollback, Risks and stop points, Open questions None, and Follow-up candidates."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 3 passed all 11 checklist ids at confidence 85 with no findings. Plan grounds active-event stats in /api/events/active, preview consistency in movie._count.movieViewing, role gating in isEditor and middleware, playlist move to events, and AddMovie state behavior with explicit failure paths and test strategy."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary terms resolved and no ADR written; existing active event and watch-list concepts suffice and all choices are additive and reversible."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The Cypress visibilitychange session override for viewer and unverified role tests is not executed yet; slice 2 requires a prototype check with fallback to optional viewer/unverified env accounts and manual QA, stopping if neither path is workable.",
+      "impact": "medium",
+      "validation": "Prototype the real-login plus visibilitychange session override on /events before implementing the home spec."
+    },
+    {
+      "text": "The build/typecheck baseline was not rerun in this worktree because node_modules is absent; prior #301 plan baseline records pnpm build passing and pre-existing typecheck errors.",
+      "impact": "low",
+      "validation": "Run pnpm build and pnpm typecheck in slice 2/3 verification and compare against the recorded baseline."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Challenge round 3 passed all checklist ids at confidence 85 with no findings after rounds 1 and 2 findings were fixed. Residual risks: Cypress role/session override and new specs not executed; build/typecheck baseline not rerun locally; mobile layout, live TMDB search, and iframe behavior need manual QA. Inherited discovery missing audits remain open in the discovery report but candidate 3 does not require them: production role query, Firebase console inspection, end-to-end auth email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: run the Cypress prototype and build/typecheck baseline, and approve the plan at the human gate. Calibration is uncalibrated because no documented calibration exists.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec.",
+      "Cypress role/session override is unprototyped and build/typecheck baseline was not rerun locally."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 5,
+    "plan.rounds": 1,
+    "plan.confidence": 85,
+    "plan.audits_missing": 5,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
