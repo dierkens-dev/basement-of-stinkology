@@ -82,7 +82,10 @@ const previewFixture = {
   results: {
     m1: {
       movieId: "m1",
-      users: [{ id: "u1" }, { id: "u2" }],
+      users: [
+        { id: "u1", email: "hidden1@example.com", role: "ADMIN" },
+        { id: "u2", email: "hidden2@example.com", role: "EDITOR" },
+      ],
       movie: {
         id: "m1",
         title: "Movie One",
@@ -93,7 +96,7 @@ const previewFixture = {
     },
     m2: {
       movieId: "m2",
-      users: [{ id: "u3" }],
+      users: [{ id: "u3", email: "hidden3@example.com", role: "VIEWER" }],
       movie: {
         id: "m2",
         title: "Movie Two",
@@ -104,7 +107,7 @@ const previewFixture = {
     },
     m3: {
       movieId: "m3",
-      users: [{ id: "u1" }],
+      users: [{ id: "u1", email: "hidden1@example.com", role: "ADMIN" }],
       movie: {
         id: "m3",
         title: "Movie Three",
@@ -115,7 +118,7 @@ const previewFixture = {
     },
     m4: {
       movieId: "m4",
-      users: [{ id: "u4" }],
+      users: [{ id: "u4", email: "hidden4@example.com", role: "VIEWER" }],
       movie: {
         id: "m4",
         title: "Movie Four",
@@ -126,7 +129,7 @@ const previewFixture = {
     },
     watched: {
       movieId: "watched",
-      users: [{ id: "u1" }],
+      users: [{ id: "u1", email: "hidden1@example.com", role: "ADMIN" }],
       movie: {
         id: "watched",
         title: "Watched Movie",
@@ -360,10 +363,9 @@ describe("Home hub", () => {
   it("shows an active-event error and retries", function () {
     requireAdmin.call(this);
     signInAndOpenEvents();
-    let activeCalls = 0;
+    let failActiveEvent = true;
     const activeHandler = (req: any) => {
-      activeCalls += 1;
-      if (activeCalls === 1) {
+      if (failActiveEvent) {
         req.reply({
           statusCode: 500,
           body: { statusCode: 500, statusMessage: "Internal Server Error" },
@@ -375,7 +377,10 @@ describe("Home hub", () => {
     navigateHomeFromEvents(activeHandler, previewFixture);
     cy.get('[data-cy="home-error"]')
       .should("exist")
-      .and("contain", "Couldn't load the active event.");
+      .and("contain", "Couldn't load the active event.")
+      .then(() => {
+        failActiveEvent = false;
+      });
     cy.get('[data-cy="home-error-retry"]').click();
     cy.get('[data-cy="home-hub"]').should("exist");
     cy.get('[data-cy="home-event-name"]').should("contain", "Stinkfest 26");
@@ -385,10 +390,9 @@ describe("Home hub", () => {
   it("shows a preview error and retries", function () {
     requireAdmin.call(this);
     signInAndOpenEvents();
-    let previewCalls = 0;
+    let failPreview = true;
     const previewHandler = (req: any) => {
-      previewCalls += 1;
-      if (previewCalls === 1) {
+      if (failPreview) {
         req.reply({
           statusCode: 500,
           body: { statusCode: 500, statusMessage: "Internal Server Error" },
@@ -401,7 +405,10 @@ describe("Home hub", () => {
     cy.get('[data-cy="home-hub"]').should("exist");
     cy.get('[data-cy="home-preview-error"]')
       .should("exist")
-      .and("contain", "Couldn't load What to Watch right now.");
+      .and("contain", "Couldn't load What to Watch right now.")
+      .then(() => {
+        failPreview = false;
+      });
     cy.get('[data-cy="home-preview-error-retry"]').click();
     cy.get('[data-cy="home-preview-list"]').should("exist");
     cy.get('[data-cy="home-preview-movie"]').should("have.length", 3);

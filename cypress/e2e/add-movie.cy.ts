@@ -69,6 +69,21 @@ describe("Add movie search states", () => {
     cy.get('[data-cy="add-movie-no-results"]').should("not.exist");
   });
 
+  it("sends no request on client navigation to add-movie", function () {
+    requireAdmin.call(this);
+    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.viewport(1280, 800);
+    cy.visit("/users/me/watch-list");
+    cy.intercept("GET", "/api/movies/search*").as("searchRequest");
+    cy.get('a[href="/users/me/watch-list/add-movie"]:visible').first().click();
+
+    cy.get('[data-cy="add-movie-idle"]').should("be.visible");
+    cy.get("@searchRequest.all").should("have.length", 0);
+    cy.get("input[name=search]").type("   ");
+    cy.get('[data-cy="add-movie-idle"]').should("be.visible");
+    cy.get("@searchRequest.all").should("have.length", 0);
+  });
+
   it("shows loading then results when typing", function () {
     requireAdmin.call(this);
     visitAddMovie();
@@ -163,6 +178,31 @@ describe("Add movie search states", () => {
         cy.get('[data-cy="add-movie-results"]').should("not.exist");
         cy.get('[data-cy="add-movie-loading"]').should("not.exist");
         cy.get('[data-cy="add-movie-error"]').should("not.exist");
+        cy.get('[data-cy="add-movie-no-results"]').should("not.exist");
+        cy.get("@searchRequest.all")
+          .its("length")
+          .should("eq", requestCountBeforeClear);
+      });
+  });
+
+  it("returns to idle when clearing a failed search", function () {
+    requireAdmin.call(this);
+    visitAddMovie();
+    cy.intercept("GET", "/api/movies/search*", {
+      statusCode: 500,
+      body: { statusCode: 500, statusMessage: "Internal Server Error" },
+    }).as("searchRequest");
+
+    cy.get("input[name=search]").type("matrix");
+    cy.get('[data-cy="add-movie-error"]').should("be.visible");
+    cy.get("@searchRequest.all")
+      .its("length")
+      .then((requestCountBeforeClear) => {
+        cy.get("input[name=search]").clear();
+        cy.get('[data-cy="add-movie-idle"]').should("be.visible");
+        cy.get('[data-cy="add-movie-error"]').should("not.exist");
+        cy.get('[data-cy="add-movie-results"]').should("not.exist");
+        cy.get('[data-cy="add-movie-loading"]').should("not.exist");
         cy.get('[data-cy="add-movie-no-results"]').should("not.exist");
         cy.get("@searchRequest.all")
           .its("length")

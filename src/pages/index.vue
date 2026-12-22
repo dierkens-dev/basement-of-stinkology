@@ -1,21 +1,14 @@
 <script lang="ts" setup>
+import {
+  buildHomePreview,
+  type HomePreviewApiResponse,
+  type HomePreviewItem,
+} from "~/features/movies/home-preview";
 import { isEditor } from "~/services/prisma.client";
 
 useHead({
   title: () => "Basement of Stinkology",
 });
-
-type HomePreviewItem = {
-  movieId: string;
-  users: Array<unknown>;
-  movie: {
-    id: string;
-    title: string;
-    poster?: string | null;
-    releaseDate?: string | null;
-    _count: { movieViewing: number };
-  };
-};
 
 const activeRequest = useFetch("/api/events/active", {
   key: "home-active-event",
@@ -37,9 +30,12 @@ const {
 } = useLazyAsyncData("home-watch-list-preview", async () => {
   await activeRequest;
   if (!activeEvent.value) {
-    return { results: {} };
+    return { preview: [] as HomePreviewItem[] };
   }
-  return await requestFetch("/api/watch-lists/movies");
+  const response = await requestFetch<HomePreviewApiResponse>(
+    "/api/watch-lists/movies",
+  );
+  return { preview: buildHomePreview(response) };
 });
 
 async function retryActiveEvent() {
@@ -49,17 +45,9 @@ async function retryActiveEvent() {
   }
 }
 
-const previewMovies = computed<HomePreviewItem[]>(() => {
-  const results = watchListResponse.value?.results as
-    | Record<string, HomePreviewItem>
-    | undefined;
-  if (!results) {
-    return [];
-  }
-  return Object.values(results)
-    .filter((item) => item.movie._count.movieViewing === 0)
-    .slice(0, 3);
-});
+const previewMovies = computed<HomePreviewItem[]>(
+  () => watchListResponse.value?.preview ?? [],
+);
 
 const { data: authData } = useAuth();
 const user = computed(() => authData.value?.user);
@@ -254,20 +242,20 @@ function movieYear(releaseDate?: string | null) {
           >
             <figure class="w-16 shrink-0">
               <NuxtImg
-                v-if="item.movie.poster"
+                v-if="item.poster"
                 class="object-cover w-full h-full"
-                :src="item.movie.poster"
-                :alt="item.movie.title"
+                :src="item.poster"
+                :alt="item.title"
               />
             </figure>
             <div class="card-body p-3">
-              <h3 class="font-bold leading-tight">{{ item.movie.title }}</h3>
+              <h3 class="font-bold leading-tight">{{ item.title }}</h3>
               <p class="text-sm text-base-content/70">
-                <span v-if="movieYear(item.movie.releaseDate)">
-                  {{ movieYear(item.movie.releaseDate) }}
+                <span v-if="movieYear(item.releaseDate)">
+                  {{ movieYear(item.releaseDate) }}
                 </span>
                 <span data-cy="home-preview-contributors">
-                  {{ item.users.length }} interested
+                  {{ item.interestedCount }} interested
                 </span>
               </p>
             </div>

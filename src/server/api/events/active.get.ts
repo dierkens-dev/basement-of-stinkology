@@ -1,3 +1,4 @@
+import { buildActiveEventResponse } from "~/features/events/active-event-response";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async () => {
@@ -19,24 +20,5 @@ export default defineEventHandler(async () => {
     },
   });
 
-  if (!activeEvent) {
-    return { data: null };
-  }
-
-  const { movieViewing, ...event } = activeEvent.event;
-
-  return {
-    data: {
-      ...event,
-      _sum: {
-        runtime: movieViewing.reduce(
-          (sum, view) =>
-            typeof view.movie.runtime === "number"
-              ? sum + view.movie.runtime
-              : sum,
-          0,
-        ),
-      },
-    },
-  };
+  return buildActiveEventResponse(activeEvent);
 });
