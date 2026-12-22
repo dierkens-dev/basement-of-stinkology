@@ -254,9 +254,9 @@ function movieYear(releaseDate?: string | null) {
                 <span v-if="movieYear(item.releaseDate)">
                   {{ movieYear(item.releaseDate) }}
                 </span>
-                <span data-cy="home-preview-contributors">
-                  {{ item.interestedCount }} interested
-                </span>
+                <span data-cy="home-preview-contributors"
+                  >{{ item.interestedCount }} interested</span
+                >
               </p>
             </div>
           </article>
