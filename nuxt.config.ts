@@ -27,6 +27,8 @@ export default defineNuxtConfig({
         {
           src: "https://analytics.dierkens.dev/script.js",
           defer: true,
+          "data-errors": "true",
+          "data-performance": "true",
           "data-website-id": "8bad0fb6-541f-4eef-855a-d215c75d27b3",
           "data-domains": "basementofstinkology.app",
           "data-exclude-search": "true",
