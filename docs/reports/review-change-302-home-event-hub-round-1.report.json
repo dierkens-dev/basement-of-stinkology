@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/302-home-event-hub round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/302-home-event-hub at full commit a392e777741dee75fb6f8a70274ec0dd9ead6a5b; working tree clean ignoring docs/reports/*.report.json; diff def4a1e..a392e77 reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior and plan conformance (no findings), architecture and maintainability (3 findings), tests and edge cases (4 findings), security and data safety (1 finding)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge adjudicated all eight lens findings, rejected none, scored confidence real and impact, assigned final severity and disposition; verdict revise, confidence 90."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected; no duplicates required merging. Low-impact architecture and advisory test findings retained as nonblocking follow-ups."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior lens found no missing acceptance criteria, scope drift, wrong defaults, broken callers, or mismatched behavior paths."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture findings A1-A3 are low-severity advisory duplication/cleanup items with concrete cost but no blocking correctness impact."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "T1 high-severity fix: home active/preview error-retry tests reply 500 once, but ofetch GET retry default retries 500 automatically, so second success response renders before error UI and assertions time out. T2 medium-severity fix: /api/events/active null state and runtime aggregation have no integration assertion. T3/T4 low advisory test coverage gaps."
+    },
+    {
+      "id": "concern-security",
+      "status": "fail",
+      "evidence": "S1 medium-severity fix: home stores full /api/watch-lists/movies response in useLazyAsyncData, serializing full user rows including email/role/emailVerified/name/nickname/avatar and all watch-list movies into home SSR payload even though UI only uses users.length and top 3 summaries. Not an authz bypass because What to Watch exposes same endpoint, but unnecessary PII on home."
+    }
+  ],
+  "findings": [
+    {
+      "id": "T1",
+      "severity": "high",
+      "summary": "fix: Home error-retry tests cannot reach error state because ofetch retries 500 on GET by default; first 500 is retried internally and second success fixture renders before error assertions.",
+      "evidence": "cypress/e2e/home.cy.ts activeHandlers reply 500 first then activeEventFixture second; Nuxt 3.19.2 fetchDefaults empty; ofetch 1.4.1 defaults GET retry 1 including 500. AddMovie test already uses flag pattern.",
+      "location": "cypress/e2e/home.cy.ts"
+    },
+    {
+      "id": "S1",
+      "severity": "medium",
+      "summary": "fix: Home preview stores full /api/watch-lists/movies response in useLazyAsyncData, putting full member rows (email, role, emailVerified, name, nickname, avatar) and all watch-list movies into the / SSR payload; UI only needs top-3 summaries and users.length.",
+      "evidence": "src/pages/index.vue:37-43 returns full requestFetch response; computed filters later; src/server/api/watch-lists/movies.get.ts:38 selects user:true and :65 pushes full user. Same endpoint exists on What to Watch; not an authorization bypass.",
+      "location": "src/pages/index.vue"
+    },
+    {
+      "id": "T2",
+      "severity": "medium",
+      "summary": "fix: /api/events/active null state and runtime aggregation lack integration coverage; all home tests stub endpoint and only direct-load test checks data non-null.",
+      "evidence": "cypress/e2e/home.cy.ts stubs /api/events/active for home tests; test 15b only asserts body.data not null. active.get.ts null branch and runtime reduce unasserted.",
+      "location": "src/server/api/events/active.get.ts"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "summary": "advisory: Clearing AddMovie search after an error back to idle is not tested; test 20 clears only after success.",
+      "evidence": "docs/plans/2026-12-21-home-event-hub.md:74 requires clearing after results or error; cypress/e2e/add-movie.cy.ts test 20 only covers results path.",
+      "location": "cypress/e2e/add-movie.cy.ts"
+    },
+    {
+      "id": "T4",
+      "severity": "low",
+      "summary": "advisory: Empty-input AddMovie test registers search intercept after full visit, so it cannot catch an empty request fired during modal load or SSR.",
+      "evidence": "cypress/e2e/add-movie.cy.ts:55-70 installs intercept after visitAddMovie; implementation uses immediate:false/watch:false but test would not catch regression.",
+      "location": "cypress/e2e/add-movie.cy.ts"
+    },
+    {
+      "id": "A1",
+      "severity": "low",
+      "summary": "advisory: Event summary runtime reduction and hours formatting are duplicated between active.get.ts and events/index.get.ts and between home and events pages.",
+      "evidence": "src/server/api/events/active.get.ts:32-38 duplicates src/server/api/events/index.get.ts:34-40; pages repeat Math.round(runtime / 60).",
+      "location": "src/server/api/events/active.get.ts"
+    },
+    {
+      "id": "A2",
+      "severity": "low",
+      "summary": "advisory: Home locally duplicates watch-list response type and watched predicate with a cast, risking drift from What to Watch.",
+      "evidence": "src/pages/index.vue:8-18,52-62 vs src/pages/movies/what-to-watch.vue:72-86 and watch-lists/movies.get.ts:17-105.",
+      "location": "src/pages/index.vue"
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "summary": "advisory: Cypress credential guard and console capture helpers are copied across three specs instead of shared in cypress/support.",
+      "evidence": "requireAdmin duplicated in events.cy.ts, home.cy.ts, add-movie.cy.ts; captureConsole and assertNoHydrationMessages duplicated in home.cy.ts and add-movie.cy.ts.",
+      "location": "cypress/e2e/"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "T3/T4 and A1-A3 are advisory/nonblocking and can be recorded as follow-ups or folded into the spec revision as small test additions without changing product behavior.",
+      "impact": "low",
+      "validation": "Route fix dispositions T1, S1, T2 to write-spec review-fix revision; keep A1-A3 as follow-up candidates unless scope permits."
+    },
+    {
+      "text": "Five inherited discovery audits remain recorded in plan/spec reports and do not apply to candidate 3; authenticated Cypress specs remain pending due missing local credentials.",
+      "impact": "medium",
+      "validation": "Run verification with credentials during implementation/validation."
+    }
+  ],
+  "openQuestions": [
+    "For S1, should the spec revision transform the preview payload in src/pages/index.vue before storing in useLazyAsyncData, or narrow the existing /api/watch-lists/movies response fields? Plan says no change to /api/watch-lists/movies, so a page-level transform is the conservative path unless scope expands."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review lens and judge examined full diff, plan, spec, repo code, Nuxt 3.19.2/ofetch 1.4.1 source, and Cypress specs; judge confidence 90. No production-breaking regression found; behavior lens clean. Accepted fixes T1 (test-retry interaction), S1 (home SSR payload PII), T2 (active endpoint integration coverage). Missing verification: authenticated Cypress specs pending due absent local credentials; role prototype/manual QA pending. Five inherited discovery audits remain recorded but do not apply to candidate 3: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: fix T1/S1/T2, add integration coverage, run specs with credentials, and complete manual QA. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with fix dispositions T1, S1, T2 requiring spec revision and implementation fixes.",
+      "Authenticated Cypress specs still pending local credentials; inherited discovery audits remain recorded as out-of-scope context."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 8,
+    "review.findings_accepted": 8,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 5,
+    "review.escalations": 0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#302 Turn the home page into an active-event hub",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-21-home-event-hub.md and spec docs/specs/2026-12-21-home-event-hub.md are active and human-approved 2026-12-21. Tracker config present; issue #302 read via gh; stage label set to stage:implement. Branch feat/302-home-event-hub rebased onto current main def4a1e and docs committed at 6815f8f."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85 with no findings; spec challenge round 5 pass/proceed confidence 85 with no findings. Five inherited discovery audits remain recorded but do not apply to candidate 3 because it touches no auth providers, email delivery, domain mapping, or tracker setup."
+    },
+    {
+      "id": "tests-first",
+      "status": "fail",
+      "evidence": "Wrote cypress/e2e/events.cy.ts, home.cy.ts, and add-movie.cy.ts from the spec before implementation, but local environment has no CYPRESS_admin_user/CYPRESS_admin_password, so Cypress reported all 23 authenticated tests pending/skipped instead of failing before implementation. Baseline pnpm build passed before code."
+    },
+    {
+      "id": "tests-pass",
+      "status": "fail",
+      "evidence": "The three new Cypress specs compile and run but all 23 authenticated tests are pending because Firebase admin credentials are unavailable locally. A temporary unpushed smoke spec using a generated real NextAuth session cookie passed 1/1 and verified hydrated home hub, no hydration warning, events playlist, and AddMovie idle/no-results states; smoke spec was deleted and not committed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 after implementation (warnings only). pnpm typecheck has 110 pre-existing errors at baseline and 107 after implementation, with no new errors in touched/new files; the lone AddMovie error shifted from line 72 to line 84 and is the pre-existing 'movie.result is possibly null' error. Local server checks with generated admin session: /api/events/active returned name/slug/year/isLocked/_count/_sum fields, / returned home hub markers with zero hydration warnings in smoke test, /events included events-playlist and Stinkfest Playlist iframe."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation commit 65486cc changes only spec touchpoints: src/pages/index.vue, src/pages/events/index.vue, src/server/api/events/active.get.ts, src/components/movie/AddMovie.vue, and the three new Cypress specs. No dependency, Prisma schema, auth, layout, sign-in, or unrelated tracker changes; no push, PR, close, or merge."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Authenticated Cypress specs were not executed against the implemented code because CYPRESS_admin_user/CYPRESS_admin_password are unavailable locally; all 23 spec tests were pending. Run the three specs with credentials and an active event to verify the real flows.",
+      "evidence": "Cypress output: events.cy.ts 2 pending, home.cy.ts 14 pending, add-movie.cy.ts 7 pending. A temporary smoke spec with a generated session cookie passed 1/1 but does not cover role override, retries, delays, or the add POST/reload flow.",
+      "location": "cypress/e2e/events.cy.ts, cypress/e2e/home.cy.ts, cypress/e2e/add-movie.cy.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Residual verification work remains: run the visibilitychange role prototype, env/manual QA role checks when needed, live TMDB search manual check, mobile layout, real iframe, active-null caller manual QA, and existing auth.cy.ts.",
+      "evidence": "Local environment lacks admin/viewer/unverified Cypress credentials and has no browser-driven full-suite run; spec records these preconditions and manual QA steps.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Five inherited discovery audits remain recorded in plan/spec reports but do not apply to this ticket; they are auth/email/domain/tracker audits outside candidate 3 scope.",
+      "impact": "low",
+      "validation": "Leave inherited audits open on ticket #302 follow-up context; candidate 3 touches none of those areas."
+    }
+  ],
+  "openQuestions": [
+    "Can the authenticated Cypress specs be run now with local CYPRESS_admin_user/CYPRESS_admin_password (and a test database with an active event)?",
+    "For the viewer/unverified role checks, does the visibilitychange session override prototype pass, or should the optional viewer/unverified env accounts and manual QA fallback be used?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Implementation builds and SSR smoke checks passed, including hydrated home hub with no hydration warning, active endpoint shape, events playlist, and AddMovie idle/no-results, using a generated real session cookie. However all 23 spec Cypress tests were pending because admin credentials are unavailable, so retry, delay, role-override, POST/reload, and preview plumbing remain unexecuted in Cypress. Typecheck adds zero errors in touched files against baseline. Inherited discovery audits named in the plan report remain open but do not apply to candidate 3: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: run the three specs with credentials and an active event, run the role prototype and manual QA, and rerun existing auth.cy.ts. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Authenticated Cypress specs (23 tests) were not executed because local credentials were unavailable.",
+      "Residual manual QA and role-prototype checks remain before release validation."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 1,
+    "implement.files_changed": 7,
+    "implement.fix_round": 1,
+    "implement.confidence": 78,
+    "implement.audits_missing": 5
+  }
+}

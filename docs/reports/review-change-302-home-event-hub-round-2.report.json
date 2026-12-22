@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/302-home-event-hub round 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/302-home-event-hub at HEAD 0934d9ed66cee3c8336247bc1931269e49cfb8af; tree clean ignoring docs/reports/*.report.json; diff def4a1e..0934d9e."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses ran: behavior and plan conformance no findings; architecture 2 low findings; tests 5 findings; security and data safety no findings."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge adjudicated seven findings, rejected none, merged duplicates, scored confidence and impact; verdict revise with overall confidence 94."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected. T2/T3 share theme but cover different modules/payloads so kept separate."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior lens verified home hub, no-active event, retries, active endpoint, events playlist, AddMovie states, role gating, and scope with no findings."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "R1 feature barrel imports and R2 duplicated preview fixture are low-severity advisory maintainability items."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "T1 high-severity fix: all-watched preview test queries absent home-preview-list with not.contain, which times out because only home-preview-empty renders; it can never pass with credentials. T2-T5 are low advisory coverage gaps."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens verified PII stripping in buildHomePreview/home asyncData, active endpoint field minimization/null response, role gating, AddMovie input/abort behavior, no new mutations/secrets, playlist sandbox unchanged; no findings."
+    }
+  ],
+  "findings": [
+    {
+      "id": "T1",
+      "severity": "high",
+      "summary": "fix: home all-watched preview test asserts not.contain on absent home-preview-list; all-watched renders home-preview-empty without home-preview-list, so Cypress times out and test cannot pass. Assert home-preview-empty exists, home-preview-list not exist, and home-preview container lacks Watched Movie.",
+      "evidence": "cypress/e2e/home.cy.ts:426-438 queries [data-cy=home-preview-list].should('not.contain','Watched Movie'); src/pages/index.vue renders home-preview-list only when previewMovies nonempty, otherwise home-preview-empty. Reproduced timeout semantics.",
+      "location": "cypress/e2e/home.cy.ts"
+    },
+    {
+      "id": "R1",
+      "severity": "low",
+      "summary": "advisory: new helper files are imported deep instead of via feature barrels.",
+      "evidence": "src/features/events/index.ts and movies/index.ts do not re-export new helpers; existing app imports use ~/features barrels.",
+      "location": "src/features/"
+    },
+    {
+      "id": "R2",
+      "severity": "low",
+      "summary": "advisory: PII-bearing previewFixture duplicated across home.cy.ts and home-preview.cy.ts.",
+      "evidence": "Identical five-movie fixture with hidden emails and roles in both specs.",
+      "location": "cypress/e2e/"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "summary": "advisory: S1 test covers pure helper, not home stored data; full page revert to raw response still passes suite.",
+      "evidence": "home-preview.cy.ts calls buildHomePreview only; home.cy.ts never inspects payload/member fields.",
+      "location": "cypress/e2e/home-preview.cy.ts"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "summary": "advisory: active endpoint tests cover builder not actual Prisma query/handler; live check asserts only data non-null.",
+      "evidence": "active-event-response.cy.ts builds inputs manually; home.cy.ts:456 checks only non-null.",
+      "location": "cypress/e2e/active-event-response.cy.ts"
+    },
+    {
+      "id": "T4",
+      "severity": "low",
+      "summary": "advisory: preview fixture places watched movie last, so slice-before-filter regression is not caught.",
+      "evidence": "Both fixtures order m1,m2,m3,m4,watched; buildHomePreview currently filters before slice.",
+      "location": "cypress/e2e/home-preview.cy.ts"
+    },
+    {
+      "id": "T5",
+      "severity": "low",
+      "summary": "advisory: AddMovie tests do not verify padded query is trimmed in request.",
+      "evidence": "Tests type only unpadded matrix or whitespace; no intercept asserts req.query.search === 'matrix' for padded input.",
+      "location": "cypress/e2e/add-movie.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "T1 is a test-only assertion fix within approved behavior; R1/R2/T2-T5 are advisory and nonblocking.",
+      "impact": "low",
+      "validation": "Route T1 to review-fix spec revision review-2; record other findings as follow-ups."
+    }
+  ],
+  "openQuestions": [
+    "Run authenticated Cypress specs with local credentials and active event to verify T1 fix and previously pending tests."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Judge confidence 94. Behavior and security lenses clean; prior round fix findings T1/S1/T2/T3/T4 verified addressed. Remaining fix T1 is a deterministic test failure verified from template and selector semantics. Authenticated specs still unrun due missing credentials. Five inherited discovery audits remain recorded but out of scope: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: apply T1 test fix and run authenticated specs with credentials. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with T1 high-severity fix required.",
+      "Authenticated Cypress specs and manual QA remain pending; inherited discovery audits remain recorded."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 7,
+    "review.findings_accepted": 7,
+    "review.findings_rejected": 0,
+    "review.confidence": 94,
+    "review.audits_missing": 5,
+    "review.escalations": 0
+  }
+}

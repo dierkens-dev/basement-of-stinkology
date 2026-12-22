@@ -1,3 +1,4 @@
+import { buildActiveEventResponse } from "~/features/events/active-event-response";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async () => {
@@ -9,20 +10,15 @@ export default defineEventHandler(async () => {
           name: true,
           slug: true,
           year: true,
+          isLocked: true,
+          _count: { select: { movieViewing: true } },
+          movieViewing: {
+            select: { movie: { select: { runtime: true } } },
+          },
         },
       },
     },
   });
 
-  if (!activeEvent) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: "Internal Server Error",
-      cause: "No active event",
-    });
-  }
-
-  return {
-    data: activeEvent.event,
-  };
+  return buildActiveEventResponse(activeEvent);
 });

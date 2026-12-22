@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#302 Turn the home page into an active-event hub review-fix 1",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec revision docs/specs/2026-12-21-home-event-hub-review-1.md is active, supersedes original spec, passed challenge round 2 at confidence 86 with no findings. Original spec status superseded. Branch feat/302-home-event-hub HEAD before fix 5fd7a7a, clean tree ignoring reports."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85; original spec challenge round 5 pass/proceed confidence 85; review-fix spec revision challenge round 2 pass/proceed confidence 86 with no findings. Five inherited discovery audits remain recorded but out of scope for candidate 3."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated existing Cypress tests for T1/T3/T4 and added active-event-response.cy.ts and home-preview.cy.ts for T2/S1 plus preview fixture PII fields before code changes; pure specs failed before helper files existed and passed after implementation. Authenticated specs remain skipped without credentials."
+    },
+    {
+      "id": "tests-pass",
+      "status": "fail",
+      "evidence": "Pure specs pass after fix: active-event-response.cy.ts 2/2 and home-preview.cy.ts 3/3. Temporary session-cookie smoke passed 1/1 (home hydration no warnings, preview state, events playlist). Authenticated events.cy.ts 2, home.cy.ts 14, and add-movie.cy.ts 9 tests remain pending because CYPRESS_admin_user/CYPRESS_admin_password are unavailable locally."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 after fix. pnpm typecheck exit 1 with 107 errors vs baseline 110; touched/new files have zero errors; only pre-existing AddMovie movie.result possibly null error remains (line 81)."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Fix commit 0934d9e addresses review findings T1/S1/T2/T3/T4 within revision spec touchpoints: active-event-response pure builder and tests, home-preview pure transformer and tests, home page minimal preview storage, retry-test flag pattern, AddMovie client-nav empty-input and error-clear tests. No changes to layout, auth, API watch-list shape, dependencies, schema, or unrelated tracker state. Advisory A1-A3 remain unfixed follow-ups."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Authenticated Cypress specs remain pending because local admin credentials are unavailable; run events/home/add-movie specs with CYPRESS_admin_user/CYPRESS_admin_password and an active event to complete automated verification.",
+      "evidence": "Cypress output after fix: active-event-response 2 passing, home-preview 3 passing, smoke 1 passing, events 2 pending, home 14 pending, add-movie 9 pending.",
+      "location": "cypress/e2e/"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Advisory architecture findings A1-A3 remain follow-ups: duplicated event summary reducer/formatter, local watch-list contract/predicate duplication now reduced but helper types still mirror API shape, and duplicated Cypress helper functions.",
+      "evidence": "Review round 1 advisory findings; not changed in fix commit to keep within revision spec scope.",
+      "location": "docs/reports/review-change-302-home-event-hub-round-1.report.json"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "S1 fix keeps /api/watch-lists/movies response unchanged per plan and strips PII in buildHomePreview before storing preview in asyncData; test 4b asserts pure transform output has no member fields.",
+      "impact": "low",
+      "validation": "Home SSR payload now stores only { preview: HomePreviewItem[] } with movieId/title/poster/releaseDate/interestedCount; smoke confirmed home payload renders."
+    }
+  ],
+  "openQuestions": [
+    "Run authenticated Cypress specs with local credentials and active event; record role override prototype and manual QA results."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fix commit builds and typechecks clean in touched files; pure helper specs 5/5 pass; session-cookie smoke passes home hydration/events playlist/preview state. Authenticated UI specs remain pending due absent credentials. Advisory A1-A3 are tracked as follow-ups. Five inherited discovery audits remain recorded but out of scope for candidate 3: production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration. What would raise confidence: run all authenticated specs with credentials, role prototype, and manual QA. Calibration is uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Authenticated Cypress specs remain pending local credentials.",
+      "Review fix round 2 requires fresh multi-lens review."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 6,
+    "implement.files_changed": 8,
+    "implement.fix_round": 2,
+    "implement.confidence": 80,
+    "implement.audits_missing": 5
+  }
+}

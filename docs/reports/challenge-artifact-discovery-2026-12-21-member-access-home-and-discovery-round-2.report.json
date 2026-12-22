@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Five ranked candidates map to the stated goal and thread asks: sign-in recovery (candidate 1), finding the site and home-screen install (candidate 2), home page flow revamp and movie-search feedback (candidate 3), viewer role/UI mismatch and mutation authorization (candidate 4), and one help/FAQ page (candidate 5). The veto/hold request is recorded as a deferred follow-up with reasons rather than dropped. Constraints match the repo: Nuxt 3, @sidebase/nuxt-auth, Firebase Auth, Prisma/Postgres, Tailwind/DaisyUI; roles VIEWER/EDITOR/ADMIN (prisma/schema.prisma:14-18); default VIEWER (prisma/schema.prisma:27); no AGENTS.md and no docs/agents/issue-tracker.md. Slices stay small and reversible, with no app store or public-product scope creep."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Round 1 evidence defects are fixed: middleware is accurately described as POST-only for role/verification with GET role check and admin gate (src/server/middleware/auth.ts:21-43); closed issue #197 is cited with commit 3204edf, commit 9cebad0, and PR #262; PR merge dates are correct (#262 2023-12-05, #282 2024-01-07, #284 2024-04-27, #292 2025-02-10, #298 2025-10-06, #299 2025-10-13); invite action routing is labeled unverified. F2: canonical host and basementofstinkology.app are left unverified although public DNS/HTTPS shows the domain serves the app; production /__/auth/action returns 404 and /users/profile/action?mode=signIn redirects to /sign-in-with-email, which the artifact does not record. F3: MDN manifest requirements and Pickaru, Flick Me, and Letterboxd guide observations have minor attribution errors."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "F1: open issue #229 'Bug Bash' and linked open E2E issues #237 (invited to sign up), #238 (invite existing user), #250/#251 (editor/viewer), and #240/#241 (add movie to watch list) cover candidate 1's invite flow and candidate 4's viewer/editor behavior, but line 189 calls the E2E backlog unrelated. #229 records viewer expectation 'I should only be able modify my profile' (#251) and invitation expectation 'I complete the email login flow, verified email, role assigned at invitation' (#237). Other history is handled correctly: #193 open Google sign-in (2023-10-27), #197 closed RBAC policy (2023-10-28), #257 stale events-sort issue covered by PR #292, PRs #282/#284/#292/#298/#299 shipped work. Formal issue tracker file docs/agents/issue-tracker.md is absent, so the artifact's formal issue scan is not_run; manual gh issue list was used here."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Pickaru, Stream Squad, Flick Me, and Letterboxd are cited with URLs and access date 2026-12-21, plus observed behavior, works well, gaps here, do not copy, and differentiation. All cited URLs resolve to the described content (Pickaru, Stream Squad, Flick Me 200; Letterboxd 403 to curl but readable via page fetch). Table-stakes synthesis covers primary action, low-friction sign-in/join, how-it-works, FAQ, invite/share path, and bounded veto semantics. External platform guidance cites MDN, web.dev, progressivewebapps.com, and Firebase docs. No comparable-product or table-stakes gap is missing; minor attribution wording is captured in F3."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Explicit ranking 1-5 with impact, confidence, effort, risk, reversibility, and a what-would-change-the-order section. Sign-in recovery is first on repeated access complaints reported across the thread, installability second, home hub third, conditional viewer policy/authorization work fourth, help/FAQ fifth. F2 confirms the site is on the memorable basementofstinkology.app domain, so candidate 2 stays second rather than moving to first; F1 supplies existing acceptance evidence for the read-only VIEWER reading of #197 but does not reverse the conditional fourth ranking. The ranking triggers remain coherent with the evidence."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Candidate costs are surfaced: candidate 1 names Firebase console action URL, Mailjet delivery and authorized domains, account-exists/linking risk, and separate email-link and Google slices; candidate 2 names icon work, iOS separate storage and second sign-in, and domain/DNS/auth-callback risk; candidate 3 names no-active-event handling and avoiding duplicate fetching; candidate 4 names the pre-existing PATCH/DELETE role and verification gap (movie-viewings patch/delete and watch-list delete); candidate 5 names stale instructions. F2 narrows candidate 2's domain cost by showing a live production domain; it does not hide a cost. The production /__/auth/action 404 observation reinforces the already-flagged invite action-route risk."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals cover veto/hold (deferred with data-model and semantics reasons), real-time swipe matching, streaming availability/notifications/group ratings/voice search, replacing Firebase or adding many providers at once, full redesign/help center, native apps, and a separate PATCH/DELETE security audit. Candidate 1 explicitly allows email-link and Google to ship as separate slices; candidate 2 is split into small manifest/instructions work versus domain/short-link work. No clearer smaller or safer alternative is left unconsidered."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unknowns are labeled and not dressed up as facts: Firebase console access/providers/action URL/templates, Mailjet delivery and authorized domains, how /__/auth/action versus /users/profile/action is served, production roles for Bryan/Dave/Andy, whether #197 read-only policy stays or is reversed, PATCH/DELETE scope, canonical URL/domain, device mix, Apple sign-in, IP relay email, Apple Music placement, and veto scope. F2 shows the canonical-domain unknown can now be narrowed by public DNS/HTTPS; remaining question is how the live domain is mapped given the commented Pulumi domain mapping. F1 adds existing #229 acceptance expectations that should resolve part of the role-policy question."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title, status: draft, date: 2026-12-21. Path docs/discoveries/2026-12-21-member-access-home-and-discovery.md matches date and slug. docs/discoveries contains only this discovery; docs/reports contains only the round 1 challenge report before this round 2 report; no earlier dated record was overwritten and no duplicate draft exists. Draft status fits pending human selection."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: discovery lines 49 and 186-190. Trigger: the Duplicates section says 'the E2E backlog are unrelated to the stated goal,' but open issue #229 'Bug Bash' and linked open E2E issues #237 (invited to sign up), #238 (invite existing user), #250/#251 (editor/viewer), and #240/#241 (add movie to watch list) directly cover candidate 1's invite flow and candidate 4's viewer/editor behavior. #229 records a viewer expectation ('I should only be able modify my profile' under #251) and an invitation expectation ('I complete the email login flow, verified email, role assigned at invitation' under #237), which reinforce closed issue #197's read-only VIEWER policy. Consequence if accepted: planning and ticket creation may duplicate existing tickets or miss acceptance criteria that the team already recorded. Fix: cite #229 and the linked E2E issues in Duplicates, replace the blanket unrelated claim, and link or update those tickets when promoting candidates 1, 3, and 4.",
+      "evidence": "gh issue view 229 --json number,title,state,body: OPEN 'Bug Bash' checklist entries for #237, #238, #240, #241, #250, #251. gh issue list --state open: #237 'E2E  When I'm invited to sign up', #238 'E2E When I invite a user that already exists', #250 'E2E When I'm an editor', #251 'E2E When I'm a viewer', #240/#241 'E2E When I add a movie to watch list'. gh issue view 197: closed 2023-10-28 with verified email, editor or above add, hide unusable UI requirements. Discovery line 189 calls the E2E backlog unrelated.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 49, 186-190"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: discovery lines 45, 129, 179, 207. Trigger: canonical host and basementofstinkology.app are left unverified, and candidate 2 treats a long Cloud Run URL as a possible ranking trigger, but public DNS and HTTPS on 2026-12-21 show basementofstinkology.app serves the production app. Production also exposes the default Firebase action path as 404 while /users/profile/action redirects sign-in links, which is directly relevant to candidate 1's open question. Consequence if accepted: candidate 2's domain hidden cost stays overstated and the open canonical-URL question stays broader than needed; ranking is unchanged because the app is already on the memorable domain rather than a long Cloud Run URL. Fix: record the production DNS/HTTP observations, narrow the domain question to how the live mapping is configured given the commented Pulumi mapping, update candidate 2's effort and unknowns, and note the production /__/auth/action 404 with /users/profile/action mode=signIn redirect as evidence while keeping Firebase console configuration unverified.",
+      "evidence": "curl -sSI https://basementofstinkology.app/ returns 302 to https://basementofstinkology.app/api/auth/signin?callbackUrl=%2F; following redirects returns 200 with title 'Sign In - Basement of Stinkology'; https://basementofstinkology.app/api/auth/providers returns 200 JSON with credentials and email providers; dig +short basementofstinkology.app returns 216.239.38.21, 216.239.36.21, 216.239.34.21, 216.239.32.21; /manifest.webmanifest and /apple-touch-icon.png return 404; /__/auth/action returns 404; /users/profile/action?mode=signIn&oobCode=test returns 302 to /sign-in-with-email?mode=signIn&oobCode=test; /users/profile/action without parameters returns 400 Bad Request. infrastructure/app/compute/web-cloud-run.ts:216-231 domain mapping remains commented out.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 45, 129, 179, 207"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: discovery lines 87, 95, 100-103. Trigger: external-source notes contain small attribution errors. MDN says Chromium requires 'name or short_name' (not both) plus icons, start_url, display and/or display_override, and prefer_related_applications false if present; Pickaru's FAQ says a veto 'benches a movie for the night' while 'plus one veto' appears in How it works step 3; Flick Me's FAQ answers mobile and collaborator count while privacy is only a footer link; Letterboxd's FAQ explains the eye icon and Actions menu while the clock icon is documented in the help article. Consequence if accepted: minor traceability drift when a reviewer rechecks the cited pages; ranking and scope do not change. Fix: correct the manifest requirement wording and attribute each observation to the section that states it.",
+      "evidence": "MDN Making PWAs installable (accessed 2026-12-21): 'name or short_name', icons 192px and 512px, start_url, display and/or display_override, prefer_related_applications false or absent. pickaru.com/movies (accessed 2026-12-21): FAQ 'a veto benches a movie for the night'; How it works step 3 lists yes/no/maybe plus one veto. flick-me.com/collaborative-watchlist-app (accessed 2026-12-21): FAQ covers free plan, collaborator limit, per-person tracking, streaming, differentiation, mobile; privacy policy is a footer link. letterboxd.com/faq and support.letterboxd.com article (accessed 2026-12-21): FAQ explains eye icon and Actions menu; help article explains clock icon and watchlist auto-removal on watched/log/review.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 87, 95, 100-103"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The Slack thread excerpt quoted in the discovery is the full context available from that thread; no permalink was supplied.",
+      "impact": "Unquoted thread details could refine minor wording such as 'almost nobody except Dave' and member role impressions, but not the verified repo gaps.",
+      "validation": "Read the full Slack thread and confirm with Chris."
+    },
+    {
+      "text": "Production https://basementofstinkology.app is live as of 2026-12-21 and serves the app; production Firebase console, Mailjet delivery, and database roles were not inspected.",
+      "impact": "Candidate 2's domain cost is lower than the artifact assumes; invite/password-reset action routing and email delivery remain unverified because the Firebase console custom action URL could route around the 404 at /__/auth/action.",
+      "validation": "Inspect Firebase Auth console action handler URL, email templates, providers, and authorized domains; send a real invite and password reset email end to end."
+    },
+    {
+      "text": "The existing email provider passes relative fullPath as emailLink to Firebase signInWithEmailLink; @firebase/auth 1.7.9 parses apiKey, oobCode, and mode from the query string, but end-to-end sign-in is unverified.",
+      "impact": "Candidate 1's email-link slice may need additional debugging beyond exposing a sign-in entry point; effort medium and risk medium remain reasonable.",
+      "validation": "Test an invite link and a requested email-link sign-in end to end in a deployed environment."
+    },
+    {
+      "text": "Open E2E issue bodies are empty; their expected behavior is inferred from the open #229 Bug Bash checklist.",
+      "impact": "The #229 acceptance criteria may be stale, but they still record intent that planning should check rather than label unrelated.",
+      "validation": "Confirm with Chris whether #229 and the linked E2E issues are still current."
+    },
+    {
+      "text": "The live production domain is mapped outside the commented Pulumi DomainMapping in infrastructure/app/compute/web-cloud-run.ts:216-231.",
+      "impact": "Updating DNS or domain configuration could involve manual or external infrastructure state not visible in the repo, which is a small operational risk for candidate 2.",
+      "validation": "Inspect Cloud Run domain mappings, DNS records, and Pulumi state for the production stack."
+    }
+  ],
+  "openQuestions": [
+    "Was closed issue #197's policy (editor or above to add; hide unusable UI) intentionally still in force, and does open #229's viewer expectation ('I should only be able modify my profile') still stand?",
+    "Do any of Bryan, Dave, or Andy currently have the VIEWER role in production?",
+    "How does a production Firebase email action link actually route: is a custom action handler URL pointing at /users/profile/action configured in the Firebase console, and does Mailjet delivery work?",
+    "How is basementofstinkology.app mapped to the Cloud Run service given the commented Pulumi domain mapping, and who owns that DNS/infrastructure configuration?",
+    "Are the PATCH/DELETE authorization gaps in src/server/api/movie-viewings/[id].patch.ts and delete.ts in scope for candidate 4 or a separate security ticket?",
+    "Should #229 and the open E2E issues #237, #238, #240, #241, #250, #251 be updated and linked to candidates 1, 3, and 4 rather than left as a separate backlog?",
+    "Is veto in scope this round, and if so is it per event or global?",
+    "Should the Apple Music playlist stay on home, move to events, or be removed?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 1 high findings are addressed and verified against repo, gh, and cited external pages: #197 is cited, middleware is POST-only, ranking and PR merge dates are corrected, uncited comparables are gone, and the invite action-route claim is labeled unverified. Remaining supported findings: F1 missed open #229/E2E tracking (medium); F2 unrecorded live production domain and production action-route observations (low); F3 minor external attribution and manifest wording errors (low). This is the second consecutive revise round, below the three-round cap. Risks still open: (1) active friends' production roles unknown, so candidate 4's impact is conditional; (2) the viewer read-only policy choice between #197/#229 and widening permissions is unresolved; (3) Firebase console action URL/templates/authorized domains and Mailjet delivery unverified, and production /__/auth/action currently 404s; (4) PATCH/DELETE authorization scope is undecided; (5) production domain mapping ownership is outside the repo. Missing audits: production read-only User role query; Firebase console auth provider/action URL/template/authorized-domain inspection; end-to-end invite, password-reset, and email-link delivery test with Mailjet; formal issue tracker setup because docs/agents/issue-tracker.md is absent, so the artifact's issue scan is not_run and ticket creation needs setup-repo (manual gh issue list used here). What would raise confidence: answer role distribution and the policy fork, verify console action URL and delivery, confirm domain mapping ownership, fold #229/E2E into Duplicates, correct F3 wording, and re-check in a fresh round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1: open #229 Bug Bash and linked E2E issues covering invite and viewer/editor flows are mislabeled unrelated.",
+      "Low findings F2 and F3: live production domain is left unverified and external-source attribution has minor errors.",
+      "Missing audits: production role query, Firebase console action URL/templates/providers, end-to-end email delivery, and formal issue tracker setup (docs/agents/issue-tracker.md absent).",
+      "Unresolved product decision: keep VIEWER read-only per #197/#229 or intentionally widen member permissions.",
+      "Round 2 revise streak; second consecutive revise, below the three-round cap."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 81,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

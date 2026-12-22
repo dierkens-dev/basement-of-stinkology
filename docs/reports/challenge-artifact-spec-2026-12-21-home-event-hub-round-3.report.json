@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-21-home-event-hub.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces all three approved plan slices and the five human decisions: playlist moved to /events below the archive, active-event hub with name, year, lock state, watched count, hours, editor-gated actions, read-only note, and top-3 unwatched preview, 200 { data: null } no-active-event state, and AddMovie search states. Round 2 findings are addressed: delayed fixtures now use { body, delay } (lines 263-264), test 19 mutates failFinalSearch inside a Cypress .then() after the error assertion (line 293), and test 4 asserts poster alt/src, release years, and home-preview-link (line 261). However the spec's fallback stop rule in line 343 conflicts with its own manual QA fallback in lines 284-286; that contradiction is tracked under spec-tests and spec-verification rather than as a dropped plan slice."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every product and behavior choice comes from approved plan docs/plans/2026-12-21-home-event-hub.md and issue #302: playlist placement, hub content, stats, top-3 preview filter, null active-event response, verified-editor gating with read-only note, Add a movie route, preview and search retry actions, and skipping preview fetch when active is null. Markup, copy, data-cy names, and fixtures are routine implementation detail. No new product decision is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited touchpoints match current code: src/pages/index.vue:49-54 is the iframe block; src/pages/events/index.vue:24-61 is the event v-for; src/server/api/events/active.get.ts:4-27 is the old handler; src/components/movie/AddMovie.vue:12-17 uses useFetch with search and 100-137 renders results only; isEditor is src/services/prisma.client.ts:19-21; layout and watch-list callers use optional chaining on activeEvent?.data; runtime sum mirrors src/server/api/events/index.get.ts:29-44. F3: home's useLazyFetch active-event data is initialized from the SSR payload during hydration, so the immediate watch at spec line 94 runs refreshPreview() during client hydration on a direct visit to /, switching the preview from the server-rendered home-preview-empty branch to the pending home-preview-loading branch and producing a Vue hydration mismatch. F1: the specified new Date(item.movie.releaseDate).getFullYear() at line 132 renders the previous year for date-only values in west-of-UTC timezones (repo machine is EST)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "GET /api/events/active shape { data: null } or { data: { name, slug, year, isLocked, _count: { movieViewing }, _sum: { runtime } } } matches the active.get.ts code and existing optional-chaining callers in src/layouts/default.vue and src/pages/users/me/watch-list.vue. HomePreviewItem and /api/watch-lists/movies result shape match src/server/api/watch-lists/movies.get.ts, and the filter movie._count.movieViewing === 0 matches src/pages/movies/what-to-watch.vue:72-86. AddMovie still posts { moviedbId } and navigates to parentPath plus hash as src/components/movie/AddMovie.vue:52-81 does. No schema, migration, or environment variable change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 2 fixes are present: tests 6-7 wrap delayed fixtures in { body, delay }, test 19 sets failFinalSearch = false inside .then() after asserting the error, and test 4 asserts img alt/src, years, and preview link. Three supported defects remain. F1: test 4 (line 261) expects release years 2020, 2021, 2022 from fixtures dated '2020-01-01' etc (line 257) while the specified component uses new Date(date).getFullYear() (line 132); in the repo's EST environment new Date('2020-01-01').getFullYear() is 2019, so test 4 fails locally with correct implementation. F2: lines 284-286 instruct env-account fallback and named manual QA when accounts are absent ('do not mark the ticket done until ... env/manual path is recorded'), while stop point line 343 says stop and return to planning if the override fails and no optional accounts are available. F3: test 15 (line 282) claims to assert no hydration warnings during client-side brand-link navigation to /, but client navigation does not hydrate; actual full-load hydration of / with an active event is untested and hits the mismatch described in F3 above."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands are from the repo and match package.json (pnpm build, pnpm typecheck, pnpm exec cypress run --spec, Node 22/pnpm 10, .output/server/index.mjs with local .env and PORT/HOST). Expected outcome 'all tests pass' is not environment-independent because of F1 on the repo's EST timezone, and verification line 324's viewer/unverified expectation depends on the contradictory fallback/stop rules in F2 (lines 284-286 vs 343). Verification has no direct full-page-load home hydration check, so F3 would not be caught by the specified runs."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema migration, generated file, release note, glossary term, or ADR is required. The spec records Docs and generated updates: None, consistent with the plan's slice docs updates and unchanged README/GLOSSARY behavior. Rollback steps are concrete for all three slices."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the three approved plan slices and issue #302: playlist move, active-event home hub plus additive /api/events/active fields, and AddMovie search states with Cypress coverage. No schema, auth provider, email, nav layout, watch-list endpoint, viewer-policy, Help/FAQ, #300, or #301 work is smuggled in. Per-slice rollback and stop points are present; the only defect is the contradictory stop/fallback wording tracked under F2."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The plan has no open product questions, issue #302 has an approved plan comment and no unresolved product question, and the spec introduces no hidden product gap. The known /api/users/me/watch-list and /api/watch-lists/movies 500 without an active event is recorded as the plan's follow-up and excluded from this spec's failure criteria in manual QA and Open gaps. F2 is an internal instruction contradiction, not an undisclosed product gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status draft, date 2026-12-21. Path docs/specs/2026-12-21-home-event-hub.md matches the date and slug. Round 1 and round 2 spec reports exist at their round-specific paths and were not overwritten. This is round 3 at docs/reports/challenge-artifact-spec-2026-12-21-home-event-hub-round-3.report.json. This challenge wrote only this report and changed no spec, plan, code, other docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:132,257,261. Trigger: test 4 stubs releaseDate values '2020-01-01', '2021-01-01', '2022-01-01' and asserts preview years 2020, 2021, 2022, while the specified template renders new Date(item.movie.releaseDate).getFullYear(). JavaScript parses date-only ISO strings as UTC midnight, and getFullYear() uses local time; in the repo's EST timezone new Date('2020-01-01').getFullYear() returns 2019. Consequence if accepted: test 4 fails on the local workspace even with a correct implementation, and the home preview shows the wrong release year for date-only release dates for any user west of UTC. Fix direction: make year extraction timezone-independent (for example getUTCFullYear or slicing the year from an ISO string), or use mid-year fixture dates with a stated timezone assumption, and keep test 4's expected years aligned with that choice.",
+      "evidence": "Spec line 132: new Date(item.movie.releaseDate).getFullYear(). Spec line 257 fixture: releaseDate: '2020-01-01' (also 2021-01-01, 2022-01-01). Spec line 261 asserts preview years 2020, 2021, 2022. Local environment date+%Z is EST and node -e \"console.log(new Date('2020-01-01').getFullYear(), new Date('2020-01-01').getUTCFullYear())\" prints 2019 2020. Existing what-to-watch.vue uses local Date parsing too, but this spec's test pins exact years to January 1 fixtures.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:132,257,261"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:284-286,343. Trigger: the visibilitychange session-override prototype fails and no optional CYPRESS_viewer_user/unverified accounts exist. Lines 284-286 instruct replacing tests 8-9 with env-account tests 8b/9b and running named manual QA fallbacks MANUAL-QA-ROLE-VIEWER and MANUAL-QA-ROLE-UNVERIFIED, recording both on ticket #302 and not marking it done until the env/manual path is recorded. Stop point line 343 instead says stop and return to planning exactly when the override fails and no optional accounts are available. Consequence if accepted: the implementer cannot tell whether to continue with manual QA or stop for planning in that branch, causing a blocked verification run or inconsistent gate decision. Fix direction: reconcile the stop point with the plan's fallback wording (plan line 161) and state one precedence rule, either allowing the manual QA fallback without stopping or making the absent-account stop authoritative and removing/conditioning the manual QA instruction.",
+      "evidence": "Spec lines 284-286 define env fallback and 'Named manual QA fallback when env accounts are absent ... do not mark the ticket done until either the session override tests pass or the env/manual path is recorded.' Spec line 343: 'Stop and return to planning if: the Cypress role/session override prototype does not switch local auth state and no optional viewer/unverified accounts are available.' Plan line 161 says fall back to optional env accounts when present plus manual QA for role variants and stop if neither path is workable.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:284-286,343"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-21-home-event-hub.md:94,131,282. Trigger: a direct full-page visit to / with an active event. On the server, useLazyFetch('/api/watch-lists/movies', { immediate: false }) leaves previewPending false and previewMovies empty, so SSR renders the home-preview-empty branch. During client hydration the active-event useLazyFetch initializes from the SSR payload, and watch(activeEvent, ..., { immediate: true }) runs refreshPreview() synchronously in setup, setting status pending before hydration render so the client renders home-preview-loading against server home-preview-empty. Consequence if accepted: direct home loads emit Vue hydration warnings and patch unnecessarily in dev, and spec test 15's assertion that no console argument matches /hydration/i cannot catch it because test 15 only uses client-side brand-link navigation, which never hydrates a server-rendered home page. Fix direction: avoid changing preview state before hydration (for example defer the preview refresh with flush:'post' or onMounted, or align the server/client initial preview markup) and add a real full-page-load home check (or otherwise exercise SSR hydration) for the hydration assertion.",
+      "evidence": "Spec line 94: watch(activeEvent, (event) => { if (event) refreshPreview(); }, { immediate: true }). Spec lines 91-93 fetch active event and preview with explicit keys and preview immediate:false. Spec line 131 renders preview-empty when previewMovies.length === 0. Spec line 282 test 15 installs console spies after /events loads and asserts no /hydration/i warning after clicking the brand link. Nuxt 3.19.2 asyncData.js initializes hydration data from nuxtApp.payload.data and registers immediate client fetch on mount; Vue watch immediate invokes its callback during setup. Vue 3 compiler output confirms home preview branch is v-if/v-else-if state based on previewPending.",
+      "location": "docs/specs/2026-12-21-home-event-hub.md:94,131,282"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This worktree has no installed node_modules. Nuxt 3.19.2, @sidebase/nuxt-auth 0.6.7, Cypress 13.17.0, @vue/compiler-dom 3.5.21, and ufo 1.6.1 behavior was checked from the matching packages installed in sibling worktree basement-of-stinkology-300 and from local Node EST Date behavior. Cypress specs and prototypes were not executed.",
+      "impact": "medium",
+      "validation": "Install dependencies in this worktree and run the home direct-load hydration check, the timezone-aware test 4 run in EST, the AddMovie clear/typing/retry specs, and the visibilitychange session-override prototype before implementation."
+    },
+    {
+      "text": "The five inherited discovery missing audits remain recorded in the plan round-3 report and are not required for candidate 3 because this ticket does not touch auth providers, email delivery, domain mapping, or tracker setup. The spec's 'No missing audits apply to this spec' is read in that narrow sense.",
+      "impact": "low",
+      "validation": "Confirm the inherited audit disposition at the spec gate if repo policy requires every artifact to acknowledge all inherited audits."
+    },
+    {
+      "text": "Issue #302 has the approved plan block, plan status active, approval comment from Chris on 2026-12-21, and no unresolved product questions; the spec source line matches the plan round-3 pass report at confidence 85.",
+      "impact": "low",
+      "validation": "Recheck issue #302 if edited again before spec approval."
+    },
+    {
+      "text": "The 110-error pnpm typecheck baseline comes from the neighboring #301 branch plan and was not rerun locally because node_modules is absent.",
+      "impact": "low",
+      "validation": "Install dependencies and capture pnpm build and pnpm typecheck baselines on this branch before changing code."
+    }
+  ],
+  "openQuestions": [
+    "Should the viewer/unverified fallback stop point allow named manual QA when env accounts are absent, or should absent accounts route back to planning?",
+    "Should preview release-year rendering use UTC-safe extraction so date-only releaseDate values do not shift year for west-of-UTC users and tests?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-21-home-event-hub.md, approved plan docs/plans/2026-12-21-home-event-hub.md, issue #302 via gh, plan round-3 challenge report, spec rounds 1-2 challenge reports, and cited repo source including src/pages/index.vue, src/pages/events/index.vue, src/server/api/events/active.get.ts, src/server/api/events/index.get.ts, src/server/api/watch-lists/movies.get.ts, src/server/api/users/me/watch-list.get.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/search.get.ts, src/pages/users/me/watch-list.vue, src/pages/movies/what-to-watch.vue, src/pages/users/me/profile.vue, src/layouts/default.vue, src/components/movie/AddMovie.vue, src/components/TextField.tsx, src/services/prisma.client.ts, src/server/middleware/auth.ts, prisma/schema.prisma, nuxt.config.ts, package.json, cypress config/support/auth spec, and Nuxt 3.19.2, @sidebase/nuxt-auth 0.6.7, @nuxt/image 1.0.0, Cypress 13.17.0, Vue compiler, and ufo sources from sibling worktree basement-of-stinkology-300. Round 2 findings F1-F3 were verified fixed: delayed fixtures now pass { body, delay }, test 19 flips failFinalSearch inside .then(), and test 4 asserts poster alt/src, years, and home-preview-link. Three new medium findings remain: F1 timezone-dependent getFullYear fails test 4 in EST and renders the prior year for date-only values; F2 manual QA fallback contradicts the line 343 stop point when env accounts are absent; F3 immediate watch causes an SSR/client preview state mismatch on direct home load while test 15's hydration check only covers client navigation. Risks left open: no local node_modules so build, typecheck, and Cypress were not executed; Nuxt/Cypress behavior is source-verified but not runtime-tested; the visibilitychange role prototype is unexecuted; manual QA for mobile layout, live TMDB search, real iframe, and auth.cy.ts is unrun; /api/users/me/watch-list and /api/watch-lists/movies still return 500 without an active event (recorded follow-up). Five inherited missing audits remain recorded but are not required for candidate 3: production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery; live domain/DNS mapping ownership; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F3, install dependencies, run the EST timezone test 4 and direct-load hydration check, run the retry/loading specs and visibilitychange prototype, rerun pnpm build/typecheck baseline, and complete manual QA. This is the third consecutive revise round for this spec, so the round cap applies. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Medium finding F1: test 4 expects years 2020-2022 from January 1 fixtures while getFullYear returns 2019 in the repo's EST timezone, so the test fails locally and direct date-only rendering is off by a year west of UTC.",
+      "Medium finding F2: manual QA fallback when env accounts are absent contradicts the line 343 stop-and-return-to-planning rule.",
+      "Medium finding F3: the immediate preview watcher causes a hydration mismatch on direct / loads while test 15's hydration assertion only covers client-side navigation.",
+      "Confidence 72 is below the 80 automatic progression threshold, and build, typecheck, Cypress specs, and the role prototype were not executed in this worktree.",
+      "Five inherited discovery missing audits remain recorded though candidate 3 does not depend on them, and the watch-list no-active-event 500 remains the recorded follow-up."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 72,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

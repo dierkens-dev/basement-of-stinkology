@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-21-home-event-hub.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "The plan addresses issue #302's problem, intended outcome, and done criteria: it replaces home with an active-event hub (name, year, lock state, watched count, hours, actions, top-3 What to Watch preview), removes the event archive from home, decides the Apple Music playlist placement on /events, defines the no-active-event state, adds AddMovie idle/loading/no-results/error states, and keeps mobile QA and existing tests. Non-goals keep candidate 4, candidate 5, #300 sign-in, and #301 install work separate. The plan's human-confirmed role gating narrows the ticket's unqualified add-movie/own-list actions to verified editors, consistent with #197 and the POST middleware; the ticket body still uses unqualified wording, which is recorded as an assumption for plan approval rather than a contradiction because the human decision is recorded in the plan."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The chosen approach is grounded in the repo: reuse /api/events/active with additive isLocked, _count.movieViewing, and _sum.runtime; reuse /api/watch-lists/movies and the existing movie._count.movieViewing watched flag; gate actions with isEditor; move the hardcoded playlist to events/index.vue; link Add a movie to the existing /users/me/watch-list/add-movie route; and add state rendering to AddMovie.vue without changing its search trigger or add flow. Tradeoffs are explicit: coupling the active endpoint to stats, limiting home to 3 unwatched previews, not opening the modal on home, and keeping one hardcoded playlist. Rejected alternatives are recorded with reasons."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material repo citations resolve (active.get.ts:4-27; events/index.get.ts runtime sum at 30-43 and year desc at 26; watch-lists/movies.get.ts:4-105; what-to-watch.vue:72-82; AddMovie.vue:9-17,46-81,97-101,181-183; auth.ts:14-19,29-43; prisma.client.ts:19-21; layout default.vue:8,49-75,175-190; watch-list.vue:14,24-31,56-74; add-movie route files; one Cypress spec; @vueuse/core installed). Two evidence defects remain: line 16 falsely says the latest discovery challenge report has 'no missing audits' when round 3 records audits_missing 5 and names five open audits (F1); and several line ranges do not resolve to the cited facts or exceed file length (F5)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Five human-confirmed decisions are recorded (playlist placement, home content, no-active-event response, verified-editor role gating, Add movie flow), and six routine choices are recorded (additive active endpoint stats, top-3 movieViewing filter, skipping watch-list request when active is null, retry actions, preserving AddMovie trigger/selection/add behavior, no glossary/ADR changes). Behavior, approach, rejected alternatives, slices, and risks are consistent with those decisions. No settled answer or accepted decision is contradicted, and routine choices are not hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product, scope, and behavior choices are explicitly put to the human and recorded: move playlist to Events; active event header/stats/actions plus 3-movie preview; 200 { data: null } empty state; verified-editor gating with read-only note for others; link to the existing watch-list add-movie modal. Routine implementation choices are recorded separately. Open questions are marked answered. Issue #302 has no comments and the discovery lists some of these as open, so the plan's confirmation record was treated as the planning record rather than independently re-verified; that assumption is recorded in this report."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "The plan covers active event present, no active event, active request failure with retry, preview failure/empty/all-watched, editor/viewer/unverified roles, AddMovie idle/loading/no-results/error/retry/clear, and playlist iframe failure. However home loading behavior is named in Slice 2 scope ('loading/error/empty states', line 152) but never specified in the home data flow, failure paths, acceptance criteria, or tests (F3); only AddMovie loading is defined."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices deliver observable outcomes in a valid order: Slice 1 moves the playlist to Events with no dependency; Slice 2 builds the active-event home hub and depends on Slice 1 to keep the playlist available on Events; Slice 3 adds AddMovie search states and is independent. Each slice has value, scope, behavior/failure paths, acceptance criteria, verification, dependencies, and rollback/stop. Slice 1's verification wording references a home spec created in Slice 2, which is captured as a verification defect (F4) rather than an invalid slice shape."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Every slice has build, typecheck baseline comparison, Cypress cases, and edge/failure cases, but three verification defects remain. Slice 1, 2, and 3 rely on cy.intercept('/api/auth/session') and cy.visit on protected routes (/ and /users/me/watch-list/add-movie); with nuxt.config.ts globalAppMiddleware true and @sidebase/nuxt-auth 0.6.7 awaiting server-side getSession before route middleware, an unauthenticated cy.visit redirects to sign-in before the browser intercept can supply a role stub (F2). Slice 2 names but does not test loading state (F3). Slice 1 verification says to check '/' in the home spec, but that spec is only added in Slice 2 (F4)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover concurrent #300/#301 branches and the rebase stop point, existing active-endpoint callers with optional chaining and manual QA, watch-list/watch-list POST 500s when no active event exists, TMDB outage behavior, role collision with #197, mobile layout wrapping/navbar overlap, top-3 preview response shape (results object and cross-event movieViewing count), and each slice has rollback or stop conditions. Verification setup risk is captured under F2."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema migration, generated-file change, auth change, or infrastructure change is needed. README has no home/navigation behavior documentation to update, and the ticket's 'update docs if documented' checklist is satisfied by that absence. GLOSSARY.md currently defines only Installed mode; this plan introduces no new domain term and the active-event/watch-list concepts already exist in app UI/API and the discovery. No ADR is needed for additive UI/API work."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status: draft, date: 2026-12-21. Path docs/plans/2026-12-21-home-event-hub.md matches the date and slug. docs/plans contains only this plan, and docs/reports contains no prior plan challenge report for this artifact key, so this is round 1 at a new path; no earlier dated record was overwritten. The challenge only read sources and wrote this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:16. Trigger: the plan's Ticket section states the latest discovery challenge round is 'pass with recommendation proceed, confidence 88, and no missing audits', but the cited round-3 report records metrics.audits_missing: 5, humanReview.required: true, and names five missing audits in uncertainty.basis (production User role query; Firebase console inspection; end-to-end invite/reset/email-link delivery; live domain/DNS ownership; tracker configuration). Consequence if accepted: a reviewer or next-stage producer treats the discovery as fully audited and drops its documented open audits and human-review flags when approving the plan. Fix direction: correct line 16 to state the pass/proceed outcome and confidence 88 while accurately noting that round 3 still records five missing audits and required human review, or summarize those audits and their relevance to this plan.",
+      "evidence": "Plan line 16: 'Latest challenge round is pass with recommendation proceed, confidence 88, and no missing audits'. docs/reports/challenge-artifact-discovery-2026-12-21-member-access-home-and-discovery-round-3.report.json metrics.challenge.audits_missing = 5; humanReview.required = true; uncertainty.basis lists 'Audits still missing: production read-only User role query; Firebase console inspection; end-to-end invite/password-reset/email-link delivery test; live domain/DNS mapping ownership check; docs/agents/issue-tracker.md tracker configuration'.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:16"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:144,155,166. Trigger: Slice 1/2/3 verification plans Cypress visits to protected routes (/events, /, /users/me/watch-list/add-movie) with only cy.intercept('GET', '/api/auth/session*') supplying editor/viewer/unverified role stubs. The app sets auth.globalAppMiddleware: true, and @sidebase/nuxt-auth 0.6.7 awaits getSession() in the SSR plugin; the server-side session fetch does not carry a browser-stubbed session, so route middleware sees unauthenticated status and redirects to sign-in before the Cypress intercept can establish a role. Consequence if accepted: the new events/home/add-movie specs fail or only exercise the sign-in redirect, leaving the role-gating, preview, and AddMovie paths unverified and requiring rework during implementation. Fix direction: specify how protected-route Cypress tests establish auth (for example a real session via cy.login/credentials, a seeded session cookie, or stubbing session state and navigating client-side after the app loads), and keep explicit editor/viewer/unverified coverage under that setup; prototype the chosen approach before or in the first slice.",
+      "evidence": "nuxt.config.ts:21-24 sets auth.globalAppMiddleware: true. package.json uses @sidebase/nuxt-auth ^0.6.0-rc.1 resolved in pnpm-lock.yaml to 0.6.7. @sidebase/nuxt-auth 0.6.7 dist/runtime/plugin.mjs awaits getSession() on SSR when data is undefined; dist/runtime/middleware/auth.mjs redirects unauthenticated requests to the provider login route unless to.meta.auth === false; src/pages/index.vue, src/pages/events/index.vue, and src/pages/users/me/watch-list/add-movie.vue have no auth:false opt-out. Discovery line 45 observes production '/' redirects 302 to sign-in. Plan lines 144, 155, and 166 rely on stubbed /api/auth/session plus cy.visit for those protected routes. Existing cypress/e2e/auth.cy.ts uses cy.login with real credentials, and the #301 install spec could rely on stubs only because /install uses definePageMeta({ auth: false }) and triggers a client visibility refresh.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:144,155,166"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:43,61-73,152-155. Trigger: Slice 2 scope explicitly includes 'loading/error/empty states' for the home hub, but the behavior and failure paths, acceptance criteria, and verification never define or test the home loading state while /api/events/active or /api/watch-lists/movies is pending (only AddMovie loading is specified at lines 69 and 164). Consequence if accepted: the implementer can leave a blank or inconsistent pending view on home, and no acceptance or test catches it. Fix direction: specify the home pending UI (for example a DaisyUI loading indicator or skeleton while active event or preview is in flight) and add acceptance and Cypress coverage for the pending state.",
+      "evidence": "Plan line 152 lists 'loading/error/empty states' in Slice 2 Scope. Lines 43 and 61-73 describe data flow, no-active-event, active error retry, preview error retry, preview empty, role note, and AddMovie states, with no home pending/loading behavior. Line 154 acceptance and line 155 verification list no loading case. Lines 69 and 164 define and test only AddMovie loading.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:43,61-73,152-155"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:140,144,155. Trigger: Slice 1 says it can ship independently with no dependency and verifies 'Check / in the home spec does not contain the iframe', but the home spec (cypress/e2e/home.cy.ts) is only created in Slice 2. Consequence if accepted: Slice 1 cannot complete its stated verification without pulling in Slice 2 work, or the home absence check is left unrun until later, weakening the independent shippability claim. Fix direction: either put the '/' no-iframe assertion in Slice 1's events spec (or a minimal home check added in Slice 1) or move that assertion to Slice 2 verification and state Slice 1 verifies only /events and the removed markup.",
+      "evidence": "Plan line 140: Slice 1 can 'ship independently before the layout changes'. Line 144: Slice 1 verification says 'Check / in the home spec does not contain the iframe'. Line 146: Slice 1 Depends on: None. Line 155: Slice 2 verification creates cypress/e2e/home.cy.ts.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:140,144,155"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:45,59,125,130. Trigger: several repo citations do not resolve to the cited fact or exceed the source file length: events/index.get.ts has 45 lines but is cited as :26-48 and :4-49 (the runtime sum is lines 30-43, order at 26); prisma.client.ts has 25 lines but is cited as :5-36 (isEditor is lines 19-21); what-to-watch.vue:90 is an image src line rather than the watched flag/card hiding logic (lines 77-86, especially 79-80). Consequence if accepted: reviewers and implementers following the citations hit out-of-range or unrelated lines, and repo-fact traceability is weaker than claimed. Fix direction: update the ranges to events/index.get.ts:4-44 (sum at 30-43), prisma.client.ts:5-21 (isEditor at 19-21), and what-to-watch.vue:77-86.",
+      "evidence": "wc -l shows src/server/api/events/index.get.ts is 45 lines and src/services/prisma.client.ts is 25 lines. src/pages/movies/what-to-watch.vue:90 is '<NuxtImg :src=\"movie.poster\" ...>'; watched classes/badge are at lines 77-86. Plan lines 45, 59, 125, and 130 contain the cited ranges.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:45,59,125,130"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan's 'Human-confirmed in round 1 (2026-12-21)' decisions are the planning conversation record. Issue #302 has no comments and the discovery lists playlist placement, home inline preview, and no-active-event behavior among open unknowns, so these confirmations were not independently re-verified from a repo or tracker source.",
+      "impact": "low",
+      "validation": "Confirm the five human-confirmed decisions with the human at the plan approval gate, and update issue #302's done criteria if the verified-editor role gate should narrow its unqualified action wording."
+    },
+    {
+      "text": "The plan's test baseline (pnpm build passes; pnpm typecheck has 110 pre-existing errors) was taken from the neighboring #301 plan and not rerun in this read-only challenge; node_modules is not installed in the workspace and no install/build writes were made. package.json, cypress/e2e/auth.cy.ts, and scripts match the described setup.",
+      "impact": "low",
+      "validation": "Run pnpm build and pnpm typecheck on the target branch before implementation to confirm the 110-error baseline and separate new errors."
+    },
+    {
+      "text": "The Cypress auth analysis is based on nuxt.config.ts, the pnpm-lock resolved @sidebase/nuxt-auth 0.6.7 package source fetched read-only, the existing auth/install specs, and the discovery's live redirect observation; the proposed home/events/add-movie specs were not executed.",
+      "impact": "medium",
+      "validation": "Run a small Cypress auth prototype with a session stub on / or /users/me/watch-list/add-movie, or switch the specs to a real session/client-navigation setup, and verify role variants execute."
+    },
+    {
+      "text": "Pre-release manual checks in the plan (real mobile/desktop wrapping, live TMDB movie search, existing auth.cy.ts with credentials, iframe rendering) were not run in this plan challenge; they remain slice verification or manual QA items.",
+      "impact": "low",
+      "validation": "Complete the plan's manual QA checklist during slice verification on dev/production-like data."
+    }
+  ],
+  "openQuestions": [
+    "What auth setup should the Cypress specs use for protected routes (/ and /users/me/watch-list/add-movie) so editor, viewer, and unverified role stubs can bypass SSR global auth redirects?",
+    "Should issue #302's done criteria be updated at plan approval to reflect unqualified member actions being narrowed to verified editors?",
+    "What exact home loading UI should render while /api/events/active or the preview request is pending?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated against the plan, issue #302, the discovery and round-3 discovery report, AGENTS.md, GLOSSARY.md, tracker config, cited repo files, and the installed @sidebase/nuxt-auth 0.6.7 package source. Two medium findings (F1 false 'no missing audits' claim against the round-3 discovery report; F2 protected-route Cypress auth setup conflicts with SSR global auth middleware) and three low findings (F3 undefined/untested home loading state; F4 Slice 1 verification depends on Slice 2's home spec; F5 out-of-range or unrelated citation lines) require revision. Risks left open: Cypress auth setup is not prototyped; home loading state is unspecified; Slice 1 verification wording depends on a future spec; the test baseline was not rerun locally; discovery's open missing audits remain unresolved though candidate 3 does not depend on most of them. Missing audits (inherited from the round-3 discovery report, not newly required for this home-hub plan): production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery test; live domain/DNS mapping ownership check; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F5, specify and prototype the protected-route test auth setup, define and test the home loading state, rerun pnpm build/typecheck baseline, and confirm the human decisions and whether issue #302 done criteria need updating. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium findings F1 and F2 require plan revisions: correct the discovery audit status at line 16 and define a workable auth setup for protected-route Cypress specs.",
+      "Low findings F3-F5 leave home loading behavior, Slice 1's independent verification wording, and citation ranges unresolved.",
+      "Confidence 78 is below the 80 automatic progression threshold.",
+      "Five missing audits remain open in the accepted round-3 discovery report, and the plan's human-confirmed decisions and ticket done-criteria narrowing need confirmation at plan approval."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

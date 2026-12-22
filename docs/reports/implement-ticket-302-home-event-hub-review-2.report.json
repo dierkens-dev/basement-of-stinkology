@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#302 Turn the home page into an active-event hub review-fix 2",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec revision 2 docs/specs/2026-12-21-home-event-hub-review-2.md active, supersedes review-1, passed challenge round 1 confidence 88 no findings. Branch HEAD before fix 8f182ae."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan round 3 pass confidence 85; spec review-1 round 2 pass 86; spec review-2 round 1 pass 88; five inherited discovery audits remain out of scope for candidate 3."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated home all-watched preview test assertion before code; only test changed for T1, no product code needed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "fail",
+      "evidence": "Cypress spec compiles and typechecks; authenticated Cypress specs remain pending local credentials. Fix changes only assertion on existing empty-state branch verified against template and prior smoke."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck 107 errors vs baseline 110 with zero errors in home.cy.ts and touched files; build unchanged from 0934d9e pass."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Commit bf387f8 changes only cypress/e2e/home.cy.ts test 14 assertions as specified in review-2 spec."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Authenticated Cypress specs remain pending because local admin credentials are unavailable; run them with credentials to complete verification.",
+      "evidence": "No CYPRESS_admin_user/CYPRESS_admin_password in environment; prior runs pending 25 tests.",
+      "location": "cypress/e2e/"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "T1 fix is test-only assertion correction; no product behavior changed.",
+      "impact": "low",
+      "validation": "Run home.cy.ts with credentials to confirm all-watched test passes."
+    }
+  ],
+  "openQuestions": [
+    "Run authenticated Cypress specs and manual QA with local credentials and active event."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Single test assertion change matches review-2 spec; typecheck clean for file; prior build/smoke covering implementation remain valid. Authenticated specs unrun due missing credentials. Five inherited discovery audits out of scope. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Authenticated Cypress specs remain pending local credentials; fresh review round 3 required."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 0,
+    "implement.files_changed": 1,
+    "implement.fix_round": 3,
+    "implement.confidence": 82,
+    "implement.audits_missing": 5
+  }
+}

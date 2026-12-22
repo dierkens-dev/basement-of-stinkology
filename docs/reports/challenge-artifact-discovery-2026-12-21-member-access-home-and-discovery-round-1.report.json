@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "status": "pass",
+      "evidence": "Every ranked candidate maps to the stated goal (home/flow revamp, finding the site, finding movies, sign-in, help/FAQ) and the veto idea is deferred with reasons. Constraints in lines 20-25 match the repo (Nuxt 3, @sidebase/nuxt-auth, Firebase Auth, Prisma/Postgres, Tailwind/DaisyUI; roles at prisma/schema.prisma:14-18; default VIEWER at prisma/schema.prisma:27; no AGENTS.md or docs/agents/issue-tracker.md). Small, reversible slices are favored. No unrelated cleanup is ranked."
+    },
+    {
+      "status": "fail",
+      "evidence": "F2: invite-link action-route redirect is presented as fact with no repo or console evidence; src/utils/email.util.ts:23-46 rewrites only url.host on a Firebase Admin link and no /__/auth/action route or hosting config exists. F3: line 40 says middleware rejects 'every non-GET /api request', but src/server/middleware/auth.ts:29-36 gates only POST. F6: PR dates use first-commit dates, not merge dates (#284 2024-04-21 vs merged 2024-04-27; #299 2025-10-11 vs merged 2025-10-13)."
+    },
+    {
+      "status": "fail",
+      "evidence": "F1: closed issue #197 'Role based access control for adding movie views and watch list items' (CLOSED 2023-10-28) records 'A user must be an editor or above to add' and 'Hide UI elements that a user cannot use', implemented by commit 3204edf and follow-ups 9cebad0/931466d and PR #262. The artifact's Duplicates section only scans open issues and misses #197. Verified against gh: open #193 'Sign in with google' (2023-10-27) and #257 'Show events in descending order on home page.' (2023-12-05) are correctly noted; PRs #282/#284/#292/#298/#299 match shipped work; open issue list has no PWA/help/home/veto issue."
+    },
+    {
+      "status": "fail",
+      "evidence": "F5: Pickaru, Stream Squad, Flick Me, and Letterboxd are cited with URLs and access dates, and the cited platform docs resolve (200), but VaultVote and Movie Matcher are named at lines 190-191 with specific claims and no URL, access date, or observed note. Table-stakes and gaps synthesis otherwise covers primary action, sign-in/join friction, how-it-works, FAQ, install path, and bounded veto language."
+    },
+    {
+      "status": "fail",
+      "evidence": "F4: candidate 1 is ranked first on an unverified VIEWER premise while its own thread evidence shows Dave voted successfully ('made votes on what I know') and Andy expects to add movies; candidate 2's sign-in friction is reported by all three participants. F1 also removes the premise that VIEWER read-only is accidental. The artifact does state what evidence changes the order (line 175), which is helpful but does not fix the current ordering."
+    },
+    {
+      "status": "fail",
+      "evidence": "F2: candidate 2 hides the Firebase console action-URL/hosting and link-generation wiring cost behind 'plumbing is already present' and 'small' first slice. F3: candidate 1 hides a pre-existing PATCH/DELETE authorization gap that must be audited when touching the middleware boundary. Other hidden costs are handled well: iOS separate storage and second sign-in (lines 100, 148), domain/DNS/auth callback risk (lines 148-149), and no-active-event behavior (line 138)."
+    },
+    {
+      "status": "pass",
+      "evidence": "Alternatives section covers veto/hold (deferred with data-model and semantics reasons), full swipe matching, streaming availability/notifications/ratings/voice search, replacing Firebase, full redesign/help center, and native apps. Candidate 2 is explicitly two-phase and splits if delivery or OAuth is blocked; candidate 1 notes the viewer-read-only branch under 'What would change the ranking'. No clearly better unconsidered alternative beyond the policy issue captured in F1."
+    },
+    {
+      "status": "fail",
+      "evidence": "F1: documented intent from closed issue #197 (editor+ add, verified email, hide unusable UI) is labeled unknown at line 114; it is recorded history, not an open question. F2: missing unknown on whether the Firebase action URL / hosting config points to /users/profile/action and how the rewritten host handles /__/auth/action. Other unknowns are properly labeled: production role distribution, canonical URL/domain, device mix, Mailjet delivery, Apple Music placement, veto scope."
+    },
+    {
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title, status: draft, date: 2026-12-21. Path docs/discoveries/2026-12-21-member-access-home-and-discovery.md matches date and slug. docs/discoveries contains only this untracked file; docs/reports did not exist before this round; no earlier draft or dated record was rewritten. Status draft fits pending human selection."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: discovery lines 40, 108-115, 167, 180-186, 199. Trigger: closed issue #197 (2023-10-28) explicitly required 'A user must be an editor or above to add' and 'Hide UI elements that a user cannot use', implemented by commit 3204edf and related role work (9cebad0, 931466d, PR #262), but the artifact never cites it and treats VIEWER versus EDITOR intent as unknown. Consequence if accepted: candidate 1 is framed as a broken core loop and ranked first when it may reverse a prior policy decision, and the smaller fix consistent with #197 (hide add/vote controls for VIEWER on What to Watch and add empty-state/nav copy) is not ranked. Fix: cite #197 and PR #262 in Duplicates and Unknowns, reframe candidate 1 as an explicit policy fork (keep VIEWER read-only and fix UI hiding, or intentionally widen permissions and update the old requirement), and re-rank accordingly.",
+      "evidence": "gh issue view 197 --json number,title,state,closedAt,body,comments: CLOSED 2023-10-28, body checklist includes verified email to access API, editor or above to add, hide UI elements that a user cannot use; comment notes blank watch list page could use a message or be hidden. git show 3204edf adds src/server/middleware/auth.ts for RBAC; git log role/permission shows 9cebad0 'hide add buttons for viewers' and 931466d 'restrict add update and edit to editor and admin roles'; gh pr view 262 'fix: allow editors to edit' merged 2023-12-05; discovery line 114 lists 'intended meaning of VIEWER vs EDITOR' as unknown and line 47 only scanned open issues.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 40, 108-115, 167, 180-186, 199"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: discovery lines 41, 120-127, 186, 201. Trigger: the artifact states as fact that invitation emails send a link 'which the Firebase action route redirects to /sign-in-with-email', but src/utils/email.util.ts:23-46 generates a Firebase Admin action link with handleCodeInApp:false and only replaces url.host, preserving Firebase's action path (normally /__/auth/action), while the repo serves only /users/profile/action (src/server/routes/users/profile/action.get.ts) and contains no route or rewrite for /__/auth/action and no Firebase console config. Consequence if accepted: candidate 2's 'small first slice' and high confidence for email-link sign-in may understate effort; shipping only a sign-in page link could still leave production invite links landing on a 404 or never reaching /users/profile/action. Fix: mark the Firebase console action-URL/hosting chain and Mailjet delivery as unverified, test a real invite end to end, and add any action-URL/route/host fix to candidate 2 effort and ranking.",
+      "evidence": "src/utils/email.util.ts:23-46 (generateSignInWithEmailLink with handleCodeInApp:false, new URL, url.host = host, no pathname change); src/server/routes/users/profile/action.get.ts:18-27 redirects mode=signIn to /sign-in-with-email; src/pages/sign-in-with-email.vue:35-39 passes relative fullPath as emailLink; no /__/auth/action route or firebase.json/hosting config found; node_modules @firebase/auth ActionCodeURL requires apiKey, oobCode, mode; infrastructure/app/compute/web-cloud-run.ts:172-177 wires BOS_MAILJET secrets; discovery lines 126 and 201 note delivery unverified but present the action-route redirect as fact.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 41, 120-127, 186, 201"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: discovery lines 40, 108, 111-112. Trigger: artifact says the global middleware 'rejects every non-GET /api request unless the user has role EDITOR or higher and a verified email', but src/server/middleware/auth.ts:29-36 gates only POST; PATCH and DELETE skip the POST check and the later GET check, and only /api/admin has its own role gate. Consequence if accepted: implementers and reviewers get a false model of the auth boundary; candidate 1's risk note only considers broadening POST while existing PATCH/DELETE handlers such as movie-viewings patch/delete are reachable by any signed-in user without editor or verification checks and may be left unaddressed. Fix: correct the evidence to 'POST only', record the PATCH/DELETE gap in candidate 1 risk and open questions (or a separate security follow-up), and scope member watch-list writes with route-level checks rather than relying on the middleware description.",
+      "evidence": "src/server/middleware/auth.ts:21-27 admin gate, :29-36 POST-only gate, :38-43 GET-only check; src/server/api/movie-viewings/[id].patch.ts:1-15; src/server/api/movie-viewings/[id].delete.ts:1-11; src/server/api/users/me/watch-list/movies/[id].delete.ts:1-12 deletes by id and event.context.user.id with no role gate.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 40, 108, 111-112"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: discovery lines 16-18, 108-110, 165-178. Trigger: candidate 1 is ranked first on 'the core loop ... can fail for a default-role member' and cites Dave's reply as evidence, yet Dave says he 'made votes on what I know' (voting succeeded) and Andy expects to add movies and receive few votes on them; meanwhile candidate 2 (sign-in) is the complaint reported by Bryan, Dave, and Andy, and production roles were not inspected. Consequence if accepted: the human may select an auth-boundary change first for a hypothetical VIEWER while the directly observed sign-in and finding-the-site friction stays second. Fix: rank sign-in or install/discovery first unless role data shows active VIEWERs, relabel candidate 1 as an investigation gated on a read-only role query, and stop citing Dave's successful votes as support for candidate 1.",
+      "evidence": "discovery lines 15-18 (Bryan 'How do I access?'; Dave 'figured out how to login again and made votes on what I know'; Andy 'trouble finding the app/site unless I've had it open in a chrome tab'); discovery line 110 admits active roles unverified; discovery line 175 says rank changes if active friends are EDITOR/ADMIN; gh issue #197 documents editor+ add policy.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 16-18, 108-110, 165-178"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: discovery lines 190-191. Trigger: VaultVote and Movie Matcher are named as comparables with specific claims ('VaultVote gives the host a veto'; both 'center real-time swipe matching') but have no URL, access date, or observed note in Pattern matching, unlike Pickaru, Stream Squad, Flick Me, and Letterboxd. Consequence if accepted: the veto alternative rationale and swipe 'do not copy' claim cannot be traced or rechecked. Fix: add URL, access date, and observed note for both, or drop the uncited claims and base the veto/swipe conclusion only on cited comparables.",
+      "evidence": "Pattern matching lists URLs for Pickaru (pickaru.com/movies), Stream Squad (stream-squad.com/movie-night), Flick Me (flick-me.com/collaborative-watchlist-app), and Letterboxd (support.letterboxd.com, letterboxd.com/faq); VaultVote and Movie Matcher appear only at lines 190-191 without citations. Curl status for cited comparables: Pickaru 200, Stream Squad 200, Flick Me 200, Letterboxd 403 (bot block).",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 190-191"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: discovery lines 46-47, 184. Trigger: dates attributed to PRs are initial commit dates rather than merge dates: PR #284 first commit 2024-04-21 but merged 2024-04-27; PR #299 first commit 2025-10-11 but merged 2025-10-13; PR #298 first commit 2025-10-05, merged 2025-10-06T01:44Z. Consequence if accepted: minor traceability mismatch when checking shipped dates in GitHub. Fix: use merge dates (mergedAt) or label these as initial commit dates.",
+      "evidence": "gh pr view 284,298,299 --json mergedAt,commits: #284 mergedAt 2024-04-27T20:15:05Z, commits 2024-04-21 and 2024-04-27; #299 mergedAt 2025-10-13T03:42:15Z, commits 2025-10-11 and 2025-10-13; #298 mergedAt 2025-10-06T01:44:08Z, commits 2025-10-05.",
+      "location": "docs/discoveries/2026-12-21-member-access-home-and-discovery.md lines 46-47, 184"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Repo files and gh issue/PR state read on 2026-12-21 reflect the project history the artifact analyzed; production database and Firebase console were not available.",
+      "impact": "Production role distribution and console configuration remain unverified; conclusions about actual member impact of candidate 1 and exact effort of candidate 2 depend on them.",
+      "validation": "Read-only query of production User roles; inspect Firebase Auth console and hosting/domain configuration."
+    },
+    {
+      "text": "Firebase Admin generateSignInWithEmailLink returns an action URL on the project auth domain with /__/auth/action path unless a custom action URL is configured in the console; email.util.ts preserves that path while replacing only the host.",
+      "impact": "If a custom action URL/path is configured or hosting rewrites /__/auth/action to /users/profile/action, F2's severity drops; without that, invite links likely do not reach the action route.",
+      "validation": "Inspect the actual generated link in staging or read the Firebase console action URL / email template settings."
+    },
+    {
+      "text": "The Slack thread excerpt quoted in the discovery is the full evidence available from that thread; no permalink was supplied.",
+      "impact": "Missing context (e.g., whether Dave or Andy are EDITORs, whether more login attempts failed) could shift candidate 1 and 2 ranking.",
+      "validation": "Read the full Slack thread and check production roles."
+    },
+    {
+      "text": "The local .env key list is representative of local only; Cloud Run secrets are wired in infrastructure/app/compute/web-cloud-run.ts:172-177 for Mailjet.",
+      "impact": "Absence of local mail env vars is not evidence production email is broken, consistent with the artifact labeling delivery unverified.",
+      "validation": "Check deployed Cloud Run env/secrets and send a test invite and verification email."
+    }
+  ],
+  "openQuestions": [
+    "Was closed issue #197's policy (editor or above to add; hide unusable UI) intentionally still in force, or is Chris now asking to let VIEWER members add and vote?",
+    "Do any of Bryan, Dave, or Andy currently have the VIEWER role in production?",
+    "How does a production Firebase email action link actually route: is /users/profile/action or /__/auth/action served, and what is the canonical host?",
+    "Does production invite email delivery work end to end (Mailjet secrets, authorized domain, Firebase email template/action URL)?",
+    "Are the PATCH/DELETE authorization gaps in src/server/api/movie-viewings/[id].patch.ts and delete.ts in scope for this work or a separate security ticket?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Verified repo claims, Slack excerpt as quoted, gh open issues and PR/commit history, cited comparable URL reachability, and middleware/auth code. Findings F1-F4 rest on concrete repo and gh evidence; remaining uncertainty is production state. Open risks: (1) active friends' production roles unknown, so candidate 1 may target no current user; (2) #197 records editor+ add policy, so candidate 1 may be a deliberate policy reversal; (3) Firebase console action URL/hosting wiring and canonical host unverified, so the invite email-link chain may not reach /users/profile/action; (4) middleware gates only POST, leaving PATCH/DELETE role/verification gaps that broaden scope if middleware is touched; (5) production Mailjet delivery and authorized domains unverified; (6) canonical production URL/DNS and domain mapping unknown, affecting candidate 4 and auth callbacks. Missing audits: production read-only role query; Firebase console auth providers/templates/action URL/authorized domains inspection; end-to-end invite and email-link test plus Mailjet secret/domain check; production URL/DNS/domain-mapping check; formal issue tracker setup (docs/agents/issue-tracker.md absent, ticket creation blocked until setup-repo). What would raise confidence: answer the role-policy question and inspect production roles, confirm the end-to-end invite link path and console wiring, verify canonical URL, and correct the findings above for a fresh round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity findings: missed closed role-policy issue #197 (F1) and unsupported email-link action-route claim (F2).",
+      "Medium findings on candidate ranking and middleware scope (F3, F4).",
+      "Missing production and Firebase console audits leave role impact and invite-link wiring unverified.",
+      "Unresolved product decision: keep VIEWER read-only per #197 or intentionally widen member permissions.",
+      "Issue tracker setup is missing (docs/agents/issue-tracker.md absent), so ticket creation needs setup-repo."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 6,
+      "risks_open": 6,
+      "audits_missing": 5
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-21-home-event-hub.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "The plan still maps to issue #302's problem, intended outcome, and done criteria: active-event home hub with name, year, lock state, watched count, hours, actions, and a 3-movie What to Watch preview; event archive removed from home; Apple Music playlist placement decided on /events; no-active-event state defined; AddMovie idle/loading/no-results/error states; mobile QA and existing tests retained. The verified-editor narrowing is recorded as human decision 4 and grounded in the current #197 policy and POST middleware, while #300, #301, candidate 4, and candidate 5 remain out of scope. Issue #302's body still uses unqualified member action wording, which remains an approval-gate assumption rather than a plan contradiction."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach is grounded in current repo code: extend /api/events/active additively with isLocked, _count.movieViewing, and _sum.runtime; reuse /api/watch-lists/movies and the existing movie._count.movieViewing watched flag; gate actions with isEditor; link Add a movie to /users/me/watch-list/add-movie; move the hardcoded iframe to events/index.vue; add state rendering to AddMovie.vue without changing selection or add behavior. Tradeoffs and rejected alternatives are recorded with reasons, including coupling active stats to the active endpoint, limiting preview to 3 unwatched titles, not opening the modal on home, and keeping one hardcoded playlist."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Previous F1 and F5 are addressed: line 16 now accurately cites the round-3 discovery pass/proceed confidence 88 while naming the five inherited missing audits and required human review; citations were corrected and verified against current files: src/server/api/events/active.get.ts:4-27, events/index.get.ts:26,29-44, watch-lists/movies.get.ts:4-15,4-105, what-to-watch.vue:15-26,72-86, AddMovie.vue:9-17,46-81,97-101,181-183, both add-movie route files:1-6, prisma.client.ts:5-21, middleware auth.ts:29-43, watch-list.post.ts:31-99, layout default.vue:8,49-75,58-68,175-190, watch-list.vue:14,24-31,33-40,56-74. @sidebase/nuxt-auth plugin.mjs 0.6.7 lines 15-22 match the visibilitychange/getSession claim when read from the sibling worktree package; the 110-error typecheck baseline matches the #301 plan on origin/feat/301-home-screen-install; cypress/e2e/auth.cy.ts is the only spec. However, lines 41 and 137 cite src/server/middleware/auth.ts:14-19 as the middleware that redirects signed-out page visitors to sign-in, which that file does not do (F2)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Five human-confirmed decisions remain recorded with reasons: playlist placement on Events, hub header/stats/actions plus top-3 preview, 200 { data: null } no-active-event state, verified-editor gating with read-only note, and Add a movie linking to the existing watch-list modal route. Routine choices are recorded, including the new explicit home-active-event useFetch key, additive active stats, 3-movie filter, skipping watch-list when active is null, retry actions, AddMovie behavior preservation, and no glossary/ADR changes. Slices, risks, and behavior remain consistent with these decisions."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Every product and scope choice that changes behavior is recorded as human-confirmed, including the role-gating decision, playlist move, no-active-event response, home preview content, and Add movie flow. Routine implementation choices are separated. Open questions are marked answered for product decisions. Issue #302 has no comments, so the confirmation record is treated as the planning record rather than independently re-verified; that assumption and the ticket wording follow-up remain in this report."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Previous F3 is addressed: home pending states are now specified as data-cy=home-loading DaisyUI loading bars while /api/events/active is in flight and data-cy=home-preview-loading in the preview area while the header/actions remain visible, and both are added to acceptance and Slice 2 verification. Behavior and failure paths cover active event present, no active event skipping /api/watch-lists/movies because it throws 500, active request error with retry, preview error with retry, preview empty/all watched, editor/viewer/unverified roles, read-only note pointing to usable actions, AddMovie idle/loading/no-results/error/retry/clear, and playlist iframe failure."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices deliver observable value in a valid order: Slice 1 moves the playlist to /events with no dependency; Slice 2 builds the active-event home hub and depends on Slice 1 to keep the playlist available on Events; Slice 3 adds AddMovie search states independently. Previous F4 is addressed: Slice 1 verification now verifies /events and defers the home no-iframe assertion to Slice 2's home spec. Each slice has value, scope, behavior/failure paths, acceptance, verification, dependencies, and rollback or stop conditions."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Previous F2 is substantively addressed: specs use real cy.login admin sessions and client navigation from /events to / for browser-side interception, role variants use a stubbed /api/auth/session plus visibilitychange refresh (verified in plugin.mjs 0.6.7 lines 15-22 and already used in the #301 install spec) with a prototype check and env-account/manual-QA fallback and a stop condition. Previous F3 and F4 coverage is added: loading states, no-active-event no-watch-list request, preview empty/all watched/limit 3, retries, role variants, and Slice 1 deferred home assertion. However, Slice 1 and Slice 2 verification say to skip specs when credentials are absent 'like the auth.cy.ts and #301 pattern' (lines 148, 159), while current and #301-branch cypress/e2e/auth.cy.ts have no credential guard and the #301 plan has no skip pattern (F1)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover concurrent #300/#301 work and rebase stop point, existing active-endpoint callers with optional chaining and manual QA, /api/watch-lists/movies and /api/users/me/watch-list still throwing 500 without an active event as a recorded follow-up, TMDB search failure behavior, role collision with #197, mobile wrapping/navbar overlap, preview response shape and cross-event movieViewing count, and per-slice rollback. Watch-list page no-active-event QA wording is noted as a low-impact assumption because its own list endpoint remains 500."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No Prisma schema migration, generated-file change, auth change, or infrastructure change is required; the additive API response and page/component changes need none. README has no home/navigation behavior documentation to update. GLOSSARY.md currently defines only Installed mode; this plan introduces no new domain term and the active-event/watch-list concepts already exist in app UI/API. No ADR is needed for additive reversible UI/API work."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Turn the home page into an active-event hub', status draft, date 2026-12-21. Path docs/plans/2026-12-21-home-event-hub.md matches date and slug. The prior round-1 report exists and was not modified; this challenge wrote only the new round-2 report at docs/reports/challenge-artifact-plan-2026-12-21-home-event-hub-round-2.report.json. No earlier dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:148,159. Trigger: Slice 1 and Slice 2 verification say to skip the new specs when admin credentials are absent, 'like the auth.cy.ts and #301 pattern', but cypress/e2e/auth.cy.ts has no credential guard and calls cy.login(Cypress.env('admin_user'), Cypress.env('admin_password')) directly on both this branch and origin/feat/301-home-screen-install, while the #301 install spec uses a public route and session stubs and its plan has no skip wording. Consequence if accepted: an implementer copying the cited existing spec pattern omits the new guard and the events/home/add-movie specs fail or run with undefined credentials wherever env vars are absent; traceability for the verification pattern is wrong. Fix direction: define the credential-absent skip or pending guard explicitly as a new spec pattern and remove the false auth.cy.ts/#301 comparison, or cite only #301's 'run auth.cy.ts if credentials are available' wording for optional existing-test execution.",
+      "evidence": "Plan lines 148 and 159: 'skip the spec when credentials are absent, like the auth.cy.ts and #301 pattern' / 'skip when admin_user/admin_password are absent, like auth.cy.ts'. cypress/e2e/auth.cy.ts lines 5-27 always call cy.login(Cypress.env(\"admin_user\"), Cypress.env(\"admin_password\")) with no guard. git show origin/feat/301-home-screen-install:cypress/e2e/auth.cy.ts is identical and has no skip; git show origin/feat/301-home-screen-install:docs/plans/2026-12-21-home-screen-install.md grep for skip returns no matches and line 137 only says run existing auth.cy.ts if credentials are available.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:148,159"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-21-home-event-hub.md:41,137. Trigger: The plan cites src/server/middleware/auth.ts:14-19 as the global auth middleware that sends signed-out visitors to sign-in and causes SSR redirects on protected routes. That file starts by returning for every non-/api and non-/admin path (lines 5-7), skips /api/auth (lines 10-12), and throws a 403 JSON error for unauthenticated API/admin requests (lines 17-19); it never redirects page visitors. The SSR page redirect comes from @sidebase/nuxt-auth route middleware (dist/runtime/middleware/auth.mjs) registered because nuxt.config.ts:25-28 sets auth.globalAppMiddleware true, after the SSR plugin awaits getSession at plugin.mjs:12-14. Consequence if accepted: implementers and reviewers following the citation inspect the Nitro API middleware instead of the route middleware and server middleware; the evidence for the protected-route Cypress strategy is misattributed. Fix direction: cite nuxt.config.ts:25-28 and node_modules/@sidebase/nuxt-auth/dist/runtime/middleware/auth.mjs (with plugin.mjs:12-14,45-49) for signed-out page redirects and global route auth, and keep src/server/middleware/auth.ts:14-19,29-43 only for API 403/session enforcement.",
+      "evidence": "Plan line 41: 'Global auth middleware still sends signed-out visitors to sign-in (src/server/middleware/auth.ts:14-19)'; line 137 cites src/server/middleware/auth.ts:14-19 in the explanation of SSR redirects on protected routes. src/server/middleware/auth.ts lines 5-7 return unless path starts with /api or /admin; lines 14-19 getServerSession and throw createError 403, no navigateTo/redirect. nuxt.config.ts lines 25-28 set auth.globalAppMiddleware true. node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.mjs lines 12-14 await getSession() during SSR and lines 43-49 addRouteMiddleware('auth', authMiddleware, { global: true }); dist/runtime/middleware/auth.mjs navigates unauthenticated users to the sign-in page. Package source checked in /Users/chris/Code/Personal/basement-of-stinkology/node_modules (version 0.6.7 per pnpm-lock.yaml) because this worktree has no node_modules.",
+      "location": "docs/plans/2026-12-21-home-event-hub.md:41,137"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The five 'Human-confirmed in round 1 (2026-12-21)' decisions are the planning conversation record. Issue #302 has no comments and its done criteria still say a signed-in member sees primary actions for adding a movie and their own list without the verified-editor qualification.",
+      "impact": "low",
+      "validation": "Confirm the five decisions at the plan approval gate and update issue #302's done criteria if the verified-editor role gate should be reflected in the ticket."
+    },
+    {
+      "text": "The test baseline (pnpm build passes; pnpm typecheck fails with 110 pre-existing errors) comes from the #301 plan on origin/feat/301-home-screen-install and was not rerun here because this worktree has no node_modules. package.json, cypress/e2e/auth.cy.ts, nuxt.config.ts, and the #301 plan text match the described setup.",
+      "impact": "low",
+      "validation": "Install dependencies and run pnpm build and pnpm typecheck on the target branch before implementation to confirm the baseline and separate new errors."
+    },
+    {
+      "text": "The Cypress auth analysis relies on @sidebase/nuxt-auth 0.6.7 source read from the sibling worktree package and the #301 install spec's visibilitychange helper; the proposed home/events/add-movie role tests were not executed. The plan includes a prototype check and env-account/manual-QA fallback with a stop condition.",
+      "impact": "medium",
+      "validation": "Run the Slice 2 prototype check of real cy.login plus visibilitychange session override on /events before writing the specs, and verify the fallback accounts if the override does not switch auth state."
+    },
+    {
+      "text": "For the no-active-event manual QA check, the watch-list page still calls /api/users/me/watch-list, which throws 500 without an active event, so the plan's 'render without errors' wording can only verify that the active-event response change introduces no new error; the full watch-list empty state is explicitly deferred as a follow-up.",
+      "impact": "low",
+      "validation": "Check layout and watch-list page behavior with no active event and confirm whether the follow-up ticket should be opened before or after Slice 2."
+    },
+    {
+      "text": "Manual checks in the plan (real mobile/desktop layout wrapping, live TMDB movie search, real iframe rendering, existing auth.cy.ts with credentials) were not run in this read-only plan challenge.",
+      "impact": "low",
+      "validation": "Complete the plan's manual QA checklist during slice verification on dev/production-like data."
+    }
+  ],
+  "openQuestions": [
+    "Should issue #302's done criteria be updated at plan approval to state that Add a movie and Your watch list are available only to verified editors?",
+    "For the no-active-event manual QA check, should the watch-list page expectation be limited to safe degradation of the active-event label while /api/users/me/watch-list still returns 500 until the follow-up?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated against the revised plan, issue #302, the discovery and round-3 discovery report, round-1 plan report, AGENTS.md, GLOSSARY.md, tracker config, cited repo files, the #301 branch plan/spec via git, and @sidebase/nuxt-auth 0.6.7 package source from the sibling worktree. Round 1 findings F1-F5 are addressed: discovery audit disclosure corrected, protected-route Cypress auth strategy replaced with real login plus client navigation/prototype fallback, home loading states specified and tested, Slice 1 verification dependency fixed, and citation ranges corrected. Two low findings remain: false credential-skip analogy to auth.cy.ts/#301 (F1) and misattribution of page redirects to src/server/middleware/auth.ts:14-19 instead of @sidebase route middleware (F2). Risks left open: Cypress role/session override prototype not executed; build/typecheck baseline not rerun locally; watch-list page still hits /api/users/me/watch-list 500 without an active event (deferred follow-up); ticket done-criteria wording for editor gating needs approval confirmation. Missing audits inherited from the round-3 discovery report, not newly required for candidate 3: production read-only User role query; Firebase console action URL/provider/template inspection; end-to-end invite/password-reset/email-link delivery test; live domain/DNS mapping ownership check; docs/agents/issue-tracker.md tracker configuration. What would raise confidence: fix F1-F2, run the Slice 2 Cypress auth prototype, rerun pnpm build/typecheck baseline, and confirm ticket wording and the watch-list follow-up at approval. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Low findings F1 and F2 remain and require plan corrections: define the new credential-skip guard without the false auth.cy.ts/#301 citation, and correct the page-redirect auth middleware citations.",
+      "Five inherited discovery audits remain open (production role query, Firebase console inspection, end-to-end email delivery, domain/DNS mapping ownership, tracker configuration), though candidate 3 does not depend on them.",
+      "Plan approval is a human gate; confirm the five recorded human decisions and whether issue #302's done criteria should be updated for verified-editor role gating.",
+      "The watch-list page no-active-event gap remains a follow-up because /api/users/me/watch-list still returns 500 without an active event."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 82,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}
