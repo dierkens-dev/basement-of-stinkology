@@ -228,14 +228,53 @@ describe("Home hub", () => {
       .should("have.attr", "alt", "Movie Three")
       .and("have.attr", "src")
       .and("include", "/m3.jpg");
-    cy.get('[data-cy="home-preview-movie"]').eq(0).should("contain", "2020");
-    cy.get('[data-cy="home-preview-movie"]').eq(1).should("contain", "2021");
-    cy.get('[data-cy="home-preview-movie"]').eq(2).should("contain", "2022");
+    cy.get('[data-cy="home-preview-movie"]')
+      .eq(0)
+      .find("p")
+      .should("have.text", "2020 2 interested");
+    cy.get('[data-cy="home-preview-movie"]')
+      .eq(1)
+      .find("p")
+      .should("have.text", "2021 1 interested");
+    cy.get('[data-cy="home-preview-movie"]')
+      .eq(2)
+      .find("p")
+      .should("have.text", "2022 1 interested");
     cy.get('[data-cy="home-preview-list"]').should("exist");
     cy.get('[data-cy="home-preview-empty"]').should("not.exist");
     cy.get('[data-cy="home-preview-link"]')
       .should("have.attr", "href", "/movies/what-to-watch")
       .and("contain", "Open What to Watch");
+  });
+
+  it("renders metadata without a release year and no leading space", function () {
+    requireAdmin.call(this);
+    signInAndOpenEvents();
+    navigateHomeFromEvents(activeEventFixture, {
+      results: {
+        bare: {
+          movieId: "bare",
+          users: [{ id: "u1" }],
+          movie: {
+            id: "bare",
+            title: "Bare Movie",
+            poster: null,
+            releaseDate: null,
+            _count: { movieViewing: 0 },
+          },
+        },
+      },
+    });
+
+    cy.get('[data-cy="home-preview-movie"] p').should(
+      "have.text",
+      "1 interested",
+    );
+    cy.get('[data-cy="home-preview-year"]').should("not.exist");
+    cy.get('[data-cy="home-preview-contributors"]').should(
+      "have.text",
+      "1 interested",
+    );
   });
 
   it("shows the locked event indicator", function () {

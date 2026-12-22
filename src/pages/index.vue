@@ -251,10 +251,12 @@ function movieYear(releaseDate?: string | null) {
             <div class="card-body p-3">
               <h3 class="font-bold leading-tight">{{ item.title }}</h3>
               <p class="text-sm text-base-content/70">
-                <span v-if="movieYear(item.releaseDate)">
-                  {{ movieYear(item.releaseDate) }}
-                </span>
-                <span data-cy="home-preview-contributors"
+                <span
+                  v-if="movieYear(item.releaseDate)"
+                  data-cy="home-preview-year"
+                  >{{ movieYear(item.releaseDate) }}</span
+                >{{ movieYear(item.releaseDate) ? " " : ""
+                }}<span data-cy="home-preview-contributors"
                   >{{ item.interestedCount }} interested</span
                 >
               </p>

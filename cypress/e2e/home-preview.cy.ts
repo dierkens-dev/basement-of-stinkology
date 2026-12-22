@@ -101,6 +101,24 @@ describe("Home preview transform", () => {
     expect(serialized).not.to.contain("Watched Movie");
   });
 
+  it("filters watched movies before slicing to 3", () => {
+    const result = buildHomePreview({
+      results: {
+        watched: previewFixture.results.watched,
+        m1: previewFixture.results.m1,
+        m2: previewFixture.results.m2,
+        m3: previewFixture.results.m3,
+        m4: previewFixture.results.m4,
+      },
+    });
+
+    expect(result.map((item) => item.movieId)).to.deep.equal([
+      "m1",
+      "m2",
+      "m3",
+    ]);
+  });
+
   it("returns an empty list for empty results", () => {
     expect(buildHomePreview({ results: {} })).to.deep.equal([]);
   });
