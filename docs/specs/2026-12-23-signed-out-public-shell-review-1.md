@@ -1,6 +1,6 @@
 ---
 title: Give signed-out pages a public shell and explainer landing
-status: active
+status: superseded
 date: 2026-12-23
 Supersedes: docs/specs/2026-12-22-signed-out-public-shell.md
 ---

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-change round 2 findings F1-F7 were routed into review-fix revision 2 within approved plan docs/plans/2026-12-22-signed-out-public-shell.md behavior and scope. Chris authorized continuing fresh spec challenge checks until pass on 2026-12-23; review-2 spec challenge round 6 passed at confidence 85 with no findings. Review-1 spec marked superseded only after revision passed."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87; plan status active; deferred inherited audits remain accepted with #309 and rechecked at release."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Rechecked branch feat/307-signed-out-public-shell at 5cdf3162c7a88ce0b2994381f81ee44f6acc7b93, current useActiveEvent/PublicHeader/HomeHub/watch-list/layout code, installed Nuxt 3.19.2 asyncData.js, perfect-debounce 2.0.0, Vue 3.5.21, and cypress/e2e/public-shell.cy.ts selectors/helpers. Round 6 challenge verified direct-initial test fails on baseline (2 requests, Stale Event A) and passes with proposed composable (3 requests, Fresh Event B)."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision specifies src/composables/useActiveEvent.ts custom watch plus shared useState active-event-requested-user, removal of PublicHeader toggleMenu/keydown handlers while keeping native details hidden group-open:block, unchanged layout/HomeHub/watch-list callers, and test/verification updates. No auth page, privacy article, landing copy, footer, or release-contract changes beyond prior approved work."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Ten test cases cover public routes/links/SSR markup, privacy shell, native mobile disclosure and no-JS stripped-script check, 404 shell, installed H5 privacy links, landing copy/no data/no API, sign-in navigation, hydration/console checks, session transitions including direct-initial in-flight switch and multi-watcher guard, shared error retry/labels, token-gated signed-in direct load/watch-list navigation, SSR smoke, and verification commands with server liveness/port checks and root sign-out absence assertions."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Command 1 fails fast on build/typecheck baseline (107 errors, 3 Card.tsx errors, zero touched-file errors). Command 2 generates ephemeral BOS_TEST_SESSION_TOKEN without printing. Command 3 checks port 3000 ownership, SERVER_PID liveness in readiness and after loop, trap cleanup, public SSR HTML markers/group-open:block/no inline display:none/no drawer/sign-out links/no active-event or Unauthenticated, signed-in SSR markers, Cypress public-shell/install/pure specs and conditional credentialed specs."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All review-2 fixes implement approved plan behavior mechanically: custom watcher for session changes during direct initial execute, requested-user-id dedupe guard, native summary keyboard removal, SSR/no-JS menu assertions, server process checks, layout label asserts, installed privacy asserts, shared awaited error refs, and corrected guard-test rationales. No new product or scope decisions."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "BOS_TEST_SESSION_TOKEN can be generated locally read-only from .env/DB with Prisma and next-auth/jwt without printing secrets.",
+      "impact": "medium",
+      "validation": "Generate ephemeral ADMIN token at verification; record blocked/unrun if unavailable."
+    },
+    {
+      "text": "An active event row exists in the local database for signed-in home-hub checks.",
+      "impact": "low",
+      "validation": "Check precondition during verification; record blocked if absent."
+    },
+    {
+      "text": "Four inherited discovery audits remain accepted as deferred with #309 and must be rechecked at release approval.",
+      "impact": "medium",
+      "validation": "Recheck acceptance at release gate."
+    }
+  ],
+  "openQuestions": [
+    "Implement review-2 spec fixes and run fresh five-lens review."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review-2 spec challenge round 6 passed all ten checklist ids at confidence 85 with no findings after human-authorized continuation beyond the cap. Earlier rounds resolved active-event requested-id duplicate refresh, root sign-out assertions, direct-initial in-flight coverage, and guard-test rationales. Remaining risks: implementation not yet applied; runtime Cypress timing/no-JS/native click flows and manual QA; credentialed home/auth specs; inherited discovery audits deferred with #309. What would raise confidence: implement revision, run full commands with token/active event row, and pass fresh multi-lens review.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review-fix revision within approved plan behavior/scope; no new human approval required, implementation proceeds per write-spec, but residual runtime/manual checks remain.",
+      "Four inherited discovery audits remain deferred with #309 and require release recheck."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 9,
+    "spec.confidence": 85,
+    "spec.audits_missing": 4,
+    "spec.gaps": 0
+  }
+}

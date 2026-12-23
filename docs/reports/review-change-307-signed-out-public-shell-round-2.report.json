@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell (#307) round 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/307-signed-out-public-shell at HEAD 5cdf3162c7a88ce0b2994381f81ee44f6acc7b93, base 5006cb39468e81e90fb9785c498ce9057eba09a6 (v1.5.15); git diff 5006cb3..5cdf316 reviewed. git status --porcelain --untracked-files=all shows only untracked docs/reports/implement-ticket-307-signed-out-public-shell-review-1.report.json, matching ignored docs/reports/*.report.json."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran at head 5cdf316: behavior-plan-conformance (0 findings), architecture-maintainability (3 findings), tests-edge-cases (6 findings), security-data-safety (0 findings), risk-specific auth-public-ssr (0 findings); 9 candidate findings received."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read all five lens reports, ticket #307 and comments, active plan, review-1 spec, round-1 review/judge, review-1 implement report, diff and full changed files, installed Nuxt 3.19.2 asyncData/fetch source, perfect-debounce 2.0.0, @sidebase/nuxt-auth 0.6.7 session plugin, and Cypress/spec text. Merged 1 duplicate (architecture A2 = tests T3), rejected 1 (tests T6/R1), accepted 7 (F1-F7): four medium/fix, two low/fix, one low/advisory. Outcome partial/revise at confidence 84; no block or escalate disposition."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected tests T6 (R1) credentialed/manual QA because approved spec explicitly permits recording credentialed home/auth specs pending/unrun and places manual QA at verify-change; token-gated signed-in browser coverage plus SSR smoke address the prior F6 fix. Merged architecture A2 with tests T3 into F2 because both report PublicHeader explicit Enter/Space keydown handlers against review-1 spec line 124 and the synthetic keydown test."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "fail",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87 and review-fix spec challenge round 3 pass/proceed confidence 85, both above threshold with 0 findings, but both records keep audits_missing: 4. Chris confirmed the four inherited audits remain accepted as deferred with linked open #309 at the round-1 blocked-decision resolution on 2026-12-23 (ticket #307 comment), which resolved the prior escalation and requires release-approval recheck; the audits are still recorded missing in missingAudits, so the literal no-missing-audits pass condition remains unmet."
+    },
+    {
+      "id": "round-1-fixes",
+      "status": "pass",
+      "evidence": "Code/spec/test inspection shows round-1 findings addressed: F1 PublicHeader now uses native details with hidden group-open:block and no v-show/menuOpen/@toggle/tabindex (retained keydown handlers tracked as new F2); F2 one shared useActiveEvent key used by layout/HomeHub/watch-list (new edge tracked as F1, label assertions as F5); F3 spec command now has set -e, assert_has/assert_lacks, status checks, Accept: text/html (stale-port gap tracked as F4); F4 tests assert pathname/status/content with followRedirect false; F5 installed desktop 1280px visibility/click coverage added; F6 token-gated signed-in browser test + signed-in SSR smoke added (credentialed specs remain for verify); F7 same-route close tested; F8 exact href-set assertions added; F9 signed-in-to-null transition tested."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "fail",
+      "evidence": "Behavior lens returned 0 findings, and shell branching, landing, privacy, installed mode, no signed-out active-event request, and shared active-event callers match plan/spec. However F2 violates review-1 spec line 124 by retaining custom keydown handlers, and F1 breaks the spec's session-transition contract when a session changes during an in-flight direct execute, so behavior/spec conformance is not complete."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "fail",
+      "evidence": "F1 medium/fix: dedupe defer swallows a user-id watch change during an in-flight direct initial execute, leaving stale shared data/error and no request for the new session. F2 medium/fix: PublicHeader retains manual Enter/Space keydown toggle handlers and a second open-state path contrary to native details design. F7 low/advisory: awaited useActiveEvent error contract differs from property access."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "F3 medium/fix: no SSR mobile-menu markup or pre-hydration/no-JS regression assertion. F4 medium/fix: verification command 3 readiness loop never checks SERVER_PID or port ownership. F5 low/fix: layout Watch Lists label not asserted after watch-list navigation or retry. F6 low/fix: installed-mode test does not assert header privacy links. Credentialed/manual QA rejected as verification-stage residual (R1)."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens returned 0 findings. PublicHeader/PublicFooter/PublicLanding render static approved links/copy with no member emails, avatars, user ids, event data, secrets, or auth-only endpoints; auth pages, server routes, and Prisma schema are untouched; installed-mode behavior unchanged; deferred access/PATCH-DELETE hardening remains recorded with #309 rather than introduced by this diff."
+    },
+    {
+      "id": "concern-auth-public-ssr",
+      "status": "pass",
+      "evidence": "Auth-public-ssr lens returned 0 findings. Code check confirms useActiveEvent keeps the signed-out guard returning {data:null} without requesting /api/events/active and getCachedData reuses nuxtApp.payload.data[\"active-event\"] during server/hydration; review-1 implement report records signed-out SSR 200/404 markers and signed-in SSR / and /users/me/watch-list 200 with hub/Watch List and no public shell/landing. Judge did not independently rebuild or rerun the server/Cypress suite in round 2; residual unrun credentialed home/auth specs and manual QA are recorded in assumptions/humanReview."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "fix: src/composables/useActiveEvent.ts:31-39 with src/layouts/default.vue:12 and src/components/HomeHub.vue:10, src/pages/users/me/watch-list.vue:15: dedupe \"defer\" swallows a user-id change that lands while a direct initial execute is in flight. A client navigation to / or /users/me/watch-list calls Nuxt's initialFetch -> execute directly rather than through the debounced _execute wrapper. The watcher's one _execute call runs execute while nuxtApp._asyncDataPromises[\"active-event\"] exists, and dedupe \"defer\" returns the old promise without running the handler or queuing a trailing replay. After the old request settles, shared data/error stay from the previous session and no request runs for the new session, breaking the spec promise that sign-out resolves {data:null} and session acquisition fetches once until another session change or retry. Fix: track the requested user id/session generation and re-run after an in-flight request settles when the current id differs, or supersede/abort the in-flight request on session change while preserving same-session coalescing and the SSR/hydration cache reuse.",
+      "evidence": "Judge-checked Nuxt 3.19.2 source: node_modules/nuxt/dist/app/composables/asyncData.js:146 calls asyncData._execute from the user-id watch; :314-316 returns the existing nuxtApp._asyncDataPromises[key] for dedupe \"defer\" without invoking the handler; :69 initialFetch calls execute directly and bypasses _execute; :379 defines _execute as debounce((...args) => asyncData.execute(...args), 0, { leading: true }). perfect-debounce 2.0.0 (node_modules/.pnpm/perfect-debounce@2.0.0/.../dist/index.mjs:36-41,50-55) clears trailingArgs on its 0ms timer, so a single watcher call during a direct initial execute is not replayed after the promise settles. @sidebase/nuxt-auth 0.6.7 (node_modules/.pnpm/@sidebase+nuxt-auth@0.6.7_.../dist/runtime/plugin.mjs:17-24) refreshes session on window visibility, so a session id change can overlap an in-flight client-navigation fetch; docs/specs/2026-12-23-signed-out-public-shell-review-1.md:76-78 promises sign-out resolves {data:null} and session acquisition fetches once.",
+      "location": "src/composables/useActiveEvent.ts:31-39 (with src/layouts/default.vue:12, src/components/HomeHub.vue:10, src/pages/users/me/watch-list.vue:15)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "fix: src/components/PublicHeader.vue:12-15,29-35 and cypress/e2e/public-shell.cy.ts:314-327 (merged architecture A2 and tests T3 duplicate): explicit @keydown.enter.prevent and @keydown.space.prevent handlers call preventDefault and manually flip details.open through toggleMenu. The approved review-1 spec explicitly says not to reintroduce custom keydown handlers and that native <details> owns open/closed visibility and keyboard/focus behavior (spec line 124). The handlers duplicate native summary activation and override browser defaults, so held-key auto-repeat can toggle once per keydown repeat and native Space behavior is untested. The keyboard test only dispatches two synthetic keydown Enter events, which invoke the custom handler rather than exercising native summary activation; implementation report F2 discloses retaining them as a test-driven deviation. Fix: remove toggleMenu and both keydown handlers, let native <details>/<summary> own activation, and test native activation (for example summary.click() for open/close plus a browser-level keyboard interaction for Enter/Space). If a real browser defect truly requires manual handling, amend the spec and explicitly test Enter, Space, and single-toggle/repeat behavior instead.",
+      "evidence": "Read HEAD src/components/PublicHeader.vue: lines 12-15 define toggleMenu flipping menu.open and lines 33-34 bind @keydown.enter.prevent and @keydown.space.prevent on summary. Spec docs/specs/2026-12-23-signed-out-public-shell-review-1.md:124 explicitly prohibits custom keydown handlers; docs/reports/implement-ticket-307-signed-out-public-shell-review-1.report.json F2 documents retaining them because Cypress native key dispatch did not toggle summary. public-shell.cy.ts:322-327 uses cy.get(...).trigger(\"keydown\", { key: \"Enter\" }) twice, a synthetic event with no browser default toggle; the native click flows at lines 288-312 already cover open/close. Architecture lens CDP probe reported native summary toggling once versus three toggles for three auto-repeat rawKeyDown events under the handler; judge verified code/spec/test text but did not rerun the browser probe.",
+      "location": "src/components/PublicHeader.vue:12-15,29-35; cypress/e2e/public-shell.cy.ts:314-327"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:277-328 (with src/components/PublicHeader.vue:24-41): the suite has no assertion for the SSR mobile-menu markup or pre-hydration/no-JS native disclosure behavior. Test 3 only clicks the summary and checks links after Cypress full load and hydration; the SSR cy.request body checks in tests 1 and 6 only look for public header/footer markers and absence of api/events/active or Unauthenticated. Reintroducing v-show/menuOpen (the round-1 high-severity F1 regression) or adding display:none to the mobile list could pass the current post-hydration click flow while breaking pre-hydration and no-JS mobile navigation. Fix: assert the SSR HTML contains public-mobile-menu/public-nav-menu and the hidden group-open:block mobile list with no inline display:none/JS visibility binding, and add a pre-hydration or JS-disabled/native-details check that opening details reveals the mobile links (or an equivalent SSR markup plus compiled CSS assertion).",
+      "evidence": "Read public-shell.cy.ts: test 3 starts with cy.visit(\"/privacy\"), waits for hydrated elements, then clicks summary; tests 1 and 6 cy.request checks assert only public-header/public-footer presence and api/events/active/Unauthenticated absence. No selector checks the mobile ul classes or an SSR mobile-menu marker. PublicHeader.vue:24-41 now uses native details with hidden group-open:block and no v-show/state binding; the missing guard is a test gap, not a current runtime defect.",
+      "location": "cypress/e2e/public-shell.cy.ts:277-328 (with src/components/PublicHeader.vue:24-41)"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "fix: docs/specs/2026-12-23-signed-out-public-shell-review-1.md:294-352: verification command 3 starts the built server in the background and its readiness loop only curls http://localhost:3000/sign-in, never checking SERVER_PID liveness or whether port 3000 was free. If port 3000 is already occupied by a dev server or stale build, node exits with EADDRINUSE, curl still succeeds against the pre-existing process, and the SSR smoke checks and Cypress suite run against a stale or unrelated server without verifying HEAD. Fix: check kill -0 \"$SERVER_PID\" in the readiness loop and abort with the tail of /tmp/bos-server.log if it exited, fail fast when port 3000 is occupied, and confirm the spawned server is alive before running smoke/Cypress.",
+      "evidence": "Read spec lines 294-352: line 300 starts node .output/server/index.mjs in the background with PORT=3000; lines 303-306 loop up to 30 times checking only curl -fsS http://localhost:3000/sign-in; lines 307-350 assert HTTP statuses/markers and run Cypress with no SERVER_PID check. Background process exit does not trigger set -e, and the trap only kills on exit. Round-1 F3 fix added set -e/assert helpers/Accept headers, but not server liveness or port ownership.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:294-352"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:588-625,659-664 (with src/layouts/default.vue:60-67, src/pages/users/me/watch-list.vue:15, src/composables/useActiveEvent.ts:4-43): the token-gated client-navigation test never asserts the layout Watch Lists dropdown label after navigating to watch-list, and the error-retry test never asserts the layout label after retry. The token test's browser intercept returns the same Stinkfest 26 name as the SSR fixture and checks only watch-list h1 plus one browser request, so a split watch-list key/local fetch would still pass while the layout label stayed stale or blank. Spec test 9 requires the shared updated entry to update both the watch-list heading and layout Watch Lists label. Fix: return a distinct event name in the client-navigation intercept and assert both the watch-list h1 and the opened layout Watch Lists dropdown show that name; after the error retry, open the layout dropdown and assert the updated label too while keeping the request-count assertions.",
+      "evidence": "Read public-shell.cy.ts: lines 659-664 open the Watch Lists dropdown, click a[href=\"/users/me/watch-list\"], assert @activeEvent length 1 and h1 contains Stinkfest 26; the layout dropdown label is never read. Lines 588-625 assert home-error then home-hub after retry and counts 1 then 2, never the layout label. default.vue:60-67 renders activeEvent?.data?.name in the desktop Watch Lists dropdown; watch-list.vue:15 now calls the shared useActiveEvent. Current code conforms; this is a regression-coverage gap.",
+      "location": "cypress/e2e/public-shell.cy.ts:588-625,659-664 (with src/layouts/default.vue:60-67, src/pages/users/me/watch-list.vue:15)"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:349-372: in installed mode on /sign-in the test does not assert that public-nav-privacy-desktop and public-nav-privacy-mobile exist or are visible. assertUniqueHrefs over header and footer is still satisfied by public-footer-privacy even if both header privacy links disappear. Spec test case 5 line 227 requires mobile/desktop public nav links and sign-in links to still exist in installed mode. Fix: assert both privacy nav selectors exist (and desktop is visible at 1280px) in the installed /sign-in block in addition to the sign-in link checks and href-set assertion.",
+      "evidence": "Read public-shell.cy.ts:349-372: on installed /sign-in the test checks nav-install-desktop/mobile and sign-in-install-link absence, public-sign-in and public-nav-sign-in-mobile hrefs, and unique header/footer hrefs [\"/\", \"/privacy\", \"/sign-in\"]. /privacy is contributed by public-footer-privacy; public-nav-privacy-desktop/mobile are not asserted. Spec docs/specs/2026-12-23-signed-out-public-shell-review-1.md:227 explicitly requires mobile/desktop public nav links and sign-in links still exist. Current PublicHeader renders both privacy links unconditionally; narrow regression-coverage gap.",
+      "location": "cypress/e2e/public-shell.cy.ts:349-372"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "advisory: src/composables/useActiveEvent.ts:43: Object.assign(asyncData, { error }) overrides error only on the returned thenable promise object; awaiting the composable resolves to Nuxt's asyncReturn object whose error/status refs reflect Nuxt's internal useAsyncData state. Because the handler catches every request error and returns {data:null}, awaited error is always null and awaited status is success even while shared active-event-error holds a failure. Current callers avoid misreading it (HomeHub reads properties from the thenable; layout awaits only data; watch-list reads data), so there is no current runtime failure, but a future caller following the existing await pattern and destructuring error would silently treat failed active-event loads as successful no-event states. Fix: return an explicit plain object of shared refs, or otherwise align awaited and property error/status contract and document property-only error semantics if keeping the thenable shape.",
+      "evidence": "Read Nuxt 3.19.2 asyncData.js:157-166: useAsyncData returns a promise with asyncReturn properties assigned, and awaiting it resolves to asyncReturn whose error is writableComputedRef(() => nuxtApp._asyncData[key]?.error); useActiveEvent.ts:43 reassigns only the promise object's error property to shared useState(\"active-event-error\"). Handler lines 17-29 catch errors and return {data:null}, so internal error stays null/status success. Current callers: default.vue:12 awaits and destructures only data; HomeHub.vue:10-15 destructures promise properties without awaiting; watch-list.vue:15 destructures data. Architecture lens confidence 65; judge raised to 70 for verified mechanism but kept low impact/advisory because trigger is a prospective caller pattern.",
+      "location": "src/composables/useActiveEvent.ts:43"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Four inherited discovery audits remain recorded missing but were explicitly accepted as deferred with linked follow-up #309; Chris confirmed that deferral at the round-1 blocked-decision resolution on 2026-12-23 (ticket #307 comment), and plan/spec require rechecking at release approval. The judge treated that confirmation as resolving the round-1 missing-audit escalation for this revise round rather than a fresh blocker; the audits remain listed in missingAudits.",
+      "impact": "medium",
+      "validation": "Recheck #309 and the deferral acceptance at release approval; stop release if acceptance is withdrawn or #309 is not open in place."
+    },
+    {
+      "text": "Implementation report and lens probe evidence are self-reported where not independently rerun. The judge verified code, diff, spec/test text, and installed Nuxt/perfect-debounce/@sidebase source, but did not rerun pnpm build, typecheck, Cypress, built-server SSR smoke, or browser key-repeat/Space probes in round 2.",
+      "impact": "medium",
+      "validation": "Rerun the spec verification commands after the review-fix round 2 changes and during verify-change."
+    },
+    {
+      "text": "Round-1 findings F1-F9 are addressed in code/spec/tests; remaining F1/F2 issues are narrowed residuals (session-change overlap with a direct execute; retained explicit keydown handlers) rather than the original v-show visibility bug or split active-event key.",
+      "impact": "low",
+      "validation": "Confirm with the review-fix round 2 implementation and fresh multi-lens review."
+    },
+    {
+      "text": "Credentialed home.cy.ts/auth.cy.ts specs and manual/real-device/no-JS QA remain unrun/pending and belong to verify-change/release; the token-gated signed-in browser test and signed-in SSR smoke cover direct load, hydration, no public shell, sign-out href, and watch-list navigation without admin passwords.",
+      "impact": "medium",
+      "validation": "Run credentialed specs and manual QA during verification or record verification blocked/partial; complete before release."
+    }
+  ],
+  "openQuestions": [
+    "Should PublicHeader remove the custom Enter/Space keydown handlers per spec line 124 and test native activation/click plus a browser-level keyboard interaction (F2), or is there a real browser defect that justifies amending the spec and testing Enter, Space, and repeat behavior explicitly?",
+    "Should useActiveEvent track the requested session/user id and re-run after an in-flight request settles when the id changed (F1), or abort/supersede the in-flight request on session change while keeping same-session coalescing and SSR/hydration reuse?",
+    "Should verification command 3 check SERVER_PID liveness and fail fast when port 3000 is occupied (F4)?",
+    "Should the shared active-event composable return an explicit refs object or otherwise align awaited error/status with property access (F7 advisory), or is property-only error access an accepted API shape to document?",
+    "The human confirmed the four inherited audits remain accepted as deferred with #309 at the round-1 gate; confirm #309 stays open and that acceptance is rechecked at release approval. Route accepted findings to write-spec review-fix round 2 within the approved plan/spec (no behavior/scope change requiring write-plan)."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 2 judge read five fresh lens reports, diff, full changed files, plan/spec, round-1 report/judge, and installed Nuxt/perfect-debounce/@sidebase source. Adjudicated 9 candidates: 7 accepted (F1-F7), 1 rejected (R1), 1 duplicate merged (A2+T3 into F2). Not independently rerun in round 2: pnpm build/typecheck, Cypress suite, built-server SSR smoke, and browser key-repeat/Space probe. Remaining uncertainty is mainly the trigger frequency of F1 (session change overlapping an in-flight direct execute) and exact browser keyboard behavior under F2's custom handlers; source/code evidence supports both. What would raise confidence: apply F1-F6 fixes, add SSR/no-JS and native keyboard tests, rerun verification commands, and run credentialed home/auth specs plus manual QA.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with six fix findings (F1-F6) requiring spec revision and implementation fixes.",
+      "Four inherited audits remain missing/deferred with #309; release recheck required.",
+      "Credentialed home/auth Cypress specs and manual QA remain pending verification."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 5,
+    "review.findings_reported": 9,
+    "review.findings_accepted": 7,
+    "review.findings_rejected": 1,
+    "review.confidence": 84,
+    "review.audits_missing": 4,
+    "review.escalations": 0
+  }
+}

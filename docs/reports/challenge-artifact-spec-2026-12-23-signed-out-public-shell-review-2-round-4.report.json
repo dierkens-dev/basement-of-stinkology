@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision traces approved plan docs/plans/2026-12-22-signed-out-public-shell.md Slices 1-2, settled decisions 1-9, and review-change round 2 findings F1-F7 in docs/reports/review-change-307-signed-out-public-shell-round-2.report.json. Review-2 fixes remain present: useActiveEvent custom watcher and awaited shared refs (lines 76-109), PublicHeader removal of toggleMenu and both keydown handlers (line 133), SSR no-JS test (lines 211,222), server liveness and port checks (lines 300-313), layout Watch Lists label assertions (lines 251-252), installed privacy assertions (line 226), and shared error return contract (line 109). Round 2 C5 fixed at line 176 ('in-flight session switch'), C6 fixed at line 252 (scoped dropdown selector with dropdown-open precondition), C4 verification loop fixed at lines 338-344 including /tmp/bos-root.html, and round 3 C7 is substantially fixed at line 239 with root DOMParser checks for public landing/header/footer, no api/events/active or Unauthenticated, no main-nav-drawer, details group, hidden plus group-open:block list, and no inline display:none. No required plan scope is dropped; finding C8 is a mechanical composable-claim defect recorded under spec-shapes/spec-tests, and C9 is a residual test assertion from C7 under spec-tests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. Native details visibility and keyboard ownership, shared active-event data/error contract, exact public link sets, untouched auth page contents, privacy migration, release contract update, and deferred hardening with #309 remain as approved. Waiting for _asyncDataPromises before refresh and returning Object.assign(asyncData.then(() => shared), shared) are mechanical implementations of review-2 F1 and F7; native summary click plus manual QA keyboard coverage is a test mechanism, not a new product decision. C8 concerns whether the specified watcher correctly implements the already-approved fetch-once behavior, not a new decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Rechecked current branch feat/307-signed-out-public-shell at 5cdf3162c7a88ce0b2994381f81ee44f6acc7b93. Spec touchpoints match: src/layouts/default.vue:3,12 imports useActiveEvent and awaits it while branching on user at :26,237; src/components/PublicHeader.vue:6,12-17,24-40 still has ref menu, toggleMenu, and both keydown handlers with hidden group-open:block, exactly the removal target; src/components/HomeHub.vue:7,10-17 and src/pages/users/me/watch-list.vue:2,15 use useActiveEvent; src/pages/index.vue, src/pages/privacy.vue, src/components/auth/Card.tsx, src/components/PublicFooter.vue, src/components/PublicLanding.vue, and docs/agents/release.md:17 match no-change instructions; cypress/e2e/public-shell.cy.ts and home/install anchors match. Round 1 C3 touchpoint separation and numbering remain fixed: sections run 1-9, footer has touchpoint 3, and line 27 labels the shared state heading 'review-2 F1/F7; originally review-1 F2'."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes remain explicit and internally consistent: key active-event, useAsyncData<{ data: ActiveEventResponseData | null }>, dedupe defer, server/hydration-only getCachedData, shared useState active-event-error, return Object.assign(asyncData.then(() => shared), shared), non-null signed-out { data: null }, selectors, session/installed inputs, and URL/status shapes. Installed Nuxt 3.19.2 asyncData.js confirms refresh calls execute (line 162), dedupe defer returns an existing promise only while one is registered (lines 313-316), and execute deletes the promise in finally (line 374) before assigning a new promise (line 376). Finding C8: line 108 claims 'Multiple mounted watchers all await the same in-flight promise and their refresh calls coalesce via dedupe: defer', but when the layout and HomeHub/watch-list watchers are both mounted and a session id changes after any prior request settled, the first watcher starts a new request synchronously, the second watcher sees that new request as inFlight, awaits its settlement, then calls refresh again after line 374 deleted the promise, producing two requests for the new id. A Vue 3.5.21 runtime check of the exact watcher logic with two watchers produced requests [\"B\",\"B\"]. The claim is unsupported for settled session switches."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Review-2 coverage remains largely concrete and consistent: test 9 has the editor A to editor B in-flight session switch with delayed Stale Event A, Fresh Event B, request count 2, and Watch Lists label assertions (line 249); F2 focuses summary and uses native click with manual QA keyboard coverage (line 221); F3 adds DOMParser checks (line 211) and stripped-script no-JS document.write test (line 222); F5 adds layout dropdown label assertions after retry and client navigation (lines 251-252); F6 asserts desktop privacy visible and mobile privacy exists in installed mode (line 226); F7 awaited shared error refs are documented and callers verified. C5 line 176 wording is fixed and C6 line 252 scoped dropdown selector is fixed. Test 6 line 239 now parses cy.request('/') with DOMParser and asserts public-landing/header/footer, no active-event/Unauthenticated, no main-nav-drawer, details class group, list hidden plus group-open:block, and no inline display:none, closing C7's main SSR markup/drawer gap. Two supported residuals remain: C8 has no test switching editor A to B on a signed-in page where layout plus HomeHub or watch-list are both mounted and asserting exactly one new request plus the Fresh Event B label, and C9 test 6 omits the sign-out/sign-out-mobile absence assertion that round 3 C7 fix direction requested for root SSR (line 239 checks only main-nav-drawer; browser assertions lines 237-238 do not assert sign-out either, and test 1's route table at lines 195-203 excludes '/')."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Command 1 keeps the fail-fast build/typecheck baseline (107 errors, 3 Card.tsx errors, zero touched-file errors). Command 2 keeps token generation and the blocked/unverified rule. Command 3 retains review-2 F4 server protections: pre-start port 3000 curl check, SERVER_PID kill -0 check in readiness loop and post-loop with log tail, and trap cleanup. Round 1 C2 and round 2 C4 remain fixed: line 321 fetches /tmp/bos-root.html, lines 326-329 assert root landing/header/footer and no home-hub, lines 333-337 define assert_no_inline_display_none matching style=\"display:none;\", the loop at lines 338-344 includes /tmp/bos-root.html for public-header/footer, group-open:block, no inline display none, and main-nav-drawer absence, and lines 345-348 include root for api/events/active and Unauthenticated absence. Signed-in SSR, token export, Cypress invocation, and optional credentialed specs remain consistent with the repo."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 already reads with the signed-out public landing/working Sign in and signed-in hub post-release check and is marked no change. Rollback names every touched file plus the new components/composable/test file (PublicHeader.vue, PublicFooter.vue, PublicLanding.vue, HomeHub.vue, useActiveEvent.ts and public-shell test changes). No glossary, ADR, generated file, migration, or infrastructure update is required for this reversible presentation/routing change; deferred access and PATCH/DELETE hardening remains linked to #309."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slices 1-2, ticket #307, and the review-change round 2 F1-F7 fix loop: shared useActiveEvent session-change wait and return shape, PublicHeader removal of toggleMenu/keydown handlers, Cypress test additions, and verification server/root checks. No auth page contents, server APIs, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav redesign are added; deferred hardening remains with #309."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Inherited discovery audits remain explicitly recorded as accepted and deferred for #307 with linked open follow-up #309, and the 2026-12-23 confirmation is recorded in issue #307. Unrun token, credentialed, manual QA, and real-device conditions are stated as blocked/unrun rather than claimed passed. Stop points cover SSR session mismatch, signed-out active-event leakage, shared label/state failure, sign-out transition, duplicate requests, regressions, console errors, #300 conflicts, and 404 behavior. C7's main SSR guard is now present; C8 is a concrete contradiction in the proposed composable implementation/claim and C9 is a residual test assertion, not hidden product decisions or unreported scope gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, status draft fits pre-approval, date 2026-12-23 matches the filename slug, and Supersedes points to docs/specs/2026-12-23-signed-out-public-shell-review-1.md, which remains active as expected before this pass. The dated original docs/specs/2026-12-22-signed-out-public-shell.md is unchanged. Prior challenge reports rounds 1-3 remain untouched; this is round 4 at its round-specific path, authorized beyond the cap in issue #307 on 2026-12-23, and no earlier report or dated record was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C8",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:76-92,108 (custom user-id watcher and coalescing claim). Trigger: both layout and HomeHub (signed-in /) or layout and watch-list (/users/me/watch-list) mount the composable, so each registers its own watcher. When the session id changes after any prior request has settled (for example editor A to editor B from a visibility session refresh), the first watcher finds no inFlight promise and calls asyncData.refresh(), which synchronously registers a new _asyncDataPromises['active-event'] request for B. The second watcher then sees that new B request as inFlight, awaits its settlement (Nuxt deletes the promise in finally before awaiters resume), checks the id still equals B, and calls asyncData.refresh() again, issuing a second /api/events/active request for B. Line 108's claim that multiple mounted watchers' refresh calls coalesce via dedupe defer is false for this settled session-switch path, and the duplicate violates the spec's fetch-once/session contract and plan line 161's stop point against reactive double fetches. Current tests do not catch it because test 9's in-flight switch runs on /install with only the layout watcher mounted. Fix direction: track the last requested user id/session generation in shared state updated when execute starts (or otherwise detect that the in-flight/new promise already belongs to the current id) and skip the post-settle refresh when that id is already requested; keep same-id coalescing and the in-flight stale-state fix; add a Cypress test on signed-in / with layout and HomeHub both mounted that switches editor A to editor B and asserts exactly one new active-event request and the Fresh Event B Watch Lists label; update line 108 to match actual coalescing behavior.",
+      "evidence": "Spec lines 76-91 register watch(() => user.value?.id, async (newId) => { ... if (inFlight) await inFlight.catch(() => {}); if (user.value?.id !== newId) return; await asyncData.refresh(); }) and line 108 claims 'Multiple mounted watchers all await the same in-flight promise and their refresh calls coalesce via dedupe: defer.' Current callers: src/layouts/default.vue:12 awaits useActiveEvent(), src/components/HomeHub.vue:10 and src/pages/users/me/watch-list.vue:15 each call useActiveEvent(), so signed-in / and /users/me/watch-list have two mounted watchers. Installed Nuxt 3.19.2 asyncData.js: refresh line 162 calls execute directly (not debounced); execute lines 313-316 returns the existing promise only while nuxtApp._asyncDataPromises[key] exists and dedupe is defer; line 374 deletes the promise in finally; line 376 registers the new promise synchronously. A local Node/Vue 3.5.21 check importing vue/index.mjs and mounting two copies of the spec's exact watcher against a shared promise map with an execute-equivalent refresh produced requests [\"B\",\"B\"] after a settled A-to-B id change. Spec test 9 line 249 runs the switch on /install (only layout mounted), and line 250 transitions signed-out to signed-in so HomeHub's watcher is registered only after the id already changed.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:76-92,108"
+    },
+    {
+      "id": "C9",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:230-239 (test 6 root landing checks). Trigger: round 3 C7's fix direction asked test 6's cy.request('/') SSR assertion to include absence of data-cy main-nav-drawer and sign-out, but line 239 adds only main-nav-drawer (and api/events/active/Unauthenticated); the browser assertions at lines 237-238 also never assert sign-out/sign-out-mobile absence on root, and test 1's route table lines 195-203 excludes '/'. Consequence: root is the only public route without a negative sign-out marker assertion, so a root/landing-specific auth-only sign-out link regression could pass the Cypress public-shell suite; command 3 also checks only main-nav-drawer on root HTML, limiting the impact to low. Fix direction: add absence assertions for data-cy=\"sign-out\" and data-cy=\"sign-out-mobile\" to test 6's cy.request('/') body check (and optionally the browser root assertions), keeping the new DOMParser mobile-menu/details and main-nav-drawer checks and command 3 root loop.",
+      "evidence": "Spec line 239: cy.request('/', Accept text/html) asserts body contains public-landing/header/footer, does not contain api/events/active, Unauthenticated, or data-cy=\"main-nav-drawer\", then DOMParser checks details/group and hidden/group-open:block/no inline display:none; no sign-out/sign-out-mobile assertion appears. Lines 230-238 browser checks cover landing copy/links/no home-hub/no img/no email/no Stinkfest/no forbidden links/no invite wording but not sign-out. Test 1 line 209 asserts main-nav-drawer, sign-out, sign-out-mobile and forbidden links absent only for the eight routes in the table at lines 195-203, which excludes '/'. Verification loop lines 338-344 asserts main-nav-drawer absence on /tmp/bos-root.html but not sign-out. Round 3 C7 fix direction at docs/reports/challenge-artifact-spec-2026-12-23-signed-out-public-shell-review-2-round-3.report.json:65 requested absence of data-cy main-nav-drawer and sign-out in test 6.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:230-239"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The review-2 spec is a draft delta on branch feat/307-signed-out-public-shell at 5cdf3162c7a88ce0b2994381f81ee44f6acc7b93 and has not been implemented. This challenge read the spec, active plan, ticket #307 comments, review-change round 2 report, challenge rounds 1-3, current source/tests, and installed Nuxt 3.19.2 asyncData.js, and ran a local Vue 3.5.21 two-watcher simulation of the specified watcher logic, but did not run pnpm build/typecheck, Cypress, or built-server HTTP smoke commands.",
+      "impact": "medium",
+      "validation": "After fixing C8/C9 and implementing the review-2 delta, run verification command 3 with a valid token and active event row and confirm the multi-consumer session-switch, in-flight session, no-JS, native click, label, and installed privacy tests."
+    },
+    {
+      "text": "Four inherited discovery audits remain missing and explicitly accepted as deferred for #307 with linked follow-up #309, confirmed by Chris in issue #307 on 2026-12-23, and must be rechecked at release approval. The challenge records audits_missing: 4.",
+      "impact": "medium",
+      "validation": "Confirm deferral acceptance at the spec gate and recheck #309 and the accepted risk at release approval; stop release if withdrawn."
+    },
+    {
+      "text": "The test 9 in-flight editor A to editor B session switch at spec line 249 uses a fixed 500ms delayed first reply rather than deterministic release gating; nominal Cypress stub overhead should fit inside the window, but on a very slow machine editor A could settle before editor B's visibility refresh, letting the old dedupe-swallow implementation pass with two requests.",
+      "impact": "low",
+      "validation": "Run the test on the built server and consider holding the first reply until after editor B's session switch or otherwise gating on the pending request to guarantee overlap."
+    },
+    {
+      "text": "Cypress 13.17.0 document.open/write/close after stripping scripts is treated as achievable for the test 3 no-JS disclosure check at line 222, preserving the AUT document identity, but this challenge did not execute that flow or verify stylesheet loading timing after document.write.",
+      "impact": "medium",
+      "validation": "Run test 3's no-JS block and native click block against the built server at 375x812 after implementation; if document.write destabilizes Cypress, use an iframe or script-stripped fixture document instead."
+    },
+    {
+      "text": "Review-2 F2 satisfies the native details requirement by removing toggleMenu and both keydown handlers and testing summary focus plus native HTMLElement.click(); real-browser Enter/Space and held-key behavior is delegated to manual QA in test 3 and command 4, while the test title still says 'supports native keyboard toggle' despite no automated keyboard assertion.",
+      "impact": "low",
+      "validation": "Complete the manual QA keyboard checks recorded in command 4 and consider renaming the test title or adding a browser-level trusted keyboard check if the harness supports it."
+    },
+    {
+      "text": "Chris authorized a fresh spec challenge round beyond the three-round cap on 2026-12-23 (issue #307 comment), so this round 4 verdict was evaluated as a fresh check rather than mapped to a streak-cap fail; a revise verdict still requires human decision before spec approval.",
+      "impact": "medium",
+      "validation": "Confirm findings C8/C9 are fixed in a fresh challenge round or explicitly accepted by the human before approving the spec."
+    }
+  ],
+  "openQuestions": [
+    "For C8, should the composable track the requested user id/session generation to skip redundant refresh after an in-flight promise already fetched the current id, or should it consolidate shared watcher ownership across mounted callers, and add a signed-in / A-to-B session-switch test asserting one new request plus the Fresh Event B label?",
+    "For C9, should test 6 add sign-out and sign-out-mobile absence assertions to the root SSR cy.request body check and browser checks?",
+    "Should the editor A to editor B in-flight test deterministically hold the first /api/events/active reply until after the B session switch instead of relying on a 500ms delay?",
+    "Is native summary click plus manual QA keyboard coverage sufficient for review-2 F2, or is a browser-level trusted Enter/Space check needed?",
+    "Confirm at the spec approval gate that the four inherited discovery audits remain accepted as deferred with #309 and recheck at release approval."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 4 evaluated the review-2 spec against approved plan docs/plans/2026-12-22-signed-out-public-shell.md, issue #307 comments including the 2026-12-23 round-4 beyond-cap authorization, review-change round 2 F1-F7, challenge rounds 1-3, current branch 5cdf316 files/tests, installed Nuxt 3.19.2 asyncData.js, and a local Vue 3.5.21 two-watcher simulation. Round 3 C7 is substantially fixed: test 6 line 239 now parses cy.request('/') SSR HTML with DOMParser asserting public-landing/header/footer, no api/events/active or Unauthenticated, no main-nav-drawer, details class group, list hidden plus group-open:block, and no inline display:none; command 3 root loop remains intact. Review-2 F1-F7 coverage is present: F1 custom watcher plus A/B in-flight test, F2 keydown removal plus summary focus/click and manual QA, F3 DOMParser plus stripped-script no-JS test, F4 port/PID liveness checks, F5 error-retry and token-gated layout/h1 label assertions, F6 installed privacy assertions, and F7 awaited shared error refs. Two supported findings remain: C8 medium, the specified watcher causes two /api/events/active requests for a settled A-to-B session switch when layout and HomeHub/watch-list watchers are both mounted, contradicting line 108's coalescing claim and the fetch-once/plan stop-point guardrail; C9 low, test 6's root SSR/browser checks omit sign-out/sign-out-mobile absence from round 3 C7's fix direction. Risks left open: review-2 changes are not implemented or executed here; test 9's 500ms A-to-B overlap timing and the no-JS document.write flow are not empirically verified; manual Enter/Space/held-key QA and credentialed home/auth Cypress specs remain pending; token and active-event prerequisites remain pending; #300 branch coordination remains open; inherited deferred access-hardening risk remains until #309 lands. Four inherited audits remain missing and deferred with #309: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local source, production member account/role state including legacy Firebase-only accounts, and human access/public-status policy decisions. What would raise confidence: fix C8 and C9, rerun verification command 3 with a token and active event row, execute the multi-consumer switch, in-flight session, no-JS, native click, label, and installed privacy tests, complete manual QA and available credentialed specs, and confirm deferred-audit acceptance at the human gate.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Challenge outcome partial/revise with medium finding C8 (watcher duplicate active-event refresh on a settled session switch when multiple mounted consumers exist, contradicting line 108's coalescing claim) and low finding C9 (root test 6 SSR/browser assertions omit sign-out/sign-out-mobile absence from round 3 C7's fix direction).",
+      "This is round 4 explicitly authorized beyond the three-round cap; findings require a spec revision and fresh challenge or an explicit human decision before spec approval.",
+      "Four inherited discovery audits remain missing and deferred with #309; acceptance must be confirmed at the spec gate and rechecked at release approval.",
+      "Review-2 runtime verification, no-JS document.write, in-flight session timing, manual keyboard QA, and credentialed home/auth Cypress specs remain unrun; spec status is draft and requires human approval."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 4,
+      "confidence": 76,
+      "findings_total": 2,
+      "risks_open": 6,
+      "audits_missing": 4
+    }
+  }
+}
