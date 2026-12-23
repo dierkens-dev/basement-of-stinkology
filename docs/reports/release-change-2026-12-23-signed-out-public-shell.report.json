@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell / issue #307",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md: merge to main auto-deploys dev via .github/workflows/main.yml (Pulumi stack dev); pushing v[12].[0-9]+.[0-9]+ tag runs production migrations then deploys production stack via version_tag.yml; rollback revert commit on main and push new patch tag; no feature flags; follow-up window 24h with immediate and before-close checks."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Latest review round 4 pass/proceed confidence 90; validation report updated pass/proceed confidence 90 after Chris dev review/manual QA confirmation and explicit waiver of unrun credentialed home/auth specs; release readiness challenge pass/proceed confidence 90; four inherited audits remain accepted deferred with open #309 and deferral rechecked at release approval."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "docs/reports/challenge-artifact-release-2026-12-23-signed-out-public-shell-round-1.report.json outcome pass recommendation proceed confidence 90 with 0 findings across all ten release checks."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Direct human request \"lookd good, ship it\" on 2026-12-23 after reviewing dev deploy; recorded on ticket #307 comment."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Earlier dev deploy: PR #310 merged (squash 24d5e152e9f2669891b825da14276fbdbfcc90d1) at 2026-12-23T19:47:05Z, Main run 51422790390 success, dev read-back passed. Production: pushed main commit 6a6158b (Main run 51428008157 success) and tag v1.5.16 on 6a6158b at 2026-12-23T20:13:36Z; Version Tag run 51428013286 success (Migrate Production 40s, Deploy Production 5m43s). No feature flags changed or enabled."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Production read-back on https://basementofstinkology.app: / 200 contains data-cy public-landing/public-header/public-footer and heading \"A private movie club for our friends.\"; /privacy 200 contains public-header and \"Privacy notice\"; /sign-in 200 contains public-sign-in and \"Sign In\"; /api/auth/providers 200 returns credentials provider JSON."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Release contract tag push is the approved production action; no database migration was added in this change (prisma migrate deploy found nothing to apply as part of Version Tag migrate job).",
+      "impact": "low",
+      "validation": "Migrate Production step completed in 40s; deploy depends on migrate success."
+    },
+    {
+      "text": "Credentialed home/auth Cypress specs were waived by Chris release approval after dev manual QA; token-gated and manual QA on dev covered changed paths.",
+      "impact": "medium",
+      "validation": "Recorded in ticket #307 and validation report; run credentialed specs later if credentials become available."
+    },
+    {
+      "text": "Four inherited discovery audits remain accepted deferred with open #309; acceptance rechecked at release approval.",
+      "impact": "medium",
+      "validation": "#309 remains open; release approved after recheck."
+    }
+  ],
+  "openQuestions": [
+    "Complete 24h production follow-up window checks before 2026-12-24 ~20:20 UTC, including Cloud Run logs and any Umami error/page view check."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Release readiness challenge passed at confidence 90 and production tag workflow completed successfully. Immediate production read-back passed for /, /privacy, /sign-in, /api/auth/providers. Remaining uncertainty: 24h follow-up observation window not elapsed; credentialed home/auth specs remain unrun but waived; four inherited audits remain missing and accepted deferred with #309. What would raise confidence: stable 24h production signals/logs and later credentialed spec run.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Explicit human release approval on 2026-12-23 (\"lookd good, ship it\") obtained before production tag push.",
+      "Four inherited audits remain accepted deferred with #309 and require follow-up recheck."
+    ]
+  },
+  "metrics": {
+    "release.confidence": 90,
+    "release.audits_missing": 4,
+    "release.actions": 4,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}

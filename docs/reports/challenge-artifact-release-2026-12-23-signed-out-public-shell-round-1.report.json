@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "Ticket #307 release plan: push main 6a6158b and tag v1.5.16 (signed-out public shell)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Release plan matches docs/agents/release.md at 6a6158b: main push auto-deploys dev via .github/workflows/main.yml Pulumi stack dev; version tag matching v[12].[0-9]+.[0-9]+ (v1.5.16 matches) runs .github/workflows/version_tag.yml migrate (cloud-sql proxy then pnpm prisma migrate deploy) and then Deploy Production on Pulumi stack production. Rollback, 24h follow-up, post-release checks, and current-state docs match. docs/agents/release.md line 17 was updated in 24d5e15 to expect the signed-out public landing and signed-in home hub. Line 20 still says the dev URL has not been verified live, which is stale after the 24d5e15 dev read-back, but it does not affect release actions or safety."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Review round 4 at c134d9b: outcome pass, recommendation proceed, confidence 90, zero findings (docs/reports/review-change-307-signed-out-public-shell-round-4.report.json). Verification report updated in 6a6158b: outcome pass, recommendation proceed, confidence 90, five Manual QA checks passed via Chris dev review, credentialed home.cy.ts/auth.cy.ts explicitly waived in command-cypress-credentialed and criterion-11 after Chris approval (docs/reports/verify-change-307-signed-out-public-shell.report.json). Ticket #307 comments record Chris confirmed manual QA on dev and approved production shipping on 2026-12-23 (comment 8007160367, 'looked good, ship it'), and all five Manual QA checkboxes are checked. #309 is open with the four inherited audits accepted deferred and the release recheck recorded in that comment; #308 remains open for the deferred FAQ work. Code tree at c134d9b, 24d5e15, and 6a6158b is unchanged for src, cypress, infrastructure, prisma, workflows, and release contract; 24d5e15..6a6158b changes only the validation report."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "No prisma/schema/migration or data changes in 5006cb3..6a6158b or 24d5e15..6a6158b. Latest local migration is 20251025232448_add_event_to_watchlist_unique and none changed. The Tag workflow migrate job still runs pnpm install and pnpm prisma migrate deploy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6; with no pending migrations this is a safe no-op. Rollback needs no data migration and loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No changes in 5006cb3..6a6158b to infrastructure, prisma, .github, nuxt.config.ts, package.json, pnpm-lock.yaml, env files, secrets, permissions, or feature flags. Production AUTH_ORIGIN remains basementofstinkology.app and dev remains dev.basementofstinkology.app per contract; no new runtime env, Cloud Run config, or Google/Auth secrets are introduced. Tag workflow uses the same GCP_CREDENTIAL/BOS_DATABASE_URL secrets already used by prior successful main deploy."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flag system exists in the repo and no flag is introduced; rollout is the full Pulumi production stack deploy of bos-web-service for stack production, consistent with contract. The plan's disable path is the contract rollback path (revert and new patch tag, or route traffic to the previous Cloud Run revision after owner confirmation); previous production revision exists from v1.5.15 and code change is presentation/routing only, so partial rollout controls are not required."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan's rollback matches docs/agents/release.md line 14: revert the release commit on main and push a new patch tag for production, with faster traffic routing to the previous Cloud Run revision after owner confirmation. No database migrations or data changes, so rollback does not lose data. For this release the feature code is squash merge 24d5e15 and 6a6158b is a docs-only update of the validation report; rollback operator should revert 24d5e15 (or both commits as needed), which is recorded below as an assumption to avoid reverting only the docs commit and leaving the feature deployed."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan post-release checks match docs/agents/release.md lines 16-19: open https://basementofstinkology.app signed out and confirm public landing with working Sign in link, confirm signed-in home hub, check /api/auth/providers for expected providers, exercise changed flow and check Cloud Run logs in GCP. Contract notes no repo dashboards/alerts/health endpoint; Cloud Run logs and service status are in GCP. Ticket comment records dev read-back already passed for /, /privacy, /sign-in, /api/auth/providers and Main workflow 51422790390 succeeded; first production signals are direct read-back plus workflow/job conclusions."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "No release-notes document or user communication is required by docs/agents/release.md for this change. Current-state docs are included: docs/agents/release.md line 17 updated in 24d5e15 for the new signed-out production check; ticket #307 and reports carry release record and links; no glossary or ADR change needed. Prior docs/releases/2026-12-21-home-screen-install.md is a one-off release plan for #301 and docs/releases is not used per release, so its absence for #307 is not a gap."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Local main is 6a6158b parent 24d5e15 with clean tree; git ls-remote origin refs/heads/main shows 24d5e152e9f2669891b825da14276fbdbfcc90d1, so pushing 6a6158b to origin/main is a one-commit fast-forward and tag v1.5.16 does not exist locally or on origin. Planned order push main 6a6158b, tag v1.5.16 on main, push tag is exact for .github/workflows/version_tag.yml; tag push triggers migrate then deploy production only. Pushing main will also trigger Main workflow and redeploy dev per contract because 6a6158b changes only the validation report and code is identical to 24d5e15; dev image name bos-web-dev differs from bos-web-production so concurrent workflows do not share an image tag. No production unintended side effect beyond the approved production deploy."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan states 24 hours after production deploy, check immediately after deploy and again before window closes, matching docs/agents/release.md line 21. Ticket #307 follow-up checklist includes post-release Umami page views/error review and deferred #308/#300 items, consistent with a 24h observation window and broadened to include post-release analytics review."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Rollback 'release commit' means the feature squash merge 24d5e15 (and 6a6158b if reverting docs too), not reverting only the 6a6158b validation-report commit, because reverting 6a6158b alone leaves the public shell code deployed.",
+      "impact": "low",
+      "validation": "Name 24d5e15 when executing rollback, or use the contract's faster previous Cloud Run revision route; no data loss either way."
+    },
+    {
+      "text": "Pushing 6a6158b to main will trigger Main workflow dev deploy again even though the commit only updates the validation report; this is expected contract behavior and code is identical to already-deployed 24d5e15.",
+      "impact": "low",
+      "validation": "Watch Main workflow success or confirm dev remains unchanged; production tag workflow uses separate stack and image bos-web-production."
+    },
+    {
+      "text": "Validation report updated in 6a6158b still contains stale evidence wording in manual-qa-* checks saying the ticket Manual QA checklist 'remains unchecked pending human browser confirmation' and head-match names branch commit c134d9b rather than 6a6158b/24d5e15. Authoritative ticket checkboxes are all checked, ticket comment 8007160367 records Chris's confirmation and release approval, and git diff c134d9b 24d5e15 shows no code/test/infra/prisma/workflow changes, so validation passes for the released code tree.",
+      "impact": "low",
+      "validation": "Treat ticket checklist, ticket comment, and code-tree equality as authoritative; optionally clean up the stale validation evidence wording in a docs follow-up."
+    },
+    {
+      "text": "Ticket follow-up 'Recheck public-shell copy against the deployed #300 sign-in changes before release' cannot be exercised because #300 is still open (blocked, stage:validate) and not deployed; public-shell copy only says Sign in and does not mention #300-specific methods.",
+      "impact": "low",
+      "validation": "Recheck copy if #300 ships before or shortly after release; no current conflict."
+    }
+  ],
+  "openQuestions": [
+    "Can credentialed home.cy.ts/auth.cy.ts specs be run later when admin credentials are available to replace the accepted waiver?",
+    "Will #309 remain open through the 24h follow-up window and be resolved before wider public promotion or public status work, as accepted on 2026-12-23?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: clean main at 6a6158b with parent 24d5e15 and remote main at 24d5e15; v1.5.15 base 5006cb3; no prisma, migration, infrastructure, workflow, package, env, or feature-flag changes in 5006cb3..6a6158b; 24d5e15..6a6158b changes only validation report; docs/agents/release.md matches version_tag.yml (migrate then deploy production) and main.yml; tag v1.5.16 absent locally and remotely; review round 4 pass/proceed confidence 90; validation updated pass/proceed confidence 90 with human manual QA confirmation and credentialed-spec waiver; ticket manual QA all checked, human release approval and #309 recheck recorded; dev Main workflow 51422790390 success on 24d5e15. Risks left open: four inherited discovery audits remain missing and accepted deferred with open #309 (production/staging authorization test of self-sign-up and PATCH/DELETE; empirical public-route-with-session proof; production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields), credentialed home/auth specs remain unrun under explicit human waiver, validation report has stale unchecked-QA/head wording, push to main redeploys dev, and rollback wording should name 24d5e15. What would raise confidence: complete or explicitly close the four audits via #309, run credentialed specs if credentials become available, clean the validation report wording, and verify production read-back plus 24h follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Four inherited discovery audits remain recorded missing; #309 is open, Chris rechecked and accepted the deferral for #307 on 2026-12-23, and they remain a standing risk before wider public promotion or public status work.",
+      "Credentialed cypress/e2e/home.cy.ts and auth.cy.ts specs were not run and are explicitly waived by Chris release approval; validation depends on token-gated/session-stub coverage and manual QA confirmation on dev.",
+      "Validation report evidence retains stale wording that ticket Manual QA remains unchecked and references branch head c134d9b; ticket checkboxes, approval comment, and code-tree comparison resolve the prerequisite, but the traceability text is worth cleaning up."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 4
+    }
+  }
+}
