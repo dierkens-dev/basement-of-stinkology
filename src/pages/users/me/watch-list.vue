@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { useActiveEvent } from "~/composables/useActiveEvent";
 import { isEditor } from "~/services/prisma.client";
 
 useHead({
@@ -11,7 +12,7 @@ const { data: watchListMovies } = useFetch(`/api/users/me/watch-list`, {
 });
 
 // Fetch the active event details
-const { data: activeEvent } = useFetch("/api/events/active");
+const { data: activeEvent } = useActiveEvent();
 
 const { data } = useAuth();
 const user = data.value?.user;

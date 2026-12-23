@@ -4,11 +4,10 @@ import {
   type HomePreviewApiResponse,
   type HomePreviewItem,
 } from "~/features/movies/home-preview";
+import { useActiveEvent } from "~/composables/useActiveEvent";
 import { isEditor } from "~/services/prisma.client";
 
-const activeRequest = useFetch("/api/events/active", {
-  key: "home-active-event",
-});
+const activeRequest = useActiveEvent();
 const {
   data: activeEventResponse,
   error: activeEventError,

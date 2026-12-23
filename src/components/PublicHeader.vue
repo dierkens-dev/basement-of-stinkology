@@ -4,17 +4,14 @@ import { useInstalledMode } from "~/composables/useInstalledMode";
 const route = useRoute();
 const { installed } = useInstalledMode();
 const menu = ref<HTMLDetailsElement | null>(null);
-const menuOpen = ref(false);
 
 function closeMenu() {
   menu.value?.removeAttribute("open");
-  menuOpen.value = false;
 }
 
 function toggleMenu() {
   if (!menu.value) return;
   menu.value.open = !menu.value.open;
-  menuOpen.value = menu.value.open;
 }
 
 watch(() => route.fullPath, closeMenu);
@@ -26,15 +23,13 @@ watch(() => route.fullPath, closeMenu);
       <div class="navbar-start gap-1">
         <details
           ref="menu"
-          class="dropdown lg:hidden"
+          class="dropdown group lg:hidden"
           data-cy="public-mobile-menu"
-          @toggle="menuOpen = menu?.open ?? false"
         >
           <summary
             class="btn btn-square btn-ghost"
             aria-label="Open menu"
             data-cy="public-nav-menu"
-            tabindex="0"
             @keydown.enter.prevent="toggleMenu"
             @keydown.space.prevent="toggleMenu"
           >
@@ -42,8 +37,7 @@ watch(() => route.fullPath, closeMenu);
             <span class="sr-only">Open menu</span>
           </summary>
           <ul
-            v-show="menuOpen"
-            class="dropdown-content menu z-[1] mt-3 w-56 rounded-box bg-base-100 p-2 shadow"
+            class="dropdown-content menu z-[1] mt-3 hidden w-56 rounded-box bg-base-100 p-2 shadow group-open:block"
           >
             <li v-if="!installed">
               <NuxtLink

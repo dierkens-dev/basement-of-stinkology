@@ -92,15 +92,82 @@ function waitForInstallPageMounted() {
   );
 }
 
+function assertUniqueHrefs(selector: string, expected: string[]) {
+  cy.get(selector).then(($links) => {
+    const hrefs = Array.from(
+      $links,
+      (element) => element.getAttribute("href") ?? "",
+    );
+    expect(Array.from(new Set(hrefs)).sort()).to.deep.eq(expected);
+  });
+}
+
+function assertNoForbiddenShellLinks() {
+  cy.get(
+    '[data-cy="public-header"] a[href="/users/me/profile"], [data-cy="public-header"] a[href="/admin/users"], [data-cy="public-header"] a[href^="/api/auth"], [data-cy="public-footer"] a[href="/users/me/profile"], [data-cy="public-footer"] a[href="/admin/users"], [data-cy="public-footer"] a[href^="/api/auth"]',
+  ).should("not.exist");
+}
+
 const publicShellRoutes = [
-  "/sign-in",
-  "/sign-up",
-  "/password-reset",
-  "/password-update",
-  "/sign-in-with-email",
-  "/email-verified",
-  "/install",
-  "/privacy",
+  {
+    path: "/sign-in",
+    assertContent: () => {
+      cy.get("h1.card-title").should("contain", "Sign In");
+      cy.get('input[name="email"]').should("exist");
+      cy.get('input[name="password"]').should("exist");
+    },
+  },
+  {
+    path: "/sign-up",
+    assertContent: () => {
+      cy.get("h1.card-title").should("contain", "Sign Up");
+      cy.get('input[name="email"]').should("exist");
+      cy.get('input[name="password"]').should("exist");
+    },
+  },
+  {
+    path: "/password-reset",
+    assertContent: () => {
+      cy.get("h1.card-title").should("contain", "Reset Password");
+      cy.get('input[name="email"]').should("exist");
+    },
+  },
+  {
+    path: "/password-update",
+    assertContent: () => {
+      cy.get("h1.card-title").should("contain", "Update Password");
+      cy.get('input[name="password"]').should("exist");
+    },
+  },
+  {
+    path: "/sign-in-with-email",
+    assertContent: () => {
+      cy.get("h1.card-title").should("contain", "Sign In");
+      cy.get('input[name="email"]').should("exist");
+    },
+  },
+  {
+    path: "/email-verified",
+    assertContent: () => {
+      cy.get(".alert.alert-success").should("contain", "verified");
+    },
+  },
+  {
+    path: "/install",
+    assertContent: () => {
+      cy.get("h1").should(
+        "contain",
+        "Add Basement of Stinkology to your home screen",
+      );
+      cy.get('[data-cy="install-device-iphone"]').should("exist");
+    },
+  },
+  {
+    path: "/privacy",
+    assertContent: () => {
+      cy.get("article.prose h1").should("contain", "Privacy notice");
+    },
+  },
 ];
 
 const activeEventFixture = {
@@ -126,11 +193,13 @@ const editorSession = {
 };
 
 describe("Signed-out public shell and landing", () => {
-  it("shows public shell links and no auth-only links on every signed-out page", () => {
+  it("shows public shell links, route content, exact links, and no auth-only links on every signed-out page", () => {
     cy.intercept("GET", "/api/events/active*").as("activeEvent");
 
     publicShellRoutes.forEach((route) => {
-      cy.visit(route);
+      cy.visit(route.path);
+      cy.location("pathname").should("eq", route.path);
+      route.assertContent();
       cy.get('[data-cy="public-header"]').should("be.visible");
       cy.get('[data-cy="public-footer"]').should("be.visible");
       cy.get('[data-cy="public-brand"]').should("have.attr", "href", "/");
@@ -173,15 +242,23 @@ describe("Signed-out public shell and landing", () => {
       cy.get(
         '[data-cy="main-nav-drawer"], [data-cy="sign-out"], [data-cy="sign-out-mobile"], a[href="/events"], a[href="/movies/what-to-watch"]',
       ).should("not.exist");
-      cy.get(
-        '[data-cy="public-header"] a[href="/sign-up"], [data-cy="public-header"] a[href="/faq"], [data-cy="public-header"] a[href="/help"], [data-cy="public-header"] a[href="/status"], [data-cy="public-footer"] a[href="/sign-up"], [data-cy="public-footer"] a[href="/faq"], [data-cy="public-footer"] a[href="/help"], [data-cy="public-footer"] a[href="/status"]',
-      ).should("not.exist");
+      assertNoForbiddenShellLinks();
+      assertUniqueHrefs(
+        '[data-cy="public-header"] a, [data-cy="public-footer"] a',
+        ["/", "/install", "/privacy", "/sign-in"],
+      );
       cy.get("@activeEvent.all").should("have.length", 0);
-      cy.request(route)
-        .its("body")
-        .should("contain", 'data-cy="public-header"')
-        .and("not.contain", "api/events/active")
-        .and("not.contain", "Unauthenticated");
+      cy.request({
+        url: route.path,
+        followRedirect: false,
+        headers: { Accept: "text/html" },
+      }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.body).to.contain('data-cy="public-header"');
+        expect(response.body).to.contain('data-cy="public-footer"');
+        expect(response.body).to.not.contain("api/events/active");
+        expect(response.body).to.not.contain("Unauthenticated");
+      });
     });
   });
 
@@ -197,7 +274,7 @@ describe("Signed-out public shell and landing", () => {
       .and("contain", "cjdierkens@gmail.com");
   });
 
-  it("opens the mobile menu, supports keyboard toggle, and closes on link and route change", () => {
+  it("opens the mobile menu, supports native keyboard toggle, and closes on same-route/link click and route change", () => {
     cy.viewport(375, 812);
     cy.visit("/privacy");
 
@@ -213,8 +290,19 @@ describe("Signed-out public shell and landing", () => {
     cy.get('[data-cy="public-nav-privacy-mobile"]').should("be.visible");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("be.visible");
 
+    cy.get('[data-cy="public-nav-privacy-mobile"]').click();
+    cy.location("pathname").should("eq", "/privacy");
+    cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
+    cy.get('[data-cy="public-nav-sign-in-mobile"]').should("not.be.visible");
+
+    cy.get('[data-cy="public-nav-menu"]').click();
     cy.get('[data-cy="public-nav-sign-in-mobile"]').click();
     cy.location("pathname").should("eq", "/sign-in");
+    cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
+
+    cy.get('[data-cy="public-nav-menu"]').click();
+    cy.get('[data-cy="public-brand"]').click();
+    cy.location("pathname").should("eq", "/");
     cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
 
     cy.get('[data-cy="public-nav-menu"]').click();
@@ -223,10 +311,18 @@ describe("Signed-out public shell and landing", () => {
     cy.location("pathname").should("eq", "/");
     cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
 
-    cy.get('[data-cy="public-nav-menu"]').focus().type("{enter}");
+    cy.window().then((win) => {
+      const summary = win.document.querySelector(
+        '[data-cy="public-nav-menu"]',
+      ) as HTMLElement | null;
+      expect(summary).not.to.be.null;
+      summary?.focus();
+      expect(win.document.activeElement).to.eq(summary);
+    });
+    cy.get('[data-cy="public-nav-menu"]').trigger("keydown", { key: "Enter" });
     cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("be.visible");
-    cy.get('[data-cy="public-nav-menu"]').focus().type("{enter}");
+    cy.get('[data-cy="public-nav-menu"]').trigger("keydown", { key: "Enter" });
     cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("not.be.visible");
   });
@@ -235,6 +331,7 @@ describe("Signed-out public shell and landing", () => {
     cy.request({
       url: "/missing-public-shell-test",
       failOnStatusCode: false,
+      headers: { Accept: "text/html" },
     }).then((response) => {
       expect(response.status).to.eq(404);
       expect(response.body).to.contain('data-cy="public-header"');
@@ -249,7 +346,8 @@ describe("Signed-out public shell and landing", () => {
     cy.get('[data-cy="public-footer"]').should("be.visible");
   });
 
-  it("hides public install links and landing install button in installed mode", () => {
+  it("hides public install links and landing install button in installed mode and shows desktop nav", () => {
+    cy.viewport(1280, 800);
     cy.visit("/sign-in", {
       onBeforeLoad(win) {
         stubStandalone(win);
@@ -268,6 +366,10 @@ describe("Signed-out public shell and landing", () => {
       "href",
       "/sign-in",
     );
+    assertUniqueHrefs(
+      '[data-cy="public-header"] a, [data-cy="public-footer"] a',
+      ["/", "/privacy", "/sign-in"],
+    );
 
     cy.visit("/", {
       onBeforeLoad(win) {
@@ -281,6 +383,17 @@ describe("Signed-out public shell and landing", () => {
       "href",
       "/sign-in",
     );
+    assertUniqueHrefs('[data-cy="public-landing"] a', ["/sign-in"]);
+
+    cy.visit("/install");
+    cy.get('[data-cy="public-nav-privacy-desktop"]').should("be.visible");
+    cy.get('[data-cy="public-sign-in"]').should("be.visible");
+    cy.get('[data-cy="nav-install-desktop"]').should("be.visible");
+    cy.get('[data-cy="public-mobile-menu"]').should("not.be.visible");
+    cy.get('[data-cy="public-nav-privacy-desktop"]').click();
+    cy.location("pathname").should("eq", "/privacy");
+    cy.get('[data-cy="public-sign-in"]').click();
+    cy.location("pathname").should("eq", "/sign-in");
   });
 
   it("renders the approved landing copy and makes no active-event or preview requests signed out", () => {
@@ -312,6 +425,11 @@ describe("Signed-out public shell and landing", () => {
       "have.attr",
       "href",
       "/install",
+    );
+    assertUniqueHrefs('[data-cy="public-landing"] a', ["/install", "/sign-in"]);
+    assertUniqueHrefs(
+      '[data-cy="public-header"] a, [data-cy="public-footer"] a',
+      ["/", "/install", "/privacy", "/sign-in"],
     );
 
     cy.get('[data-cy="public-landing-step"]').should("have.length", 3);
@@ -345,13 +463,6 @@ describe("Signed-out public shell and landing", () => {
     cy.get(
       '[data-cy="public-landing"] a[href="/events"], [data-cy="public-landing"] a[href="/movies/what-to-watch"]',
     ).should("not.exist");
-    ["public-landing", "public-header", "public-footer"].forEach((shell) => {
-      cy.get(`[data-cy="${shell}"]`)
-        .find(
-          'a[href="/sign-up"], a[href="/faq"], a[href="/help"], a[href="/status"]',
-        )
-        .should("not.exist");
-    });
     cy.get("body")
       .invoke("text")
       .should(
@@ -361,7 +472,7 @@ describe("Signed-out public shell and landing", () => {
 
     cy.get("@activeEvent.all").should("have.length", 0);
     cy.get("@preview.all").should("have.length", 0);
-    cy.request("/")
+    cy.request({ url: "/", headers: { Accept: "text/html" } })
       .its("body")
       .should("contain", 'data-cy="public-landing"')
       .and("not.contain", "api/events/active")
@@ -392,24 +503,28 @@ describe("Signed-out public shell and landing", () => {
     });
   });
 
-  it("fetches the active event once when a mounted signed-out layout acquires a session", () => {
+  it("fetches the active event once on session acquisition, not on same-id refresh, and clears on sign-out without request", () => {
     cy.viewport(1280, 800);
     cy.intercept("GET", "/api/events/active*", {
       body: activeEventFixture,
     }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
     cy.visit("/install");
     waitForInstallPageMounted();
     cy.get("@activeEvent.all").should("have.length", 0);
 
-    cy.intercept("GET", "/api/auth/session*", {
-      statusCode: 200,
-      body: editorSession,
+    let currentSession: Record<string, unknown> = editorSession;
+    cy.intercept("GET", "/api/auth/session*", (req) => {
+      req.reply({ statusCode: 200, body: currentSession });
     }).as("session");
     triggerVisibilityRefresh();
     cy.wait("@session");
+    cy.get('[data-cy="public-header"]').should("not.exist");
+    cy.get('[data-cy="main-nav-drawer"]').should("exist");
     cy.wait("@activeEvent");
     cy.get("@activeEvent.all").should("have.length", 1);
-    cy.get('[data-cy="public-header"]').should("not.exist");
     cy.get('[data-cy="main-nav-drawer"]').should("exist");
 
     cy.contains("summary", "Watch Lists").click();
@@ -418,5 +533,134 @@ describe("Signed-out public shell and landing", () => {
     triggerVisibilityRefresh();
     cy.wait("@session");
     cy.get("@activeEvent.all").should("have.length", 1);
+
+    cy.then(() => {
+      currentSession = {};
+    });
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.get('[data-cy="public-header"]').should("be.visible");
+    cy.get('[data-cy="public-footer"]').should("be.visible");
+    cy.get('[data-cy="main-nav-drawer"]').should("not.exist");
+    cy.get("@activeEvent.all").should("have.length", 1);
+  });
+
+  it("transitions the landing to the signed-in hub on session acquisition with one shared active-event request", () => {
+    cy.viewport(1280, 800);
+    cy.intercept("GET", "/api/events/active*", {
+      body: activeEventFixture,
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.visit("/", {
+      onBeforeLoad(win) {
+        captureConsole(win);
+      },
+    });
+    cy.get('[data-cy="public-landing"]').should("be.visible");
+    cy.get('[data-cy="home-hub"]').should("not.exist");
+    cy.get("@activeEvent.all").should("have.length", 0);
+    waitForHydration();
+
+    cy.intercept("GET", "/api/auth/session*", {
+      statusCode: 200,
+      body: editorSession,
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.get('[data-cy="public-header"]').should("not.exist");
+    cy.get('[data-cy="main-nav-drawer"]').should("exist");
+    cy.wait("@activeEvent");
+    cy.get('[data-cy="home-hub"]').should("exist");
+    cy.get(
+      '[data-cy="public-landing"], [data-cy="public-header"], [data-cy="public-footer"]',
+    ).should("not.exist");
+    cy.get('[data-cy="main-nav-drawer"]').should("exist");
+    cy.get('[data-cy="sign-out"]')
+      .should("have.attr", "href")
+      .and("include", "/api/auth/signout?callbackUrl=");
+    cy.get("@activeEvent.all").should("have.length", 1);
+    waitForHydration();
+    assertNoHydrationOrConsoleErrors();
+  });
+
+  it("shares active-event error state and retries through the shared entry", () => {
+    cy.viewport(1280, 800);
+    let failActive = true;
+    cy.intercept("GET", "/api/events/active*", (req) => {
+      if (failActive) {
+        req.reply({
+          statusCode: 500,
+          body: { statusCode: 500, statusMessage: "Internal Server Error" },
+        });
+      } else {
+        req.reply({ body: activeEventFixture });
+      }
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.visit("/");
+    cy.get("@activeEvent.all").should("have.length", 0);
+    waitForHydration();
+
+    cy.intercept("GET", "/api/auth/session*", {
+      statusCode: 200,
+      body: editorSession,
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.wait("@activeEvent");
+    cy.get('[data-cy="home-error"]').should("exist");
+    cy.get("@activeEvent.all").should("have.length", 1);
+
+    cy.then(() => {
+      failActive = false;
+    });
+    cy.get('[data-cy="home-error-retry"]').click();
+    cy.wait("@activeEvent");
+    cy.get('[data-cy="home-hub"]').should("exist");
+    cy.get("@activeEvent.all").should("have.length", 2);
+  });
+
+  it("renders signed-in home without public shell and reuses active-event state on watch-list navigation when a session token is provided", function () {
+    const token = Cypress.env("BOS_TEST_SESSION_TOKEN");
+    if (!token) this.skip();
+
+    cy.viewport(1280, 800);
+    cy.intercept("GET", "/api/events/active*", {
+      body: activeEventFixture,
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.intercept("GET", "/api/users/me/watch-list*", { body: [] }).as(
+      "watchList",
+    );
+    cy.setCookie("next-auth.session-token", token);
+    cy.visit("/", {
+      onBeforeLoad(win) {
+        captureConsole(win);
+      },
+    });
+
+    cy.get('[data-cy="home-hub"]').should("exist");
+    cy.get(
+      '[data-cy="public-landing"], [data-cy="public-header"], [data-cy="public-footer"]',
+    ).should("not.exist");
+    waitForHydration();
+    assertNoHydrationOrConsoleErrors();
+    cy.get('[data-cy="sign-out"]')
+      .should("have.attr", "href")
+      .and("include", "/api/auth/signout?callbackUrl=");
+    cy.get("@activeEvent.all").should("have.length", 0);
+
+    cy.contains("summary", "Watch Lists").click();
+    cy.get('.dropdown-content a[href="/users/me/watch-list"]').click();
+    cy.location("pathname").should("eq", "/users/me/watch-list");
+    cy.wait("@activeEvent");
+    cy.get("@activeEvent.all").should("have.length", 1);
+    cy.get("h1").should("contain", "Stinkfest 26");
   });
 });

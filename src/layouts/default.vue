@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
-import type { ActiveEventResponseData } from "~/features/events/active-event-response";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
 const { data } = useAuth();
@@ -9,17 +9,7 @@ const route = useRoute();
 const { installed } = useInstalledMode();
 
 const user = computed(() => data.value?.user);
-const requestFetch = useRequestFetch();
-const { data: activeEvent } = await useAsyncData(
-  "layout-active-event",
-  () =>
-    user.value
-      ? requestFetch<{ data: ActiveEventResponseData | null }>(
-          "/api/events/active",
-        )
-      : Promise.resolve({ data: null }),
-  { watch: [() => user.value?.id] },
-);
+const { data: activeEvent } = await useActiveEvent();
 const refresh = async (event: any) => {
   try {
     const { data, pending, error } = await useFetch(`/api/admin/sync/sync`, {
