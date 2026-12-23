@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-22-signed-out-public-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The spec covers the approved two-slice scope, human decisions, deferred hardening as accepted for #307, and linked open follow-up #309 (`gh issue view 309` shows OPEN and linked to #307). `docs/plans/2026-12-22-signed-out-public-shell.md` is active and its round 3 plan challenge is pass/proceed at confidence 87. Two required plan elements are missing or contradicted: plan Slice 2 verification (line 150) requires built-server SSR smoke for `/` signed out and signed in with a generated session cookie asserting hub markers and no landing, but spec test 10 only checks signed-out `/` and spec test 9 relies on existing `home.cy.ts:489` which never asserts landing or public-shell absence (finding F3); plan line 57 and Decision 2 (line 92) call the landing copy approved, but only record heading and step labels, not the step body sentences the spec adds and asserts (finding F4). Findings F1 and F6 also diverge from plan behavior and the explicit plan stop point on reactive layout fetch edges (plan line 161)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "fail",
+      "evidence": "Root-route behavior, menu links, landing hero and step headings, installed-mode hiding, no FAQ/status, privacy migration, and auth-file exclusion trace to the approved plan. However finding F4: spec lines 118-121 introduce user-facing step body copy (`Put movies you want to see on the group watchlist.`, `Check what everyone is interested in before movie night.`, `Record what we watched at each event so we remember over the years.`) and test 197 asserts those exact sentences, while plan line 57 and Decision 2 (line 92) record only the approved landing structure and the three step names. Public landing copy was an explicit human decision, so new public sentences should be confirmed in planning or recorded as approved copy rather than decided silently in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited files and line ranges resolve on main at `5006cb3`: `src/layouts/default.vue:6-11`, `25-235`, `src/pages/index.vue:1-61`, `63-269`, `src/pages/privacy.vue:2-5`, `7-16`, `21-30`, `32-33`, `174-178`, `src/components/auth/Card.tsx:5`, `src/plugins/icons.ts:37`, `src/composables/useInstalledMode.ts:20-36`, `src/pages/install.vue:6-8`, `14`, `90-150`, auth page meta ranges, `src/error.vue:32-45`, `src/app.vue:1-5`, `cypress/e2e/home.cy.ts:489`, `cypress/e2e/install.cy.ts:581-587`, `589-596`, `598-640`, `cypress/e2e/auth.cy.ts:6-26`, `cypress/support/commands.ts:14-25`, and Nuxt `asyncData.js:71`. `#300` branch `feat/300-make-sign-in-recoverable` does not modify `default.vue`, `index.vue`, `privacy.vue`, or `Card.tsx`, so the auth-file exclusion remains coherent. Finding F1: the `immediate: !!user.value` touchpoint in `default.vue` is not reactive. Nuxt evaluates `options.immediate` once at setup; when a mounted signed-out layout later receives a session (for example the existing `install.cy.ts:598-640` flow that intercepts `/api/auth/session` and fires `visibilitychange`, or another tab signing in), `user` becomes truthy and the signed-in drawer renders with `activeEvent` still null, so desktop Watch Lists label is blank and mobile falls back to `Current Event` without fetching. This violates plan line 161's explicit stop-and-route condition rather than preserving the signed-in label and request behavior claimed in spec lines 31 and 45. Finding F6: the brand link in spec line 63 omits `@click=\"closeMenu\"` despite line 73 claiming each link calls `closeMenu` for same-route clicks."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, database model, migration, query parameter, environment variable, or feature flag is added or changed. The session and installed-mode inputs match the existing `useAuth()` and `useInstalledMode()` contracts in `src/layouts/default.vue`, `src/pages/index.vue`, and `src/composables/useInstalledMode.ts`. Public components expose no props or events; `PublicHeader` owns its `menu` ref and route watcher, `PublicFooter` and `PublicLanding` are static plus installed state, and `HomeHub` preserves its existing selectors and internal state. Test-visible selectors listed in spec lines 163-166 match the test cases and component markup, and URL/status shapes match observed routes on the built server at `5006cb3` (`/sign-in`, `/install`, `/privacy` 200, unknown route 404, `/` currently 302 before implementation)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1-10 mostly fail before implementation for the stated reasons, and coverage includes signed-out shell, privacy content, mobile menu click and route-change close, 404 shell, installed hiding, landing copy and no API requests, navigation, hydration/console, and regression guards. Gaps remain. F3: test 9 relies on `home.cy.ts:489` which only asserts `home-hub` and no hydration messages, not that `public-landing` or public shell markers are absent, and no signed-in direct-load or SSR check asserts the hub instead of landing markup. F1: no test covers the reactive signed-out-to-signed-in session transition on an already-mounted layout and its active-event label. F5: test 3 only clicks the menu and never exercises keyboard toggle or focus despite plan acceptance line 138 requiring a keyboard-accessible menu, and tests 1-7 never assert absent `/sign-up` CTA, `/faq`, `/help`, `/status`, or invite-only wording despite plan Decisions 2-3 and non-goals. Test 6 also says `no text like member emails/avatars or event names` instead of an exact negative assertion."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands use repo scripts and Node/pnpm conventions, and expected statuses for valid public routes versus signed-out 404 are correct. Finding F2: verification command 2 (spec lines 225-233) starts the built server with local `.env` and `PORT=3000` but omits `AUTH_ORIGIN`. `.env` contains no `AUTH_ORIGIN` key, and running the command as written crashed before listening with `Error: AUTH_NO_ORIGIN: No origin` from `.output/server/chunks/nitro/nitro.mjs:5210`; adding `AUTH_ORIGIN=http://localhost:3000` started the server and produced `/sign-in 200`, `/install 200`, `/privacy 200`, `/missing-public-shell-test 404`, `/ 302` on current main. The same command also backgrounds the server and curls immediately with no readiness loop, then kills it inside the same block, while command 3 says to reuse that start command before Cypress runs. Finding F7: command 1 (spec lines 217-223) only prints total `error TS` count and never checks the listed touched files despite the expected outcome claiming no errors in touched files. Finding F3 also leaves the plan-required signed-in SSR smoke with a session cookie absent from the verification commands."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec updates the stale release contract line exactly: `docs/agents/release.md:17` becomes the signed-out public landing check with working Sign in link plus signed-in home hub, with no other release contract edits. No glossary term, ADR, generated file, migration, or infrastructure change is needed (`GLOSSARY.md` already defines Installed mode; the change is reversible presentation/routing). Rollback restores the touched layout/pages/card/release doc and removes new components/spec with no data migration. Follow-up #309 exists and is linked from #307. Issue #307's manual QA FAQ wording is tracked as an open question rather than silently changing tracker state in this challenge."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the approved plan and #307: public header/footer, layout session branch and guarded active-event fetch, new landing/HomeHub split, privacy shell migration, installed-mode hiding, release doc update, and new Cypress spec. No auth page content edits, no FAQ/status pages or links, no API/DB/auth-provider changes, no dependency or PWA changes, and no signed-in nav redesign. The `src/components/auth/Card.tsx` class-only spacing change is treated as a shell-spacing adjustment within the plan's CSS scope and does not touch #300's changed files; no behavior or form change is introduced. Findings F1-F6 concern correctness and traceability within scope rather than smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Deferred access hardening and the four inherited discovery audits are explicitly recorded as accepted for #307 in the plan and spec open gaps, and #309 now exists as the linked follow-up; the plan's release-approval recheck condition should still be carried forward. However finding F1 hides an implementation gap the plan explicitly says to stop and route to spec/plan for: the reactive signed-out-to-signed-in layout transition leaves `activeEvent` unfetched, and the spec does not mention or route that decision. Finding F4 hides an unapproved copy gap instead of routing it back to planning or recording the approved step bodies. Neither gap is shown as an open issue in the spec's stop points or open gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, `status: draft` fits pre-approval, `date: 2026-12-22` matches the filename and slug. `docs/plans/2026-12-22-signed-out-public-shell.md` is active. No earlier spec challenge report exists for this key, so round 1 is correct at `docs/reports/challenge-artifact-spec-2026-12-22-signed-out-public-shell-round-1.report.json`. No dated record was rewritten; this challenge wrote only this new report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:25-31,45,264. Trigger: `immediate: !!user.value` in the default layout is evaluated once at setup and Nuxt registers no watcher on `immediate`; if a mounted signed-out page subsequently acquires a session (visibility refresh or `getSession`, another tab signing in, or the existing session-intercept flow in `install.cy.ts:598-640`), the layout switches to the signed-in drawer while `activeEvent` remains null and no `/api/events/active` request is made. Consequence: signed-in Watch Lists label is blank on desktop and falls back to `Current Event` on mobile until a full reload, contradicting the spec's claim that signed-in label and request behavior are preserved and triggering plan line 161's explicit stop-and-route condition instead of a documented solution. Fix direction: route this reactive edge back to planning/spec and specify a tested fetch trigger for session acquisition on an already-mounted layout without signed-out requests or duplicate initial signed-in fetches, or document and get acceptance for the label change; add a regression test for that transition.",
+      "evidence": "Spec lines 25-31 change `src/layouts/default.vue:11` to `await useFetch(\"/api/events/active\", { immediate: !!user.value })` and line 45 says no other layout script changes; spec line 31 claims signed-in members keep the active-event label (`activeEvent?.data?.name`) and request behavior. `node_modules/nuxt/dist/app/composables/asyncData.js:71` gates the server fetch on `options.immediate`, and the client branches lines 81-119 only call `initialFetch` when `options.immediate` is true; there is no watcher of the immediate option. `src/layouts/default.vue:65` and `:201` render `activeEvent?.data?.name` and `activeEvent?.data?.name || \"Current Event\"`. Plan line 161 says: if a reactive edge causes the signed-in label to stay empty or fetch twice, stop and route to spec/plan rather than adding ad hoc fetches. Existing `cypress/e2e/install.cy.ts:598-640` starts signed out, intercepts `/api/auth/session`, triggers `visibilitychange`, and switches to signed-in on the same layout.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:25-31,45,264"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:225-233. Trigger: verification command 2 starts `.output/server/index.mjs` with only `.env` and `PORT=3000`, but production builds require an auth origin and `.env` has no `AUTH_ORIGIN`; the command also backgrounds the server and immediately curls with no readiness wait and kills it at the end of the same block even though command 3 says to reuse that start command for Cypress. Consequence: the built server crashes before listening with `AUTH_NO_ORIGIN`, so the SSR smoke checks and built-server Cypress run cannot execute as written, and even after adding the env var the first curls can race startup and the server lifecycle is unclear. Fix direction: add `AUTH_ORIGIN=http://localhost:3000` (and optionally `HOST=127.0.0.1`) to the start command, add a wait-for-ready loop or use the existing `start-server-and-test` dependency, separate start and stop with a cleanup trap, and leave the server running for Cypress before killing it.",
+      "evidence": "Spec lines 227-231 source `.env`, set `PORT=3000`, background `node .output/server/index.mjs`, then immediately run the curl loop and `kill`. `.env` keys are BOS_ASSET_BUCKET_NAME, BOS_DATABASE_URL, BOS_FIREBASE_API_KEY, BOS_FIREBASE_AUTH_DOMAIN, BOS_POSTGRES_PASSWORD, BOS_POSTGRES_USER, BOS_SESSION_STORAGE_SECRET, BOS_SHADOW_DATABASE_URL, BOS_TENANT_ID, BOS_THE_MOVIE_DB_API_TOKEN, with no AUTH_ORIGIN. Running the exact start command produced `.output/server/chunks/nitro/nitro.mjs:5210 Error: AUTH_NO_ORIGIN: No origin - this is an error in production` and exited. Adding `AUTH_ORIGIN=http://localhost:3000` started the server and returned `/sign-in 200`, `/install 200`, `/privacy 200`, `/missing-public-shell-test 404`, `/ 302` on current main. `docs/specs/2026-12-21-home-screen-install.md:145` already shows the `AUTH_ORIGIN` convention.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:225-233"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:205-211. Trigger: the spec omits the plan's required signed-in `/` SSR smoke check with a generated session cookie and substitutes existing `home.cy.ts:489` without adding an assertion that the public landing and public shell are absent. Consequence: the main library/SSR risk from the plan, that `/` uses `auth: false` and might render landing markup or flash for signed-in users, is not verified in server HTML or explicitly rejected in the browser test, so a signed-in SSR regression could slip past a test that only asserts `home-hub` exists. Fix direction: add an optional signed-in SSR smoke check when credentials or a session cookie are available: `GET /` with the session cookie returns 200 and HTML contains `data-cy=\"home-hub\"` and not `data-cy=\"public-landing\"`, `data-cy=\"public-header\"`, or `data-cy=\"public-footer\"`; also add an explicit no-landing/no-public-shell assertion to the signed-in direct-load check or record it unrun when credentials are absent.",
+      "evidence": "Plan Slice 2 verification line 150 requires 'SSR smoke with built server for `/` signed out ... and with a generated signed-in session cookie if available (assert hub markers and no landing)'. Spec test 10 lines 206-211 covers only signed-out `/sign-in`, `/install`, `/privacy`, unknown 404, `/`, and manifest/icons; no signed-in cookie request is specified. Spec test 9 lines 205 relies on `cypress/e2e/home.cy.ts:489-508`, which asserts `[data-cy=\"home-hub\"]` exists and no hydration messages but never checks that `[data-cy=\"public-landing\"]` or public shell markup is absent.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:205-211"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:118-121,197. Trigger: the spec defines exact user-facing body sentences for the three landing step cards and asserts them in test 6, while the approved plan records only the landing heading, intro, buttons, and the three step names. Consequence: public copy that the plan says was human-approved is being invented in the spec and locked into tests without a planning decision; if the approved copy differs, implementation and tests need rework. Fix direction: confirm the step body copy with the human or planning record and record the exact approved sentences in the plan, or limit the spec/tests to copy actually recorded in the approved plan; keep any new public wording out of mechanical spec decisions.",
+      "evidence": "Spec lines 119-121 give exact bodies: `Put movies you want to see on the group watchlist.`, `Check what everyone is interested in before movie night.`, and `Record what we watched at each event so we remember over the years.` Spec test 6 line 197 asserts those bodies. Plan line 57 says `PublicLanding` renders the approved copy and names only the heading, intro, primary and secondary buttons, and `three steps: Add picks, See what's next, Keep the log`; Decision 2 line 92 repeats only the heading, intro, buttons, and step names. Issue #307 has no step body sentences. Write-plan report confirms grilling asked about hero plus three-step copy but does not record body text.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:118-121,197"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:173-199. Trigger: test coverage omits two plan acceptance and non-goal checks. Test 3 exercises only mouse clicks and never tests keyboard toggling or focus of the mobile menu even though plan acceptance requires an accessible keyboard-operable menu; tests 1-7 never assert that the public shell/landing contain no Sign Up call to action, no FAQ/Help/Status link, and no invite-only wording, and test 6 uses vague `no text like member emails/avatars or event names` wording. Consequence: a regression in keyboard behavior, an accidental dead FAQ/Status link, a Sign Up CTA, or an unapproved access claim could pass the suite. Fix direction: add a keyboard Cypress case (focus `public-nav-menu`, press Enter or Space to open, verify focusable links, toggle closed; optionally browser back/outside route change), add exact negative assertions for absent `/sign-up`, `/faq`, `/help`, `/status` links and invite-only copy on `/` and public pages, and replace vague data-leak text with concrete checks for no member/event markers or API-backed content.",
+      "evidence": "Plan Slice 1 acceptance line 138 requires 'mobile menu opens, is keyboard accessible, and closes after link selection and after an outside route change'; spec test 3 lines 180-185 only perform `.click()` operations and check open/close state and desktop link visibility. Plan Decision 2 line 92 says no invite-only claim and Sign Up stays only on `/sign-in`; Decision 3 line 93 says live menu links only with FAQ via #308 and no Status link; non-goals lines 34-36 reject dead FAQ/help/status links. Spec tests 1-7 lines 173-200 assert existing links, absence of auth-only drawer links, and no home hub markers, but never test absence of `/sign-up`, `/faq`, `/help`, `/status`, or invite-only text. Test 6 line 198 uses vague text matching.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:173-199"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:63,73. Trigger: the brand `NuxtLink` in `PublicHeader` does not call `closeMenu` on click while line 73 says each link also calls `closeMenu` so same-route or interrupted navigation closes the menu. Consequence: on `/` with the mobile menu open, clicking the brand link is a same-route navigation and `route.fullPath` does not change, so the watcher does not fire and the menu stays open despite the stated behavior. Fix direction: add `@click=\"closeMenu\"` to the brand link or explicitly narrow the claim to menu links and add a same-route test if that behavior is intended.",
+      "evidence": "Spec line 63 defines brand `NuxtLink` with only to, data-cy, text, and class; no `@click`. Spec lines 65-67 add `@click=\"closeMenu\"` to the mobile install, privacy, and sign-in links. Spec line 73 says `each link also calls closeMenu on click so same-route or interrupted navigation closes it`, and line 60's watcher only fires when `route.fullPath` changes.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:63,73"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:217-223. Trigger: verification command 1 runs `pnpm typecheck`, prints the total number of `error TS` lines, and expects no new errors in touched files, but provides no command or assertion that inspects those files. Consequence: a new error in a touched or new component could pass if the total count stays at or below 107 after another baseline error changes, and the stated touched-file evidence is not reproducible from the command. Fix direction: add a grep for the touched and new file paths in `/tmp/bos-typecheck.log` expected to return no matches (or compare against a saved baseline file), and keep the total count assertion.",
+      "evidence": "Spec lines 217-223 define `pnpm typecheck > /tmp/bos-typecheck.log 2>&1; echo \"typecheck exit=$?\"` and `grep -c \"error TS\" /tmp/bos-typecheck.log`, then expect no more than 107 pre-existing errors and no errors in touched files. No grep or script checks `src/layouts/default.vue`, `src/pages/index.vue`, `src/pages/privacy.vue`, `src/components/PublicHeader.vue`, `src/components/PublicFooter.vue`, `src/components/PublicLanding.vue`, `src/components/HomeHub.vue`, or `src/components/auth/Card.tsx` in the log.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:217-223"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The plan approvals and deferred access-hardening acceptance are recorded in the active plan and issue #307 comments; issue #309 exists, is open, and is linked to #307 as the follow-up. The plan's release-approval recheck condition still applies at the release gate.",
+      "impact": "medium",
+      "validation": "Confirm at the spec gate and recheck the deferred-hardening acceptance and #309 status at release approval per plan line 159."
+    },
+    {
+      "text": "The `src/components/auth/Card.tsx` root-class spacing change is treated as an in-scope shell spacing adjustment even though plan slices do not name the file; the change is class-only and #300's branch does not modify that file.",
+      "impact": "low",
+      "validation": "Confirm at spec approval if the plan owner wants Card.tsx listed explicitly or handled differently."
+    },
+    {
+      "text": "The exact landing step body sentences may have been discussed in grilling round 1 but are not recorded in the plan, issue #307, discovery, or write-plan report; this challenge treats them as unverified approved copy.",
+      "impact": "medium",
+      "validation": "Confirm the approved step body copy with the human or add it to the plan before accepting the spec tests."
+    },
+    {
+      "text": "This challenge verified built-server behavior using the existing `.output` from main at `5006cb3` and did not rerun a fresh `pnpm build` or `pnpm typecheck` in this context; the baseline 107 typecheck errors comes from plan round 3 on the unchanged commit.",
+      "impact": "low",
+      "validation": "Rerun build and typecheck in implementation/validation after fixing the verification commands."
+    },
+    {
+      "text": "Issue #307's manual QA checklist still says signed-out install/FAQ/privacy links work even though the approved menu has no FAQ link until #308; the spec does not edit tracker state.",
+      "impact": "low",
+      "validation": "Record or annotate the actual manual QA steps on #307 during validation or release follow-up."
+    }
+  ],
+  "openQuestions": [
+    "What exact landing step body copy was approved in grilling round 1, and can it be recorded in the plan or should the spec use only the copy present in the approved plan?",
+    "How should the reactive signed-out-to-signed-in session transition refresh `/api/events/active` while still making no signed-out request, and should that approach be recorded in the plan/spec before implementation?",
+    "Will issue #307's manual QA FAQ wording be updated or annotated to match the approved live-links-only menu until #308 ships?",
+    "Confirm at release approval that the deferred access/PATCH-DELETE acceptance still holds and that #309 remains the linked follow-up, stopping release if withdrawn per plan line 159."
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-22-signed-out-public-shell.md, active docs/plans/2026-12-22-signed-out-public-shell.md, plan challenge round 3 (pass/proceed 87), issue #307 and #309 via read-only gh, discovery and discover report, GLOSSARY.md, docs/agents/release.md, docs/agents/issue-tracker.md, cited repo files and tests at 5006cb3, installed Nuxt 3.19.2 asyncData source, installed @sidebase/nuxt-auth 0.6.7 runtime source, #300 branch diff, and built-server route checks using existing .output. Supported findings remain: F1 high (immediate fetch gate is not reactive and violates plan stop point for signed-in label after client-side session acquisition), F2 high (built-server verification command crashes with AUTH_NO_ORIGIN and lacks readiness/cleanup lifecycle), F3 medium (signed-in `/` SSR smoke and no-landing assertion dropped from plan), F4 medium (unapproved landing step body copy decided in spec), F5 medium (keyboard accessibility and forbidden-link/copy negative test gaps), F6 low (brand link omits closeMenu despite same-route claim), F7 low (typecheck command does not verify touched-file errors). Risks left open: public landing exposes the site while open self-sign-up and unhardened PATCH/DELETE remain accepted as deferred until #309 lands; release recheck attribution still to confirm; runtime signed-out/signed-in SSR and hydration behavior not yet implemented or executed; #300 branch coordination; credentialed auth/home specs may skip without credentials; issue #307 manual QA FAQ wording stale. Named missing audits inherited from discovery and plan challenge round 3 remain: production/staging authorization test of self-sign-up and PATCH/DELETE; empirical @sidebase/nuxt-auth public-route-with-session proof for `/` (source inspected only, implementation tests pending); production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: fix F1-F7, confirm approved step copy and release recheck condition, add the signed-in SSR/no-landing check, repair the built-server verification lifecycle with AUTH_ORIGIN, and run the new Cypress and built-server checks including credentials or a session cookie when available. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Two high findings F1 and F2 require spec revision before implementation: the layout active-event fetch is not reactive across client-side session acquisition, and the built-server verification command cannot start without AUTH_ORIGIN and lacks a readiness/cleanup lifecycle.",
+      "Medium findings F3-F5 cover dropped signed-in SSR verification, unapproved landing step body copy, and missing keyboard/negative test assertions; low findings F6-F7 cover brand same-route close and touched-file typecheck evidence.",
+      "Four inherited discovery missing audits remain recorded and accepted as deferred for #307, with open follow-up #309 linked; release approval must recheck that acceptance per the active plan.",
+      "Spec approval is required before implementation; this challenge does not approve the spec or edit any artifact, code, docs, or tracker state."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 66,
+      "findings_total": 7,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

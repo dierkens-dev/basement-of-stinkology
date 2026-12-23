@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
@@ -8,7 +9,7 @@ const route = useRoute();
 const { installed } = useInstalledMode();
 
 const user = computed(() => data.value?.user);
-const { data: activeEvent } = await useFetch("/api/events/active");
+const { data: activeEvent } = await useActiveEvent();
 const refresh = async (event: any) => {
   try {
     const { data, pending, error } = await useFetch(`/api/admin/sync/sync`, {
@@ -22,7 +23,7 @@ const refresh = async (event: any) => {
 </script>
 
 <template>
-  <div class="drawer h-full">
+  <div v-if="user" class="drawer h-full">
     <input id="main-nav-drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content flex flex-col min-h-full">
       <div v-if="user" class="navbar shadow bg-base-100 fixed z-10">
@@ -232,5 +233,12 @@ const refresh = async (event: any) => {
         </li>
       </ul>
     </div>
+  </div>
+  <div v-else class="flex min-h-full flex-col bg-base-100">
+    <PublicHeader />
+    <div class="flex-1">
+      <slot />
+    </div>
+    <PublicFooter />
   </div>
 </template>

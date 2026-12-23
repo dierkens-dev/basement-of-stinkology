@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates map to the request and repo constraints: candidate 1 covers signed-out menus/flow and an explanation of the site; candidate 2 covers the FAQ/help ask; candidate 3 covers the friends-only access constraint and member-data privacy; candidate 4 covers the tentative public status ask while explicitly leaving its meaning open. No candidate drifts into unrelated cleanup, and constraints match the repo: Nuxt 3 with @sidebase/nuxt-auth globalAppMiddleware true (nuxt.config.ts:39-42), Firebase Auth, Prisma/Postgres, Tailwind/DaisyUI (src/layouts/default.vue, prisma/schema.prisma:1-95, package.json). AGENTS.md only points to docs/agents/issue-tracker.md, which the artifact records and follows."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Most cited sources and line numbers resolve as described: default layout gate at src/layouts/default.vue:28, footer only Privacy at :157-159, active-event fetch at :11, drawer markup at :162-234; server middleware auth gate at src/server/middleware/auth.ts:14-19 and POST/GET rules at :29-36 and :38-43; sign-up open at src/server/api/auth/sign-up.post.ts:14-25; provider upserts at src/server/api/auth/[...].ts:64-82 and :121-130; watch-list user rows at src/server/api/watch-lists/movies.get.ts:38 and :50-68; User email/avatar/role at prisma/schema.prisma:20-30; active event and events endpoints at src/features/events/active-event-response.ts:1-44, src/server/api/events/active.get.ts:4-24, src/server/api/events/index.get.ts:4-45; sign-in/sign-up/install/privacy pages and Cypress install.cy.ts:581-596 lines; 33 page files and no about/faq/help/status route; prior discovery lines 155-165 and 224-226; home plan lines 31, 120, and 196; docs/specs/2026-12-21-make-sign-in-recoverable.md and GLOSSARY.md exist; branch feat/300-make-sign-in-recoverable diff touches /sign-in, /sign-in-with-email, /password-reset, sign-up provisioning, auth providers, email helpers, and Pulumi config and not src/layouts/default.vue; GitHub states match #300 open blocked stage:validate, #301 open stage:follow-up, #306 PR merged 5006cb3 at 2026-12-22T16:57Z, #304/#305 merged PRs. Production read-only checks match: / 302 -> /api/auth/signin?callbackUrl=%2F -> /sign-in?callbackUrl=...&error=undefined, /events and /movies/what-to-watch 302 to sign-in, /sign-in /sign-up /install /manifest.webmanifest 200, APIs 403, providers credentials+email, sign-in HTML has no Google or email-link entry. Review recheck on 2026-12-22 found /privacy now 200 and returning the Privacy Notice, so the artifact's 404 was a time-of-check observation already flagged for verification. External comparables resolve and key claims check out on the access date: Letterboxd tagline/CTA and About/Help/Privacy/Terms footer, Flick Me how-it-works/FAQ/footer/mobile answer, Pickaru join-code/demo/FAQ/footer links (How it works, Guides, About, Contact, Privacy, Terms), Seerr migration/languages/databases FAQ and mobile home-screen copy with overseerr.dev 301 to seerr.dev, Jellyfin what-is/status.jellyfin.org footer link. However, line 43 claims a self-signed-up unverified VIEWER's 'writes are rejected', which is contradicted by the actual middleware and API routes: only POST is role/verified-gated, while PATCH and DELETE handlers such as src/server/api/movie-viewings/[id].patch.ts:4-16 and [id].delete.ts:3-11 have no role or emailVerified check and run for any session. Finding F1."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Read-only gh issue/PR checks on 2026-12-22 confirm related work and no duplicate ticket for signed-out menus, landing, FAQ, or public status: #300 open blocked stage:validate with branch feat/300-make-sign-in-recoverable; #301 open stage:follow-up (PR #303 merged for installability); #302 closed and PRs #304/#305 merged for home hub and mobile stats; PR #306 merged for privacy notice; #193 open for Google sign-in; #229 and linked E2E issues open; #257 open but already handled by year desc ordering and PR #292. Prior discovery candidate 5 (Help/FAQ) is recorded as unselected and candidate 1 as tracked by #300, prior candidate 4 as distinct from candidate 3, and prior shipped work as non-candidates. No open PRs exist (gh pr list --state open returned empty); local unmerged branch feedback-links adds a signed-in feedback link and does not duplicate this discovery's signed-out scope. The artifact correctly warns not to create two FAQ tickets."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Five comparables are named with URL and accessed 2026-12-22, each with observed facts, works-well, gaps-here, do-not-copy, and differentiation: Letterboxd, Flick Me, Pickaru, Seerr, and Jellyfin. Re-fetching confirmed the cited behavior and structure: Letterboxd 'Track films you've watched...' and 'Get started' CTA with About/Help/Privacy/Terms footer; Flick Me 'The shared watchlist your group actually sticks with', four how-it-works steps, FAQ on free, group size, per-person tracking, streaming availability, and no app store install, with Home/About/Premium/Privacy/Terms/Contact footer; Pickaru no-account demo and 'Join with a code', FAQ 'What is pickaru movies?' covering solo/date/group and free/no-install, footer How it works/Guides/About/Contact/Privacy/Terms; Seerr description, FAQ covering migration/languages/databases, and Mobile-Friendly Experience home-screen copy after 301 from overseerr.dev; Jellyfin 'What is Jellyfin?' and status.jellyfin.org footer link. Table-stakes synthesis, gaps, non-examples, and differentiation are present, and none of the copied patterns conflicts with the private friend-group constraint."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking 1-4 is explicit: candidate 1 public shell/explainer, candidate 2 Help/FAQ, candidate 3 access path, candidate 4 public status. Each candidate states impact, confidence with basis and uncalibrated label, effort, risk, reversibility, unknowns, and what would change the ranking; the ranking section restates the order with reasons and lists five conditions that change order. Confidence bases are concrete (repo evidence and production observations for candidate 1; unselected prior candidate and no route for candidate 2; code inspection for candidate 3; ambiguity of 'public status' and existing endpoint data for candidate 4). Finding F1 should be reflected in candidate 3's risk wording, but the ranking method itself covers impact, confidence, effort, risk, and reversibility and gives change triggers."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "fail",
+      "evidence": "Most hidden costs are surfaced: candidate 1 names route-meta/callback risk, Cypress expectations, #300 overlap, and layout active-event fetch/guard; candidate 2 names stale-copy risk; candidate 4 names PII projection, permanent public endpoints, caching/abuse, indexing, opt-in consent, and uptime monitoring scope. Candidate 3, however, understates the cost and risk of leaving self-sign-up open by describing it as an 'open read path' (line 145) and limiting invite-only effort to auth middleware/sign-up route checks, while line 43 asserts writes are rejected. In reality, a newly created unverified VIEWER session can call PATCH/DELETE endpoints that lack role/verification checks (src/server/api/movie-viewings/[id].patch.ts:4-16, src/server/api/movie-viewings/[id].delete.ts:3-11, src/server/api/users/me/watch-list/movies/[id].delete.ts:3-11, src/server/api/users/me.patch.ts:4-15; src/server/middleware/auth.ts:29-43), so gating sign-up or shipping a public landing while leaving these routes open hides mutation exposure and endpoint-hardening effort. Finding F1."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals cover the smaller/safer options: putting the explainer on the sign-in card instead of a public / or /about (candidate 1 open/change-ranking text and ranking changes), inline FAQ on the landing page versus separate FAQ route (candidate 2 change-ranking text), copy-only access clarification versus invite-only gating (candidate 3 branches), uptime link versus aggregate status versus larger public picks/archive project (candidate 4 branches), plus non-goals for marketing site, social features, swipe decks, streaming availability, native app/domain move, Apple sign-in, signed-in redesign, uptime stack, and admin request queue. Candidate 1's shell, drawer cleanup, and failing API fetch are related signed-out flow fixes rather than unrelated outcomes, and candidate 4 explicitly splits aggregate from public picks/archive."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Unverified constraints are labeled as assumptions or open questions rather than facts: what 'public status' means and which fields/opt-in/indexing rules apply; whether / or /about should host the explanation and how @sidebase/nuxt-auth handles auth:false with a session present; whether open self-sign-up was intentional, how current members got accounts, and what request-access path should exist; FAQ copy while viewer policy is unresolved; maintenance and screenshot choice; install link placement and test updates; production /privacy deployment state; and verification of production account behavior (explicitly not exercised). The one contradicted factual statement about writes is recorded under discovery-evidence F1 rather than as an open unknown."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid and matches the file: title, status: draft, date: 2026-12-22. Path docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md matches the date and slug; draft fits pending human selection, as the prior discovery used draft before becoming active after selection. docs/discoveries contains only the prior 2026-12-21 discovery and this new 2026-12-22 draft; no earlier record was rewritten and no duplicate draft exists. Selection is correctly left 'Pending human selection.' No earlier challenge report exists for this artifact, so this is round 1 and nothing was overwritten. Tracker note matches docs/agents/issue-tracker.md and authenticated gh; the challenge run only wrote this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Line 43 states that a self-signed-up unverified VIEWER can read data 'while writes are rejected', and candidate 3 describes the exposure as an 'open read path' with effort limited to sign-up/auth route checks. In the repo, the server middleware gates only POST for role plus emailVerified and GET for role; PATCH and DELETE pass with only a session check, and handlers such as src/server/api/movie-viewings/[id].patch.ts and [id].delete.ts mutate or delete any MovieViewing by id with no role or verification check. Prior discovery line 146 documented this gap, and this artifact itself mentions uncovered PATCH/DELETE routes at line 181 while contradicting that at line 43. Trigger: H1 selects candidate 1 or 3 and treats open self-service accounts as read-only, leaving unguarded mutations reachable from a new unverified account and under-scoping candidate 3's effort/risk. Consequence: acceptance understates access/privacy risk, may rank candidate 3 too low, and may ship a public landing/status before mutation authorization is addressed. Fix direction: correct line 43 to say only POSTs are role/verified-gated and PATCH/DELETE mutation routes lack those checks; update candidate 3 Outcome, Effort, Risk, and Understanding to cover read plus unguarded mutation exposure and either include endpoint hardening in candidate 3 or explicitly schedule/link prior candidate 4's PATCH/DELETE fix before any public landing/status; revisit candidate 3's ranking if open sign-up is unintended.",
+      "evidence": "Artifact docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:43, :140-148, :181; src/server/middleware/auth.ts:14-19, :29-36, :38-43 (only POST and GET branches); src/server/api/movie-viewings/[id].patch.ts:4-16 (prisma.movieViewing.update with no role/verification check); src/server/api/movie-viewings/[id].delete.ts:3-11 (prisma.movieViewing.delete with no role/verification check); src/server/api/users/me/watch-list/movies/[id].delete.ts:3-11; src/server/api/users/me.patch.ts:4-15; docs/discoveries/2026-12-21-member-access-home-and-discovery.md:146 (documents PATCH/DELETE handlers with no middleware role or verification check).",
+      "location": "docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:43 (also candidate 3 lines 140-148 and duplicates line 181)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Production read-only checks were re-run on 2026-12-22 during this challenge. The artifact's /privacy 404 was a time-of-check observation; at review time /privacy returns 200 with the Privacy Notice, and /api/auth/signin redirects to /sign-in with the cited callbackUrl and error=undefined.",
+      "impact": "Candidate 1's privacy shell pattern is now live, and no deployment defect remains for /privacy; the artifact's warning to verify deployment is satisfied.",
+      "validation": "Observed directly with read-only curl on 2026-12-22."
+    },
+    {
+      "text": "External comparable pages were treated as untrusted data and their key observed claims were re-fetched on 2026-12-22; live marketing copy can change after the access date.",
+      "impact": "Pattern matching is supported as of the access date, but wording could age.",
+      "validation": "Re-fetch comparables if planning occurs after a material delay."
+    },
+    {
+      "text": "Production account creation, provider behavior, and existing member account state were not exercised because this challenge is read-only and the artifact explicitly states new-account behavior was tested only by code inspection.",
+      "impact": "The code-inspection claim that a self-created account can sign in and read data is plausible from source but not empirically verified on production; combined with F1, mutation access is also unverified in production.",
+      "validation": "Run a non-production or explicitly approved read-only/staging test of self-sign-up, session creation, GET access, and PATCH/DELETE rejection after any authorization fix."
+    },
+    {
+      "text": "Tracker state was read through authenticated gh on 2026-12-22; no issue or PR was created or edited.",
+      "impact": "Duplicate checks reflect the live tracker as of the challenge date.",
+      "validation": "Re-check open issues/PRs before ticket creation if time passes."
+    }
+  ],
+  "openQuestions": [
+    "Is open self-sign-up intentional, and if invite-only is wanted, what replaces it (disable sign-up, allowlist, admin approval, or request contact) and who receives access requests?",
+    "How will the uncovered PATCH/DELETE authorization gap be scheduled relative to candidate 3 and any public landing or public status surface?",
+    "What does 'public status' mean (service uptime, aggregate group activity, or public picks/archive), and which fields, opt-in controls, route, and indexing policy are acceptable?",
+    "Should signed-out / itself host the public explainer or should /about or /welcome be a separate route, and how should @sidebase/nuxt-auth redirect signed-in sessions and preserve callback URLs?",
+    "Who owns and updates FAQ and landing copy after ship, and should it use plain text or screenshots while #300 and the viewer policy remain unsettled?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine checklist checks were evaluated against the artifact, cited repo files, authenticated gh state, live production read-only curl checks, and comparable pages re-fetched on 2026-12-22. Evidence is strong across goal fit, duplicates, patterns, ranking method, alternatives, unknowns, and status. One high finding remains (F1): the artifact claims unverified self-created VIEWER writes are rejected and under-scopes candidate 3, while middleware gates only POST and PATCH/DELETE mutation routes such as movie-viewings [id].patch/delete run for any session. Risks left open: (1) access policy and production account/role state are unverified, and open self-service exposes unguarded mutation routes until fixed; (2) public status meaning and allowed fields are undecided and add a new unauthenticated surface; (3) #300 is open blocked stage:validate with an unmerged branch touching sign-in/sign-up/email internals, creating coordination/staleness risk; (4) how @sidebase/nuxt-auth handles a public / with an existing session and callback redirects is unverified; (5) request-access/contact path and FAQ/landing ownership remain open. Missing audits: production/staging empirical test of self-sign-up session and API authorization (including PATCH/DELETE); @sidebase/nuxt-auth public-route-with-session proof or documentation check; production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: fix F1's claim and candidate 3 scope, run the authorization test, validate public-route session behavior, and resolve the access/status product decisions. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise result requires the producer to correct high finding F1 and then undergo a fresh challenge check in a new context.",
+      "High finding F1: line 43 wrongly claims writes are rejected, while PATCH/DELETE routes lack role/verification checks; candidate 3 risk and effort understate the exposure.",
+      "Missing production/staging authorization audit for a self-created account and missing @sidebase/nuxt-auth public-route/session validation.",
+      "Open product decisions remain for invite-only versus open read-only access, request-access path, public status meaning/fields, and / versus /about routing."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 1,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

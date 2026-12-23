@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#307 review-fix round 3 for signed-out public shell",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-3 spec docs/specs/2026-12-23-signed-out-public-shell-review-3.md active after challenge round 1 pass/proceed confidence 88; review-2 superseded; working branch feat/307-signed-out-public-shell at 9827db7 docs commit."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87; review-3 spec challenge round 1 pass/proceed confidence 88; no new behavior/scope decisions."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review-3 F1 is a test coverage assertion addition: updated installed-mode /sign-in public-sign-in assertion to .should(\"be.visible\").and(\"have.attr\",\"href\",\"/sign-in\") before verification. Baseline implementation already renders visible desktop sign-in; this guards regression and no production code change was needed. F2 updated active spec verification command 3 block with root public-landing-heading and watch-list public-footer absence assertions."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Reran updated command 3 block against built server at 93e7d3c (no production code change since build): SSR smoke passed including new data-cy public-landing-heading root assertion and public-footer absence in signed-in watch-list HTML; Cypress public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 = 41/41 passing. Credentialed home.cy/auth.cy remain pending/unrun without admin credentials; manual QA pending validation."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "No production code changed since 93e7d3c build/typecheck baseline pass (107 pre-existing errors, 0 changed-file errors, 3 Card.tsx baseline). Prettier check and eslint clean on cypress/e2e/public-shell.cy.ts after .should(\"be.visible\") update."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only cypress/e2e/public-shell.cy.ts installed-mode public-sign-in assertion; spec review-3 already carried verification assertions; no production code, auth pages, privacy article, landing/footer, release contract, API, schema, or unrelated tracker changes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Credentialed home.cy.ts/auth.cy.ts specs remain unrun without admin credentials and manual QA checklist remains pending validation.",
+      "evidence": "Command 3 again ran 41/41 targeted Cypress tests and SSR smoke including new assertions; CYPRESS_admin_user/CYPRESS_admin_password absent so authenticated specs were not executed.",
+      "location": "cypress/e2e/home.cy.ts, cypress/e2e/auth.cy.ts, issue #307"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Generated read-only ADMIN token and local active event row remain available; production code unchanged since prior build so existing .output matches HEAD source.",
+      "impact": "low",
+      "validation": "Command 3 passed against built server; src files unchanged since build."
+    }
+  ],
+  "openQuestions": [
+    "Run fresh five-lens review-change round 4 at HEAD; verify credentialed specs/manual QA during validation."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review-3 two low/fix coverage gaps are addressed; updated command 3 SSR smoke and 41/41 targeted Cypress tests pass. Remaining uncertainty: credentialed home/auth specs unrun, manual QA and real-device/no-JS keyboard checks pending, inherited four discovery audits deferred with #309. What would raise confidence: fresh review round 4 pass and validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Credentialed home/auth specs and manual QA remain unverified until validation.",
+      "Four inherited audits remain deferred with #309 and require release recheck."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 41,
+    "implement.files_changed": 1,
+    "implement.fix_round": 3,
+    "implement.confidence": 88,
+    "implement.audits_missing": 4
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-22-signed-out-public-shell.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces both approved plan slices and the settled human decisions: public shell on signed-out routes (`PublicHeader`, `PublicFooter`, default layout branch, privacy migration, installed-mode hiding), public `/` with `PublicLanding`/`HomeHub` split, signed-out no active-event request, release contract update, tests, and rollback. `docs/plans/2026-12-22-signed-out-public-shell.md` is active, plan challenge round 3 is pass/proceed at confidence 87, issue #307 is OPEN at `stage:spec`, and issue #309 exists OPEN and is linked from #307. Round 2 findings are fixed: F1 stale keep-useFetch sentence removed (line 42 now says no other layout script changes beyond replacing the line 11 fetch), F2 signed-out handler returns `{ data: null }` (line 38), F3 test 9 wording now keeps `sign-out` present in signed-in installed mode while only install links hide (line 220), F4 privacy main class includes `flex-1` (line 109). The remaining finding is a test/verification observability gap for the no-signed-out-request requirement, recorded under spec-tests and spec-verification, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision replaces the approved plan. Landing heading, intro, buttons, and step bodies match the copy confirmed by Chris on 2026-12-22 and recorded in Source line 16, with matching implementation copy (lines 123-131) and test 6 assertions (lines 206-209). Public shell links stay live-only with no FAQ/status/sign-up CTA and no invite-only claim (lines 74-83, 132, 188, 211). The reactive `useAsyncData`/`useRequestFetch` watch mechanism preserves the signed-in label and no-signed-out-request requirement and is specified in touchpoint 1 (lines 26-42) with a transition test (line 221) and stop point (line 310). Deferred access/PATCH-DELETE hardening and #309 remain recorded (Source line 15, Open gaps line 318)."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files and line ranges rechecked on unchanged main at `5006cb3` resolve: `src/layouts/default.vue:6-11` and `25-235`, `src/pages/index.vue:1-61` and `63-269`, `src/pages/privacy.vue:2-5`, `7-16`, `21-30`, `32` (`container mx-auto max-w-3xl flex-1 px-4 py-10`), `174-178`, `src/components/auth/Card.tsx:5`, `src/plugins/icons.ts:37`, `src/composables/useInstalledMode.ts:20-36`, `src/pages/install.vue:6-8`, `14`, `90-150`, auth page metas, `src/error.vue:32-45`, `src/app.vue:1-5`, `cypress/e2e/home.cy.ts:489-508`, `cypress/e2e/install.cy.ts:581-587`, `589-596`, `598-640`, `cypress/e2e/auth.cy.ts:6-26`, `cypress/support/commands.ts:14-25`, and `docs/agents/release.md:17`. `ActiveEventResponseData` and `{ data: ActiveEventResponseData | null }` match `src/features/events/active-event-response.ts` and the active-event endpoint shape. `#300` branch diff versus its merge base leaves `default.vue`, `index.vue`, `privacy.vue`, and `Card.tsx` untouched. No stale touchpoint remains."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, database model, migration, query parameter, environment variable, or feature flag is added or changed. Session and installed-mode inputs match `useAuth()` and `useInstalledMode()`. Public components expose no props/events; `PublicHeader` owns its local details ref and route watcher; selectors and URL/status shapes match the implementation plan and test cases. Round 2 F2 is fixed: the signed-out layout handler returns non-null `{ data: null }` (line 38), avoiding Nuxt 3.19.2 hydration rerun and dev null-asyncData warning while preserving `activeEvent?.data?.name`. The remaining finding concerns whether tests can observe an SSR request, not the data or interface shape."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1-10 cover the planned shell, privacy, menu click/route/keyboard behavior, 404 shell, installed hiding, landing copy and links, sign-in navigation, hydration/console, signed-in regression and session transition, and built-server SSR smoke; failure paths before implementation are stated. Finding F1 remains: the core no-signed-out-request assertions are specified at the browser/network layer (test 1 line 189 'No `/api/events/active` request is made by any of these signed-out page loads'; test 6 lines 203, 212 alias intercepts and assert lengths 0; test 9 line 221 asserts `@activeEvent.all` length 0 after visiting `/install` signed out), and Cypress `cy.intercept` only observes browser-originated requests. Nuxt SSR `useFetch` runs inside the Nitro server during `cy.visit` and is invisible to browser intercepts. On current main at `5006cb3`, the built server's `/sign-in` SSR HTML still serializes `[GET] \"/api/events/active\": 403 Unauthenticated` in `__NUXT_DATA__` even though a browser intercept sees no request. Therefore a regression that still fetches the active event during SSR (or guards only on the client) would pass tests 1, 6, 9, and the marker-only SSR checks in test 10, and the listed pre-implementation failure reason for the no-request assertion cannot be observed by a browser intercept."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands use repo scripts and Node/pnpm conventions; command 1's touched-file grep fixes round 1 F7, and command 2's `AUTH_ORIGIN`, readiness loop, trap cleanup, curls, optional signed-in cookie check, and in-block Cypress run fix round 1 F2/F3. Finding F1 remains in verification: command 2 (lines 248-292) curls `/`, `/sign-in`, `/install`, `/privacy`, and the unknown 404 into `/tmp/bos-*.html`, then greps only for public markers, drawer absence, and hub absence. It never checks the signed-out SSR HTML for the absence of a serialized active-event fetch/error (for example `api/events/active` or `403 Unauthenticated`) or otherwise verifies that the built server made no active-event request for those SSR loads. This leaves the ticket's primary signed-out no-request behavior unverified at the SSR layer where the original bug occurs."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec updates the stale release contract line exactly: `docs/agents/release.md:17` becomes the signed-out public landing check with a working Sign in link plus the signed-in home hub, with no other release contract edits. No glossary, ADR, generated file, migration, or infrastructure change is needed (`GLOSSARY.md` already defines Installed mode; the change is reversible presentation/routing). Rollback restores touched files and removes new components/test spec with no data loss. Follow-up #309 exists and is linked; #307 manual QA FAQ wording remains tracked as an open item rather than edited by this challenge."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slice 1 and Slice 2 and ticket #307: public header/footer, layout branch and guarded active-event fetch, landing/HomeHub split, privacy migration, installed-mode hiding, release doc edit, and new Cypress coverage. No auth page content edits, no FAQ/status pages or dead links, no API/DB/auth-provider/dependency/PWA changes, and no signed-in nav redesign. The class-only `Card.tsx` spacing change remains within CSS spacing scope and avoids #300's touched files. Finding F1 is a verification observability gap within scope, not smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Round 1 hidden gaps are routed: reactive signed-out-to-signed-in session acquisition is specified with tested `useAsyncData` watch behavior and a stop point, step body copy is confirmed and recorded in Source line 16, deferred access/PATCH-DELETE hardening and four inherited audits remain explicitly accepted for #307 with linked follow-up #309. Spec stop points cover SSR session/hydration, missing or duplicate active-event requests, regressions, console errors beyond scope, #300 conflicts, and 404 behavior (lines 307-314). Release-approval recheck remains a plan requirement (plan line 159) and is tracked as an assumption/open question. Finding F1 is a test/verification constraint defect rather than a hidden product gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, `status: draft` fits pre-approval, `date: 2026-12-22` matches filename and slug. Active plan `docs/plans/2026-12-22-signed-out-public-shell.md` exists. Earlier spec rounds 1 and 2 exist as `partial` and were not overwritten; this is the new round 3 report path. This is the third consecutive revise-worthy round, so the round cap applies. No dated record was rewritten; this challenge wrote only this round 3 report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:183-189,203-212,221,223-229,248-292. Trigger: an implementation still calls `/api/events/active` during SSR on signed-out page loads, or guards the fetch only on the client. The spec's no-request assertions are described at the Cypress browser network layer (test 1 'no request is made', test 6 intercept aliases with length 0, test 9 `@activeEvent.all` length 0), and verification command 2 only greps built-server HTML for public markers and hub/drawer absence. Cypress intercepts cannot observe Nuxt SSR `useFetch` requests because they run in Nitro during `cy.visit`, not in the browser; current main at `5006cb3` proves this by serializing `[GET] \"/api/events/active\": 403 Unauthenticated` into signed-out `/sign-in` SSR HTML while a browser intercept sees no request. Consequence if accepted: a signed-out page can keep making the auth-only SSR request and still pass all specified tests and built-server marker checks, leaving the ticket's primary no-request behavior unguarded and the listed pre-implementation failure evidence unobservable. Fix direction: add an SSR-level no-request assertion to test 10 and verification command 2, for example assert each signed-out built-server HTML response (`/`, `/sign-in`, `/install`, `/privacy`, unknown 404) contains no serialized active-event fetch error/URL such as `api/events/active` or `403 Unauthenticated` (or use an instrumented server request counter/counter spy) and add a matching `cy.request` SSR assertion in the public-shell spec; keep browser intercepts only as client-side checks and clarify tests 1/6/9 accordingly.",
+      "evidence": "Spec test 1 line 189 asserts 'No `/api/events/active` request is made by any of these signed-out page loads' and says pre-implementation failure includes 'the layout sends a signed-out active-event request'. Test 6 lines 203 and 212 intercept `GET /api/events/active*` and assert aliases length 0. Test 9 line 221 asserts `cy.get(\"@activeEvent.all\").should(\"have.length\", 0)` after visiting `/install` signed out. Test 10 lines 223-229 and verification command 2 lines 248-292 curl signed-out HTML and only grep public markers, `main-nav-drawer` absence, and `home-hub` absence; no check targets active-event error/request evidence. On unchanged main at `5006cb3`, starting `.output/server/index.mjs` with `AUTH_ORIGIN=http://127.0.0.1:3101` and curling `/sign-in` returned 200 with `__NUXT_DATA__` containing the serialized `[GET] /api/events/active: 403 Unauthenticated` error and a NuxtError URL `/api/events/active`; server log only printed `Listening on ...`, so server log inspection is not available and an explicit HTML/payload assertion or instrumentation is needed. Current `src/layouts/default.vue:11` is the unconditional `useFetch`; Nuxt SSR executes it inside Nitro, not the browser.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:183-189,203-212,221,223-229,248-292"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human confirmations supplied for this challenge (plan decisions approved, access/PATCH-DELETE deferral accepted, step body copy confirmed by Chris on 2026-12-22) are valid and reflected in the active plan, issue #307 comments, #309 link, and spec Source line 16.",
+      "impact": "medium",
+      "validation": "Confirm attribution and copy record at the spec approval gate; recheck deferred-hardening acceptance and #309 at release approval per plan line 159."
+    },
+    {
+      "text": "The reactive `useAsyncData`/`useRequestFetch` watch mechanism is the spec-level response to plan line 161's stop point and matches installed Nuxt 3.19.2 source; it is not a product or scope change beyond the approved plan.",
+      "impact": "medium",
+      "validation": "Human approves the spec including this mechanism; implementation runs the transition test and stops if signed-out requests, missing labels, or duplicate requests occur per spec line 310."
+    },
+    {
+      "text": "Baseline facts from plan round 3 and earlier spec rounds on unchanged main at `5006cb3` still hold: `pnpm build` exits 0, `pnpm typecheck` exits 1 with 107 pre-existing errors, and public routes return 200 while unknown routes return 404. This challenge did not rerun build or typecheck, and only started the existing `.output` server to inspect signed-out SSR HTML.",
+      "impact": "low",
+      "validation": "Run verification commands 1 and 2 after fixing the spec finding and before release."
+    },
+    {
+      "text": "Issue #307 manual QA still lists a FAQ link while the approved menu defers FAQ to #308 and adds no dead link; this challenge does not edit tracker state.",
+      "impact": "low",
+      "validation": "Annotate or update #307 manual QA wording during validation or release follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Should the reactive `useAsyncData` watch mechanism be explicitly approved at the spec gate as the accepted response to plan line 161's stop point?",
+    "Should the confirmed landing step body copy be recorded in the plan or an #307 comment as a durable source beyond spec Source line 16?",
+    "What SSR-level mechanism will the implementation use to prove signed-out pages make no `/api/events/active` request: payload/HTML absence assertions on built-server responses, an instrumented request counter, or both?",
+    "Will issue #307's manual QA FAQ wording be annotated or updated to match the live-links-only menu until #308 ships?",
+    "Confirm at release approval that the deferred access/PATCH-DELETE acceptance still holds and that #309 remains the linked follow-up, stopping release if withdrawn per plan line 159."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against `docs/specs/2026-12-22-signed-out-public-shell.md`, active `docs/plans/2026-12-22-signed-out-public-shell.md`, plan challenge round 3 pass/proceed 87, issue #307 and #309 via read-only `gh`, discovery and discover report, GLOSSARY.md, docs/agents/release.md, docs/agents/issue-tracker.md, cited repo files/tests at `5006cb3`, installed Nuxt 3.19.2 and @sidebase/nuxt-auth 0.6.7 runtime source, #300 branch diff versus merge base, and the existing built server's signed-out SSR HTML. Round 2 findings F1-F4 were verified fixed: line 42 no longer keeps the old `useFetch`, line 38 returns non-null `{ data: null }`, line 220 preserves sign-out in installed signed-in mode while hiding only install links, and line 109 includes `flex-1` on privacy main. One medium finding remains: tests 1/6/9 and verification command 2 do not observe or assert absence of the signed-out SSR `/api/events/active` request; Cypress browser intercepts are blind to Nitro SSR fetches, and current signed-out SSR HTML serializes the active-event 403 error. Risks left open: public landing exposes the site while open self-sign-up and unhardened PATCH/DELETE remain accepted as deferred until #309 lands; release recheck attribution still to confirm; runtime signed-out/signed-in SSR and hydration behavior not yet implemented or executed; #300 branch coordination; credentialed auth/home specs may skip without credentials; issue #307 manual QA FAQ wording stale. Named missing audits inherited from discovery and plan challenge round 3 remain: production/staging authorization test of self-sign-up and PATCH/DELETE; empirical @sidebase/nuxt-auth public-route-with-session proof for `/` (source inspected only, implementation tests pending); production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: add SSR-level no-request verification (HTML/payload or instrumentation) to tests and command 2, approve the reactive fetch mechanism and copy record at the spec gate, and execute the new Cypress, typecheck, and built-server verification commands including a signed-in cookie when available. This is the third consecutive revise-worthy round, so the round cap applies. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Medium finding F1: the spec's no-signed-out-request tests and built-server smoke assertions only observe browser requests or public markers, so a signed-out SSR `/api/events/active` request (the primary regression) can pass all specified checks; current signed-out SSR HTML serializes the 403 active-event error.",
+      "This is the third consecutive revise-worthy round (round 1 partial, round 2 partial, round 3 fail/escalate per cap); human decision is needed on how to resolve the remaining verification gap or accept it.",
+      "Four inherited discovery missing audits remain recorded and accepted as deferred for #307 with open linked follow-up #309; release approval must recheck the acceptance per active plan line 159.",
+      "Spec approval is required before implementation; this challenge does not approve the spec or edit any artifact, code, docs, or tracker state."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 76,
+      "findings_total": 1,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

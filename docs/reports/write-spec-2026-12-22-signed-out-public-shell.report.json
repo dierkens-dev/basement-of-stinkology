@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-22-signed-out-public-shell.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #307 via gh, active plan docs/plans/2026-12-22-signed-out-public-shell.md (status active after human approval on 2026-12-22), plan challenge docs/reports/challenge-artifact-plan-2026-12-22-signed-out-public-shell-round-3.report.json (pass/proceed, confidence 87, no findings), GLOSSARY.md, docs/agents/release.md, docs/agents/issue-tracker.md, follow-up #309, and cited repo files. No existing spec for this ticket existed; no blocking open questions. Human confirmations recorded: plan decisions approved; access/PATCH-DELETE hardening deferral explicitly accepted for #307 with #309; step body copy confirmed 2026-12-22."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Active plan was approved by Chris on 2026-12-22 after plan challenge round 3 passed all 11 checklist ids at confidence 87. Plan status is active; no blocking open questions remain."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current repo at 5006cb3: default layout lines 6-35/157-159/162-234, index hub lines 1-61/63-269, privacy lines 2-5/21-30/32/174-178, install lines 6-8/14, Card.tsx line 5, release contract line 17, installed @sidebase/nuxt-auth 0.6.7 and Nuxt 3.19.2 asyncData/fetch source, #300 branch diff, and Cypress specs/helpers. Baseline pnpm build exits 0; pnpm typecheck exits 1 with 107 pre-existing errors. Spec challenge round 4 passed all checklist ids at confidence 83 with no findings."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names nine concrete touchpoints: src/layouts/default.vue reactive useAsyncData/useRequestFetch fetch guarded by user id plus v-if/v-else shell branch; new root components PublicHeader.vue, PublicFooter.vue, PublicLanding.vue, HomeHub.vue; src/pages/privacy.vue drops layout:false/header/footer keeping article; src/components/auth/Card.tsx spacing; src/pages/index.vue auth:false branch; docs/agents/release.md:17 update; new cypress/e2e/public-shell.cy.ts and home.cy.ts no-landing assertions; existing auth page files untouched for #300."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Ten numbered test cases state exact selectors/assertions and pre-implementation failure reasons: all signed-out public routes and links/no auth-only/minimal shell links, SSR no-request cy.request checks, privacy content, mouse/keyboard/outside-route mobile menu close, signed-out 404 public shell, installed-mode hiding, signed-out / copy/links/negative link and invite-only and concrete data-leak assertions and zero API aliases, navigation to sign-in, hydration/console assertions, signed-in layout + session-transition active-event label test and regression specs, and built-server SSR statuses/markers/no active-event or Unauthenticated HTML for signed-out responses plus optional signed-in session-cookie SSR check."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Exact commands cover pnpm build; pnpm typecheck exit/count and touched-file grep; built-server start with AUTH_ORIGIN=http://localhost:3000, readiness loop, trap cleanup, curl statuses (200 valid, 404 missing), HTML grep and negative grep for public markers, auth-only drawer, api/events/active, and Unauthenticated; Cypress public-shell/install/active-event-response/home-preview specs; optional BOS_TEST_SESSION_COOKIE signed-in SSR check; credentialed home/auth Cypress condition; manual QA. Round 4 fixed the SSR no-request verification gap."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Behavior and scope come from the active plan and human confirmations: root / public explainer vs signed-in hub, approved hero and step copy (bodies confirmed 2026-12-22), live public links only, FAQ via #308, no Status link, auth page contents untouched, privacy migrated to shared shell, deferred access/PATCH-DELETE hardening accepted with #309. The reactive fetch trigger, details menu close handlers, Card spacing, and exact selectors/commands are mechanical implementation/test details that preserve approved behavior; no unresolved gaps."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Runtime SSR/session behavior for public / and client session acquisition remains to be proven by implementation and tests.",
+      "impact": "medium",
+      "validation": "Run direct signed-out and signed-in SSR checks, the session-transition Cypress test, hydration/console assertions, and updated home direct-load assertion during implementation."
+    },
+    {
+      "text": "Credentialed home.cy.ts and auth.cy.ts runs depend on local CYPRESS_admin_user/CYPRESS_admin_password or an authorized session cookie; new public-shell/install specs do not.",
+      "impact": "low",
+      "validation": "Run credentialed specs when available; otherwise record unrun/skipped tests and perform manual QA."
+    },
+    {
+      "text": "The deferred access/PATCH-DELETE hardening risk is accepted for #307 with open follow-up #309; release approval must recheck that acceptance.",
+      "impact": "medium",
+      "validation": "Recheck explicit acceptance and linked #309 at release approval."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft spec for implement-ticket, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context spec challenge round 4 passed all checklist ids at confidence 83 with no findings after human-authorized round beyond the three-round cap; round 3's SSR no-request assertion gap is fixed with cy.request and built-server HTML checks for api/events/active and Unauthenticated across signed-out responses. Sources tested: issue #307, active plan and plan challenge round 3, discovery/report, cited repo files and tests at 5006cb3, baseline build/typecheck, installed Nuxt 3.19.2 and @sidebase/nuxt-auth 0.6.7 source, #300 branch diff, release and tracker contracts. Remaining risks: deferred access/PATCH-DELETE hardening accepted with #309; runtime SSR/hydration and session-transition behavior not yet implemented or executed; #300 branch overlap; credentialed Cypress may skip without credentials; #307 manual QA text may need updating during validation. Four inherited missing audits remain accepted as deferred for this informational shell: production/staging authorization test for self-sign-up and PATCH/DELETE, empirical public-route-with-session proof, production account/role state check, and human decisions on invite-only access and public status. What would raise confidence: approve spec, implement, and run the listed Cypress/SSR/typecheck checks and manual QA."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implement-ticket; spec remains draft until explicit approval.",
+      "Four inherited missing audits remain recorded and explicitly accepted as deferred for #307 with follow-up #309.",
+      "Runtime SSR/session/hydration assertions, credentialed specs, and manual QA remain to run during implementation and validation."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 9,
+    "spec.confidence": 83,
+    "spec.audits_missing": 4,
+    "spec.gaps": 0
+  }
+}

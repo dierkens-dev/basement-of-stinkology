@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The revision traces the approved plan slices and review fixes: F1 restores native details visibility, F2 adds a shared useActiveEvent composable for layout/HomeHub/watch-list, F3 updates the SSR smoke command, and F4-F9 add route, viewport, browser, same-route, allowlist, and sign-out transition coverage. However finding C1 contradicts plan risk line 161 ('If a reactive edge causes the signed-in label to stay empty or fetch twice, stop and route to spec/plan rather than adding ad hoc fetches'): the specified shared composable calls useAsyncData('active-event') from layout, HomeHub, and watch-list, and Nuxt 3.19.2 executes the handler again when a later caller runs after layout's awaited promise has settled. Plan line 161's duplicate-fetch stop condition is therefore triggered by the accepted design while spec line 52 claims dedupe prevents duplicate signed-in SSR requests. Finding C4 also leaves F6's signed-in direct-load browser coverage optional/unrun when credentials or a session token are absent, which the review finding asked to close either by running credentialed specs or adding non-credentialed browser coverage."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. F1 returns mobile menu visibility to the plan's native details design and pure CSS group-open:block, removing manual state/keyboard decisions. F2 centralizes active-event access in one composable key using the existing signed-in guard and { data: null } shape, which is an implementation detail of the authorized F2 review fix, not a new product behavior. F3-F9 change verification and tests within the approved behavior. Landing copy, live-only links, no FAQ/status links, privacy migration, and auth-page non-edits remain unchanged. Design-correctness of the composable's request behavior is evaluated under spec-shapes and spec-touchpoints (finding C1), not as an unapproved product decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Finding C3: multiple touchpoints cite pre-implementation base 5006cb3 lines and already-completed files instead of current branch baccbe0. On baccbe0, src/layouts/default.vue line 11 is const user = computed(...) and lines 12-22 already contain requestFetch plus useAsyncData('layout-active-event', ...), so 'replace useFetch at line 11' and signed-in markup 'lines 25-235' are stale; src/components/PublicHeader.vue already contains menuOpen, v-show, @toggle, keydown handlers, summary tabindex, and no hidden group-open:block, while spec touchpoint 2 only says 'Do not add menuOpen...' rather than explicitly removing the existing duplicated state; src/pages/privacy.vue is already migrated (lines 2-4 definePageMeta auth:false, no layout:false or duplicate header/footer at 21-30/174-178); src/components/auth/Card.tsx line 5 already has mx-auto my-6; src/components/HomeHub.vue already exists and src/pages/index.vue is the 20-line wrapper, so 'move current script lines 2-60 and template lines 63-269' from index.vue cannot be followed on baccbe0; docs/agents/release.md line 17 is already the updated landing/hub check. F2 update refs do match current code (HomeHub.vue lines 9-11, watch-list.vue line 14)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding C1: the composable return and data shape are explicit and correct (useAsyncData<{ data: ActiveEventResponseData | null }> keyed 'active-event', handler returns { data: null } when signed out), and selectors/session/installed inputs are consistent. However the shared-state request semantics are wrong for Nuxt 3.19.2: asyncData.js lines 36-75 reuse a key only when it is not yet initialized and then call initialFetch on every subsequent useAsyncData invocation; execute() at lines 298-330 only skips the handler when a pending promise is deduped (dedupe 'defer'), during hydration, or when getCachedData returns data; default getCachedData at lines 403-410 returns nuxtApp.static.data[key] for cause 'initial' on server, which is empty (static.data is populated only by payload.client.js for prerendered payload extraction). In this app payloadExtraction is true but pages are server-rendered, not prerendered, so after layout's awaited useAsyncData promise is deleted from _asyncDataPromises, HomeHub's and watch-list's calls execute the handler again. Signed-in SSR of / and /users/me/watch-list and client navigation to them can therefore issue duplicate /api/events/active requests, contradicting spec lines 52 and 197 and stop point line 374."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1 tests are correct: native details with hidden group-open:block, DOM focus on summary plus Enter toggle, same-route privacy and brand click close, and no Cypress .focus on summary. F4 adds route pathname, route-specific marker/form/alert assertions, and followRedirect:false Accept text/html 200/body checks matching current auth/install/privacy markup (h1.card-title Sign In/Sign Up/Reset Password/Update Password, alert-success verified, install-device-iphone, Privacy notice). F5 adds the 1280x800 desktop nav visibility and click test. F7 adds same-route link close. F8 adds exact allowed shell link sets for non-installed, installed, landing, and header/footer. F9 adds signed-in-to-null session transition assertions. Finding C4 remains: F6 direct-load signed-in browser coverage still skips without CYPRESS_BOS_TEST_SESSION_TOKEN and verification allows it to be recorded unrun while falling back to home.cy.ts direct-load assertions that skip without admin credentials; the stub-session test runs on /install and does not assert direct-load signed-in / absence of landing/public shell or sign-out callback href. Finding C1 also has no signed-in active-event request-count test for / or watch-list; test 9 only checks one request during signed-out-to-editor session acquisition on /install, so duplicate SSR/client requests on signed-in pages pass all listed tests."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding C2: command 2's set -e does work for positive grep -q and fetch_html check_status, and Accept: text/html plus token export are present. But the negative checks use '! grep -q ...' at spec lines 325, 329, 332, 333, 339-341. In bash and zsh, set -e does not exit for a command whose return value is inverted with !; tested `set -e; ! grep -q need file; echo after_found_forbidden` printed after_found_forbidden and exited 0 in both bash and zsh. A forbidden data-cy=main-nav-drawer, public-landing/home-hub mismatch, api/events/active, or Unauthenticated string can therefore appear in HTML while the smoke block continues and still exits 0, contradicting spec lines 296 and 356. Command 1 lines 281-292 also has no set -e or explicit check that pnpm build exits 0 or that the typecheck count is 107; its last command (grep ... | wc -l) masks an earlier build failure."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Release contract target is accurate: docs/agents/release.md line 17 currently reads 'Open https://basementofstinkology.app signed out and confirm the public landing renders with a working Sign in link; confirm signed-in members still reach the home hub', already matching the spec's target text on baccbe0 (the touchpoint's old-text replacement is stale and covered in C3). No glossary, ADR, generated file, or migration is needed. Rollback restores the touched files including users/me/watch-list and documents deleting PublicHeader/PublicFooter/PublicLanding/HomeHub/useActiveEvent plus the new test file; a code-only rollback could also restore cypress/e2e/home.cy.ts for cleanliness, but its not.exist assertions remain non-breaking."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slice 1/Slice 2, ticket #307, and the human-authorized 2026-12-23 review-fix loop for findings F1-F9. New work is limited to the shared useActiveEvent composable, PublicHeader native-details fix, test expansion, and verification command fixes. No auth page files, server/auth routes, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav/design changes are introduced. Deferred access/PATCH-DELETE hardening remains with linked follow-up #309 and is not pulled into this revision."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Inherited discovery audits remain explicitly recorded as accepted/deferred for #307 with linked open follow-up #309, and the human confirmation on 2026-12-23 is recorded in issue #307 comments and supplied to this challenge. Unrun signed-in smoke/browser conditions are stated explicitly rather than claimed passed. Stop points at lines 371-378 cover SSR session/hydration, signed-out active-event leakage, label synchronization, sign-out transition, duplicate active-event requests, regressions, console errors, #300 conflicts, and 404 behavior. No new product gap is hidden; C1 and C4 are concrete design/coverage defects rather than undisclosed product decisions."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, status draft fits pre-approval, date 2026-12-23 matches filename slug, and Supersedes points to docs/specs/2026-12-22-signed-out-public-shell.md. The original dated spec remains status active and was not rewritten; it becomes superseded only after this revision passes. No earlier challenge report exists for artifact key 2026-12-23-signed-out-public-shell-review-1, so this is round 1 and no earlier round was overwritten. This challenge wrote only this round report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "high",
+      "summary": "Location: spec lines 28-54, 197, 374 (useActiveEvent composable). Trigger: useActiveEvent() calls useAsyncData('active-event', handler, { watch, dedupe: 'defer' }) from default.vue (awaited during SSR), then again from HomeHub.vue and users/me/watch-list.vue during page setup. Nuxt 3.19.2 useAsyncData executes the handler on each initial call to an existing key once the earlier promise has settled: default getCachedData for cause 'initial' returns nuxtApp.static.data[key], which is empty on SSR and in this non-prerendered server app (static.data is only populated by payload.client.js for prerendered payloads). dedupe 'defer' only reuses a currently pending _asyncDataPromises[key] entry, and layout's awaited promise deletes that entry before the page setup runs, so the second caller issues another /api/events/active request. Consequence: signed-in SSR of / and /users/me/watch-list, and client navigation to those pages, can issue duplicate active-event requests, triggering plan line 161 and spec line 374 stop point; the claim that dedupe prevents duplicate signed-in SSR requests is unsupported and has no request-count test. Fix direction: make the shared composable reuse the existing key value on initial calls (custom getCachedData returning existing _asyncData/payload value, layout-only fetch exposed to other callers via useNuxtData/provide/inject, or a non-immediate dependent call pattern) and add verification that signed-in / and watch-list issue exactly one active-event request on SSR and client navigation.",
+      "evidence": "node_modules/nuxt/dist/app/composables/asyncData.js:36-75 (reuse key, initialFetch per call), :298-330 (execute cachedData/dedupe checks), :403-410 (getDefaultCachedData returns static.data for cause initial); node_modules/nuxt/dist/app/nuxt.js:33 static.data starts empty; payload.client.js only fills static.data for prerendered payload extraction; docs/specs/2026-12-23-signed-out-public-shell-review-1.md:52,197,374; docs/plans/2026-12-22-signed-out-public-shell.md:161; spec test 9 lines 259-263 only counts one request during signed-out-to-editor session acquisition on /install with HomeHub unmounted.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:28-54,197,374"
+    },
+    {
+      "id": "C2",
+      "severity": "medium",
+      "summary": "Location: spec lines 296-356 (verification command 2) and lines 281-292 (command 1). Trigger: verification command 2 relies on set -e to abort failed checks but uses '! grep -q ...' for all forbidden-string assertions (home-hub absent, main-nav-drawer absent, api/events/active absent, Unauthenticated absent, signed-in landing/public shell absent). Bash and zsh exempt commands whose return is inverted with ! from set -e, so when a forbidden string is found the negated grep returns 1 and execution continues. Consequence: a signed-out response containing api/events/active/Unauthenticated or an auth-only drawer, or a signed-in response containing public shell/landing, can pass the smoke block and exit 0, contradicting spec lines 296 and 356 and leaving F3's FAILURE-PROPAGATION requirement unmet. Command 1 also has no set -e or explicit nonzero exit on pnpm build failure and does not assert the typecheck error count equals 107, so its final wc -l masks earlier failures. Fix direction: replace each '! grep -q' with an explicit if grep -q pattern file; then echo message; exit 1; fi construct, add set -e or explicit build/typecheck assertions to command 1, and run a deliberately failing positive and negative grep check to prove the block aborts nonzero.",
+      "evidence": "Shell verification: `bash -c 'set -e; f=$(mktemp); echo need > $f; ! grep -q need $f; echo after_found_forbidden'` and zsh equivalent both printed after_found_forbidden and exited 0. Spec lines 296, 325, 329, 332, 333, 339-341, 356; docs/reports/review-change-307-signed-out-public-shell-round-1.report.json F3 required set -e or explicit failure tracking and a deliberately failing grep abort verification.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:281-292,296-356"
+    },
+    {
+      "id": "C3",
+      "severity": "medium",
+      "summary": "Location: spec lines 56-62, 78-105, 129-134, 150-189 (touchpoints 1, 2, 4, 5, 7, 8). Trigger: the revision supersedes the original spec for a review-fix pass on current branch baccbe0, but carries touchpoints and line numbers written against pre-implementation base 5006cb3. On baccbe0 default.vue line 11 is user computed, lines 12-22 already hold requestFetch plus useAsyncData('layout-active-event'), and signed-in markup starts around line 36 not 25; PublicHeader.vue already has menuOpen/v-show/@toggle/@keydown/@tabindex, but touchpoint 2 says 'Do not add' rather than explicitly removing them; privacy.vue is already migrated with no layout:false/header/footer; Card.tsx line 5 already has mx-auto my-6; HomeHub.vue already exists and index.vue is the 20-line wrapper, so moving script lines 2-60/template 63-269 from index.vue is impossible; release.md line 17 is already updated. Consequence: an implementer cannot follow the touchpoints literally, may leave the existing menuOpen/v-show/keyboard/tabindex controls in place while adding hidden group-open:block (reproducing F1 double visibility), or may redo already-completed work; line references are wrong for the branch being changed. Fix direction: rewrite the affected touchpoints as a delta against baccbe0 with current file line references, explicitly instruct removal of menuOpen, v-show, @toggle, keydown handlers, and summary tabindex and replacement of the ul class with hidden group-open:block, and mark privacy/Card/HomeHub extraction/release.md as verify-only no-ops on baccbe0.",
+      "evidence": "Current baccbe0 files: src/layouts/default.vue:11-22; src/components/PublicHeader.vue:8-45; src/pages/privacy.vue:2-19 (no header/footer); src/components/auth/Card.tsx:5; src/components/HomeHub.vue exists and src/pages/index.vue:1-20; docs/agents/release.md:17 already updated. Base 5006cb3 refs were the old default.vue:11, index.vue:2-60/63-269, privacy.vue:2-5/21-30/174-178, Card.tsx m-auto, release.md old line 17.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:56-62,78-105,129-134,150-189"
+    },
+    {
+      "id": "C4",
+      "severity": "medium",
+      "summary": "Location: spec lines 259-264 and 335-356 (test 9 signed-in direct-load browser test and verification command 2). Trigger: the new signed-in direct-load browser test runs only when CYPRESS_BOS_TEST_SESSION_TOKEN is supplied and skips otherwise; command 2 exports that token only if BOS_TEST_SESSION_TOKEN is set, otherwise it prints 'signed-in SSR/browser cookie smoke not run' and says to rely on the updated signed-in direct-load browser assertion and manual QA. That updated home.cy.ts direct-load assertion is itself guarded by requireAdmin and skipped without CYPRESS_admin_user/CYPRESS_admin_password (implementation report records 0 passing/15 pending), and the new stub-session transition test loads /install and does not cover signed-in direct-load / absence of landing/public shell or the sign-out /api/auth/signout?callbackUrl= link. Consequence: the executed suite can stay green while F6's signed-in direct-load hydration/flash and sign-out callback browser coverage remain unrun, with a fallback that points to another skipped test. Fix direction: either make credentials/session-token availability a required verification input (fail or stop for human when absent instead of proceeding with unrun fallback), or add non-credentialed browser coverage on / that acquires the editor session and asserts home-hub plus absence of public-landing/public-header/public-footer, no hydration/console errors, and sign-out href includes /api/auth/signout?callbackUrl=; record any unrun signed-in direct-load check as a blocking verification gap.",
+      "evidence": "docs/reports/implement-ticket-307-signed-out-public-shell.report.json F1 records home.cy.ts 15 pending and auth.cy.ts unrun without credentials; cypress/e2e/home.cy.ts:489-509 direct-load test calls requireAdmin; .env has no CYPRESS_admin_user/CYPRESS_admin_password or BOS_TEST_SESSION_TOKEN keys; spec lines 263-264 and 335-356; issue #307 review resolution on 2026-12-23 supplied no token/credentials.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:259-264,335-356"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human authorization for the review-fix loop and confirmation that the four inherited discovery audits remain accepted as deferred with #309 are valid and recorded in issue #307 comments.",
+      "impact": "medium",
+      "validation": "Confirm at spec approval and recheck deferral acceptance with #309 at release approval; stop release if withdrawn per plan line 159."
+    },
+    {
+      "text": "Review-fix implementation applies as a delta to current branch feat/307-signed-out-public-shell at baccbe0, not by resetting to base 5006cb3; this is why current-branch line references and explicit removal instructions matter.",
+      "impact": "medium",
+      "validation": "Confirm the implementation workflow runs on baccbe0 and revise touchpoints to current state before implementation."
+    },
+    {
+      "text": "The duplicate active-event request conclusion for C1 comes from reading installed Nuxt 3.19.2 useAsyncData/asyncData source and the spec's caller order, not from running a modified build with request counting.",
+      "impact": "medium",
+      "validation": "After implementing the composable fix, add a request-count assertion or inspect server logs for signed-in SSR / and watch-list to confirm one active-event request; if Nuxt behavior differs, update C1 with observed evidence."
+    },
+    {
+      "text": "The negative-grep failure behavior was verified directly in bash and zsh with set -e; the spec's command 2 uses a subshell in the repo root and does not change the shell's set -e handling for ! pipelines.",
+      "impact": "low",
+      "validation": "Run a deliberately failing negative grep against a test file and confirm the revised verification block exits nonzero before implementation verification."
+    },
+    {
+      "text": "No BOS_TEST_SESSION_TOKEN or Cypress admin credentials are available in the checked-out environment; credentialed checks remain conditional unless the human supplies them or verification obtains a session token.",
+      "impact": "medium",
+      "validation": "Supply credentials/token or explicitly accept and record the signed-in direct-load verification as unrun at the appropriate gate."
+    }
+  ],
+  "openQuestions": [
+    "Should the composable reuse the shared key with custom getCachedData or have only the layout initiate the fetch and other callers consume the shared state, so signed-in / and watch-list issue exactly one active-event request?",
+    "How will verification obtain a signed-in session token or admin credentials for F6's direct-load browser and auth.cy sign-out callback coverage, or will the human accept a documented blocking unrun gap?",
+    "Should the review-fix spec touchpoints be rewritten as a baccbe0 delta (with explicit removal of existing PublicHeader menuOpen/v-show/keydown/tabindex) rather than retaining base 5006cb3 move/line instructions?",
+    "Confirm at release approval that the four deferred discovery audits remain accepted with linked #309 and stop release if that acceptance is withdrawn."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context challenge evaluated the revision against the review report F1-F9, original active spec, active plan, issue #307 comments, implementation report, branch baccbe0 source files, installed Nuxt 3.19.2 asyncData source, Tailwind 3.4 group-open compilation, Cypress specs, and shell behavior. F1 native details/CSS, F4 route assertions, F5 desktop viewport test, F7 same-route close, F8 exact link sets, and F9 session transition are supported. Open risks: C1 shared composable still triggers duplicate active-event requests on signed-in SSR/client navigation and lacks request-count coverage; C2 set -e does not abort inverted grep failures and command 1 does not propagate build failure; C3 touchpoints are stale against baccbe0 and under-specify removal of existing menuOpen/v-show controls; C4 signed-in direct-load browser and sign-out callback coverage remain conditional on missing credentials/token. Four inherited discovery audits remain missing/deferred: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local tests, production account/role state, and human access/public-status policy decisions; they are accepted for #307 with linked #309 but recheck at release. What would raise confidence: fix C1-C4, add signed-in active-event request-count verification, prove failed negative greps abort, rewrite touchpoints against baccbe0, and either supply credentials/token or obtain explicit human acceptance of the unrun signed-in browser checks; then run a fresh challenge round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding C1: the shared active-event composable design can still issue duplicate signed-in active-event requests, contradicting plan line 161 and spec line 374, and lacks request-count verification.",
+      "Medium findings C2-C4: verification negative greps are swallowed under set -e, touchpoints/line refs are stale against baccbe0, and F6 signed-in direct-load/sign-out callback browser coverage remains conditional on absent credentials/token.",
+      "Four inherited discovery audits remain recorded and explicitly deferred with #309; confirm at spec approval and recheck at release approval.",
+      "Spec status remains draft and the original 2026-12-22 spec remains active until a revised spec passes challenge and human approval; this challenge does not grant approval or edit artifacts."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

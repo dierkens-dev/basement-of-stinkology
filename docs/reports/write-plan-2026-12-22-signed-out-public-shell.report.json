@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/plans/2026-12-22-signed-out-public-shell.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #307 and its body/labels, docs/agents/issue-tracker.md, docs/agents/release.md, the discovery and its latest challenge report (round 2 pass/proceed, confidence 87), the discovery report, and the prior related plans. Stage label stage:plan set on #307. Four inherited audits remain recorded; after plan challenge round 1 raised the access-hardening prerequisite, Chris explicitly accepted deferring self-service access and PATCH/DELETE hardening for #307 with a linked follow-up on 2026-12-22, recorded in the plan."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified layout, index/home hub, privacy, install, auth pages, error/app files, drawer middleware, installed-mode composable, icon registration, nuxt config, tests under cypress/e2e and cypress/support, pnpm-lock package version, and installed @sidebase/nuxt-auth 0.6.7 runtime source. Confirmed #300 branch changes sign-in/sign-in-with-email/password-reset/auth internals and not default layout/index. Ran baseline at 5006cb3: pnpm build exit 0; pnpm typecheck exit 1 with 107 pre-existing errors."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "One grilling round asked three human decisions, all answered yes: root `/` public explainer when signed out and hub when signed in (no /about); approved hero + three-step landing copy with Sign in primary, Add to Home Screen secondary hidden installed, no event/member data, Sign Up only on /sign-in, no invite-only claim; public menu live links only (brand, Add to Home Screen when not installed, Privacy, Sign in; footer Home + Privacy; FAQ via #308; no Status link). A follow-up human decision after challenge round 1 accepted deferring access/PATCH-DELETE hardening for #307 with a linked follow-up. All routine reversible choices are recorded in Decisions."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan at docs/plans/2026-12-22-signed-out-public-shell.md has draft frontmatter date 2026-12-22 and contains Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Slices (2 vertical slices), Risks and stop points, and Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 3 passed all 11 plan checklist ids at confidence 87 with no findings after round 1 fixes and round 2 status-code fix. Plan compares default-layout user branch plus PublicHeader/PublicFooter components against separate public layout and signed-in drawer reuse; covers PublicLanding/HomeHub split, guarded active-event fetch, privacy migration, installed mode, accessible mobile menu with route-change close, #300 coordination, release-contract doc update, test/verification commands, rollback, and explicit deferred-hardening risk acceptance."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR was written. Installed mode already exists in GLOSSARY.md and the shell/landing/index split choices are routine and reversible; no unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The linked access/PATCH-DELETE hardening follow-up ticket does not exist yet; the human accepted deferral for #307 and the plan records that a separate backlog ticket must be opened/linked.",
+      "impact": "medium",
+      "validation": "Open a follow-up ticket for discovery candidate 3 and prior discovery candidate 4 and link it from #307 before or at release approval."
+    },
+    {
+      "text": "Public-route-with-session behavior is verified from installed @sidebase/nuxt-auth 0.6.7 source but not yet exercised in a running build for this change.",
+      "impact": "medium",
+      "validation": "Run direct signed-out and signed-in / requests, signed-in hydration tests, and built-server SSR smoke checks during implementation/validation."
+    },
+    {
+      "text": "Credentialed auth and authenticated home specs depend on local CYPRESS_admin_user/CYPRESS_admin_password or a generated session cookie; new signed-out/public specs do not.",
+      "impact": "low",
+      "validation": "Run public and install specs without credentials and record any credentialed specs that remain unrun."
+    },
+    {
+      "text": "Four inherited discovery audits remain open but are accepted as deferred for this informational shell/landing scope after explicit human acceptance.",
+      "impact": "medium",
+      "validation": "Recheck at release approval that access/PATCH-DELETE risk acceptance is still valid and that the linked follow-up exists."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context plan challenge round 3 passed all 11 checklist ids at confidence 87 with no findings after round 1 (access hardening acceptance, release contract update, route-change menu close, line references, hydration/SSR assertions) and round 2 (HTTP 200 for valid public pages and HTTP 404 for signed-out unknown route) fixes. Evidence tested: issue #307, discovery artifacts/reports, cited repo files/tests, installed @sidebase/nuxt-auth source, #300 branch diff, baseline pnpm build pass and pnpm typecheck 107 pre-existing errors at 5006cb3, and live/repo status observations. Open risks: public landing while open self-sign-up and unhardened PATCH/DELETE remain until linked hardening follow-up; linked follow-up ticket not yet created; runtime SSR/session and hydration behavior untested until implementation; #300 branch overlap; credentialed QA limits and release contract update pending. Missing audits inherited: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof, production account/role state check, and human policy decisions on access and public status. What would raise confidence: create/link the hardening follow-up, approve the plan, and run the planned SSR/Cypress checks."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; nothing enters specification or implementation until the human approves.",
+      "Inherited missing audits remain open (authorization test, public-route-with-session proof, production account/role state, access/public-status policy), with access hardening explicitly accepted as deferred for #307.",
+      "Linked access/PATCH-DELETE hardening follow-up ticket has not been created yet.",
+      "SSR/session behavior and Cypress hydration checks remain to be run during implementation and validation."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 4,
+    "plan.rounds": 1,
+    "plan.confidence": 87,
+    "plan.audits_missing": 4,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision traces approved plan docs/plans/2026-12-22-signed-out-public-shell.md Slices 1-2, settled decisions 1-9, and review-change round 2 findings F1-F7 in docs/reports/review-change-307-signed-out-public-shell-round-2.report.json. The changes stay within the authorized review-fix loop: custom watcher waits for an in-flight active-event promise before refresh, PublicHeader removes toggleMenu and keydown handlers, tests add SSR markup plus no-JS disclosure, label, installed privacy, and in-flight session checks, verification adds port/liveness checks, and useActiveEvent returns a promise whose awaited value is the same shared refs. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. The spec keeps native details visibility and keyboard ownership, the shared active-event data/error contract, exact public link sets, contract preservation, and deferred hardening with #309. Waiting for in-flight _asyncDataPromises before refresh and returning shared refs on await are mechanical implementations of review round 2 F1 and F7."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Current branch feat/307-signed-out-public-shell at 5cdf316 matches most stated touchpoints: default.vue:12 awaits useActiveEvent and branches on user at :237; PublicHeader.vue:12-15,33-34 still has toggleMenu and keydown handlers, and template classes hidden group-open:block match; HomeHub.vue:10, watch-list.vue:15, privacy.vue, index.vue, Card.tsx, and docs/agents/release.md:17 match the no-change instructions. Finding C3 remains: the footer text is placed under touchpoint 2 for PublicHeader.vue even though no footer exists in that file (it lives in src/components/PublicFooter.vue), touchpoint numbering jumps from 2 to 4 with section 3 missing, and line 27 tags shared active-event state as review-1 F2 while review-2 F2 is PublicHeader keydown removal."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The composable shape is explicit and internally consistent: key active-event, useAsyncData<{ data: ActiveEventResponseData | null }>, dedupe defer, server/hydration-only getCachedData, shared useState active-event-error, a custom watch on user.value?.id that awaits nuxtApp._asyncDataPromises[ACTIVE_EVENT_KEY] then refreshes, and a return of Object.assign(asyncData.then(() => shared), shared). Installed Nuxt 3.19.2 asyncData.js confirms _asyncDataPromises is keyed by active-event, execute deletes it in finally before awaiting callers resume, refresh calls execute, and dedupe defer returns the pending promise so multiple mounted watchers coalesce. Awaiting asyncData.then(() => shared) yields the same shared refs as property access, addressing review-2 F7. Data/error shapes, selectors, session input, installed input, and URL/status shapes remain clear. No direct test asserts the awaited error ref contract, but callers are documented and observable error/retry behavior is covered."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Review-2 test additions are mostly concrete and achievable: test 1 adds DOMParser checks for details group, hidden group-open:block, and no inline display none; test 3 focuses the summary and uses native HTMLElement.click() instead of synthetic keydown, achievable because existing Cypress click flows already exercise native details toggling; the stripped-script cy.request HTML plus document.open/write/close into the same Document is a feasible no-app-JS check and preserves Cypress document identity; test 5 explicitly asserts desktop privacy visible and mobile privacy exists; test 9's token-gated client-nav fixture Shared Watch Event asserts both watch-list h1 and the layout dropdown, and the error retry test adds the layout dropdown label. However finding C1 remains: the delayed in-flight sign-out test at line 247 asserts only public shell visibility, drawer absence, and @activeEvent length 1, none of which depends on the active-event data value. With the old dedupe-swallow behavior it also passes because useAuth user state switches the shell while stale active-event data stays hidden, so the spec claim that it fails with only dedupe defer is unsupported and review-2 F1 keeps an uncovered regression path."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Command 1 keeps the fail-fast build/typecheck baseline with 107 errors and Card.tsx count 3. Command 2 keeps token generation and blocked/unverified rule. Command 3 implements review-2 F4: fail-fast curl precheck that port 3000 is not already serving, SERVER_PID existence check inside the readiness loop with log tail on exit, post-loop liveness check with log tail, and trap cleanup. However finding C2 remains: line 331 guards the round-1 v-show regression with assert_lacks 'style=\"display:none\"', which does not match Vue's serialized attribute style=\"display:none;\" cited in review round 1 evidence (verified grep substring returns NO_MATCH on that string). The verification block therefore would not catch the known inline display none regression form."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 already has the signed-out landing/Sign in and signed-in hub post-release check and is marked no change. Rollback names every touched file and the components/composable/test additions. No glossary, ADR, generated file, migration, or infrastructure update is required for this reversible presentation/routing change; deferred access hardening remains linked to #309. Touchpoint misplacement and numbering are recorded under spec-touchpoints (C3)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slices 1-2, ticket #307, and the review round 2 F1-F7 fixes: useActiveEvent session-change watcher and return shape, PublicHeader removal of toggleMenu/keydown handlers, Cypress test assertions, and verification server checks. No auth page contents, server APIs, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav redesign are added; deferred access/PATCH-DELETE hardening remains linked to #309."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Inherited discovery audits remain explicitly recorded as accepted and deferred for #307 with linked follow-up #309, and the 2026-12-23 deferral confirmation is recorded in issue #307. Unrun token, credentialed, manual QA, and real-device conditions are stated as blocked/unrun rather than claimed passed. Stop points cover SSR session mismatch, signed-out active-event leakage, shared label/state failure, sign-out transition, duplicate requests, regressions, console errors, #300 conflicts, and 404 behavior. C1 and C2 are concrete test/verification defects rather than hidden product decisions or gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, status draft fits pre-approval, date 2026-12-23 matches the filename slug, and Supersedes points to docs/specs/2026-12-23-signed-out-public-shell-review-1.md. Review-1 remains the active spec as expected before this pass, and the dated original docs/specs/2026-12-22-signed-out-public-shell.md is unchanged. No earlier challenge report exists for artifact key 2026-12-23-signed-out-public-shell-review-2, so this is round 1 at its round-specific path; no earlier report or dated record was overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:247 (delayed in-flight sign-out test in test 9). Trigger: the test signs out while the delayed /api/events/active request is in flight, then asserts public-header/public-footer are visible, main-nav-drawer is absent, and @activeEvent.all length is 1 after the request settles. All three assertions depend only on useAuth user state and the existing single request, not on the shared active-event data value. Under the old Nuxt watch option with dedupe defer, the sign-out watcher call is swallowed, the old request still writes stale active-event data, and the signed-out shell hides that stale value, so the test still passes and the count remains 1. Consequence: the spec's claim that this test fails with only dedupe defer is false, and the review-2 F1 regression (dedupe swallowing a user-id change during an in-flight direct execute) has no test that can detect it. Fix direction: assert an observable post-settle consequence of the refresh, for example switch to a distinct second editor session or re-acquire a session before the in-flight request settles with a distinct Shared Watch Event fixture and assert a second request plus the updated layout Watch Lists and watch-list heading labels, or directly assert the shared active-event payload is cleared to { data: null } after sign-out. Keep the sign-out no-request count assertion as a separate check.",
+      "evidence": "Spec lines 76-91 define the custom watcher awaiting _asyncDataPromises[ACTIVE_EVENT_KEY] then refresh; line 247 asserts only shell markers, drawer absence, and count 1. Current cypress/e2e/public-shell.cy.ts:506-546 shows the shell switches solely from layout v-if user (src/layouts/default.vue:26,237) and existing sign-out test only checks those markers and count 1. Nuxt 3.19.2 asyncData.js:314-316 returns the existing promise for dedupe defer without invoking the handler, so stale data remains hidden while signed out. Review round 2 F1 evidence at docs/reports/review-change-307-signed-out-public-shell-round-2.report.json:69-71 states the stale shared data/error consequence.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:247"
+    },
+    {
+      "id": "C2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:331 (verification command 3 inline-style guard). Trigger: a regression reintroduces v-show or another display:none binding on the mobile menu ul. Vue renders the inline style as style=\"display:none;\" with a semicolon, as recorded in review round 1 F1 evidence. The command's assert_lacks 'style=\"display:none\"' searches for a closing quote immediately after none, which is not present in that serialized value, so the check does not fail. Consequence: verification can exit 0 while the round-1 visibility regression form is present; the class checks group-open:block and public markers still pass, weakening the F3 guard. Fix direction: match the display declaration with an optional semicolon and whitespace, for example an assert helper using grep -E 'style=\"[^\"]*display[[:space:]]*:[[:space:]]*none', and apply it to every signed-out HTML file checked in command 3 (or parse with a DOM-aware node check), keeping test 1's DOMParser inline-style assertion aligned.",
+      "evidence": "Spec line 331 runs `assert_lacks 'style=\"display:none\"' /tmp/bos-sign-in.html`. Review round 1 report F1 evidence records the actual SSR output as `<ul style=\"display:none;\" class=\"dropdown-content ...\">`. Shell check: `printf '%s' '<ul style=\"display:none;\" class=\"x\">' | grep -q 'style=\"display:none\"'` returned NO_MATCH. assert_lacks uses grep -q on the fixed pattern at spec lines 314-318.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:331"
+    },
+    {
+      "id": "C3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:27,132-138 (code touchpoints). Trigger: the PublicHeader touchpoint ends with instructions to keep the existing footer with data-cy public-footer, footer-home, and footer-privacy links, but PublicHeader.vue has no footer; those elements are in src/components/PublicFooter.vue. Section numbering also jumps from 2 to 4, omitting section 3, and line 27 labels the shared active-event section as (F2), which is the review round 1 F2 finding, while review round 2 F2 is the PublicHeader keydown removal. Consequence: an implementer following touchpoints is pointed at the wrong file for footer preservation and can misread finding traceability between review rounds. Fix direction: restore a separate `3. src/components/PublicFooter.vue (already implemented in current branch; no change)` touchpoint containing the footer keep instructions, renumber later sections, and label line 27 as review-1 F2 or remove the ambiguous finding tag.",
+      "evidence": "src/components/PublicHeader.vue:20-102 contains header/nav only with no footer; src/components/PublicFooter.vue:1-18 contains the footer with data-cy public-footer, public-footer-home, and public-footer-privacy. Spec line 27 reads '**Shared active-event state (F2):**'; spec line 15 maps review round 2 F2 to keydown handlers; sections at lines 132,138 proceed 2 then 4.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:27,132-138"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The review-2 spec is a draft delta on branch feat/307-signed-out-public-shell at 5cdf316; it has not been implemented. This challenge read spec, plan, ticket comments, review round 2, review round 1, implementation report, current source/tests, and installed Nuxt 3.19.2 asyncData.js, but did not run pnpm build/typecheck, Cypress, or built-server HTTP smoke commands.",
+      "impact": "medium",
+      "validation": "After fixing C1-C3 and implementing the review-2 delta, run verification command 3 with a valid token and active event row and confirm the new delayed-session and no-JS tests."
+    },
+    {
+      "text": "Four inherited discovery audits remain missing and explicitly accepted as deferred for #307 with linked follow-up #309, confirmed by Chris in issue #307 on 2026-12-23, and must be rechecked at release approval. The SPEC challenge round 3 and plan challenge round 3 reports keep audits_missing: 4.",
+      "impact": "medium",
+      "validation": "Confirm deferral acceptance at the spec gate and recheck #309 and the accepted risk at release approval; stop release if withdrawn."
+    },
+    {
+      "text": "Cypress 13.17.0 document.write into the current document after stripping scripts is treated as achievable for the no-JS disclosure test: document.open reuses the same Document object and native summary.click() exercises the disclosure, but this challenge did not execute that browser flow or verify stylesheet loading timing after document.write.",
+      "impact": "medium",
+      "validation": "Run test 3's no-JS block and native click block against the built server at 375x812 after implementation; if document.write destabilizes Cypress, use cy.origin/iframe or serve a script-stripped fixture document instead."
+    },
+    {
+      "text": "The C2 grep defect follows from the review round 1 observed SSR serialization style=\"display:none;\" and local shell substring check; the built server at 5cdf316 has no v-show markup, so the regression form was not regenerated in this round.",
+      "impact": "low",
+      "validation": "Fix the guard pattern and verify it fails against a synthetic HTML containing style=\"display:none;\" before rerunning command 3."
+    },
+    {
+      "text": "Review-2 F2 native keyboard Enter/Space and held-key activation are delegated to manual QA in the spec, while the Cypress test focuses the summary and uses native click. This matches the caller's requested test direction and the plan's native details ownership, with keyboard behavior remaining a manual QA check.",
+      "impact": "low",
+      "validation": "Complete the manual QA keyboard checks recorded in command 4 and note any Electron/Cypress key dispatch limitation as a test-environment limit, not a product feature."
+    }
+  ],
+  "openQuestions": [
+    "For C1, should the delayed in-flight test switch to a distinct second session (or re-acquire before settle) and assert a second request plus both updated labels, or inspect the shared active-event state directly?",
+    "For C2, should verification use a grep -E display-space-colon-none guard across all signed-out HTML files, or a DOM-aware node assertion?",
+    "Confirm at the spec approval gate that the four inherited discovery audits remain accepted as deferred with #309 and will be rechecked at release approval.",
+    "Will the focused native click plus manual QA keyboard check be sufficient evidence for F2, and will the no-JS document.write test run cleanly in Cypress 13.17 against the built server?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context challenge evaluated the review-2 spec against the active plan, issue #307 comments, review-change round 2 F1-F7, review round 1, implementation report, current branch 5cdf316 files/tests, installed Nuxt 3.19.2 asyncData source, and Cypress 13.17/Tailwind 3.4.17. Findings C1-C3 are supported by code, source, and shell evidence: the delayed sign-out test does not observe stale active-event state, the inline display style guard misses the known semicolon-serialized form, and touchpoint 2 misplaces the footer and uses a colliding F2 label. Risks left open: review-2 changes are not implemented or executed here; the no-JS document.write flow and native click flow are not empirically run; manual Enter/Space/held-key QA and credentialed home/auth Cypress specs remain pending; #300 branch coordination remains open; inherited deferred access-hardening risk remains until #309 lands. Four inherited audits remain missing and deferred with #309: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local source, production member account/role state including legacy Firebase-only accounts, and human access/public-status policy decisions. What would raise confidence: fix C1-C3, rerun the revised verification command 3 with a token and active event row, execute the delayed-session, no-JS, native click, label, and installed privacy tests, complete manual QA and available credentialed specs, and confirm deferred-audit acceptance at the human gate.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Challenge outcome partial/revise with two medium findings (C1 delayed in-flight test cannot detect the F1 regression; C2 verification inline-style guard misses style=\"display:none;\") and one low touchpoint clarity finding (C3).",
+      "Four inherited discovery audits remain missing and deferred with #309; acceptance must be confirmed at the spec gate and rechecked at release approval.",
+      "Review-2 runtime verification, no-JS document.write test, native click/keyboard manual QA, and credentialed home/auth Cypress specs remain unrun."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 72,
+      "findings_total": 3,
+      "risks_open": 6,
+      "audits_missing": 4
+    }
+  }
+}

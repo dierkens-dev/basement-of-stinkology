@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-22-signed-out-public-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Issue #307 (gh issue view 307: OPEN, stage:plan, no comments) asks for a public shell and explainer landing on signed-out pages, no `/api/events/active` calls or auth-only drawer links, no exposed member/event data, Cypress coverage, and `pnpm build`. The plan problem, intended outcome, scope, non-goals, and done criteria match (lines 13-15, 22-40). The approved round 1 answers narrow the ticket's ambiguous FAQ/status placeholder to live links only, FAQ via #308, and no status link, which the plan records with the human decision (lines 24-25, 34, 36, 90-94, 110). Round 2 F1 records the explicit human acceptance of deferred access/PATCH-DELETE hardening (line 16). No unsupported scope expansion beyond wrapping signed-out error pages through the existing default layout."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach is grounded in current code and installed library behavior: branching `src/layouts/default.vue` on `user` from `useAuth()`, extracting `PublicHeader.vue` and `PublicFooter.vue`, guarding the layout's `/api/events/active` fetch on a user, making `/` public via `definePageMeta({ auth: false })`, splitting `HomeHub` and `PublicLanding`, using native `<details>` with a `route.fullPath` watcher, and removing `layout: false` from privacy (lines 73-77). Verified `@sidebase/nuxt-auth` 0.6.7 source: `plugin.mjs:12-14` awaits `getSession()` during SSR when state is undefined, `middleware/auth.mjs:8-10` returns early for `meta.auth === false`, and `commonAuthState.mjs:5-22` shares state via `useState`. Tradeoffs and rejected alternatives are explicit (lines 79-85, 104-112), including signed-in `/privacy` using app nav, duplicate link definitions, home markup move, and deferral of FAQ/status."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Round 1 F4 is fixed: `cypress/e2e/home.cy.ts` has 509 lines, `describe(\"Home hub\")` starts at line 144/145 and direct `/` hydration starts at line 489 (`:489` matches); `src/pages/install.vue:14` is `const { installed } = useInstalledMode();` while line 15 is `useInstallPrompt`. All other citations rechecked on main at `5006cb3`: `nuxt.config.ts:39-42`; `pnpm-lock.yaml:3029` and `:14338` pin 0.6.7; `src/layouts/default.vue:6-11`, `:28`, `:37`, `:87`, `:155`, `:157-159`, `:162-234`; `src/middleware/drawer.global.ts:1-9`; `src/pages/index.vue:1-61` and `:63-269`; `src/pages/privacy.vue:2-5`, `:21-30`, `:33`, `:174-178`; `src/pages/install.vue:6-8`, `:14`, `:90-150`; auth page meta ranges; `src/error.vue:32-45`; `src/app.vue:1-5`; `src/plugins/icons.ts:23-44`; `src/composables/useInstalledMode.ts:20-36`; `cypress/e2e/install.cy.ts:581-587`, `:589-596`, `:598-640`, `:642-700`; `cypress/e2e/auth.cy.ts:6-26`; `cypress/support/commands.ts:14-25`; 33 `.vue` files under `src/pages` with no `/faq`, `/help`, `/about`, or `/status`; branch `feat/300-make-sign-in-recoverable` leaves `src/layouts/default.vue` and `src/pages/index.vue` untouched. Fresh baseline rerun on 2026-12-22 at `5006cb3`: `pnpm build` exits 0, `pnpm typecheck` exits 1 with 107 `error TS` lines, matching line 127."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "All settled human answers are recorded without contradiction: root `/` branches landing/hub (lines 91, 46, 50), approved hero and three-step copy with no data/status (lines 57, 92), live public menu links only with footer Home/Privacy and FAQ deferred to #308 (lines 24, 93), access hardening deferral after plan challenge round 1 with candidate 3 and prior candidate 4 named and release recheck (line 94), auth page contents untouched (line 102), privacy migrated (line 101), and no member/event data (lines 25, 57, 63, 110). Routine reversible choices are separately recorded with reasons (lines 98-102): component split, mobile route watcher, HomeHub split, privacy layout migration, auth file exclusion. No decision contradicts an accepted answer or hides a routine choice."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Round 1 F1 is addressed with the human's explicit acceptance: Ticket line 16 records that after plan challenge round 1 raised the discovery access-hardening prerequisite, Chris explicitly accepted deferring self-service access and PATCH/DELETE hardening for #307 on 2026-12-22 and keeping it as a linked follow-up, with accepted risk and open audits rechecked at release approval. Decision 4 (line 94) records the deferral, names discovery candidate 3 and prior discovery candidate 4, states the gaps pre-exist and are not silently dropped, and requires release approval recheck. Risks line 159 names discovery candidate 3 and prior discovery `docs/discoveries/2026-12-21-member-access-home-and-discovery.md` candidate 4/prior ticket findings, references `src/server/api/movie-viewings/[id].patch.ts` and `.delete.ts`, requires a linked follow-up ticket, forbids widening public promotion or adding public status before addressing it, and says to stop release until hardening lands if acceptance is withdrawn. Product/scope decisions remain those approved in grilling round 1 and are separately attributed. The follow-up ticket itself does not yet exist on the tracker and is recorded as an open question below, not as an unrecorded assumption."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 1 F3 is fixed across the model and slices: Scope line 23, Behavior line 55, Approach line 76, Decision 6 line 99, Slice 1 scope/behavior/acceptance lines 136-138, verification line 139, and risk line 163 all specify a `route.fullPath` watcher and closing on both link selection and outside route changes, with tests for both. Other paths remain covered: signed-out `/` landing with no active-event or watch-list fetches; signed-in hub loading/error/retry/no-active-event/preview/role states; layout fetch guarded on user; auth `unauthenticatedOnly` redirect for signed-in users; installed-mode hiding after mount; privacy article within shared shell; signed-out error wrapping; missing/unauthenticated session fallback."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical slices each deliver observable value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependency, and rollback/stop (lines 133-153). Slice 1 delivers the public shell across existing signed-out pages and removes auth-only drawer DOM and the signed-out active-event request without dependency. Slice 2 delivers the public landing at `/` while preserving the signed-in hub and depends on Slice 1 for the shared shell. The ordering is valid and no slice is only a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Round 1 F5 is fixed: Slice 1 scope/acceptance/verification now require hydration and console assertions for signed-out shell pages (lines 136, 138, 139), route-change menu closing (lines 138, 139), and SSR smoke checks for public shell markers and absence of auth-only drawer links (line 139); Slice 2 now requires no hydration warnings or console errors for signed-out and signed-in `/`, matching acceptance line 149, and SSR smoke HTML assertions for `/` signed out and signed in when a cookie is available (line 150). Baseline, existing regression specs, and credential limits are recorded. Finding F1 remains: line 139 requires the SSR smoke for `/sign-in`, `/install`, `/privacy`, and a signed-out 404 to check HTTP 200, but an unknown route returns HTTP 404. Verified on the built server at `5006cb3`: `/sign-in`, `/install`, `/privacy` return 200, while `/does-not-exist` returns 404, `/` returns 302, and `/api/events/active` returns 403. Treating the signed-out 404 as HTTP 200 would make the smoke check fail or push implementation to override the correct status."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks, stop points, and per-slice rollback are explicit (lines 142, 153, 155-165): SSR session/hydration with direct signed-out and signed-in checks, #300 branch coordination with stop on sign-in behavior decisions, deferred access hardening with explicit human acceptance and release recheck (line 159), existing install/auth/home test contracts, guarded layout fetch, installed-mode SSR timing, mobile spacing and route-close checks, working tree artifacts, and credentialed QA. Rollback is concrete per slice (revert layout/components/privacy, or index/HomeHub/PublicLanding). The acceptance is recorded and guarded; the missing linked follow-up ticket is tracked as an open question to confirm before approval or release."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Round 1 F2 is fixed: non-goal line 38 now says no changes to sign-in/sign-out callback redirects or protected-route redirects and explicitly notes signed-out `/` intentionally stops redirecting to sign-in by rendering the public landing. Slice 2 docs updates line 151 now require updating `docs/agents/release.md:17` from 'confirm it reaches the sign-in page' to expect the signed-out public landing (with working Sign in link) and signed-in home hub. `docs/agents/release.md:17` is exactly the stale root check. No glossary or ADR is needed (`GLOSSARY.md:3` already defines Installed mode; change is reversible presentation/routing). Dated release notes (`docs/releases/2026-12-21-home-screen-install.md:61`) are not rewritten. Slice 1 records only plan/spec/report records and the #308 FAQ follow-up."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, `status: draft` is right before human approval, `date: 2026-12-22` matches the filename and slug. `docs/plans/2026-12-22-signed-out-public-shell.md` is the only plan for this key. Round 1 report exists at its path and this round 2 report is new; no earlier dated plan or report was rewritten. Working tree before this report held four untracked discovery/report documents plus the untracked plan and round 1 plan report, with no app code modified; build/typecheck generated only ignored `.output`/`.nuxt`. This challenge wrote only this round 2 report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:139. Trigger: Slice 1 verification groups `/sign-in`, `/install`, `/privacy`, and a signed-out 404 together under 'checking HTTP 200, public shell markers in HTML, and absence of auth-only drawer links'. A signed-out unknown route returns HTTP 404, not 200, as verified on the built server and as implied by the plan's own behavior line 53 calling them 404/error views. Consequence: an implementer or spec following this literally writes a smoke check that fails against Nuxt's 404 status or changes the status to 200, and wastes a verification cycle. Fix direction: split the assertion so `/sign-in`, `/install`, and `/privacy` assert HTTP 200 while the unknown signed-out route asserts HTTP 404, with public shell markers and no auth-only drawer links checked in all responses; keep Slice 2's signed-out `/` HTTP 200 assertion as written.",
+      "evidence": "Plan line 139: 'SSR smoke with built server for `/sign-in`, `/install`, `/privacy`, and a signed-out 404 checking HTTP 200, public shell markers in HTML, and absence of auth-only drawer links.' Plan line 53: 'signed-out 404/error views therefore get the public shell'. Built server at `5006cb3` with dummy local env returned HTTP 200 for `/sign-in`, `/install`, and `/privacy`, HTTP 404 for `/does-not-exist`, HTTP 302 for `/`, and HTTP 403 for `/api/events/active`. `src/error.vue:32-45` renders the error status through `NuxtLayout`, so the default layout wrapper changes the body, not the 404 status.",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:139"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human approvals from grilling round 1 and the explicit acceptance after plan challenge round 1 are as supplied by the caller and are recorded in the plan; issue #307 currently has no comments or tracker record of the later acceptance.",
+      "impact": "low",
+      "validation": "Confirm the recorded decisions and the access-hardening acceptance attribution at the plan approval gate; if a durable ticket record is wanted, add a comment to #307 then."
+    },
+    {
+      "text": "The linked access-hardening follow-up ticket required by Decision 4 and risk line 159 does not exist yet; `gh issue list --state open` shows no candidate 3 or prior candidate 4 PATCH/DELETE/self-sign-up hardening ticket.",
+      "impact": "medium",
+      "validation": "Create and link the follow-up ticket before plan approval or release approval as the acceptance condition requires; recheck at release approval."
+    },
+    {
+      "text": "Baseline was rerun in this challenge on main at `5006cb3` with no app code modified: `pnpm build` exited 0 and `pnpm typecheck` exited 1 with 107 `error TS` lines, matching the plan's baseline claim.",
+      "impact": "low",
+      "validation": "Already observed; no further validation needed for baseline."
+    },
+    {
+      "text": "Built-server route checks used dummy local auth/Firebase env values to observe status codes only; no real credentials, production database, or mutation was used. Runtime signed-out/signed-in public `/` SSR and hydration behavior remains to be tested after implementation.",
+      "impact": "medium",
+      "validation": "Run the Slice 2 direct-load Cypress and built-server checks, including a generated signed-in session cookie if credentials permit, and the signed-out 404 HTTP 404 check."
+    },
+    {
+      "text": "Issue #307's manual QA checklist still asks that 'install/FAQ/privacy links work' signed out, while the approved menu has no FAQ link until #308. The plan records live links only and FAQ deferred.",
+      "impact": "low",
+      "validation": "Confirm or update the #307 manual QA wording at plan approval or release follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Will the linked access-hardening follow-up ticket covering discovery candidate 3 and prior discovery candidate 4 (self-service sign-up and PATCH/DELETE authorization) be created and linked to #307 before plan or release approval? No such issue exists on the tracker today.",
+    "Will issue #307's manual QA line expecting a FAQ link be updated or annotated to match the approved live-links-only menu until #308 ships?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated in a fresh context against the plan, issue #307, discovery and both discovery challenge reports, discover report, AGENTS.md, issue-tracker and release contracts, GLOSSARY.md, cited repo files, installed @sidebase/nuxt-auth 0.6.7 source, branch feat/300-make-sign-in-recoverable, Cypress specs, a fresh pnpm build (exit 0) and pnpm typecheck (exit 1, 107 errors) at 5006cb3, and built-server read-only route checks with dummy local env. Round 1 findings F1-F5 are addressed: F1 explicit human acceptance in Ticket/Decisions/Risks with candidate 3 and prior candidate 4 plus release recheck (follow-up ticket still to be created and linked); F2 release contract line 17 update and corrected redirect wording; F3 route-change menu watcher across behavior, approach, decision, slices, and tests; F4 corrected home.cy.ts 145-509/:489 and install.vue:14 citations; F5 hydration/console and SSR HTML assertions added. One supported finding remains: F1 medium, Slice 1 verification line 139 expects HTTP 200 for a signed-out 404, contradicting observed 404 behavior and plan line 53. Risks left open: public landing exposes the site while open self-sign-up and unhardened PATCH/DELETE remain until the accepted hardening follow-up lands; no linked follow-up ticket yet; SSR/session public `/` runtime behavior not yet tested; #300 branch overlap; credentialed QA limits; release.md update and 404 assertion fix pending. Named missing audits inherited from discovery challenge round 2 remain: production/staging authorization test of self-sign-up and PATCH/DELETE; empirical @sidebase/nuxt-auth public-route-with-session proof (source inspected only; implementation tests pending); production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: fix the 404 status assertion, create and link the access-hardening follow-up ticket, run the Slice 1 and Slice 2 Cypress and SSR checks including signed-in cookie if available, confirm decision attribution and manual QA wording at plan approval, and eventually complete or explicitly close the four audits. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1 requires correcting the Slice 1 SSR smoke expectation so the signed-out unknown route asserts HTTP 404 while valid public pages assert HTTP 200.",
+      "Four inherited missing audits remain recorded: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof, production account/role state, and human access/public-status policy decisions.",
+      "The deferred access-hardening acceptance is explicit and release-rechecked, but the linked follow-up ticket does not exist yet and needs to be created and linked before approval or release.",
+      "Plan approval is required before write-spec, and issue #307 manual QA wording about a FAQ link needs confirmation against the approved live-links-only menu."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 84,
+      "findings_total": 1,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

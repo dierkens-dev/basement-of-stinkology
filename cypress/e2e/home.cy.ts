@@ -43,18 +43,22 @@ function signInAndOpenEvents() {
   cy.visit("/events");
 }
 
-function toResponse(route: unknown) {
+type InterceptHandler = (req: {
+  reply: (response: { statusCode?: number; body?: unknown }) => void;
+}) => void;
+
+function toResponse(route: unknown): InterceptHandler | object {
   if (typeof route === "function") {
-    return route as any;
+    return route as InterceptHandler;
   }
   if (
     route &&
     typeof route === "object" &&
     ("body" in route || "statusCode" in route || "delay" in route)
   ) {
-    return route as any;
+    return route;
   }
-  return { body: route } as any;
+  return { body: route };
 }
 
 function navigateHomeFromEvents(activeRoute: unknown, previewRoute: unknown) {
@@ -403,7 +407,7 @@ describe("Home hub", () => {
     requireAdmin.call(this);
     signInAndOpenEvents();
     let failActiveEvent = true;
-    const activeHandler = (req: any) => {
+    const activeHandler: InterceptHandler = (req) => {
       if (failActiveEvent) {
         req.reply({
           statusCode: 500,
@@ -430,7 +434,7 @@ describe("Home hub", () => {
     requireAdmin.call(this);
     signInAndOpenEvents();
     let failPreview = true;
-    const previewHandler = (req: any) => {
+    const previewHandler: InterceptHandler = (req) => {
       if (failPreview) {
         req.reply({
           statusCode: 500,
@@ -500,6 +504,9 @@ describe("Home hub", () => {
       },
     });
     cy.get('[data-cy="home-hub"]').should("exist");
+    cy.get('[data-cy="public-landing"]').should("not.exist");
+    cy.get('[data-cy="public-header"]').should("not.exist");
+    cy.get('[data-cy="public-footer"]').should("not.exist");
     cy.get('[data-cy="home-preview-loading"]').should("not.exist");
     cy.get(
       '[data-cy="home-preview-list"], [data-cy="home-preview-empty"]',

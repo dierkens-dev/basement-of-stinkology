@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell (#307) round 4",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/307-signed-out-public-shell at HEAD c134d9beab17fe6f1ccaacd5d4720a3da0fe3b99, base 5006cb39468e81e90fb9785c498ce9057eba09a6 (v1.5.15); reviewed full diff 5006cb3..c134d9b and focus delta 93e7d3c..c134d9b (only cypress/e2e/public-shell.cy.ts plus spec/report docs). git status --porcelain --untracked-files=all shows only untracked docs/reports/implement-ticket-307-signed-out-public-shell-review-3.report.json, matching ignored docs/reports/*.report.json."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran at HEAD c134d9beab17fe6f1ccaacd5d4720a3da0fe3b99: behavior-plan-conformance (0 findings), architecture-maintainability (0), tests-edge-cases (0), security-data-safety (0), risk-specific auth-public-ssr (0). Each report records HEAD c134d9beab17fe6f1ccaacd5d4720a3da0fe3b99 and empty findings; 0 candidate findings received."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read all five lens reports, ticket #307 and comments, approved plan, active review-3 spec, plan challenge round 3, review-3 spec challenge round 1, round-3 review/judge/implement reports, full diff 5006cb3..c134d9b and delta 93e7d3c..c134d9b, and HEAD cypress/e2e/public-shell.cy.ts:398-437 and spec verification command 3. Verified review-3 F1/F2 fixed; no findings to adjudicate (accepted 0, rejected 0, merged 0). Verdict pass/outcome pass/recommendation proceed at confidence 90; no block or escalate disposition. Four inherited audits remain recorded missing with accepted deferral and release recheck, matching prior rounds."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings were reported, so rejectedFindings is empty and no duplicates required merging. Round-3 fixes independently confirmed: cypress/e2e/public-shell.cy.ts:412-414 now asserts [data-cy=\"public-sign-in\"] .should(\"be.visible\").and(\"have.attr\", \"href\", \"/sign-in\") in the installed-mode /sign-in block at 1280x800; active spec review-3 verification command 3 line 339 asserts data-cy=\"public-landing-heading\" on /tmp/bos-root.html and line 375 asserts absence of data-cy=\"public-footer\" on /tmp/bos-watch-list.html."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87 with 0 findings and review-3 spec challenge round 1 pass/proceed confidence 88 with 0 findings, both above threshold 80. Both records and implement report still record audits_missing: 4 inherited discovery audits; Chris confirmed in issue #307 comments on 2026-12-23 that the four audits remain accepted as deferred with linked open #309 and that release approval must recheck, resolving the audit escalation for this review gate while keeping the records transparent. No new missing audit was introduced by the review-3 delta."
+    },
+    {
+      "id": "round-3-fixes",
+      "status": "pass",
+      "evidence": "Review-3 F1 fixed at cypress/e2e/public-shell.cy.ts:412-414 (installed-mode /sign-in public-sign-in now visible and href=/sign-in); F2 fixed in active spec docs/specs/2026-12-23-signed-out-public-shell-review-3.md verification command 3 at lines 339 and 375 plus Expected wording. Implement report records updated command 3 SSR smoke passed and Cypress public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 = 41/41 passing; judge verified text/diff but did not rerun build, typecheck, Cypress, or SSR smoke."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior and plan conformance lens returned 0 findings. Shell branching on session, approved landing copy/links, privacy migration, installed-mode handling, no signed-out /api/events/active request, shared active-event callers, and preserved signed-in hub/nav match the approved plan and review-3 spec; round-3 F1/F2 are test/verification-only updates within approved behavior and scope."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture and maintainability lens returned 0 findings. Focus delta changes no production source since 93e7d3c (only cypress/e2e/public-shell.cy.ts assertion bookkeeping and docs records); useActiveEvent shared requested-user state/custom watcher/shared refs and PublicHeader native details/summary remain as reviewed in round 3, with prior architecture findings resolved."
+    },
+    {
+      "id": "concern-tests",
+      "status": "pass",
+      "evidence": "Tests and edge cases lens returned 0 findings. Round-3 F1 visibility/href assertion is present at public-shell.cy.ts:412-414; F2 SSR root landing-heading and signed-in watch-list public-footer absence assertions are present in active spec verification command 3. Implement report records 41/41 targeted Cypress passing and updated SSR smoke passing; judge verified test/spec text. Credentialed home.cy.ts/auth.cy.ts specs and manual QA remain pending validation."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security and data safety lens returned 0 findings. Delta is a test assertion update plus docs/spec records; PublicHeader/PublicFooter/PublicLanding render static approved links/copy with no member emails, avatars, user ids, event data, secrets, or auth-only endpoints; auth pages, server routes, and Prisma schema remain untouched; deferred access/PATCH-DELETE hardening remains recorded at open #309 rather than introduced by this diff."
+    },
+    {
+      "id": "concern-auth-public-ssr",
+      "status": "pass",
+      "evidence": "Risk-specific auth/public SSR lens returned 0 findings. No auth/SSR production code changed in the delta; useActiveEvent retains signed-out guard returning {data:null} without /api/events/active, server/hydration getCachedData payload reuse, and custom watcher session-transition handling. Implement report records updated built-server SSR smoke including signed-out 200/404 pages, signed-in /, and signed-in /users/me/watch-list passing; judge did not independently rerun the server or Cypress suite."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The five lens reports and round-3 implementation results are self-reported where not independently rerun. The judge verified code, diff, spec/test text, and line-level evidence at HEAD c134d9b, but did not independently run pnpm build, typecheck, Cypress, built-server SSR smoke, or the browser no-JS/keyboard flows in round 4.",
+      "impact": "medium",
+      "validation": "Run spec verification commands 1-3 in verify-change at HEAD c134d9b; confirm the 41/41 targeted Cypress suite and updated built-server SSR assertions pass."
+    },
+    {
+      "text": "Four inherited discovery audits remain recorded missing but were explicitly accepted as deferred with linked open follow-up #309; Chris confirmed that deferral in issue #307 comments on 2026-12-23 and cleared blocked. Plan/spec require rechecking at release approval. The judge recorded them in missingAudits and humanReview.required true rather than inventing a finding.",
+      "impact": "medium",
+      "validation": "Confirm #309 stays open and the accepted deferral is rechecked at release approval; stop release if acceptance is withdrawn."
+    },
+    {
+      "text": "Credentialed home.cy.ts/auth.cy.ts specs and manual QA (desktop/mobile menu, native keyboard Enter/Space, real-device/no-JS, signed-in nav/hub and callback checks) remain unrun/pending and belong to verify-change/release; the token-gated signed-in browser test and signed-in SSR smoke cover direct load, hydration, no public shell, sign-out href, and watch-list navigation without admin passwords.",
+      "impact": "medium",
+      "validation": "Run credentialed specs and manual QA during verification, or record verification blocked/partial and complete before release."
+    },
+    {
+      "text": "Spec challenge noted fixed-delay timing in the direct-initial (1000ms) and /install in-flight (500ms) session-switch tests could flake under very slow CI if request 2 settles before the session switch; review-3 did not change these tests and implementation reports both pass at HEAD.",
+      "impact": "low",
+      "validation": "Watch these tests in CI; if timing flakes, gate the delayed reply until after the session switch rather than relying on fixed delays."
+    },
+    {
+      "text": "The review-3 delta is limited to cypress/e2e/public-shell.cy.ts (installed-mode public-sign-in visibility/href assertion) plus spec/report documents; no production source changed since 93e7d3c, so prior build/typecheck evidence remains applicable.",
+      "impact": "low",
+      "validation": "Confirm git diff 93e7d3c..c134d9b stays code-identical apart from the test file, and rerun verification commands at HEAD."
+    }
+  ],
+  "openQuestions": [
+    "Review verdict is pass at confidence 90 with no findings: hand off to verify-change at HEAD c134d9b (verification commands 1-3, available credentialed home/auth specs, and manual QA).",
+    "Confirm #309 remains open and the accepted deferral of the four inherited discovery audits is rechecked at release approval.",
+    "Can a session token with active event row and admin credentials be supplied during verification so all credentialed Cypress specs and manual QA run rather than being recorded pending?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 4 judge read all five fresh lens reports (all empty at HEAD c134d9b), ticket #307 and comments, approved plan, active review-3 spec, plan challenge round 3, review-3 spec challenge round 1, round-3 review/judge/implement reports, full diff 5006cb3..c134d9b and focus delta 93e7d3c..c134d9b, and verified review-3 F1 at cypress/e2e/public-shell.cy.ts:412-414 and F2 at spec verification command 3 lines 339 and 375. All production code is unchanged since 93e7d3c, five lenses returned zero findings, and round-3 fixes are present. Residual risk is not independently rerun verification (judge did not rerun build/typecheck/Cypress/SSR smoke), unrun credentialed home/auth specs and manual QA, fixed-delay in-flight test flake risk, and four inherited discovery audits recorded missing but explicitly accepted as deferred with open #309 and release-approval recheck. What would raise confidence: verify-change passing at HEAD, credentialed specs and manual QA completed, and #309 recheck recorded at release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Four inherited discovery audits remain recorded missing; Chris confirmed in issue #307 comments on 2026-12-23 that they remain accepted as deferred with linked open #309, and plan/spec require rechecking the acceptance at release approval.",
+      "Credentialed home.cy.ts/auth.cy.ts specs, manual QA, and real-device/no-JS keyboard checks remain pending verification/release; judge did not independently rerun build, typecheck, Cypress, or SSR smoke in round 4.",
+      "Review verdict pass/proceed at confidence 90 with zero findings; ordinary handoff is to verify-change, with release recheck of the accepted audit deferral."
+    ]
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 5,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 4,
+    "review.escalations": 0
+  }
+}

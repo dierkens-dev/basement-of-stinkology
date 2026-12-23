@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-22-signed-out-public-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces all approved plan scope: Slice 1 public shell (`PublicHeader`, `PublicFooter`, default layout branch, privacy migration, installed-mode hiding, signed-out no active-event request, tests and hydration checks) and Slice 2 public `/` landing with `HomeHub` split, signed-out/signed-in SSR smoke, release contract update, and rollback. `docs/plans/2026-12-22-signed-out-public-shell.md` is active and plan challenge round 3 is pass/proceed at confidence 87. Issue #307 is OPEN at `stage:spec` with plan approval comments and #309 is OPEN and linked from #307. Round 1 fixes are present: F1 reactive `useAsyncData` with `useRequestFetch` and `watch` on user id (lines 26-42) plus transition test (line 222), F2 built-server command with `AUTH_ORIGIN`, readiness loop, trap, curls and Cypress in one subshell (lines 249-293), F3 signed-in SSR cookie check (line 228 and lines 275-283) plus direct-load no-landing assertions (line 220), F4 step body confirmation recorded in Source (line 16) and matching copy/tests (lines 130-132, 210), F5 keyboard menu test and exact negative/data-leak assertions (lines 189, 197, 211-212), F6 brand `@click=\"closeMenu\"` (line 74), F7 touched-file typecheck grep (lines 241-247). Remaining defects are local contradictions/traceability issues recorded under touchpoints, shapes, and tests rather than dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. Landing heading, intro, buttons, and step copy are confirmed by Chris on 2026-12-22 and recorded in spec Source line 16, matching lines 130-132 and test 6 line 210. Public shell links remain live-only with no FAQ/status/sign-up CTA and no invite-only claim (lines 74-83, 133, 189, 212). The reactive layout fetch preserves the planned signed-in label and no-signed-out-request behavior and routes the plan line 161 reactive-edge stop point into the spec with a transition test (line 222); it still requires spec approval at the gate. Deferred access/PATCH-DELETE acceptance and #309 remain recorded (Source line 15, Open gaps line 319) with release recheck carried by plan line 159."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "All cited paths and ranges rechecked on unchanged main at `5006cb3` resolve except one stale quote: `src/layouts/default.vue` lines 6-11 and 25-235, `src/pages/index.vue` lines 1-61 and 63-269, `src/pages/privacy.vue` lines 2-5, 7-16, 21-30, 32-33, 174-178, `src/components/auth/Card.tsx:5`, `src/plugins/icons.ts:37`, `src/composables/useInstalledMode.ts:20-36`, `src/pages/install.vue:6-8,14,90-150`, auth page meta, `src/error.vue:32-45`, `src/app.vue:1-5`, `cypress/e2e/home.cy.ts:489-508`, `cypress/e2e/install.cy.ts:581-587,589-596,598-640`, `cypress/e2e/auth.cy.ts:6-26`, `cypress/support/commands.ts:14-25`, and Nuxt 3.19.2 `useRequestFetch`/`useAsyncData` sources. Finding F1: spec line 56 still says to keep `await useFetch(\"/api/events/active\", ...)` at the top of setup, directly contradicting the replacement code at lines 26-42; accepting line 56 would restore the signed-out request and break the core requirement. Finding F4: spec line 110 quotes the privacy `<main>` class as `container mx-auto max-w-3xl px-4 py-10` while current `src/pages/privacy.vue:32` has `container mx-auto max-w-3xl flex-1 px-4 py-10`, a stale touchpoint detail."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "No API, database model, migration, query parameter, environment variable, or feature flag is added or changed. Session and installed-mode inputs match existing `useAuth()` and `useInstalledMode()` contracts; public components expose no props/events; listed selectors and URL/status shapes match current routes and markup. Finding F2: the proposed layout handler returns `Promise.resolve(null)` when signed out (line 38). In installed Nuxt 3.19.2, signed-out SSR stores `null` for `layout-active-event`; on client hydration `asyncData.js:110-116` treats `data.value != null` as false and pushes `initialFetch` into onBeforeMount, rerunning the handler once during hydration, and dev SSR logs the null-return warning at `asyncData.js:354`. No HTTP request is made because the handler checks `user`, but this is the exact null asyncData shape `docs/specs/2026-12-21-home-event-hub.md:108` avoided; returning a non-null empty shape `{ data: null }` would preserve `activeEvent?.data?.name` and remove the warning/rerun."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1-10 are exact for shell links, privacy content, mobile menu click/route close/keyboard toggle (line 197), installed hiding, landing copy/no API calls, sign-in navigation, hydration/console capture, signed-in regression and no-landing assertions (line 220), reactive session-transition test with active-event count and Watch Lists label (line 222), and built-server SSR smoke including optional signed-in cookie (lines 224-229). Failure paths before implementation are stated. Finding F3: spec line 221 says `install.cy.ts:598-640` must still pass with `sign-out`, `nav-install-desktop`, and `nav-install-mobile` present when signed in and absent when installed, but existing `cypress/e2e/install.cy.ts:629-639` asserts `[data-cy=\"sign-out\"]` exists in the signed-in installed-mode visit while only the two install links are absent; the spec sentence misstates the existing contract and could prompt an incorrect sign-out hiding change."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands use repo scripts (`pnpm build`, `pnpm typecheck`, `pnpm exec cypress`) and documented baselines. Round 1 F2 is fixed: command 2 (lines 249-293) sources `.env`, exports `AUTH_ORIGIN=http://localhost:3000` and `PORT=3000` (confirmed `.env` lacks `AUTH_ORIGIN`), starts `.output/server/index.mjs`, installs `trap` cleanup, waits for `/sign-in` with a 30-iteration readiness loop, curls `/`, `/sign-in`, `/install`, `/privacy`, unknown 404, checks public markers and absence of hub/drawer, performs optional signed-in cookie `/` check, and runs Cypress in the same running-server block before exit cleanup. Round 1 F7 is fixed by the touched/new-file grep at lines 241-247 expected to print `no touched-file type errors`; round 1 F3 is covered by `BOS_TEST_SESSION_COOKIE` lines 275-283 and home direct-load assertions line 220. Expected statuses, authenticated Cypress skip handling, and manual QA remain explicit (lines 293, 295)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "`docs/agents/release.md:17` exact replacement matches the current stale line (also confirmed at `docs/agents/release.md:17`). No glossary, ADR, generated file, migration, or infrastructure change is needed; `GLOSSARY.md` already defines Installed mode. Rollback is concrete (line 306) covering the touched layout/pages/card/release doc and new components/test spec with no data loss. Follow-up #309 exists and is linked from #307; spec Source and Open gaps record the accepted deferral. Issue #307 manual QA still mentions a FAQ link while the approved menu defers FAQ to #308; tracked as an open question rather than editing tracker state in this challenge."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slice 1 and Slice 2 and ticket #307: public header/footer, layout branch and guarded active-event fetch, landing/HomeHub split, privacy shell migration, installed-mode hiding, release contract edit, and new Cypress coverage. No auth page content edits, no FAQ/status pages or dead links, no API/DB/auth-provider/dependency/PWA changes, and no signed-in nav redesign. The class-only `Card.tsx` spacing change remains in CSS scope and does not touch #300's changed files (verified branch `feat/300-make-sign-in-recoverable` still excludes `default.vue`, `index.vue`, `privacy.vue`, and `Card.tsx`). Findings F1-F4 are internal contradictions/edge correctness, not smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Round 1 hidden gaps are routed: the reactive signed-out-to-signed-in layout edge is explicitly specified with `useAsyncData` watch on user id, a transition test (line 222), and stop point (line 311); step body copy is confirmed and recorded in Source line 16; deferred access/PATCH-DELETE hardening and four inherited discovery audits remain explicitly accepted for #307 with linked follow-up #309. Spec stop points cover SSR session/hydration, signed-out requests, duplicate requests, regressions, console errors beyond scope, #300 conflicts, and 404 behavior (lines 308-315). Release-approval recheck remains a plan requirement (plan line 159) and is tracked below as an assumption/open question."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, `status: draft` fits pre-approval, `date: 2026-12-22` matches filename and slug. Active plan `docs/plans/2026-12-22-signed-out-public-shell.md` exists. Round 1 report exists as `partial`; no round 2 report existed before this check, so this new round 2 report path is correct and consecutive revise count is 2 (not yet the third-round cap). No dated record was rewritten; this challenge wrote only this new report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:26-42,56. Trigger: line 56 still instructs keeping `await useFetch(\"/api/events/active\", ...)` at the top of setup, while lines 26-42 replace line 11 with the reactive `useAsyncData`/`useRequestFetch` call. Consequence: the spec contains directly contradictory implementation instructions for the same line; an implementer following line 56 would restore the signed-out `/api/events/active` request and undo the round 1 F1 fix. Fix direction: delete the stale sentence and replace it with a statement that no other layout script changes are needed beyond replacing the line 11 `useFetch` with the reactive fetch and keeping signed-in markup/behavior intact.",
+      "evidence": "Spec line 26 says 'Replace `const { data: activeEvent } = await useFetch(\"/api/events/active\");` at line 11 with a reactive signed-in fetch' and lines 27-40 show `useAsyncData(\"layout-active-event\", ..., { watch: [() => user.value?.id] })`. Spec line 56 says 'Keep `await useFetch(\"/api/events/active\", ...)` at the top of setup so the existing signed-in label stays hydrated. No other layout script changes.' Current `src/layouts/default.vue:11` has the unconditional `useFetch`.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:26-42,56"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:31-42. Trigger: the `useAsyncData` handler returns `Promise.resolve(null)` when signed out. Consequence: Nuxt 3.19.2 treats a null SSR asyncData result as missing on hydration, so it re-runs the handler on beforeMount (no HTTP request because the handler guards on `user`) and logs a dev-server warning that asyncData must return a non-null value; this repeats the null-result footgun previously avoided in the home hub spec. Fix direction: return a non-null empty shape such as `Promise.resolve({ data: null })` (and type the handler accordingly) so the signed-out payload is non-null, hydration does not rerun the handler, and `activeEvent?.data?.name` still resolves.",
+      "evidence": "Spec line 38 returns `Promise.resolve(null)`. Installed `node_modules/nuxt/dist/app/composables/asyncData.js:110-116` checks `asyncData.data.value != null` during hydration and otherwise pushes `initialFetch`; `asyncData.js:354` warns in dev when the server handler result is null. Prior repo spec `docs/specs/2026-12-21-home-event-hub.md:108` explicitly returns a non-null empty shape to avoid the null asyncData warning and hydration rerun.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:31-42"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:221. Trigger: the regression note says existing `install.cy.ts:598-640` must still pass with `sign-out`, `nav-install-desktop`, and `nav-install-mobile` present when signed in and absent when installed. Consequence: the sentence claims `sign-out` is absent when installed, contradicting the existing test that asserts `sign-out` exists in the signed-in installed-mode visit; an implementer could hide sign-out in installed mode or misread expected regression behavior. Fix direction: reword to state `sign-out` remains present when signed in (including installed mode), while `nav-install-desktop` and `nav-install-mobile` are present when signed in and absent when installed.",
+      "evidence": "Spec line 221 says 'must still pass with `sign-out`, `nav-install-desktop`, and `nav-install-mobile` present when signed in and absent when installed.' Existing `cypress/e2e/install.cy.ts:629-639` stubs standalone, triggers session refresh, then asserts `cy.get('[data-cy=\"sign-out\"]').should(\"exist\")` at line 637 and only the two nav install links `should(\"not.exist\")` at lines 638-639.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:221"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-22-signed-out-public-shell.md:110. Trigger: the privacy touchpoint says to keep the existing `<main>` with class `container mx-auto max-w-3xl px-4 py-10`, omitting the actual `flex-1` class on the current element. Consequence: the quoted existing markup is stale, leaving ambiguity about whether `flex-1` should be preserved or intentionally removed during privatization; the new public shell already supplies flex growth via its inner `div.flex-1`. Fix direction: quote the actual `src/pages/privacy.vue:32` class including `flex-1`, or explicitly say whether `flex-1` is removed and why.",
+      "evidence": "Spec line 110 says 'Keep the existing `<main class=\"container mx-auto max-w-3xl px-4 py-10\"><article class=\"prose max-w-none\"> ... </article></main>` and all article headings... unchanged.' Current `src/pages/privacy.vue:32` is `<main class=\"container mx-auto max-w-3xl flex-1 px-4 py-10\">`.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:110"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human confirmations supplied for this challenge (plan decisions approved, access/PATCH-DELETE hardening deferral explicitly accepted, step body copy confirmed by Chris on 2026-12-22) are valid and are recorded in the active plan, issue #307 comments, and spec Source line 16 respectively.",
+      "impact": "medium",
+      "validation": "Confirm the step body copy durable record and deferred-hardening acceptance attribution at the spec gate; the plan already records plan approval and deferral acceptance, and #309 exists linked to #307."
+    },
+    {
+      "text": "The reactive `useAsyncData` mechanism is the spec-level response to the plan line 161 stop point, preserves planned signed-in label and no-signed-out-request behavior, and is verified against installed Nuxt 3.19.2 `useAsyncData`/`useRequestFetch` source; it is not a product or scope change beyond the approved plan.",
+      "impact": "medium",
+      "validation": "Human approves the spec including this mechanism; run the transition test and built-server checks after implementation, stopping if duplicate or missing active-event requests occur per spec line 311."
+    },
+    {
+      "text": "The deferred access/PATCH-DELETE risk acceptance and linked follow-up #309 remain valid; plan line 159 requires release approval to recheck the acceptance and stop release if withdrawn, even though the spec Open gaps section does not repeat that gate condition.",
+      "impact": "medium",
+      "validation": "Recheck acceptance and #309 status at release approval per plan line 159."
+    },
+    {
+      "text": "Baseline facts from plan round 3 and spec round 1 on unchanged main at `5006cb3` still hold: `pnpm build` exits 0, `pnpm typecheck` exits 1 with 107 pre-existing errors, and built-server public routes return 200 while unknown routes return 404. This challenge did not rerun build/typecheck or the built server.",
+      "impact": "low",
+      "validation": "Run verification commands 1 and 2 in implementation/validation after fixing the spec findings."
+    },
+    {
+      "text": "Issue #307 manual QA still says signed-out install/FAQ/privacy links work even though the approved menu has no FAQ link until #308; this challenge does not edit tracker state.",
+      "impact": "low",
+      "validation": "Annotate or update #307 manual QA wording during validation or release follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Confirm at spec approval that the reactive `useAsyncData` watch solution is the accepted response to plan line 161's stop point.",
+    "Should the confirmed landing step body copy be recorded in the plan or a ticket comment as a durable source beyond spec Source line 16?",
+    "Will issue #307's manual QA FAQ wording be annotated or updated to match the live-links-only menu until #308 ships?",
+    "Confirm at release approval that the deferred access/PATCH-DELETE acceptance still holds and that #309 remains the linked follow-up, stopping release if withdrawn per plan line 159."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against `docs/specs/2026-12-22-signed-out-public-shell.md`, active `docs/plans/2026-12-22-signed-out-public-shell.md`, plan challenge round 3 pass/proceed 87, issue #307/#309 via read-only `gh`, discovery and discover report, GLOSSARY.md, docs/agents/release.md, docs/agents/issue-tracker.md, cited repo files/tests at `5006cb3`, installed Nuxt 3.19.2 `asyncData.js`/`ssr.js`/`auth` runtime, and prior round 1 report. Round 1 findings F1-F7 are fixed in substance with evidence, except the stale line 56 contradiction to the F1 code; remaining findings are F1 medium (contradictory keep-useFetch line 56), F2 low (null asyncData return causes hydration rerun and dev warning), F3 low (install.cy.ts sign-out contract misstated at line 221), F4 low (privacy main class stale quote lacking flex-1). Risks left open: public landing exposes the site while open self-sign-up and unhardened PATCH/DELETE remain accepted as deferred until #309 lands; release recheck attribution still to confirm; runtime signed-out/signed-in SSR and hydration behavior not yet implemented or executed; #300 branch coordination; credentialed auth/home specs may skip without credentials; issue #307 manual QA FAQ wording stale. Named missing audits inherited from discovery and plan challenge round 3 remain: production/staging authorization test of self-sign-up and PATCH/DELETE; empirical @sidebase/nuxt-auth public-route-with-session proof for `/` (source inspected only, implementation tests pending); production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: fix F1-F4, approve the reactive fetch mechanism and copy record at the spec gate, and execute the new Cypress, typecheck, and built-server verification commands including a signed-in cookie when available. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec revision is required before implementation: medium finding F1 leaves a direct contradiction at line 56 that would restore the signed-out active-event fetch if followed, and low findings F2-F4 cover null asyncData shape, a misstated existing install test contract, and a stale privacy class quote.",
+      "This is the second consecutive revise round (round 1 partial, round 2 partial); one further consecutive revise reaches the three-round cap.",
+      "Four inherited discovery missing audits remain recorded and accepted as deferred for #307 with open linked follow-up #309; release approval must recheck the acceptance per active plan line 159.",
+      "Spec approval is required before implementation; this challenge does not approve the spec or edit any artifact, code, docs, or tracker state."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

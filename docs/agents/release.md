@@ -14,7 +14,7 @@
 - **Rollback path:** Revert the release commit on `main` to redeploy dev. For production, revert the commit on `main` and push a new patch tag (for example `v1.5.11`) to redeploy the production stack; if a faster rollback is needed, route traffic to the previous Cloud Run revision after owner confirmation. This release has no database migrations, so rollback does not lose data.
 - **Observability and health signals:** Unknown. No dashboards, alerts, health endpoint, or metrics configuration were found in the repo. Cloud Run logs and service status live in GCP outside the repo. The production app is reachable at `https://basementofstinkology.app` (observed 2026-12-21).
 - **Post-release checks and success signals:**
-  - Open `https://basementofstinkology.app` and confirm it reaches the sign-in page.
+  - Open `https://basementofstinkology.app` signed out and confirm the public landing renders with a working Sign in link; confirm signed-in members still reach the home hub.
   - Check `https://basementofstinkology.app/api/auth/providers` for expected providers.
   - Exercise the changed flow in the deployed environment and check Cloud Run logs in GCP.
   - Development URL `https://dev.basementofstinkology.app` is inferred from `AUTH_ORIGIN` and has not been verified live.

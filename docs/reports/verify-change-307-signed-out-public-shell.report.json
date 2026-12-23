@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/307-signed-out-public-shell at HEAD c134d9beab17fe6f1ccaacd5d4720a3da0fe3b99; git status --porcelain --untracked-files=all shows only exact docs/reports/*.report.json untracked files (implement-ticket and review round 4 reports) ignored by gate. Latest review round 4 outcome pass/proceed confidence 90."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 at HEAD c134d9b; Nuxt/Nitro production build completed, 27.5 MB output."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 1 with expected 107 pre-existing errors; zero errors in touched/changed files; exactly 3 pre-existing Card.tsx errors."
+    },
+    {
+      "id": "command-token-prerequisite",
+      "status": "pass",
+      "evidence": "Generated read-only ADMIN session token from local .env/DB via Prisma + next-auth/jwt into mode-600 file without printing secrets; active event row present so signed-in SSR/browser checks could run."
+    },
+    {
+      "id": "command-ssr-smoke",
+      "status": "pass",
+      "evidence": "Built server started on port 3000 with AUTH_ORIGIN=http://localhost:3000; /, /sign-in, /install, /privacy returned 200 and /missing-public-shell-test 404; public markers/group-open:block/no inline display:none/no drawer/sign-out links/no api/events/active or Unauthenticated for all signed-out HTML; signed-out / includes public-landing-heading; signed-in / returns 200 home-hub without public shell/landing; signed-in /users/me/watch-list returns 200 with Watch List and no public landing/header/footer; server liveness/port ownership checks passed and trap stopped server."
+    },
+    {
+      "id": "command-cypress-public-shell",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --spec cypress/e2e/public-shell.cy.ts: 16/16 passed on built server with CYPRESS_BOS_TEST_SESSION_TOKEN."
+    },
+    {
+      "id": "command-cypress-install",
+      "status": "pass",
+      "evidence": "cypress/e2e/install.cy.ts 19/19 passed in same run."
+    },
+    {
+      "id": "command-cypress-active-event-response",
+      "status": "pass",
+      "evidence": "cypress/e2e/active-event-response.cy.ts 2/2 passed in same run."
+    },
+    {
+      "id": "command-cypress-home-preview",
+      "status": "pass",
+      "evidence": "cypress/e2e/home-preview.cy.ts 4/4 passed in same run; targeted suite total 41/41 passing."
+    },
+    {
+      "id": "command-cypress-credentialed",
+      "status": "not_run",
+      "evidence": "CYPRESS_admin_user/CYPRESS_admin_password unavailable, so conditional command 3 printed authenticated specs not run; cypress/e2e/home.cy.ts authenticated tests remain pending and cypress/e2e/auth.cy.ts unrun. Token-gated signed-in browser test and session-stub hub/watch-list transitions passed."
+    },
+    {
+      "id": "criterion-1-public-shell-all-signed-out",
+      "status": "pass",
+      "evidence": "public-shell.cy.ts test 1 visits all eight signed-out routes and asserts public-header/footer and route content; SSR checks confirm shell markers and no drawer on /, /sign-in, /install, /privacy, 404."
+    },
+    {
+      "id": "criterion-2-public-links-navigate",
+      "status": "pass",
+      "evidence": "test 1 asserts exact header/footer href allowlists and link attributes; test 7 clicks landing Sign in to /sign-in; test 5 clicks desktop privacy/sign-in at 1280px; install.cy links to install; SSR shell links as approved."
+    },
+    {
+      "id": "criterion-3-mobile-menu-open-close-keyboard",
+      "status": "pass",
+      "evidence": "test 3 at 375px asserts details opens, mobile links visible, same-route privacy click closes without nav, sign-in link navigates and closes, outside brand and same-route brand close; focused native summary click toggles via native default action; no-JS stripped-script test confirms native details open/visibility; real keyboard Enter/Space and visual overflow remain manual-qa item."
+    },
+    {
+      "id": "criterion-4-installed-hides-install-links",
+      "status": "pass",
+      "evidence": "test 5 with standalone matchMedia stubs asserts nav-install-desktop/mobile and sign-in-install-link absent on /sign-in and public-landing-install absent on /; install.cy covers signed-in and installed hiding 19/19."
+    },
+    {
+      "id": "criterion-5-no-signed-out-active-event-request",
+      "status": "pass",
+      "evidence": "test 1/6/9 intercept aliases show zero signed-out active-event/preview requests; SSR loop asserts all signed-out HTML lacks api/events/active and Unauthenticated; no 403 behavior observed."
+    },
+    {
+      "id": "criterion-6-auth-controls-privacy-content-unchanged",
+      "status": "pass",
+      "evidence": "test 1 asserts sign-in/sign-up/reset/update/email-sign-in/verified form/content markers; test 2 asserts privacy article heading, effective date, responsible section, email under single header/footer; git diff shows auth page files untouched."
+    },
+    {
+      "id": "criterion-7-no-hydration-console-errors",
+      "status": "pass",
+      "evidence": "test 8 visits /, /sign-in, /install, /privacy signed out with console capture, waits hydration, asserts no hydration match and no error console messages; install.cy also asserts no hydration/new console errors."
+    },
+    {
+      "id": "criterion-8-signed-in-nav-drawer-tests",
+      "status": "pass",
+      "evidence": "install.cy signed-in and installed-mode nav/drawer/install link tests pass 19/19; public-shell session transition and token-gated signed-in tests confirm drawer/sign-out/home hub/watch-list; existing admin-credentialed home.cy/auth.cy run remains recorded not_run above."
+    },
+    {
+      "id": "criterion-9-signed-out-landing-content",
+      "status": "pass",
+      "evidence": "test 6 asserts approved heading, intro, three steps with copy, Sign in and Add to Home Screen links when not installed, exact link sets."
+    },
+    {
+      "id": "criterion-10-no-signed-out-data-or-requests",
+      "status": "pass",
+      "evidence": "test 6 asserts zero active-event/preview requests, no home-hub/loading/no-active-event, no img/email pattern/Stinkfest/event reference, no forbidden links or invite wording; SSR / contains no api/events/active or Unauthenticated and no home-hub."
+    },
+    {
+      "id": "criterion-11-signed-in-home-existing-specs",
+      "status": "not_run",
+      "evidence": "Existing cypress/e2e/home.cy.ts authenticated suite is not run without admin credentials; token-gated signed-in direct load confirms home-hub/no public shell/hydration/no browser active-event request, session-stub landing-to-hub test passes, home-preview/active-event pure specs pass, SSR signed-in / confirms hub markers. Admin-credentialed home spec remains required for full pass."
+    },
+    {
+      "id": "criterion-12-installed-hides-landing-install",
+      "status": "pass",
+      "evidence": "test 5 asserts public-landing-install does not exist in installed mode on / while public-landing-sign-in remains; landing href set is [/sign-in]."
+    },
+    {
+      "id": "criterion-13-no-hydration-either-state",
+      "status": "pass",
+      "evidence": "test 8 covers signed-out routes; token-gated signed-in direct load and landing-to-hub transition tests use captureConsole and assert no hydration/console errors; browser hydration reuses active-event payload with 0 extra requests."
+    },
+    {
+      "id": "manual-qa-desktop-mobile-public",
+      "status": "not_run",
+      "evidence": "Cypress/SSR automate desktop 1280 and mobile 375 landing copy/links/menu/public shell, but ticket Manual QA checklist updated with concrete steps remains unchecked pending human browser confirmation."
+    },
+    {
+      "id": "manual-qa-mobile-real-keyboard-nojs-overflow",
+      "status": "not_run",
+      "evidence": "Native details click/focus and stripped-script no-JS are automated; real browser Enter/Space key repeat and 375px visual spacing/overflow need human confirmation per updated checklist."
+    },
+    {
+      "id": "manual-qa-signed-out-pages-human",
+      "status": "not_run",
+      "evidence": "Automated checks cover all listed public/auth routes, no drawer/sign-out links, no active-event request/403; human confirmation of page consistency remains on checklist."
+    },
+    {
+      "id": "manual-qa-real-signin-callback",
+      "status": "not_run",
+      "evidence": "Real /sign-in password flow and callback redirect require existing member credentials/Firebase login; auth.cy unrun; token/session-stub paths cover nav/hub/installed mode only."
+    },
+    {
+      "id": "manual-qa-data-leak-visual-installed",
+      "status": "not_run",
+      "evidence": "Automated tests confirm no member email/avatar/id/watch-list/event data or status in signed-out DOM/HTML and installed modes hide install UI; human visual confirmation desktop/mobile and standalone device remains on checklist."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Manual QA checklist items on issue #307 remain unchecked pending human browser/real-device confirmation; credentialed home.cy.ts/auth.cy.ts specs remain unrun without admin credentials.",
+      "evidence": "Updated ticket Manual QA checklist has five concrete items; token-gated Cypress/SSR smoke passed 41/41 targeted tests and SSR checks, but command 3 recorded authenticated Cypress specs not run and human browser visual/keyboard/password sign-in checks have not been performed.",
+      "location": "issue #307 Manual QA; cypress/e2e/home.cy.ts; cypress/e2e/auth.cy.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Four inherited discovery audits remain recorded missing and accepted as deferred with open #309; release approval requires rechecking the deferral.",
+      "evidence": "Review round 4 report and plan/spec list four deferred audits (self-sign-up/PATCH-DELETE authorization, empirical public-route-with-session proof, production member account/role state, public access/status policy); #309 is open.",
+      "location": "docs/reports/review-change-307-signed-out-public-shell-round-4.report.json; issue #309"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Generated read-only ADMIN session token is equivalent to a signed-in existing member for rendering/read-only SSR and browser checks; it does not exercise password sign-in or callback redirect.",
+      "impact": "medium",
+      "validation": "Used token for signed-in SSR and Cypress; password auth.cy and callback redirect remain manual/credentialed validation."
+    },
+    {
+      "text": "Headless Cypress/browser checks at 375x812 and 1280x800 represent functional desktop/mobile behavior but not human visual judgment or real-device keyboard behavior.",
+      "impact": "medium",
+      "validation": "Manual QA checklist items remain unchecked for human confirmation."
+    }
+  ],
+  "openQuestions": [
+    "Complete or explicitly waive the five Manual QA checklist items on issue #307, including real browser mobile Enter/Space/no-JS/overflow and real member sign-in callback.",
+    "Supply admin credentials to run credentialed home.cy.ts/auth.cy.ts, or explicitly accept token-gated coverage for those checks.",
+    "Recheck open #309 and confirm the four inherited audits remain accepted/deferred at release approval."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All required automated commands passed at HEAD c134d9b: build exit 0, typecheck baseline 107 with zero changed-file errors, built-server SSR smoke passed including new root landing-heading and watch-list footer absence assertions, targeted Cypress 41/41 passing. Latest review round 4 passed at confidence 90 with 0 findings. Remaining not_run: credentialed home.cy/auth.cy specs and five human Manual QA checklist items. Four inherited discovery audits remain missing and accepted deferred with #309 (self-sign-up/PATCH-DELETE authorization, empirical public-route-with-session proof beyond source/runtime checks, production member account/role state, access/status policy); release approval must recheck. What would raise confidence: human Manual QA confirmation or named waiver, credentialed auth/home run or explicit coverage acceptance, and #309 recheck.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA checklist items updated on issue #307 remain unchecked and require human confirmation or explicit waiver.",
+      "Credentialed home.cy.ts/auth.cy.ts specs remain unrun without admin credentials.",
+      "Four inherited discovery audits remain accepted deferred with #309 and require release-approval recheck."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 28,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 13,
+    "verify.criteria_verified": 12,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 88,
+    "verify.audits_missing": 4
+  }
+}
