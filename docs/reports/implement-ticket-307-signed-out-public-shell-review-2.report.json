@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#307 review-fix round 2 for signed-out public shell",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec revision docs/specs/2026-12-23-signed-out-public-shell-review-2.md active after challenge round 6 pass/proceed confidence 85 with no findings; review-2 spec report recorded; review-1 marked superseded; working on branch feat/307-signed-out-public-shell at docs commit 5851186."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87; review-2 spec challenge round 6 pass/proceed confidence 85; no new behavior/scope decisions, inherited audits remain deferred with #309."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated cypress/e2e/public-shell.cy.ts first and ran it against the baseline build at 5cdf316: 16 tests with 15 passing and 1 failing. The failing test was the direct-initial in-flight session switch test, timing out with active-event request count 2 instead of expected 3 (stale Event A), confirming the review-2 F1 regression before code changes."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After implementing src/composables/useActiveEvent.ts and PublicHeader.vue cleanup, rebuilt and ran the command 3 block with generated ADMIN token and local active event: built-server SSR smoke passed for /, /sign-in, /install, /privacy 200 and missing route 404, public markers/group-open:block/no inline display:none/no drawer/sign-out links/no api/events/active or Unauthenticated, signed-in / hub markers and /users/me/watch-list Watch List markers with no public shell. Cypress public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 = 41/41 passing. Credentialed home.cy.ts and auth.cy.ts remain pending/unrun without admin credentials; manual QA remains for validation."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm build exit 0; pnpm typecheck exit 1 with expected 107 pre-existing errors, zero errors in touched/changed files (including useActiveEvent.ts and PublicHeader.vue), 3 pre-existing Card.tsx errors; prettier --check and eslint clean on changed TS/vue/spec files."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only src/composables/useActiveEvent.ts (shared active-event-requested-user state with handler-start id, custom watcher waiting on in-flight promise and skipping already-requested id, promise carrying shared refs and resolving to shared refs on await, retry:false, server/hydration getCachedData, caught shared error), src/components/PublicHeader.vue (removed toggleMenu and explicit keydown handlers; native details/summary owns open/close/keyboard), and cypress/e2e/public-shell.cy.ts (SSR DOMParser/no-JS/native click/installed privacy/root absence/direct-initial/session-switch/label assertions). No auth pages, privacy article, landing copy, footer, layout/HomeHub/watch-list callers, API, schema, or release contract changes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Credentialed home.cy.ts/auth.cy.ts specs remain unrun without CYPRESS_admin_user/CYPRESS_admin_password; home.cy direct-load assertions not executed here. Manual QA checklist items remain pending validation.",
+      "evidence": "Command 3 ran public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 with token; admin credential env absent so authenticated specs were not run. Issue #307 manual QA boxes remain unchecked.",
+      "location": "cypress/e2e/home.cy.ts, cypress/e2e/auth.cy.ts, issue #307"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Generated read-only ADMIN session token from local .env/DB was used for signed-in SSR and Cypress checks without printing secrets.",
+      "impact": "medium",
+      "validation": "Token generated and used in command 3; no secret printed."
+    },
+    {
+      "text": "Active event row exists locally for signed-in home-hub SSR checks.",
+      "impact": "low",
+      "validation": "Signed-in / contains home-hub and watch-list SSR checks passed."
+    }
+  ],
+  "openQuestions": [
+    "Run fresh five-lens review-change on HEAD; verify credentialed specs/manual QA during validation."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All executable verification commands passed at HEAD after rebuilding: 41/41 targeted Cypress tests including new direct-initial and guard tests, SSR smoke, build and typecheck baseline, prettier/eslint. Remaining uncertainty: credentialed home/auth specs unrun; manual QA and real-device/no-JS keyboard checks pending; inherited four discovery audits remain deferred with #309. What would raise confidence: fresh multi-lens review, credentialed validation, and manual QA.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Credentialed home/auth specs and manual QA remain unverified until validation.",
+      "Four inherited discovery audits remain deferred with #309 and require release recheck."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 41,
+    "implement.files_changed": 3,
+    "implement.fix_round": 2,
+    "implement.confidence": 85,
+    "implement.audits_missing": 4
+  }
+}

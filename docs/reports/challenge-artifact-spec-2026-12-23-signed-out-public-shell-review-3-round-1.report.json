@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision traces approved plan docs/plans/2026-12-22-signed-out-public-shell.md Slices 1-2 and review-change round 3 findings F1-F2 in docs/reports/review-change-307-signed-out-public-shell-round-3.report.json, while retaining all review-2 coverage. A full diff of review-2 vs review-3 spec shows only frontmatter status/supersedes, the added review-3 Source line, touchpoint 9, the test case 5 installed-mode visibility/href clause, the two command 3 lines (assert_has data-cy=\"public-landing-heading\" /tmp/bos-root.html and assert_lacks data-cy=\"public-footer\" /tmp/bos-watch-list.html), and the matching Expected paragraph update. No approved plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. Both review-3 fixes are test and verification assertion updates within already approved behavior: installed-mode desktop public-sign-in visibility at 1280x800 and SSR smoke assertions for the landing heading and signed-in watch-list footer absence. Native details menu ownership, shared active-event state, allowed links, privacy migration, release contract, and deferred hardening with #309 remain approved and unchanged."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified current branch feat/307-signed-out-public-shell at HEAD 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c. Touchpoint 9 matches cypress/e2e/public-shell.cy.ts:399-425: lines 409-411 assert public-nav-privacy-desktop visible and mobile privacy/sign-in exist, lines 412-416 assert public-sign-in only has href /sign-in, and lines 422-425 assert the installed unique href set [\"/\", \"/privacy\", \"/sign-in\"]. Adding .should(\"be.visible\") (or .should(\"be.visible\").and(\"have.attr\", \"href\", \"/sign-in\")) fixes the stated gap. Other touchpoints carried from the passing review-2 spec match HEAD: src/components/PublicHeader.vue:1-95 uses native details/summary with hidden group-open:block, no toggleMenu/keydown handlers, and renders data-cy=\"public-sign-in\" at line 87; src/composables/useActiveEvent.ts:1-80 matches the specified shared requested-user-id/custom-watcher/shared-ref implementation; src/layouts/default.vue:12,26,237-243, src/components/PublicLanding.vue:10,15, src/components/PublicFooter.vue:4, docs/agents/release.md:17, and cypress/e2e/public-shell.cy.ts test helpers/selectors all match the spec. Existing install.cy.ts selectors remain supported."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Data and interface shapes are unchanged from the passing review-2 revision and match HEAD: shared useActiveEvent() key active-event, requested-user state active-event-requested-user set at handler start, dedupe defer, server/hydration getCachedData, caught error into active-event-error with non-null { data: null }, shared refs on direct access and await, and signed-out/no-session { data: null }. Test-visible selectors exist in current source: public-sign-in (PublicHeader.vue:87), public-landing-heading (PublicLanding.vue:15), public-footer (PublicFooter.vue:4), public-header, landing, steps, and mobile-menu links. Installed-mode session input and URL/status shapes remain explicit and consistent."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Review-3 F1 is resolved in both spec locations: test case 5 line 236 now explicitly requires data-cy=\"public-sign-in\" visible and also href=\"/sign-in\" on /sign-in at 1280x800, and touchpoint 9 line 185 directs the exact existing test assertion update at cypress/e2e/public-shell.cy.ts:412-416. A hidden desktop sign-in would now fail visibility even though public-nav-sign-in-mobile and the href set still supply /sign-in. Review-2 F1-F7 coverage remains present in test cases and current HEAD tests: direct-initial and guard/session-switch tests (public-shell.cy.ts:612-839), native summary click and manual keyboard QA plus stripped-script no-JS SSR disclosure check (lines 301-378), SSR DOMParser mobile-menu markup assertions (lines 204-216,284,542), layout Watch Lists label assertions after retry and watch-list navigation (lines 685-691,873-885), installed privacy link visibility/existence (lines 409-411), and shared awaited error refs. Test case 5's visibility assertion is a regression guard that passes on current conformant code; no fail-first contradiction is introduced."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Review-3 F2 is resolved in command 3: line 339 adds assert_has 'data-cy=\"public-landing-heading\"' /tmp/bos-root.html after the existing public-landing/header/footer/hub assertions, and line 375 adds assert_lacks 'data-cy=\"public-footer\"' /tmp/bos-watch-list.html alongside existing public-landing/public-header absences and Watch List presence. The Expected paragraph now states SSR / contains data-cy=\"public-landing\" and data-cy=\"public-landing-heading\" and signed-in /users/me/watch-list has no public landing/header/footer markers. Commands 1 and 2 are unchanged, and command 3 retains its set -e guard, assert_has/assert_lacks/assert_status helpers, Accept: text/html fetches, pre-start port 3000 ownership check, SERVER_PID kill -0 readiness and post-loop checks, trap cleanup, token requirement/export, Cypress invocation, and optional credentialed specs note."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 already contains the updated post-release check for signed-out public landing with working Sign in and signed-in home hub and is correctly marked no change. No glossary, ADR, generated files, migrations, or infrastructure updates are needed for this reversible presentation/routing change. Rollback still names every touched file and new component/composable/test file, and inherited access/PATCH-DELETE hardening remains linked to #309. Review-3's assertion-only delta requires no additional docs updates."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Review-3 scope is limited to the two review-change round 3 low/fix findings: updating the installed-mode /sign-in public-sign-in assertion and adding two command 3 SSR assertions plus expected wording. It adds no auth page edits, server/API, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav redesign, and touchpoint 9 explicitly forbids adding, removing, or renaming other tests or selectors beyond the needed assertion update."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "No hidden product decision or unreported scope gap remains. Four inherited discovery audits remain explicitly recorded as missing and accepted as deferred for #307 with linked open follow-up #309, confirmed by Chris in issue #307 on 2026-12-23, and require release-approval recheck. Unrun token, credentialed Cypress, manual QA, and real-device conditions are stated as blocked/unrun/pending rather than claimed passed. Stop points remain explicit and cover SSR session mismatch, signed-out active-event leakage, shared label/component synchronization, sign-out transition, duplicate active-event requests, regressions, console errors, #300 conflicts, and 404 behavior."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, status draft fits pre-approval, date 2026-12-23 matches the filename slug, and Supersedes points to docs/specs/2026-12-23-signed-out-public-shell-review-2.md, which remains active as expected before this pass; the earlier dated spec remains superseded and unchanged. No prior challenge report exists for artifact key 2026-12-23-signed-out-public-shell-review-3, so this is round 1 at its round-specific path and no earlier report or dated record was overwritten. This challenge wrote only this report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This fresh-context check read the review-3 spec, review-2 spec, active plan, issue #307 comments, review-change rounds 2 and 3 reports, implementation reports, challenge history, and current branch source/tests at HEAD 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c. It did not run pnpm build, pnpm typecheck, Cypress, built-server SSR smoke, or browser flows.",
+      "impact": "medium",
+      "validation": "After implementing the review-3 delta, rerun verification commands 1-3 with BOS_TEST_SESSION_TOKEN and an active event row, confirming the updated installed-mode visibility assertion, SSR root landing-heading check, and watch-list footer absence check pass along with the full targeted Cypress set."
+    },
+    {
+      "text": "Four inherited discovery audits remain missing and explicitly accepted as deferred for #307 with linked follow-up #309, confirmed by Chris in issue #307 on 2026-12-23; the challenge records audits_missing: 4. They are the production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local source, production member account/role state including legacy Firebase-only accounts, and human access/public-status policy decisions.",
+      "impact": "medium",
+      "validation": "Confirm deferral acceptance at the spec approval gate and recheck that #309 remains open and the accepted risk is still valid at release approval; stop release if acceptance is withdrawn."
+    },
+    {
+      "text": "The review-2 implementation report says public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 passed with generated token, build passed, typecheck showed 107 pre-existing errors with no touched-file errors, and SSR smoke passed; those runtime results are self-reported and were not rerun in this challenge. Review-change round 3 independently confirmed the review-2 F1-F7 fixes are present in code, spec, and tests at HEAD.",
+      "impact": "medium",
+      "validation": "Treat round-3 review runtime evidence as inspection-only until verification commands are rerun after the review-3 delta; stop for review if any targeted test or SSR smoke check fails."
+    },
+    {
+      "text": "Credentialed home.cy.ts and auth.cy.ts Cypress specs and manual QA (desktop/mobile public pages, real keyboard Enter/Space and held-key menu behavior, installed-mode hiding, signed-out no active-event network request, signed-in nav/hub, real-device/no-JS check) remain pending for validation/release, and the token-gated signed-in browser test is skipped without CYPRESS_BOS_TEST_SESSION_TOKEN.",
+      "impact": "medium",
+      "validation": "Run credentialed specs and manual QA during validation or record them blocked/unrun under the spec conditions, and complete before release."
+    },
+    {
+      "text": "The fixed-delay in-flight session-switch tests (1000ms direct-initial at public-shell.cy.ts:747-750, 500ms /install guard at :699-702, 100ms multi-watcher at :801-804) could flake under very slow CI if the delayed response settles before the session switch; review-3 does not change these tests.",
+      "impact": "low",
+      "validation": "Watch these tests in CI; if timing flakes, gate the delayed reply until after the session switch as considered in prior challenge rounds."
+    }
+  ],
+  "openQuestions": [
+    "Confirm at the spec approval gate that the four inherited discovery audits remain accepted as deferred with #309 and recheck #309 and the accepted risk at release approval.",
+    "Will verification supply BOS_TEST_SESSION_TOKEN with an active event row and admin credentials so signed-in SSR/browser checks and credentialed home/auth specs can run instead of being recorded blocked/unrun?",
+    "Should the fixed-delay in-flight tests be made deterministic if CI shows timing flakes?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 challenge evaluated the review-3 spec against approved plan docs/plans/2026-12-22-signed-out-public-shell.md, issue #307 comments, review-change round 3 report F1-F2, review-change round 2 report F1-F7, review-2 spec and its passing challenge round 6 report, current branch HEAD 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c source and cypress/e2e/public-shell.cy.ts. Both review-3 findings are fixed with exact locations: test case 5 line 236 and touchpoint 9 line 185 require installed-mode public-sign-in visibility plus href at 1280x800, and verification command 3 lines 339 and 375 add SSR root data-cy=\"public-landing-heading\" and signed-in watch-list data-cy=\"public-footer\" absence with updated Expected text at line 387. A full diff confirms no other review-2 content changed, so review-2 F1-F7 coverage and all prior challenge fixes remain intact; the two edits are assertion-only updates that stay within approved scope and introduce no contradiction. Risks left open: review-3 delta and prior review-2 runtime verification are not executed here; fixed-delay in-flight tests may flake on slow CI; credentialed home/auth specs and manual/real-device/no-JS keyboard QA remain unrun; #300 branch coordination remains open; inherited deferred access-hardening risk remains until #309 lands. Four inherited audits remain missing and deferred with #309: production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local source, production member account/role state including legacy Firebase-only accounts, and human access/public-status policy decisions. What would raise confidence: implement the two assertion updates, rerun verification commands 1-3 with a token and active event row, run the targeted Cypress suite plus available credentialed specs and manual QA, and confirm deferred-audit acceptance at the human gate.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec status remains draft and requires human approval before implementation; this pass clears it for the gate but does not approve it.",
+      "Four inherited discovery audits remain missing and explicitly deferred with #309; confirm acceptance at the spec gate and recheck at release approval.",
+      "Runtime verification of the review-3 assertions and the prior review-2 delta (build/typecheck, Cypress suite, built-server SSR smoke, token-gated signed-in browser checks, no-JS/native click flows, manual keyboard QA, and credentialed home/auth specs) remains unrun in this challenge."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

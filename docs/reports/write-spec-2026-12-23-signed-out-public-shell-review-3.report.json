@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review round 3 low/fix findings F1 and F2 were routed into review-fix revision 3 within approved plan behavior and scope. Chris authorized continuing until green. Review-3 spec challenge round 1 passed at confidence 88 with no findings; review-2 marked superseded after revision passed."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87; plan active; inherited audits remain accepted deferred with #309 and release recheck."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current HEAD 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c cypress/e2e/public-shell.cy.ts installed-mode /sign-in block only asserts public-sign-in href; verified PublicHeader renders desktop public-sign-in link; verified spec review-2 verification command 3 omitted landing-heading root assert and watch-list public-footer absence."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision touchpoint 9 specifies adding .should(\"be.visible\") plus href assertion for public-sign-in in installed-mode /sign-in block; no production code changes needed. Verification command 3 now asserts data-cy public-landing-heading on SSR root and data-cy public-footer absence on signed-in watch-list."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Test case 5 explicitly requires visible public-sign-in and href at 1280x800 installed /sign-in; test case 10 SSR expectations align with added command 3 assertions; all prior review-2 tests remain unchanged."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Command 1 build/typecheck baseline unchanged; command 2 token rule unchanged; command 3 adds the two missing SSR assertions while retaining server liveness/port checks, public HTML/mobile-menu checks, signed-in SSR markers and Cypress suite."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Both findings are test/verification coverage gaps within approved plan/spec; no product, behavior, or scope change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Inherited four discovery audits remain accepted deferred with #309 and require release recheck.",
+      "impact": "medium",
+      "validation": "Recheck #309 and acceptance at release approval."
+    },
+    {
+      "text": "Generated ADMIN token and active event row remain available for command 3 verification.",
+      "impact": "low",
+      "validation": "Run command 3 after test update."
+    }
+  ],
+  "openQuestions": [
+    "Implement review-3 test/verification updates and run fresh review round 4."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review-3 spec challenge round 1 passed all checklist items at confidence 88 with no findings. Remaining risks: runtime command 3 needs rerun with the two added assertions; credentialed home/auth specs, manual QA, and inherited audits remain pending/deferred with #309. What would raise confidence: apply assertion change, rerun command 3, and pass fresh review round 4.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review-fix revision within approved plan behavior/scope; no new human approval required.",
+      "Four inherited audits remain deferred with #309 and require release recheck."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 9,
+    "spec.confidence": 88,
+    "spec.audits_missing": 4,
+    "spec.gaps": 0
+  }
+}

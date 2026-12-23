@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell (#307) round 3",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/307-signed-out-public-shell at HEAD 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c, base 5006cb39468e81e90fb9785c498ce9057eba09a6 (v1.5.15); git diff 5006cb3..93e7d3c and delta 5cdf316..93e7d3c reviewed. git status --porcelain --untracked-files=all shows only untracked docs/reports/implement-ticket-307-signed-out-public-shell-review-2.report.json, matching ignored docs/reports/*.report.json."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran at HEAD 93e7d3c: behavior-plan-conformance (2 findings B1, B2), architecture-maintainability (0), tests-edge-cases (1 finding T1, with report head typo ending 758d), security-data-safety (0), risk-specific auth-public-ssr (0); 3 candidate findings received."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read all five lens reports, ticket #307 and comments, approved plan, active review-2 spec (and review-1/round-2 context), plan challenge round 3, spec challenge round 6, round-2 review/judge/implement reports, full diff and delta, and HEAD PublicHeader.vue, useActiveEvent.ts, public-shell.cy.ts, layout/HomeHub/watch-list callers, and spec verification text. Merged duplicate behavior B1 = tests T1 into F1; rejected none; accepted 2 (F1-F2), both low/fix confidence 95/94. Outcome partial/revise at confidence 88; no block or escalate disposition."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected as weak or unsupported, so rejectedFindings is empty. Merged behavior B1 and tests T1 as the same installed-mode public-sign-in visibility assertion gap in cypress/e2e/public-shell.cy.ts:409-425. Recorded tests lens report head field typo (93e7d3cd0cf3dc8703222ce711a1c4cfd354758d instead of HEAD ending 758c); its cited lines and evidence were verified against HEAD and are valid."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "fail",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87 and review-2 spec challenge round 6 pass/proceed confidence 85, both above threshold with 0 findings. Both records keep audits_missing: 4. Chris confirmed in issue #307 comments on 2026-12-23 that the four inherited discovery audits remain accepted as deferred with linked open #309 and require release recheck; the audits remain recorded in missingAudits, so the literal no-missing-audits pass condition remains unmet."
+    },
+    {
+      "id": "round-2-fixes",
+      "status": "pass",
+      "evidence": "Code/spec/test inspection shows round-2 F1-F7 addressed: F1 PublicHeader keydown/toggleMenu handlers removed and useActiveEvent uses shared requested-user-id state plus custom watcher waiting on in-flight _asyncDataPromises before refresh, with guard/direct-initial tests added; F2 native summary click test and manual keyboard QA coverage replace synthetic keydown; F3 SSR DOMParser details/group-open:block/no-inline-display check and stripped-script no-JS test added; F4 command 3 has pre-start port check, SERVER_PID kill -0 loop and post-loop check; F5 layout Watch Lists label asserted after retry and token-gated watch-list navigation with distinct Shared Watch Event fixture; F6 installed /sign-in asserts desktop privacy visible and mobile privacy/sign-in exist; F7 useActiveEvent returns shared refs on await via asyncData.then(() => shared). Implementation report records 41/41 targeted Cypress passing, SSR smoke, build exit 0, typecheck 107 baseline errors with zero touched-file errors; judge verified code/spec/test text but did not rerun them."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior lens found no runtime behavior or scope mismatch: shell branching, landing copy/links, privacy migration, installed-mode handling, no signed-out active-event request, shared active-event callers, and signed-in hub/nav preservation match plan and review-2 spec. Its two low findings (B1 and B2) are test/spec verification assertion gaps, not behavior defects, and are tracked as F1/F2 under tests coverage."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture lens returned 0 findings. HEAD useActiveEvent.ts replaces built-in watch with shared requested-user id tracking, waits for in-flight request before refresh, catches errors into shared error state, reuses SSR/hydration cache, and returns shared refs on await; PublicHeader uses native details/summary plus route watcher with no custom keydown state; no new coupling or contract defect was supported. Round-2 architecture findings F1/F2/F7 are resolved."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "F1 low/fix: installed-mode /sign-in test does not assert public-sign-in is visible, though spec test 5 requires it. F2 low/fix: verification command 3 omits public-landing-heading on SSR / and public-footer absence on signed-in watch-list SSR checks required by spec test 10. Remaining test/verification gaps are low-severity regression guards; no runtime failure is supported."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens returned 0 findings. PublicHeader/PublicFooter/PublicLanding render static approved links/copy with no member emails, avatars, user ids, event data, secrets, or auth-only endpoints; auth pages, server routes, and Prisma schema are untouched; installed-mode behavior unchanged; deferred access/PATCH-DELETE hardening remains recorded with open #309 rather than introduced by this diff."
+    },
+    {
+      "id": "concern-auth-public-ssr",
+      "status": "pass",
+      "evidence": "Auth-public-ssr lens returned 0 findings. Code check confirms useActiveEvent keeps the signed-out guard returning {data:null} without requesting /api/events/active, getCachedData reuses payload data during server/hydration, and the custom watcher handles session transitions and sign-out without duplicate settled requests. Review-2 implement report records signed-out SSR 200/404 checks and signed-in / plus /users/me/watch-list SSR checks passing; judge did not independently rerun the server/Cypress suite. Residual unrun credentialed home/auth specs and manual QA remain recorded."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "fix: fix: cypress/e2e/public-shell.cy.ts:409-425 (merged behavior B1 and tests T1, with spec line 234): the installed-mode /sign-in block asserts [data-cy=\"public-sign-in\"] only by href, not visibility, although review-2 spec test 5 requires it visible at 1280x800. A regression that hides the desktop Sign in control while leaving privacy desktop visible and the mobile Sign in link in the DOM would still pass both the href assertion and assertUniqueHrefs([\"/\", \"/privacy\", \"/sign-in\"]) because public-nav-sign-in-mobile supplies /sign-in. Fix: add .should(\"be.visible\") to the public-sign-in assertion (or chain .should(\"be.visible\").and(\"have.attr\", \"href\", \"/sign-in\")) in the installed /sign-in block.",
+      "evidence": "Read HEAD cypress/e2e/public-shell.cy.ts:399-425: line 409 asserts public-nav-privacy-desktop visible, lines 410-411 assert mobile privacy and sign-in exist, line 412 asserts public-sign-in has attr href /sign-in only, and lines 422-425 assert unique header/footer hrefs [\"/\", \"/privacy\", \"/sign-in\"]. Review-2 spec line 234 states public-nav-privacy-desktop and public-sign-in are visible at 1280x800 while mobile links exist in the disclosure. Behavior lens B1 confidence 94 and tests lens T1 confidence 72; tests lens report head field has a typo ending 758d instead of HEAD 758c, but its cited lines match HEAD and direct read confirms the gap. Current PublicHeader.vue:84-90 renders the desktop public-sign-in link, so this is a regression-coverage gap, not a current runtime defect.",
+      "location": "cypress/e2e/public-shell.cy.ts:409-425 (with docs/specs/2026-12-23-signed-out-public-shell-review-2.md:234)"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "fix: fix: docs/specs/2026-12-23-signed-out-public-shell-review-2.md:331-371 (behavior B2): verification command 3 omits two SSR smoke assertions required by spec test 10 (lines 268 and 270). The root block asserts public-landing, public-header, public-footer, and absence of home-hub but never asserts data-cy=\"public-landing-heading\"; the signed-in watch-list block asserts absence of public-landing and public-header but not public-footer or all public shell markers. A regression removing the landing heading from SSR / output or leaking the public footer onto signed-in /users/me/watch-list would still exit 0. Fix: add assert_has 'data-cy=\"public-landing-heading\"' /tmp/bos-root.html and assert_lacks 'data-cy=\"public-footer\"' /tmp/bos-watch-list.html (or assert absence of public-landing, public-header, and public-footer there).",
+      "evidence": "Read review-2 spec lines 331-371: fetch_html covers /, /sign-in, /install, /privacy, and missing 404; root assertions at 336-339 check public-landing, public-header, public-footer, and lack of home-hub; signed-in root at 361-366 checks home-hub and lacks public-landing/header/footer; watch-list at 367-371 checks status 200, Watch List, and lacks public-landing and public-header only. Spec test 10 line 268 requires data-cy=\"public-landing-heading\" on SSR /; line 270 requires signed-in /users/me/watch-list to contain Watch List and no public-shell markers. Behavior lens B2 confidence 91; direct spec read confirms.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-2.md:331-371 (with lines 268,270)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The five lens reports and round-2 implementation results are self-reported where not independently rerun. The judge verified code, diff, spec/test text, and line-level evidence at HEAD 93e7d3c, but did not independently run pnpm build, typecheck, Cypress, built-server SSR smoke, or the browser no-JS/keyboard flows in round 3.",
+      "impact": "medium",
+      "validation": "After applying the two low review-fix changes, rerun spec verification commands 1-3 during implementation/verification; confirm the targeted Cypress suite and built-server SSR checks pass at the new HEAD."
+    },
+    {
+      "text": "Four inherited discovery audits remain recorded missing but were explicitly accepted as deferred with linked open follow-up #309; Chris confirmed that deferral in issue #307 comments on 2026-12-23, and plan/spec require rechecking at release approval. The judge treated that confirmation as resolving a fresh missing-audit escalation for this revise round, not as audit completion; the audits remain listed in missingAudits.",
+      "impact": "medium",
+      "validation": "Confirm #309 stays open and the deferral acceptance is rechecked at release approval; stop release if acceptance is withdrawn or #309 is not open in place."
+    },
+    {
+      "text": "Credentialed home.cy.ts/auth.cy.ts specs and manual QA (desktop/mobile menu, native keyboard Enter/Space, real-device/no-JS, signed-in nav/hub and callback checks) remain unrun/pending and belong to verify-change/release; the token-gated signed-in browser test and signed-in SSR smoke cover direct load, hydration, no public shell, sign-out href, and watch-list navigation without admin passwords.",
+      "impact": "medium",
+      "validation": "Run credentialed specs and manual QA during verification, or record verification blocked/partial and complete before release."
+    },
+    {
+      "text": "Spec challenge round 6 noted fixed-delay timing in the direct-initial (1000ms) and /install in-flight (500ms) session-switch tests could flake under very slow CI if request 2 settles before the session switch; implementation reports both tests pass at HEAD.",
+      "impact": "low",
+      "validation": "Watch these tests in CI; if timing flakes, gate the delayed reply until after the session switch rather than relying on fixed delays."
+    },
+    {
+      "text": "The tests lens report head field has a typo (93e7d3cd0cf3dc8703222ce711a1c4cfd354758d); the repository HEAD is 93e7d3cd0cf3dc8703222ce711a1c4cfd354758c. The cited test lines were verified directly at HEAD.",
+      "impact": "low",
+      "validation": "No code impact; note the report typo when routing."
+    }
+  ],
+  "openQuestions": [
+    "Route low/fix findings F1 and F2 to write-spec review-fix round 3, then implement-ticket, within approved plan/spec behavior (no new product or scope decision): add visible assertion for installed public-sign-in and the missing SSR landing-heading/watch-list footer assertions in verification command 3.",
+    "Confirm #309 remains open and the accepted deferral of the four inherited audits is rechecked at release approval.",
+    "Can a session token with active event row and admin credentials be supplied during verification so all credentialed Cypress specs and manual QA run rather than being recorded pending?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Round 3 judge read all five lens reports, ticket #307 and comments, full diff 5006cb3..93e7d3c and delta 5cdf316..93e7d3c, active review-2 spec, plan, plan challenge round 3, spec challenge round 6, round-2 review/judge/implement reports, and HEAD PublicHeader.vue, useActiveEvent.ts, public-shell.cy.ts, layout/HomeHub/watch-list callers, and spec verification sections. All round-2 F1-F7 fixes are present in code/spec/tests, architecture/security/auth-public lenses are clean, and only two low-severity test/verification assertion gaps remain (F1 installed public-sign-in visibility; F2 SSR landing-heading and watch-list footer assertions in command 3). Not independently rerun in round 3: pnpm build/typecheck, Cypress suite, built-server SSR smoke, no-JS/native keyboard flows. Remaining uncertainty is residual verification coverage and unrun credentialed/manual QA, plus four accepted/deferred missing audits with #309. What would raise confidence: apply F1/F2 fixes, rerun verification commands at the new HEAD, run credentialed home/auth specs and manual QA, and recheck #309 at release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with two low/fix test and verification coverage findings (F1 installed-mode public-sign-in visibility assertion; F2 missing SSR landing-heading and signed-in watch-list footer assertions in verification command 3). Both stay within approved plan/spec behavior and route through review-fix spec revision 3.",
+      "Four inherited discovery audits remain accepted/deferred with #309; release recheck required.",
+      "Credentialed home/auth Cypress specs, manual QA, and real-device/no-JS checks remain pending verification/release."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 5,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 2,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 4,
+    "review.escalations": 0
+  }
+}
