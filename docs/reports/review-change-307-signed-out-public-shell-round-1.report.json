@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell (#307) round 1",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/307-signed-out-public-shell at HEAD baccbe0e610b39ffabde1b2c9ac91f3eeaa002e6, base 5006cb3 (tag v1.5.15); git diff 5006cb3..baccbe0 reviewed. git status --porcelain --untracked-files=all shows only untracked docs/reports/implement-ticket-307-signed-out-public-shell.report.json, which matches ignored docs/reports/*.report.json."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran at head baccbe0: behavior-plan-conformance (0 findings), architecture-maintainability (2 findings), tests-edge-cases (7 findings), security-data-safety (0 findings), and risk-specific auth-public-ssr (0 findings)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read all lens reports, ticket #307, active plan/spec, implement report, diff, full changed files, Nuxt 3.19.2 fetch/asyncData source, installed Cypress/Tailwind behavior, and built-server SSR HTML at baccbe0. Adjudicated 9 candidates, merged 0 duplicates, rejected 0, accepted 9; final verdict blocked at confidence 88 due to F1 block finding plus 4 missing inherited audits."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected. All 9 candidates are supported by code, spec, or observed built-server behavior. A1 is narrowed to the new watch-list key/cache split because signed-in / already had two independent active-event keys at base; T4 correctly notes the committed spec uses loop variable html (implementation report F2's zsh path-collision note is stale)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "fail",
+      "evidence": "Plan challenge round 3 is pass/proceed confidence 87 and spec challenge round 4 is pass/proceed confidence 83, but both reports record audits_missing: 4. The four inherited discovery audits remain missing despite explicit human acceptance of deferral with linked open follow-up #309; review-change requires no missing audits for pass and escalates missing audits to human."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "fail",
+      "evidence": "Shell branching, signed-out public header/footer, public / landing vs signed-in HomeHub, privacy migration, release.md update, untouched auth page files, and no signed-out active-event request match plan/spec; behavior lens had no findings. However F1 high-severity block deviates from plan/spec native details menu design and breaks accessible mobile navigation pre-hydration/without JS."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "fail",
+      "evidence": "F1 high/block: PublicHeader menuOpen/v-show on details plus SSR style display:none confirmed; F2 medium/fix: layout active-event key split from watch-list unkeyed auto key causes new duplicate fetch/independent state on signed-in watch-list."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "Seven supported test gaps accepted: F3 medium/fix spec smoke snippet swallows failures and 404 curl lacks Accept: text/html; F4 medium/fix auth-route redirects unasserted; F5 medium/fix desktop nav hidden at Cypress default 1000px viewport; F6 medium/fix home.cy 15 pending/auth.cy unrun without credentials; F7 low/fix same-route close untested; F8 low/fix exhaustive shell link allowlist unasserted; F9 medium/fix signed-in-to-null session transition untested."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security lens found no defects. PublicLanding/PublicHeader/PublicFooter render static approved copy/links with no member emails, avatars, user ids, event data, secrets, or auth-only endpoints; auth pages and server/auth/DB code untouched; install/standalone behavior unchanged; deferred access/PATCH-DELETE audits remain recorded with #309 rather than newly introduced by this diff."
+    },
+    {
+      "id": "concern-auth-public-ssr",
+      "status": "pass",
+      "evidence": "Auth-public-ssr lens found no defects. Built server at baccbe0 verified: GET /privacy 200 with public-header/footer and details markup; signed-out GET / 200 with public-landing and layout-active-event null payload, no api/events/active; signed-out unknown route returns 404 JSON by default and 404 HTML with public-header when Accept: text/html. Implementation report records signed-in session-cookie SSR / returning 200 with home-hub and no public shell/landing. Residual signed-in browser hydration coverage is tracked as F6."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "block: src/components/PublicHeader.vue:6-46: mobile menu visibility is controlled twice, by native details[open] and by the menuOpen ref through v-show on the ul. SSR emits ul style=\"display:none;\". On slow first load a mobile visitor who clicks the summary before hydration opens the native details element, but the toggle event has already been missed, so after hydration details.open is true while the ul stays display:none and links remain invisible until extra toggles. If client JS never runs, the native disclosure is unusable even though details alone would work. This deviates from the approved plan/spec native details implementation and breaks the accessible public mobile navigation acceptance criterion. Fix: let native details own visibility; remove menuOpen/v-show and the redundant keydown/tabindex overrides, keeping only optional @toggle aria synchronization if needed.",
+      "evidence": "Architecture lens plus independent check: fresh built server at baccbe0 (PORT=3210, AUTH_ORIGIN=http://localhost:3000) GET /privacy returned 200 with <details class=\"dropdown lg:hidden\" data-cy=\"public-mobile-menu\"> and <ul style=\"display:none;\" class=\"dropdown-content ...\">. Vue v-show false renders style display:none during SSR; @toggle only updates menuOpen for later toggle events, so a pre-hydration open is missed. Plan approach 4 and spec touchpoints 2 lines 68-88 specified ref menu + closeMenu/removeAttribute('open') with native details handling keyboard/focus, not menuOpen/v-show/keydown/tabindex; implementation report scope self-justified the addition.",
+      "location": "src/components/PublicHeader.vue:6-46 (with SSR output at baccbe0)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "fix: src/layouts/default.vue:12-22 with src/components/HomeHub.vue:9-11 and src/pages/users/me/watch-list.vue:14: the layout now uses explicit asyncData key layout-active-event while watch-list keeps unkeyed useFetch(\"/api/events/active\") and HomeHub keeps home-active-event. At base 5006cb3 layout and watch-list both used unkeyed useFetch so they shared the same auto key/cache entry; after this change signed-in /users/me/watch-list performs a second active-event request and keeps an independent data/error/refresh copy. A failed layout fetch or independent refresh can leave the Watch Lists label blank or stale while page content shows the event name. Fix: centralize active-event access in one shared composable/key used by default.vue, HomeHub, and watch-list, keeping the signed-in guard and HomeHub retry refreshing the shared entry. Note: signed-in / already had two independent copies at base (layout unkeyed vs HomeHub home-active-event), so the new regression is specifically the watch-list cache split.",
+      "evidence": "Architecture lens plus independent source check: node_modules/nuxt/dist/app/composables/fetch.js:11 computes auto key as \"$f\" + hash([autoKey, url, ...options]); git show 5006cb3:src/layouts/default.vue:11 and watch-list.vue both call unkeyed useFetch(\"/api/events/active\"), while HEAD default.vue:13-22 uses useAsyncData(\"layout-active-event\", ...). Nuxt asyncData.js default getCachedData reuses the payload entry for the same key, so base shared the entry; HEAD has distinct keys. Grep shows only default.vue, HomeHub.vue, watch-list.vue request /api/events/active. Plan risk line 161 warns not to break Watch Lists labels/refresh or fetch twice.",
+      "location": "src/layouts/default.vue:12-22, src/components/HomeHub.vue:9-11, src/pages/users/me/watch-list.vue:14"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "fix: docs/specs/2026-12-22-signed-out-public-shell.md:264-312: verification command 2's subshell has no set -e or failure accumulator, so failed grep -q checks are swallowed and the block still exits 0 whenever the final Cypress/if command succeeds; a missing marker or signed-out api/events/active/Unauthenticated leak can pass the smoke block. Plain curl to /missing-public-shell-test without Accept: text/html receives a JSON error body rather than HTML, so the public-header/footer greps fail and are then swallowed. Fix: add set -e (or explicit failure tracking), assert expected HTTP statuses rather than only printing them, send -H 'Accept: text/html' on the 404 and HTML curls, keep the loop variable non-special (spec already uses html; implementation report F2's zsh path-collision claim is stale), and verify a deliberately failing grep aborts.",
+      "evidence": "Tests lens plus independent check: built server at baccbe0 default Accept GET /missing-public-shell-test returned HTTP 404, 282 bytes JSON body with 0 public-header occurrences; with Accept: text/html it returned HTTP 404, 110571 bytes HTML with 1 public-header occurrence. Read spec lines 264-312: for html loop has no set -e/failure tracking; grep -q failures do not stop the subshell, whose exit status is the last command. Implementation report F2 mentions path collision, but committed spec uses html at lines 284/289.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:264-312"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:128-186: test 1 visits /sign-up, /password-reset, /password-update, /sign-in-with-email, and /email-verified but only asserts shared public shell markers/links and cy.request body content. cy.visit and cy.request follow redirects, so if any of those routes regressed to redirect to /sign-in for signed-out visitors, every assertion still passes and no other Cypress test asserts their pathname, status, or route-specific content. Fix: assert final pathname and a route-specific marker/form control per route after cy.visit, and use cy.request({ url: route, followRedirect: false }) asserting 200 plus SSR body checks.",
+      "evidence": "Tests lens plus independent check: public-shell.cy.ts lines 132-185 visit each route and only check public-header/footer/links/forbidden links/cy.request body; no location/status/content check. Grep of cypress/ shows those five route names appear only in public-shell.cy.ts route list and forbidden-link selectors, nowhere in content assertions. cy.visit/cy.request default follow redirects.",
+      "location": "cypress/e2e/public-shell.cy.ts:128-186"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:128-186,252-284,286-369: Cypress defaults to a 1000x660 viewport, below Tailwind's 1024px lg breakpoint, so PublicHeader's desktop div (hidden lg:flex) is display:none in tests 1, 5, 6, and 7; those tests only assert href attributes on hidden desktop elements. The only 1280x800 test (test 9, line 396) never checks the signed-out public header before acquiring a session. A responsive class or breakpoint regression could hide all desktop public nav links while the suite stays green. Fix: add a 1280x800 signed-out test asserting public-sign-in, public-nav-privacy-desktop, and nav-install-desktop are visible, public-mobile-menu is hidden, and clicking Privacy/Sign in navigates.",
+      "evidence": "Tests lens plus independent check: cypress.config.ts sets no viewport (Cypress default 1000x660); PublicHeader.vue:29 uses lg:hidden on details and :84 uses hidden lg:flex on desktop nav; Tailwind default lg is 1024px. Grep of public-shell.cy.ts shows only viewport(375,812) at line 201 and viewport(1280,800) at line 396; tests 1/5/6/7 use default viewport and attribute-only checks for desktop links; test 9 asserts no signed-out header links before session acquisition.",
+      "location": "cypress/e2e/public-shell.cy.ts:128-186,252-284,286-369"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "fix: cypress/e2e/home.cy.ts:493-515 and cypress/e2e/auth.cy.ts: Cypress was run without CYPRESS_admin_user/CYPRESS_admin_password, so home.cy.ts skipped all 15 tests (0 passing, 15 pending) and auth.cy.ts was unrun. The edited signed-in direct-load assertions at home.cy.ts:507-509 (no public-landing/public-header/public-footer) and existing sign-out callback redirect coverage never execute in a browser; the generated session-cookie SSR check only inspects server HTML, so a client hydration mismatch or landing flash on signed-in / and a sign-out callback regression could pass all executed checks. Fix: run credentialed home.cy/auth.cy at verification, or add a non-credentialed browser test that establishes/stubs a signed-in session, visits / directly, asserts home-hub plus absence of public shell/landing and no hydration/console errors, and covers sign-out callback URL.",
+      "evidence": "Tests lens plus implementation report F1: home.cy.ts requireAdmin calls this.skip when env credentials are absent; report records home.cy 0 passing/15 pending exit 0, auth.cy unrun, generated session cookie SSR check status 200/home-hub true/public-landing,header,footer false. home.cy.ts:507-509 contains the added direct-load assertions inside the skipped test.",
+      "location": "cypress/e2e/home.cy.ts:493-515, cypress/e2e/auth.cy.ts"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:200-232: test 3 clicks public-nav-sign-in-mobile on /privacy (path changes to /sign-in) and then public-brand on /sign-in (path changes to /), so the route.fullPath watcher closes the menu even if every @click=\"closeMenu\" handler is removed. No test exercises clicking a link to the current page while the menu is open, so the spec line 88 same-route close behavior relies only on untested @click handlers. Fix: open the menu on /privacy and click public-nav-privacy-mobile (same path), assert details has no open attribute and mobile links are hidden; repeat for brand on / or sign-in link on /sign-in.",
+      "evidence": "Tests lens plus independent check: public-shell.cy.ts lines 216-224 click privacy->sign-in then sign-in->/ only; PublicHeader.vue:20 watches route.fullPath; PublicHeader.vue:52,60,68,79 attach @click closeMenu; spec test 3 lines 201-207 and line 88 require link-click close for same-route/interrupted navigation.",
+      "location": "cypress/e2e/public-shell.cy.ts:200-232 (with src/components/PublicHeader.vue:20,49-70)"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:173-178,345-354: tests only assert absence of /sign-up, /faq, /help, /status inside the shell containers plus /events and /movies/what-to-watch globally; spec line 197 requires the only shell navigation links be /, /install (when not installed), /privacy, and /sign-in. A regression adding another auth-only or disallowed link (for example /users/me/profile, /admin/users, or /api/auth/signout) passes the suite. Current code is conformant; the gap is missing exhaustive allowlist assertion. Fix: collect all anchor hrefs inside public-header and public-footer (and landing as applicable) and assert the exact allowed set including installed vs non-installed, or add explicit absence assertions for /users/me/profile, /admin/users, and /api/auth/signout.",
+      "evidence": "Tests lens plus independent check: public-shell.cy.ts:173-178 lists only four forbidden public paths plus events/watch links; :348-354 checks only sign-up/faq/help/status inside public-landing/public-header/public-footer; spec line 197 specifies the only shell nav links are /, /install (when not installed), /privacy, /sign-in. PublicHeader/PublicFooter currently render only allowed links.",
+      "location": "cypress/e2e/public-shell.cy.ts:173-178,345-354"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "summary": "fix: cypress/e2e/public-shell.cy.ts:395-421: test 9 covers signed-out initial load, undefined->editor session acquisition, and same-id visibility refresh, but never exercises a mounted signed-in layout receiving a null/empty session that changes user to undefined. Spec line 44 promises signing out changes the id to undefined and resolves { data: null } without issuing another /api/events/active request. A regression in the new layout watch branch for signed-in->signed-out could leave the signed-in shell active or fetch without a session while all current tests stay green. Fix: after signed-in assertions, stub GET /api/auth/session* with an empty/null user response, trigger visibilitychange, wait for session, assert public-header visible, main-nav-drawer absent, public footer present, and activeEvent request count unchanged after a short wait.",
+      "evidence": "Tests lens plus independent check: public-shell.cy.ts lines 395-421 ends after second visibility refresh with same editor session; src/layouts/default.vue:13-22 watches user.value?.id and branches on user.value with Promise.resolve({data:null}); spec line 44 promises signed-out transition with no request. No test stubs null/empty user after signed-in session.",
+      "location": "cypress/e2e/public-shell.cy.ts:395-421 (with src/layouts/default.vue:13-22)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Four inherited discovery audits remain explicitly accepted as deferred for #307 with linked open follow-up #309 (plan Decision 4/Risks line 159; spec Source line 15/Open gaps). That human acceptance is recorded but does not complete the audits; review-change pass requires no missing audits, so they remain missing and escalate to human confirmation at this gate and release approval.",
+      "impact": "medium",
+      "validation": "Confirm the deferral acceptance at the review/human gate and recheck #309 at release approval; stop release if acceptance is withdrawn."
+    },
+    {
+      "text": "Implementation report is implementer self-report and was not accepted as sole evidence; code/diff/spec and built-server SSR HTML were independently checked. home.cy pending and auth.cy unrun are taken from the implementation report F1 and the requireAdmin skip guard in home.cy.ts, not from a fresh credentialed Cypress run.",
+      "impact": "medium",
+      "validation": "Run credentialed Cypress specs and manual QA during verification, or add non-credentialed signed-in browser coverage."
+    },
+    {
+      "text": "F1's pre-hydration missed-toggle consequence follows from Vue SSR v-show style display:none, @toggle only firing on toggle events, and the architecture lens's delayed-hydration probe; the judge independently confirmed the SSR style=display:none output and event wiring semantics but did not rerun a browser probe.",
+      "impact": "medium",
+      "validation": "Confirm with a delayed-hydration browser check after removing v-show; also check no-JS native disclosure behavior."
+    },
+    {
+      "text": "Test-gap findings (F4-F9) are regression coverage gaps, not current runtime failures; current code implements those paths. Spec's committed verification loop uses html (not path), so the implementation report's zsh path-collision note does not apply to the committed spec snippet.",
+      "impact": "low",
+      "validation": "Update spec/tests for the gaps and rerun public-shell plus credentialed home/auth specs."
+    }
+  ],
+  "openQuestions": [
+    "Should PublicHeader remove menuOpen/v-show and redundant tabindex/keydown overrides entirely so native details owns mobile menu visibility per plan/spec (F1 fix), or is there a documented browser defect requiring manual state?",
+    "Where should the shared active-event fetch live so default.vue, HomeHub, and watch-list share one key/cache entry while preserving the signed-in guard and retry refresh (F2 fix)?",
+    "Can credentialed home.cy.ts/auth.cy.ts be run at verification, or should a non-credentialed browser session test be added (F6)?",
+    "Does the human confirm the 4 inherited missing audits remain accepted with #309 at this review gate and at release approval, or should they be completed before release?",
+    "Should the spec verification command be revised to abort on failed greps, assert statuses, and send Accept: text/html for HTML/404 curl requests (F3)?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context review round 1 ran five lenses (behavior-plan-conformance, architecture-maintainability, tests-edge-cases, security-data-safety, auth-public-ssr) at head baccbe0e610b39ffabde1b2c9ac91f3eeaa002e6 against base 5006cb3. Behavior and security and auth-public-ssr lenses found no defects; architecture produced 2 findings and tests produced 7. Independent judge accepted all 9 findings (0 rejected), with F1 high/block (PublicHeader menuOpen/v-show versus native details pre-hydration/no-JS), F2 medium/fix (active-event key split from watch-list causing independent fetch/state), F3 medium/fix (spec SSR smoke snippet lacks failure propagation and 404 curl Accept HTML), F4-F6 medium/fix (auth-route redirects unasserted; desktop nav hidden at default viewport; credentialed home/auth unrun), F7-F8 low/fix (same-route menu close, allowed shell link set), and F9 medium/fix (signed-in-to-null session transition untested). Judge verdict blocked at confidence 88 because F1 block finding and four inherited missing audits remain, despite explicit deferral acceptance with #309; review-change requires no missing audits for pass. What would raise confidence: authorized spec revision/fix loop for F1-F9, fresh multi-lens review, and confirmation of deferred audits acceptance at the human gate.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict blocked with F1 high/block and F2-F9 accepted findings requiring fixes.",
+      "Four inherited missing audits remain (self-sign-up/PATCH-DELETE authorization, empirical public-route-with-session proof, production account/role state, access/public-status policy decisions); explicit deferral acceptance with #309 needs confirmation at this gate.",
+      "Credentialed home/auth browser specs and manual QA remain unrun."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 5,
+    "review.findings_reported": 9,
+    "review.findings_accepted": 9,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 4,
+    "review.escalations": 1
+  }
+}

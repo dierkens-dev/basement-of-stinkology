@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-change round 1 report docs/reports/review-change-307-signed-out-public-shell-round-1.report.json was read; Chris authorized the review-fix loop for all nine accepted findings and confirmed inherited audits remain deferred with #309 on 2026-12-23. Active plan docs/plans/2026-12-22-signed-out-public-shell.md remains in approved behavior/scope; fixes handle app behavior inside plan criteria. Original spec docs/specs/2026-12-22-signed-out-public-shell.md marked superseded only after revision passed challenge."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 87; plan status active; no blocking open questions. The fixes address review findings within approved public shell, landing, privacy migration, release contract, and test coverage scope."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current baccbe0 files: layout requestFetch/useAsyncData at default.vue:12-22; PublicHeader menuOpen/v-show/toggle/keydown/tabindex at lines 7-46; HomeHub useFetch home-active-event at lines 9-11; watch-list unkeyed useFetch at line 14; privacy/Card/release already migrated; Nuxt 3.19.2 asyncData payload/static behavior; installed auth 0.6.7 and tests. Revision spec challenge round 3 passed all spec checklist ids at confidence 85 with no findings after rounds 1-2 revisions."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision specifies useActiveEvent composable with shared active-event key, getCachedData SSR/hydration cache, watch user id, dedupe defer, caught errors stored in useState active-event-error and non-null { data: null } return, thenable-preserving Object.assign error override; replaces current layout useAsyncData block, HomeHub useFetch key, watch-list unkeyed fetch; removes current PublicHeader menuOpen/toggleMenu/@toggle/v-show/keydown/tabindex and uses hidden group-open:block driven by native details; current no-op touchpoints for privacy/Card/PublicLanding/PublicFooter/index/release.md verified; test delta enumerated."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Revision updates ten test cases: route table assertions pathname/status(no redirect)/route-specific markers/content/SSR request followRedirect false/exact header-footer href allowlist; same-route privacy/brand close and native keyboard without Cypress summary.focus limitation; installed mode exact allowed sets and 1280px desktop nav clicks; landing exact links and no data; shared landing-to-hub session test with activeEvent count 1 and hydration/no-console; shared fetch 500 error state test with count 1 then retry count 2; /install session transition including signed-in-to-null clearing without extra request; token-required signed-in cookie test asserting hydration activeEvent count 0 and watch-list client nav count 1 + heading; home/auth credentialed coverage; built-server SSR markers, signed-in / and watch-list HTML, error handling."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Command 1 is a fail-fast subshell asserting build success, typecheck nonzero/107 errors/no new-or-changed errors/3 pre-existing Card JSX errors. Command 2 requires BOS_TEST_SESSION_TOKEN generated read-only from local env/DB or authorized login (blocked/unrun if unavailable). Command 3 uses set -e, assert_status/assert_has/assert_lacks (no ! grep under errexit), Accept text/html on curls, status checks for 200/404, signed-out HTML markers/lack API/Unauth, signed-in / and /users/me/watch-list HTML checks, exported Cypress token, public-shell/install/pure specs and conditional credentialed specs; trap cleanup. Expected outcomes documented."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All changes map to review findings F1-F9 within approved plan: native details visibility, shared active-event state/error reuse, testable spec commands, route/desktop/session/error/allowlist/keyboard coverage, token-required signed-in browser checks. Human confirmations recorded for plan/access-deferral/copy and review-fix authorization; no new scope or product decisions introduced."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "BOS_TEST_SESSION_TOKEN is generated locally read-only from .env/DB with Prisma + next-auth/jwt or supplied from an authorized login; verification blocks rather than skipping if unavailable.",
+      "impact": "medium",
+      "validation": "Generate ephemeral token during verification without printing it and run signed-in SSR/Cypress tests; record block if prerequisites unavailable."
+    },
+    {
+      "text": "Active event row exists in test environment for signed-in home-hub assertions.",
+      "impact": "low",
+      "validation": "Check active event precondition before verification; otherwise record blocked/unrun."
+    },
+    {
+      "text": "Four inherited discovery audits remain explicitly accepted as deferred with #309; release approval must recheck acceptance.",
+      "impact": "medium",
+      "validation": "Confirm deferral remains accepted at review/release gates."
+    }
+  ],
+  "openQuestions": [
+    "Implement the review-1 spec revision and run fresh five-lens review."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec revision challenge round 3 passed all ten checklist ids at confidence 85 with no findings after human-authorized review-fix loop; rounds 1 and 2 fixed useActiveEvent SSR/hydration/error caching, verification command fail-fast and Accept headers, current-state touchpoints, token-required signed-in browser coverage, request counts, watch-list navigation, and exact link/route assertions. Remaining risks: implementation not yet applied for review fixes; runtime checks require generated session token/active event row/admin credentials; manual QA and real-device/no-JS menu checks pending; inherited discovery audits remain deferred with #309. What would raise confidence: apply revision, run full commands and review round 2."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revision passed challenge; implementation of review fixes and fresh multi-lens review remain.",
+      "Token/active-event/admin-credentialed runtime checks and manual QA remain during implementation/validation.",
+      "Inherited audits remain deferred with #309 at human gate/release."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 9,
+    "spec.confidence": 85,
+    "spec.audits_missing": 4,
+    "spec.gaps": 0
+  }
+}

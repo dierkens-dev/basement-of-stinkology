@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#307 Give signed-out pages a public shell and explainer landing",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #307, active plan docs/plans/2026-12-22-signed-out-public-shell.md (status active), active spec docs/specs/2026-12-22-signed-out-public-shell.md (status active), docs/agents/issue-tracker.md, docs/agents/release.md, and repo tests. Branch feat/307-signed-out-public-shell created from main at 5006cb3; docs committed at e9590c9; working tree clean before implementation."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 passed/proceed at confidence 87 (docs/reports/challenge-artifact-plan-2026-12-22-signed-out-public-shell-round-3.report.json); spec challenge round 4 passed/proceed at confidence 83 (docs/reports/challenge-artifact-spec-2026-12-22-signed-out-public-shell-round-4.report.json). Four inherited audits remain explicitly accepted as deferred for #307 with linked follow-up #309."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote cypress/e2e/public-shell.cy.ts and updated home.cy.ts direct-load assertions before implementation, then ran the new spec against the pre-change built server at 5006cb3: 9 failed, 0 passing. Failures matched missing public header/footer/landing/menu/installed links/no-request behavior; baseline output saved in /tmp/bos-cypress-public.log history from pre-change run (first run output showed all 9 failing)."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Built server at baccbe0: cypress public-shell.cy.ts 9/9, install.cy.ts 19/19, active-event-response.cy.ts 2/2, home-preview.cy.ts 4/4 = 34/34 passing. SSR smoke with Accept: text/html: /sign-in /install /privacy / 200 and /missing-public-shell-test 404; all signed-out HTML contains public-header/public-footer, no main-nav-drawer, no api/events/active, no Unauthenticated; signed-in / with generated session cookie returns 200, contains home-hub/drawer/sign-out, and contains no public-landing/public-header/public-footer. home.cy.ts run with no credentials shows 15 pending; auth.cy.ts not run because CYPRESS_admin_user/CYPRESS_admin_password are absent."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm build exit 0; pnpm typecheck exit 1 with 107 errors matching normalized baseline diff (empty), zero errors in new files/layout/index/privacy, and 3 unchanged pre-existing Card.tsx JSX errors matching baseline; prettier and eslint exit 0 on touched TS/spec files. Cypress combined run exit 0 with 34 passing."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Diff touches cypress/e2e/public-shell.cy.ts (new), cypress/e2e/home.cy.ts (3 assertions + type-only cleanup for pre-existing eslint errors), docs/agents/release.md:17, src/layouts/default.vue, src/pages/index.vue, src/pages/privacy.vue, src/components/auth/Card.tsx, and new components HomeHub/PublicFooter/PublicHeader/PublicLanding. No auth page files, server APIs, schema, providers, or #300 files edited; #309 follow-up remains. PublicHeader adds tabindex, explicit Enter/Space toggle, toggle-synced v-show for reliable native details keyboard/visibility behavior and testability within approved keyboard menu acceptance."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Authenticated home.cy.ts direct-load no-landing assertion and auth.cy.ts were not executed because CYPRESS_admin_user/CYPRESS_admin_password are unavailable; home.cy.ts reports 15 pending. Signed-in SSR / with a generated session cookie was verified independently (home-hub present; public shell and landing absent).",
+      "evidence": "Cypress output for home.cy.ts: 0 passing, 15 pending, exit 0; auth.cy.ts skipped/regarded as unrun without credentials. Generated NextAuth session cookie SSR check: status 200, home-hub True, public-landing/public-header/public-footer False, main-nav-drawer/sign-out True.",
+      "location": "cypress/e2e/home.cy.ts:489-510, cypress/e2e/auth.cy.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "The spec verification shell snippet needs small shell adaptations when run in zsh: loop variable `path` collides with zsh's PATH-linked `path`, and plain curl for the 404 route returns JSON unless `Accept: text/html` is sent. Implementation verification used a `route` loop variable and `Accept: text/html`; code behavior matches the spec assertions.",
+      "evidence": "First SSR attempt using spec-style `for path` produced zsh command-not-found for curl/grep/tr because zsh `path` mirrors PATH; plain curl /missing-public-shell-test returned JSON 282-byte body; with Accept: text/html it returned 404 HTML containing public shell markers and no active-event/Unauthenticated strings. Cypress cy.request got HTML 404 and passed test 4.",
+      "location": "docs/specs/2026-12-22-signed-out-public-shell.md:265-296"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Card.tsx had 3 pre-existing typecheck JSX errors before this change; count remained 107 and normalized error diff versus baseline was empty.",
+      "impact": "low",
+      "validation": "Spec expected no touched-file errors; compare pre-existing Card errors rather than treating them as new. No new errors introduced."
+    },
+    {
+      "text": "The keyboard menu implementation uses reactive menuOpen synced from details toggle plus explicit Enter/Space key handling and tabindex to ensure reliable native disclosure behavior.",
+      "impact": "low",
+      "validation": "Cypress keyboard test passes; manual keyboard QA still recommended at validation."
+    },
+    {
+      "text": "Access/PATCH-DELETE hardening remains deferred by explicit human acceptance with follow-up #309; release approval must recheck that acceptance.",
+      "impact": "medium",
+      "validation": "Recheck at release approval; #309 exists."
+    }
+  ],
+  "openQuestions": [
+    "Can credentialed home.cy.ts and auth.cy.ts be run at verification with local CYPRESS_admin_user/CYPRESS_admin_password or an authorized session cookie harness?",
+    "Should the spec verification shell snippet be adjusted for zsh/404 Accept header in a spec revision or handled as an environment note during verify-change?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All 9 new public-shell tests, 19 install tests, 4 home-preview tests, and 2 active-event-response tests pass (34/34); built server SSR smoke passes for signed-out routes and signed-in / with generated session cookie; build passes; typecheck remains at baseline with no new errors; hydration/console assertions pass in new Cypress spec. Remaining risks: credentialed home.cy direct-load assertion and auth.cy login/sign-out tests were not run (15 pending in home.cy; auth unrun); manual QA for real mobile/menu/installed devices remains; spec's shell snippet zsh/curl adaptations noted in F2. Four inherited discovery audits remain explicitly deferred with #309: production/staging authorization test for self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local tests, production account/role state, and human access/public-status policy decisions. What would raise confidence: run home.cy/auth.cy with credentials, complete manual QA, and recheck #309 risk acceptance at release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Credentialed Cypress tests (home.cy.ts 15 pending; auth.cy.ts unrun) and manual QA remain before release validation.",
+      "Four inherited discovery audits remain accepted as deferred for #307 with follow-up #309.",
+      "Spec verification shell snippet had shell/Accept-header adaptations recorded for review/verification."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 9,
+    "implement.tests_passed": 34,
+    "implement.files_changed": 11,
+    "implement.fix_round": 0,
+    "implement.confidence": 84,
+    "implement.audits_missing": 4
+  }
+}

@@ -1,6 +1,6 @@
 ---
 title: Give signed-out pages a public shell and explainer landing
-status: active
+status: superseded
 date: 2026-12-22
 ---
 

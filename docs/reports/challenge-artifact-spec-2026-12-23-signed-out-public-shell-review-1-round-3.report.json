@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revision traces approved plan `docs/plans/2026-12-22-signed-out-public-shell.md` Slices 1-2, settled decisions 1-9, and the authorized 2026-12-23 review-fix loop for findings F1-F9 in `docs/reports/review-change-307-signed-out-public-shell-round-1.report.json`. F1 returns PublicHeader to the plan's native details design, F2 centralizes active-event state across layout/HomeHub/watch-list with one key and preserves hub error/retry, F3 fixes smoke command propagation and Accept headers, F4-F9 add route, desktop viewport, credentialed/token browser, same-route menu close, exhaustive link set, and sign-out transition coverage. Round 2 R2-1 is fixed: the impossible SSR counting-proxy claim is removed from test 10 and replaced by executable Cypress browser count assertions plus built-server SSR marker checks. Round 2 R2-2 is fixed: the handler catches request failures into shared `active-event-error` and returns non-null `{ data: null }`, so success and failure SSR results both populate `nuxtApp.payload.data[key]` and are reused without duplicate requests, matching plan line 161. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. Landing copy, live-links-only menu, no FAQ/status/sign-up CTA, privacy migration, untouched auth page contents, and deferred access/PATCH-DELETE hardening with #309 remain as approved. Shared `useActiveEvent` with caught request errors, shared error state, and `getCachedData` reuse are implementation details of the human-authorized review fixes F2/R2-2; existing HomeHub error alert and retry behavior and layout Watch Lists label remain the observable behavior. Native details menu ownership is the plan's chosen approach, not a new decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Rechecked all cited touchpoints on current branch `feat/307-signed-out-public-shell` at `baccbe0e610b39ffabde1b2c9ac91f3eeaa002e6`: `src/layouts/default.vue:11-22` has `user`, `requestFetch`, and awaited `useAsyncData(\"layout-active-event\", ...)`; spec line 82-86 replaces lines 12-22 with `await useActiveEvent()` and removes the unused type import; `src/components/PublicHeader.vue:7-45` has `menuOpen`, `closeMenu`, `toggleMenu`, `@toggle`, summary `tabindex`/keydown handlers, and `v-show=\"menuOpen\"`, all explicitly instructed for removal with `hidden group-open:block` replacement; `src/components/HomeHub.vue:9-11` and `src/pages/users/me/watch-list.vue:14` match the exact replacement lines; `privacy.vue` (already `auth:false`, no duplicate header/footer), `Card.tsx:5` (`mx-auto my-6`), `PublicFooter.vue`, `PublicLanding.vue`, `index.vue` branch, and `docs/agents/release.md:17` match the no-op instructions on `baccbe0`. Explicit imports for `~/composables/useActiveEvent` are required in all three callers."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The shared composable shape is explicit: key `\"active-event\"`, `useAsyncData<{ data: ActiveEventResponseData | null }>`, `watch: [() => user.value?.id]`, `dedupe: \"defer\"`, `getCachedData` returning `nuxtApp.payload.data[key]` only while `import.meta.server || nuxtApp.isHydrating` and `undefined` on client navigation, and returned `error` overridden via `Object.assign` with shared `useState<string | null>(\"active-event-error\")`. Installed Nuxt 3.19.2 `asyncData.js` confirms successful resolution writes `nuxtApp.payload.data[key]` (`:356`) and `execute()` takes the cached branch for `cause: \"initial\"` (`:298-310`), so the handler's caught-error `{ data: null }` return is a successful non-null result that HomeHub and watch-list reuse on SSR and hydration for both success and error paths. On client navigation `getCachedData` returns undefined so the newly mounted page runs the handler once, writes the shared entry, and updates both watch-list heading and layout label. Session input (`useAuth().data.value?.user`) and installed input (`useInstalledMode().installed`), selectors, URL statuses, and rollback shapes are explicit and consistent."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Tests 1-8 cover route status/content for every public/auth route, exact header/footer/landing link sets in non-installed and installed modes, privacy article preservation, native mobile menu open/close/keyboard with DOM summary focus, signed-out 404 shell, signed-out no active-event/preview request and no SSR payload strings, landing navigation, and hydration/console cleanliness. Test 9 covers existing regression specs, direct-load `/` absence of landing/public shell in `home.cy.ts`, reactive `/install` session acquisition/same-id refresh/sign-out transition counts, non-credentialed `/` landing-to-hub browser coverage asserting home-hub/drawer/sign-out callback/no public shell and one layout+HomeHub request, shared-fetch 500 error/retry asserting one failed request then one retry and home-hub recovery, and the token-required signed-in direct-load browser test asserting 0 browser active-event requests after hydration followed by one client-navigation request to `/users/me/watch-list` updating the h1 to `Stinkfest 26`. Test 10 asserts signed-out SSR markers/string absence and signed-in `/` and `/users/me/watch-list` SSR markers, plus 0 browser hydration requests and 1 watch-list navigation request via Cypress, with no impossible proxy claim. New error-path and transition tests fail before the revised shared-state behavior."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Command 1 is a fail-fast `set -e` block that builds, expects typecheck exit nonzero with exactly 107 pre-existing errors, rejects touched-file errors, and checks 3 Card.tsx errors. Command 2 states the required token generation path (`BOS_TEST_SESSION_TOKEN`, never printed) and blocked/unverified recording when prerequisites are absent. Command 3 sources `.env`, sets `AUTH_ORIGIN`/`PORT`, starts `.output/server/index.mjs` with trap cleanup and readiness wait, defines `assert_status`/`assert_has`/`assert_lacks` (all abort under `set -e`), sends `Accept: text/html`, asserts 200/404 statuses and public-shell/hub markers across signed-out and signed-in `/` and `/users/me/watch-list`, requires `BOS_TEST_SESSION_TOKEN`, exports `CYPRESS_BOS_TEST_SESSION_TOKEN`, and runs the public-shell/install/active-event-response/home-preview specs plus optional credentialed home/auth. Every round 2 proxy concern is removed; verification matches repo scripts and built server behavior."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "`docs/agents/release.md:17` already contains the signed-out landing/Sign in and signed-in hub post-release check and is marked no-change on `baccbe0`. Rollback names every touched file including `users/me/watch-list.vue`, `Card.tsx`, `release.md`, and the new components/composable/test spec. No glossary, ADR, generated file, migration, or infrastructure update is required for this reversible presentation/routing change; deferred access hardening stays linked to #309."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slices 1-2, ticket #307, and the 2026-12-23 review-fix authorization F1-F9. Changes are the shared `useActiveEvent` composable and its three callers, PublicHeader cleanup, test additions, and verification corrections. No auth page contents, server APIs, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav redesign are included; deferred access/PATCH-DELETE hardening remains linked to #309 and is not pulled into this revision."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Inherited discovery audits remain explicitly recorded as accepted/deferred for #307 with linked follow-up #309, and the 2026-12-23 human authorization for the review-fix loop and deferral is recorded in Source. Unrun token/credential or manual QA conditions are stated explicitly as blocked/unrun rather than claimed passed. Stop points cover SSR session/hydration mismatch, signed-out active-event leakage, label/state synchronization failure, sign-out transition failure, duplicate same-id/SSR requests, regressions, console errors, #300 conflicts, and unexpected 404 shell behavior. No hidden product gap or unimplemented requirement remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, `status: draft` fits pre-approval, date `2026-12-23` matches filename slug, and `Supersedes: docs/specs/2026-12-22-signed-out-public-shell.md` points to the original active spec, which was not rewritten. Earlier challenge rounds 1 and 2 reports remain untouched; this is the new round 3 report at its round-specific path. This challenge wrote only this report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human authorization for the review-fix loop and confirmation that the four inherited discovery audits remain accepted as deferred for #307 with linked follow-up #309 are valid and recorded in issue #307.",
+      "impact": "medium",
+      "validation": "Confirm deferral acceptance at the spec approval gate and recheck #309 and the accepted risk at release approval; stop release if withdrawn per plan line 159."
+    },
+    {
+      "text": "The revision is a delta applied to current branch `feat/307-signed-out-public-shell` at `baccbe0`, not a reset to base `5006cb3`; all current-branch touchpoints and no-op marks were verified against `baccbe0`.",
+      "impact": "medium",
+      "validation": "Confirm implementation runs on `baccbe0` with the removal instructions for PublicHeader and replacement instructions for the active-event composable."
+    },
+    {
+      "text": "Nuxt 3.19.2 SSR/hydration request-reuse behavior for caught errors is verified from installed `asyncData.js` source (`payload.data[key]` written on resolution, cached branch for `cause: \"initial\"`, no payload write on rejection) plus the spec's non-null `{ data: null }` handler, not from running the revised composable in a built server.",
+      "impact": "medium",
+      "validation": "Run the revised verification command 3 and Cypress shared-fetch error/signed-in tests after implementation to confirm request counts and error/retry behavior."
+    },
+    {
+      "text": "BOS_TEST_SESSION_TOKEN and Cypress admin credentials are absent in this challenge environment, so command 1/2/3 and credentialed browser specs were not executed here; shell helper behavior was verified in prior rounds and command semantics remain fail-fast.",
+      "impact": "medium",
+      "validation": "Supply/generate the token and active event row, run command 3 and available credentialed specs during verification, and record blocked/unrun conditions if prerequisites remain absent."
+    },
+    {
+      "text": "Tailwind 3.4.17 compiles `group-open:block` on the menu list so `hidden group-open:block` reveals the menu solely from native `details[open]`, including pre-hydration and no-JS states.",
+      "impact": "low",
+      "validation": "After implementation, run the menu browser test at 375x812 and a no-JS/pre-hydration check."
+    }
+  ],
+  "openQuestions": [
+    "Can BOS_TEST_SESSION_TOKEN (ADMIN session with an active event row) be generated and supplied for verification, or will verification record the signed-in SSR/browser checks as blocked/unrun?",
+    "Confirm at the human approval gate that the four inherited discovery audits remain accepted as deferred with #309 and recheck at release approval per plan line 159.",
+    "Will manual QA and a real-device/no-JS menu check be completed during validation as recorded in the manual QA checklist?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 3 challenge evaluated the revised spec against approved plan `docs/plans/2026-12-22-signed-out-public-shell.md`, issue #307 authorization, original active spec, review-change round 1 findings F1-F9, earlier challenge rounds 1 and 2, current branch `feat/307-signed-out-public-shell` source at `baccbe0`, installed Nuxt 3.19.2 `asyncData.js`/`ssr.js` source, Cypress specs, and existing verification shell patterns. Round 2 R2-1 is fixed: the impossible HTTP counting-proxy claim is gone, test 10 only asserts browser request counts and SSR marker checks, test 9 adds the token-required signed-in direct-load 0 browser request and watch-list client-navigation 1 request/heading assertion, and command 3 curls signed-in `/` and `/users/me/watch-list` SSR markers. Round 2 R2-2 is fixed: the handler catches request errors into shared `active-event-error` and returns non-null `{ data: null }`, so Nuxt writes `payload.data[key]` on both success and failure and HomeHub/watch-list reuse it on SSR; retry clears shared error and updates the shared entry. Round 1 C2/C3/C4 fixes remain: fail-fast baseline and assert helpers, `Accept: text/html`, required token export, current-branch touchpoints, and non-credentialed `/` landing-to-hub browser coverage with sign-out callback assertions. No supported finding remains. Risks left open: runtime implementation and full verification not yet executed here; token/admin credentials absent; manual QA and real-device/no-JS menu checks pending; #300 branch coordination; accepted access-hardening risk remains until #309 lands. Four inherited discovery audits remain missing/deferred with #309 (production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local source, production member account/role state, and human access/public-status policy decisions) and must be rechecked at release approval. What would raise confidence: execute the revised command 3 with a valid ADMIN token and active event row, run the new Cypress error/transition/direct-load tests and available credentialed specs, complete manual QA, and confirm deferred-audit acceptance at the human gate; then proceed to human spec approval.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec status remains draft and requires human approval before implementation; this challenge pass clears it for the gate but does not approve it.",
+      "Four inherited discovery audits remain missing and explicitly deferred for #307 with linked follow-up #309; confirm that acceptance at the spec gate and recheck at release approval per plan line 159.",
+      "Runtime verification with BOS_TEST_SESSION_TOKEN, an active event row, Cypress browser specs, and manual QA/real-device menu checks remains to be executed during implementation and validation."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 85,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}

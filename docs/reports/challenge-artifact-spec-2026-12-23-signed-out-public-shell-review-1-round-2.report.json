@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The revision traces approved plan Slice 1/Slice 2 and review F1-F9: F1 restores native details visibility with explicit removal instructions, F2 centralizes active-event state, F3 command propagation/Accept fix is present, F4-F9 tests are present, and human authorization for the review-fix loop plus deferred audits with #309 is recorded. However, C1's success-path SSR reuse is not backed by the executable verification promised in test 10 line 234 (R2-1), no signed-in watch-list request/state check exists, and the shared composable still reruns the handler on the SSR error path (R2-2), triggering plan risk line 161's fetch-twice stop condition and leaving the 'exactly one layout request' claim false for rejected active-event requests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. The shared useActiveEvent composable, PublicHeader cleanup, route/viewport/request-count tests, and verification revisions are implementation details of the human-authorized 2026-12-23 review-fix loop. Landing copy, live-only links, no FAQ/status links, privacy migration, auth page non-edits, and #309 deferral remain unchanged. Design correctness of the composable's request semantics is evaluated under spec-shapes/spec-tests/spec-verification (R2-1, R2-2), not as an unapproved product choice."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round 1 C3 is fixed against baccbe0. Rechecked current files: src/layouts/default.vue:11-22 matches the cited user computed/requestFetch/useAsyncData lines; src/components/PublicHeader.vue:7-45 has menuOpen, closeMenu setting menuOpen, toggleMenu, @toggle, tabindex, keydown handlers, and v-show, and spec lines 86-103 explicitly instruct removing all of them and replacing v-show with hidden group-open:block (Tailwind 3.4.17 compile confirmed .group[open] .group-open\\:block display:block); src/components/HomeHub.vue:9-11 and src/pages/users/me/watch-list.vue:14 match the replace instructions; privacy.vue is already migrated, Card.tsx:5 already has mx-auto my-6, PublicFooter/PublicLanding exist, index.vue is already the 17-line branch, and docs/agents/release.md:17 is already updated as no-ops. No stale base instructions remain in touchpoints."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "The success-path shape is explicit and correct: one active-event key returning { data: ActiveEventResponseData | null }, { data: null } for signed-out/sign-out, watch on user id, dedupe defer, and getCachedData returning payload data only while server/hydrating and undefined on client navigation. Installed Nuxt 3.19.2 source confirms successful layout fetch writes payload.data[key] before HomeHub/watch-list setup (asyncData.js:356), so success-path SSR reuse works. Finding R2-2 remains: on handler rejection Nuxt writes error/data/status but never payload.data[key] (asyncData.js:360-366), so getCachedData returns undefined to the second SSR caller and HomeHub/watch-list execute the handler again, contradicting the one-layout-request shape at spec line 159."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1 tests (native details, same-route link/brand close, DOM focus summary plus Enter, no direct Cypress summary focus), F4 route pathname/content table (h1.card-title Sign In/Sign Up/Reset Password/Update Password, alert-success verified, install-device-iphone, Privacy notice, Accept text/html followRedirect:false), F5 1280x800 desktop visibility/click, F7 same-route close, F8 exact shell/landing link sets, and F9 session transition/hydration/sign-out callback assertions are all concrete and match current code. Request-count tests for landing-to-hub on / (length 1), same-id refresh/sign-out transition on /install (length 1), and token cookie direct-load on / (browser count 0) are specified. Remaining gap (R2-1): no signed-in browser or SSR request-count/state test visits /users/me/watch-list, which was the F2 regression route and part of round 1 C1's fix direction; existing add-movie.cy.ts watch-list coverage is behind requireAdmin and never counts active-event requests. Remaining gap (R2-2): no failure-path test covers rejected active-event SSR fetch so the duplicate request is uncaught."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Round 1 C2 is fixed: command 1 is a fail-fast subshell with set -e, asserts pnpm typecheck exits nonzero with exactly 107 errors, zero touched-file errors, and 3 Card errors; command 3 defines assert_status/assert_has/assert_lacks (direct bash/zsh checks confirmed assert_lacks aborts on match and assert_has/assert_status abort on failure), asserts statuses including 404, sends Accept: text/html on HTML curls, requires BOS_TEST_SESSION_TOKEN and exits 1 if absent, and exports CYPRESS_BOS_TEST_SESSION_TOKEN. Finding R2-1 remains: test 10 line 234 promises a counting proxy asserting exactly one /api/events/active request for signed-in SSR /, but command 3 lines 306-311 only curl / and grep markers; no proxy, counter, or count assertion exists, and /users/me/watch-list is never requested. A conventional HTTP proxy cannot observe the SSR request because useRequestFetch returns event.$fetch backed by Nitro createFetch({ fetch: localFetch }), which calls the node handler in process and bypasses the network (ssr.js:39-44; nitro.mjs:6217-6220,6256-6272)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 on baccbe0 already matches the required post-release root check (signed-out public landing with working Sign in link plus signed-in home hub), and spec touchpoint 8 marks it already updated with no change. Rollback restores all touched files including users/me/watch-list and deletes PublicHeader, PublicFooter, PublicLanding, HomeHub, useActiveEvent, and test changes; no glossary, ADR, generated file, or migration is needed. The Docs section still uses the word update for release.md line 17, but the current line already equals the target text so no missing doc or migration results."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan Slice 1/Slice 2, ticket #307, and the 2026-12-23 review-fix authorization for F1-F9. New work is the shared useActiveEvent composable, PublicHeader cleanup, expanded tests, and verification corrections. No auth page files, server/auth routes, Prisma schema, dependencies, feature flags, PWA assets, or signed-in nav redesign are introduced. Deferred access/PATCH-DELETE hardening remains linked to #309 and is not pulled into this revision."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Inherited discovery audits remain explicitly recorded as accepted/deferred for #307 with linked #309, and the 2026-12-23 human confirmation is present in issue #307 comments and reflected in the spec. Stop points lines 338-345 cover SSR session/hydration, signed-out active-event leakage, label synchronization, sign-out transition, duplicate same-id/SSR requests, regressions, console errors, #300 conflicts, and 404 behavior. No product gap is hidden; R2-1 and R2-2 are concrete verification/design defects in the revision rather than undisclosed scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, status draft fits pre-approval, date 2026-12-23 matches filename slug, Supersedes points to docs/specs/2026-12-22-signed-out-public-shell.md. Original dated spec remains status active and was not rewritten; it becomes superseded only after this revision passes. No round 2 report existed before this run; round 1 report was not overwritten. This challenge wrote only this round 2 report and changed no spec, plan, code, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "high",
+      "summary": "Location: spec test 10 line 234, verification command 3 lines 264-323, and test 9 lines 221-227. Trigger: test 10 promises that 'A counting proxy in verification asserts exactly one /api/events/active request for this signed-in SSR / request', but command 3 only curls signed-in / and greps HTML markers at lines 306-311: it starts no proxy, records no request count, and never curls signed-in /users/me/watch-list. Test 9 only counts browser-visible requests for /install and / via Cypress intercepts, which cannot see SSR fetches; no signed-in watch-list request/state test exists (add-movie.cy.ts is behind requireAdmin). In addition, a normal HTTP proxy in front of node .output/server/index.mjs cannot observe the SSR request because useActiveEvent uses useRequestFetch() -> event.$fetch backed by Nitro createFetch({ fetch: localFetch }), which invokes the node handler in process. Consequence: the core C1 duplicate SSR request risk for signed-in / and watch-list has no executable verification and the spec claims a step that does not exist; duplicate layout/HomeHub/watch-list SSR fetches would pass every listed command and test, contradicting spec line 159 and plan line 161. Fix direction: add a concrete in-process count to command 3 (for example a temporary test-only Nitro server plugin/hook or route wrapper around /api/events/active that increments per handler invocation, reset before each request, with exact setup commands and cleanup) and assert count 1 for signed-in / and /users/me/watch-list with BOS_TEST_SESSION_TOKEN, plus a non-credentialed browser check for client navigation to /users/me/watch-list count/state; otherwise remove the counting-proxy claim and replace it with an executable alternative.",
+      "evidence": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:221-227,234,264-323; node_modules/nuxt/dist/app/composables/ssr.js:39-44 useRequestFetch returns event.$fetch; .output/server/chunks/nitro/nitro.mjs:6217-6220,6256-6272 event.$fetch uses $fetch with fetch: localFetch and in-process nodeHandler; docs/plans/2026-12-22-signed-out-public-shell.md:161; docs/reports/challenge-artifact-spec-2026-12-23-signed-out-public-shell-review-1-round-1.report.json C1 fix direction; cypress/e2e/public-shell.cy.ts existing intercepts are browser-only; cypress/e2e/add-movie.cy.ts:48-57 requireAdmin and visit /users/me/watch-list without active-event counts.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:221-227,234,264-323"
+    },
+    {
+      "id": "R2-2",
+      "severity": "medium",
+      "summary": "Location: spec lines 48-59 and 159 (getCachedData and one-request claim), with tests 9-10 success-only fixtures. Trigger: custom getCachedData returns nuxtApp.payload.data[key] on server/hydration, but Nuxt 3.19.2 writes payload.data[key] only on successful resolution (asyncData.js:356); its rejection handler sets error/data/status without setting payload.data (asyncData.js:360-366). If the layout's signed-in SSR /api/events/active request rejects (500/network failure, a path HomeHub's existing error/retry state supports), HomeHub or watch-list's later useActiveEvent call on SSR receives undefined from getCachedData and executes the handler again; on a fast client failure after a session transition, HomeHub can similarly run after the rejected promise is deleted. Consequence: the claim 'Signed-in SSR executes one layout request; HomeHub/watch-list reuse it' is false on the error path, a duplicate fetch can occur, and plan line 161's fetch-twice stop condition is triggered while all specified success-fixture tests pass. Fix direction: specify shared error-state reuse so secondary callers reuse a settled error/result without rerunning the handler (for example a shared error/result sentinel, or a single owner fetch with other callers consuming shared state/error without clearing HomeHub error/retry), or explicitly scope the one-request claim to successful responses, document the error-path duplicate, and add a rejection request-count test.",
+      "evidence": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:48-59,159,224-226,341; node_modules/nuxt/dist/app/composables/asyncData.js:319-327 cachedData branch, :356 success writes nuxtApp.payload.data[key], :360-366 rejection writes error/data but not payload.data; src/components/HomeHub.vue:9-17 and error state lines 70-80; docs/plans/2026-12-22-signed-out-public-shell.md:161; cypress fixtures in spec test 9 lines 224-226 always return a successful editor session/active event.",
+      "location": "docs/specs/2026-12-23-signed-out-public-shell-review-1.md:48-59,159,224-226,341"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-23 human authorization for the review-fix loop and confirmation that the four inherited discovery audits remain accepted as deferred with #309 are valid and recorded in issue #307 comments.",
+      "impact": "medium",
+      "validation": "Confirm at spec approval and recheck deferral acceptance with #309 at release approval; stop release if withdrawn per plan line 159."
+    },
+    {
+      "text": "Review-fix implementation applies as a delta to current branch feat/307-signed-out-public-shell at baccbe0, not by resetting to base 5006cb3; current-branch touchpoint line references were verified against baccbe0.",
+      "impact": "medium",
+      "validation": "Confirm implementation runs on baccbe0 with the revised touchpoints and no reset to base."
+    },
+    {
+      "text": "The duplicate-request error-path finding and the localFetch in-process behavior come from installed Nuxt 3.19.2 asyncData/ssr source and the built .output Nitro chunk, not from running a modified composable with request instrumentation.",
+      "impact": "medium",
+      "validation": "After implementing the composable, add an in-process count and rejection fixture test for signed-in / and watch-list SSR to confirm counts; update findings if observed behavior differs."
+    },
+    {
+      "text": "Shell helper semantics were verified directly in bash and zsh (assert_has/assert_lacks/assert_status abort on failure and set -e exits on explicit exit 1); the full verification block was not run because BOS_TEST_SESSION_TOKEN and Cypress admin credentials are absent in the checked-out environment.",
+      "impact": "medium",
+      "validation": "Supply or generate BOS_TEST_SESSION_TOKEN with an active event row and run command 3, including the in-process SSR request counter and failure-path test, before verification passes."
+    },
+    {
+      "text": "Tailwind 3.4.17 compiles group-open:block as .group[open] .group-open\\:block { display:block } after hidden, so removing menuOpen/v-show and using hidden group-open:block implements native details visibility pre-hydration and without JS.",
+      "impact": "low",
+      "validation": "After implementation, run the updated public-shell menu test at 375x812 and verify no-JS/pre-hydration disclosure in a browser."
+    }
+  ],
+  "openQuestions": [
+    "What concrete in-process mechanism should verification use to count SSR /api/events/active requests for signed-in / and /users/me/watch-list, since an HTTP counting proxy cannot observe Nitro localFetch?",
+    "Should SSR active-event failures share a settled error without any secondary request, or is a duplicate request on failure accepted and the one-request claim scoped to successful responses?",
+    "Can BOS_TEST_SESSION_TOKEN plus an active event row and admin credentials be supplied for verification, or will the human accept recorded blocked/unrun prerequisites?",
+    "Confirm at the human gate and release approval that the four deferred discovery audits remain accepted with #309; this is the second consecutive partial challenge round, so a third revise would hit the round cap."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 2 challenge evaluated the revision against review findings F1-F9, the original active spec, active plan, issue #307 comments, implementation report, baccbe0 source, installed Nuxt 3.19.2 asyncData/ssr and built Nitro chunks, Tailwind 3.4.17 compile output, Cypress specs, and bash/zsh helper behavior. Round 1 C2, C3, and C4 are fixed: command 1 fail-fast build/typecheck count; command 3 assert_has/assert_lacks/status/Accept text/html; baccbe0 touchpoints with explicit menuOpen/v-show/keydown/tabindex removal; mandatory non-credentialed landing-to-hub browser test, token-required direct-load hydration count 0, token-required verification command, and sign-out callback href assertions. C1's success-path composable is sound from source inspection, but R2-1 leaves the promised SSR/watch-list request-count verification unimplemented and infeasible with an HTTP proxy, and R2-2 leaves an error-path duplicate SSR request. Open risks: duplicate SSR fetch on rejected active-event response; no signed-in watch-list request/state coverage; no in-process request counter in command 3; token/active-event row unavailable in current environment; manual QA and real-device/no-JS menu checks unrun. Four inherited discovery audits remain missing/deferred with #309 (production/staging authorization test of self-sign-up and PATCH/DELETE, empirical public-route-with-session proof beyond local, production account/role state, human access/public-status policy decisions); accepted for #307 but recheck at release. What would raise confidence: add an executable in-process SSR request counter covering signed-in / and /users/me/watch-list, resolve or scope the error-path duplicate with a test, supply token/active-event row and run command 3, complete manual QA, confirm deferred audits at the human gate; then run a fresh challenge round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding R2-1: the spec claims an SSR counting-proxy request-count check that verification command 3 does not implement, and the proposed proxy cannot observe Nitro localFetch SSR calls; no signed-in watch-list request/state test exists.",
+      "Medium finding R2-2: shared getCachedData does not cache rejected SSR responses, so HomeHub/watch-list can issue a duplicate active-event request on the error path and the one-request claim is not universally true.",
+      "Four inherited discovery audits remain missing and explicitly deferred with #309; confirm deferral acceptance at the spec gate and recheck at release approval.",
+      "Spec remains draft and the original 2026-12-22 spec remains active until a revised spec passes challenge and human approval; this is the second consecutive partial round, so another revise round would hit the 3-round cap."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}
