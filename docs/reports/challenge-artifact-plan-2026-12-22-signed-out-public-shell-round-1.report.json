@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-22-signed-out-public-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Plan problem, intended outcome, and done criteria match issue #307 (OPEN, stage:plan, no comments): signed-out `/`, auth pages, `/install`, and `/privacy` share a public header/footer with accessible mobile nav; signed-in nav and home hub remain; signed-out pages make no `/api/events/active` request and render no auth-only drawer links; no member/event data; Cypress and `pnpm build`. Scope honors the ticket constraint to leave FAQ content and public status out, and the approved answers (FAQ via #308, no status link, live links only). Signed-out error pages are extra but are a natural default-layout consequence. Line 16 accurately records the discovery challenge pass/proceed at confidence 87 and the four inherited audits; the conflict over treating the authorization audit as non-gating is finding F1."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach is grounded in current code and installed library behavior: branching `src/layouts/default.vue` on `user` from `useAuth()` follows `node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.mjs:12-14` await of `getSession()` during SSR and `middleware/auth.mjs:8-10` early return for `meta.auth === false`. Splitting `HomeHub`/`PublicLanding` isolates data fetches, separate `PublicHeader`/`PublicFooter` keep auth drawer links out of signed-out DOM, removing `layout: false` from `privacy.vue` fits the shared shell, and native `<details>` avoids new dependencies. Main tradeoffs and rejected alternatives are explicit: signed-in `/privacy` gets app nav, link definitions duplicate, home markup moves, and FAQ/status wait for #308/candidate 4."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Baseline was confirmed on main at 5006cb3: `pnpm build` exits 0 and `pnpm typecheck` exits 1 with 107 pre-existing errors, matching line 126. Most citations resolve: nuxt.config.ts:39-42, default.vue:6-11, :28, :157-159, :162-234, drawer.global.ts:1-9, index.vue:1-61 and :63-269, privacy.vue:2-5, :21-30, :33, :174-178, install.vue:6-8 and :90-150, auth page meta ranges, error.vue:32-45, app.vue:1-5, icons.ts:23-44, install.cy.ts/auth.cy.ts/commands.ts ranges, 33 page files, branch feat/300-make-sign-in-recoverable changed files, and discovery/confidence counts. Low finding F4: `cypress/e2e/home.cy.ts:145-520` overruns the 509-line file, and `src/pages/install.vue:14-15` attributes `useInstalledMode` to a range that includes `useInstallPrompt`."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "All approved planning answers are reflected in the plan: root `/` public with signed-out landing and signed-in hub (lines 22, 46, 50, 91); hero heading, intro, buttons, and three steps copy with no event/member data or status (lines 25, 57, 92); live public menu links only, footer Home/Privacy, FAQ deferred to #308, no status link (lines 24, 34, 55, 93); auth page contents untouched (lines 37, 77, 101); privacy migrated to the shared shell (lines 26, 77, 100); no member/event data (lines 25, 57, 63, 110). Routine reversible choices are recorded separately with reasons, and no settled answer is contradicted."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "fail",
+      "evidence": "The approved product and scope answers are recorded, but finding F1: plan line 16 calls the inherited authorization audit non-gating, line 36 excludes access policy changes, and line 167 says no blocking questions remain, while the discovery report lines 166, 171, 181 and discovery challenge round 2 humanReview reasons make candidate 3/PATCH-DELETE hardening a prerequisite before advertising any public landing/status. Issue #307 has no comment or decision record accepting deferral of that prerequisite. This is a scope and gate decision that needs an explicit human record or revised ordering, not an agent-only non-gating label."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Most paths are covered: signed-out `/` landing with no active-event or watch-list requests; signed-in hub loading/error/retry/no-active-event/preview/role states; layout fetch guard; auth-page unauthenticatedOnly redirects; installed-mode hiding after mount; privacy migration; error shell wrapping; mobile menu open/close. Low finding F3: line 55 says the mobile menu closes when a link is selected or the route changes, but approach line 76 and decision line 98 specify only link-click closing, and `src/middleware/drawer.global.ts:1-9` only resets `#main-nav-drawer`. Browser back or programmatic navigation while the new `<details>` is open is not handled or tested."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical slices each have value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback or stop. Slice 1 delivers an observable public shell across existing signed-out pages with no dependency and removes auth-only drawer DOM and the signed-out active-event request. Slice 2 delivers the signed-out landing at `/` while preserving the signed-in hub and depends on Slice 1 for the shared shell. The order is valid and no slice is only a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Both slices include `pnpm build`, `pnpm typecheck` baseline comparison, new Cypress specs, existing regression specs, and SSR smoke. Low finding F5: Slice 2 acceptance requires no hydration warnings on either state and risk line 156 makes hydration/session state a stop condition, but the new spec verification only names signed-out copy, links, no API requests, and installed mode; it does not require console/hydration assertions for signed-out `/` or shell pages. Existing `home.cy.ts` `assertNoHydrationMessages` covers signed-in client navigation and direct `/` load only. F3 route-change menu closing also has no test. Credentialed auth/home checks remain dependent on credentials or a generated cookie, as risk line 163 acknowledges."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover SSR session/hydration, #300 branch coordination, existing test contracts, layout fetch guard, installed-mode timing, mobile spacing, unrelated working tree docs, credentialed QA, and per-slice rollback. Finding F1: no risk or stop point records that the new public landing advertises the site while open self-service sign-up and unhardened PATCH/DELETE mutation routes remain unscheduled; line 16 labels the inherited authorization audit non-gating without explicit human acceptance. This contradicts the discovery prerequisite and discovery challenge round 2 human-review reason. Rollback and reversibility for the UI change itself are otherwise adequate."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "No new glossary term or ADR is required: Installed mode already exists in GLOSSARY.md and the change is reversible presentation and routing. Finding F2: accepted current-state release contract `docs/agents/release.md:17` tells post-release checks to open production root and confirm it reaches the sign-in page, while this plan changes signed-out `/` to a public landing. The plan's docs updates only name plan/spec/report records and a #308 follow-up, and non-goal line 38 says no route redirect changes even though `/` stops redirecting signed-out visitors to sign-in. The release contract needs an update; dated release notes should not be rewritten."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, status is `draft` (correct before human approval), date is 2026-12-22, and `docs/plans/2026-12-22-signed-out-public-shell.md` matches the date and slug. No earlier dated plan or report was rewritten; no prior plan challenge report exists for this key, so round 1 is correct. Working tree has four untracked discovery/report docs plus this untracked plan, matching plan line 127's note that implementation has not started. This challenge wrote only this report; baseline build/typecheck generated ignored .output/.nuxt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:16, :36, :154-163, :167. Trigger: accepting the plan treats the inherited authorization audit as non-gating and ships a public explainer landing at `/` without recording or resolving the discovery prerequisite. The discovery report says candidate 3 and PATCH/DELETE authorization hardening are a prerequisite before advertising any public landing/status, and discovery challenge round 2 requires human review for that scheduling, but issue #307 has no comment or decision record accepting the risk. Consequence: a public landing makes open self-sign-up and unhardened mutation routes more discoverable while the plan says no blocking questions remain, so the gate can proceed without an informed human acceptance or ordering change. Fix direction: record the conflict and either obtain explicit human acceptance of deferring access hardening in Decisions/Risks (with rationale), or schedule/promote PATCH/DELETE hardening before release; do not label the authorization audit non-gating without that record.",
+      "evidence": "Plan line 16: 'The other audits stay non-gating for this ticket and remain tracked in the discovery report'; line 36 keeps candidate 3 and prior candidate 4 separate; line 167 says 'None blocking'; risk section lines 154-163 omits access exposure. docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:166 says candidate 3 'is a prerequisite before advertising any public landing/status'; :171 says endpoint hardening should land before any public landing/status if open sign-up is unintended or an authorization test confirms the gap; :181 says PATCH/DELETE hardening must be scheduled, not dropped, before exposing public landing/status. docs/reports/challenge-artifact-discovery-2026-12-22-signed-out-menus-and-public-status-round-2.report.json humanReview.reasons[1] and uncertainty.basis name the open access policy and PATCH/DELETE scheduling decision. gh issue view 307 shows only label stage:plan and comments: [].",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:16,36,154-163,167"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:38, :135-150; docs/agents/release.md:17. Trigger: the plan makes signed-out `/` a public landing and lists only plan/spec/report docs updates, while the accepted current-state release contract says to open production root and confirm it reaches the sign-in page; non-goal line 38 also says no route redirect changes even though `/` stops redirecting signed-out visitors. Consequence: release verification expects the old redirect and fails or misleads, and the docs contradiction forces rework during validation or release. Fix direction: add a docs update to change the release post-release check to signed-out landing and signed-in hub, clarify line 38 as preserving auth callback/redirect behavior, and leave dated release notes unchanged.",
+      "evidence": "Plan lines 22, 50, 138, 146, and 149 make `/` public with signed-out landing; plan lines 139 and 150 list only plan/spec/report records and no glossary/ADR edits; plan line 38 says 'No ... route redirect changes'. docs/agents/release.md:17 (tracked current release contract from 5bd4479) says 'Open https://basementofstinkology.app and confirm it reaches the sign-in page.' docs/releases/2026-12-21-home-screen-install.md:61 records the old root redirect as a dated release check.",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:38,135-150; docs/agents/release.md:17"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:55, :76, :98, :137, :161. Trigger: the behavior model promises the public mobile menu closes on link selection or route change, but the approach and recorded decision only specify closing on link click, and the existing global middleware only resets `#main-nav-drawer`. If a visitor opens the `<details>` menu and navigates with browser back or another route change, the layout persists and the menu can stay open. Consequence: the behavior claim and acceptance diverge, and the spec may omit a route watcher and its test. Fix direction: either add a route-change close handler/watcher for the public `<details>` menu and test back/navigation closure, or narrow the behavior and acceptance to link-click closing and remove the route-change promise.",
+      "evidence": "Plan line 55 says menu 'closes when a link is selected or the route changes'; line 76 says 'close it on link click'; line 98 says 'link-click closing'; acceptance line 137 tests only 'closes after link selection'; risk line 161 mentions 'closed-menu state on navigation' as manual check. src/middleware/drawer.global.ts:1-9 only targets `#main-nav-drawer`. Default layout persists across child route changes.",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:55,76,98,137,161"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:117, :119. Trigger: two cited line ranges do not resolve exactly: `cypress/e2e/home.cy.ts` has 509 lines but the plan cites :145-520, and `src/pages/install.vue:14-15` is cited for `useInstalledMode` although line 15 calls `useInstallPrompt`. Consequence: implementers following the citations hit nonexistent lines or an unrelated statement, weakening repo-fact traceability. Fix direction: change the home spec range to :145-509 (keeping the direct-load citation at :489) and the install citation to :14.",
+      "evidence": "wc -l reports cypress/e2e/home.cy.ts at 509 lines; describe starts at line 145 and the last assertion ends at line 508, with direct `/` hydration at 489. src/pages/install.vue:14 is `const { installed } = useInstalledMode();` while line 15 is `const { canInstall, isPrompting, promptInstall } = useInstallPrompt();`. Plan lines 117 and 119 contain the cited ranges.",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:117,119"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-22-signed-out-public-shell.md:148-149, :156. Trigger: Slice 2 acceptance requires no hydration warnings on either state and the risk section makes hydration/session state a stop condition, but the new Cypress verification only lists signed-out copy, links, no API requests, and installed mode, without requiring console/hydration assertions for signed-out `/` or shell pages. Existing `home.cy.ts` hydration assertions cover only signed-in states. Consequence: a signed-out hydration mismatch or console error can ship despite the acceptance criterion and the plan's main technical risk. Fix direction: require the new public-shell/landing Cypress spec to capture console warnings/errors and assert no hydration messages on signed-out `/` and shell pages, and have SSR smoke assert signed-out HTML contains the landing and signed-in cookie HTML contains the hub.",
+      "evidence": "Plan line 148 acceptance: 'no hydration warnings on either state'; line 149 verification names 'signed-out copy, links, no API requests, installed mode' for the new spec and SSR smoke without hydration/console assertions; line 156 stop condition mentions landing flipping after hydration or landing flash. cypress/e2e/home.cy.ts:477-508 has `captureConsole` and `assertNoHydrationMessages` for signed-in client nav and direct load only.",
+      "location": "docs/plans/2026-12-22-signed-out-public-shell.md:148-149,156"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved planning answers are the planning conversation record supplied to this challenge; issue #307 has no comments and plan Decisions lines 89-101 record the three main settled items while privacy migration and auth-page file exclusion appear in the agent-recorded list.",
+      "impact": "low",
+      "validation": "Confirm the recorded decisions and their attribution at the plan approval gate."
+    },
+    {
+      "text": "Baseline verification was rerun read-only on 2026-12-22: pnpm build exited 0 and pnpm typecheck exited 1 with 107 errors on main at 5006cb3.",
+      "impact": "low",
+      "validation": "Already observed in this challenge; no further validation needed for baseline."
+    },
+    {
+      "text": "SSR session behavior is verified from installed @sidebase/nuxt-auth 0.6.7 source (plugin fetches session before render, middleware skips auth:false), but no implementation exists yet and no signed-out/signed-in direct / runtime browser test has run.",
+      "impact": "medium",
+      "validation": "Run the planned direct-load Cypress and built-server checks with signed-out and signed-in cookies in Slice 2."
+    },
+    {
+      "text": "Plan non-goal line 38 'no route redirect changes' is interpreted as preserving auth callback and redirect behavior because making / public intentionally changes the existing signed-out / redirect.",
+      "impact": "low",
+      "validation": "Clarify that wording when revising the plan for F2."
+    },
+    {
+      "text": "Issue #307's manual QA still says install/FAQ/privacy links work, while the approved answer and plan defer FAQ until #308 and add no FAQ link now.",
+      "impact": "low",
+      "validation": "Confirm or update issue #307 manual QA wording at plan approval; do not add a dead FAQ link."
+    }
+  ],
+  "openQuestions": [
+    "Will the human explicitly accept shipping the signed-out public landing while open self-sign-up and the PATCH/DELETE authorization gap remain unscheduled, or should the authorization hardening prerequisite be scheduled or promoted before release?",
+    "Can issue #307's manual QA checklist be updated so it does not expect a FAQ link until #308 ships, consistent with the approved live-links-only menu?",
+    "Should the docs/agents/release.md post-release check be updated inside #307 or by the release stage after this plan changes signed-out root behavior?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated against the plan, issue #307, the discovery and both discovery challenge reports, the discover report, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, the cited repo files, installed @sidebase/nuxt-auth 0.6.7 runtime source, branch feat/300-make-sign-in-recoverable diff, Cypress specs, and a fresh pnpm build (exit 0) and pnpm typecheck (exit 1, 107 errors) on main at 5006cb3. Findings require revision: F1 high (discovery prerequisite for access/PATCH-DELETE hardening called non-gating without explicit human acceptance or risk record), F2 medium (stale release contract check for signed-out root), F3 low (mobile menu route-change close unspecified), F4 low (citation ranges overrun file or include extra line), F5 low (signed-out hydration/console assertions not required despite acceptance and stop condition). Risks left open: open self-sign-up and unhardened PATCH/DELETE routes become more discoverable with a public landing until access work is scheduled; release contract/docs drift; mobile menu route-close and signed-out hydration verification gaps; #300 branch coordination; runtime SSR/session tests not executed. Missing audits inherited from discovery challenge round 2 and still recorded in the discovery report: production/staging authorization test of self-sign-up and PATCH/DELETE; @sidebase/nuxt-auth public-route-with-session empirical proof (source inspected only, implementation tests pending); production member account/role state and legacy Firebase-only account check; human policy decisions on invite-only access and public status fields. What would raise confidence: resolve F1 with an explicit human decision or scheduling change, fix F2-F5, run the direct signed-out/signed-in hydration and SSR checks, update the release contract, and confirm the approved decisions at plan approval. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1 requires a human decision: explicitly accept deferring the discovery authorization prerequisite while shipping a public landing, or schedule/promote PATCH/DELETE hardening before release.",
+      "Medium finding F2 and low findings F3-F5 require plan revisions for release docs, mobile-menu route-change behavior, citation ranges, and signed-out hydration verification.",
+      "Four inherited missing audits remain recorded in the discovery report: production/staging authorization test of open sign-up and PATCH/DELETE, empirical public-route-with-session proof, production account/role state, and human access/public-status policy decisions.",
+      "Plan approval is required before write-spec, and issue #307 manual QA wording about a FAQ link needs confirmation against the approved live-links-only menu."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 4
+    }
+  }
+}
