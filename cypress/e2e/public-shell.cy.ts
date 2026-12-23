@@ -192,6 +192,29 @@ const editorSession = {
   },
 };
 
+function activeEventResponse(name: string) {
+  return {
+    data: {
+      ...activeEventFixture.data,
+      name,
+    },
+  };
+}
+
+function assertSsrMobileMenuMarkup(body: string) {
+  const doc = new DOMParser().parseFromString(body, "text/html");
+  const details = doc.querySelector('[data-cy="public-mobile-menu"]');
+  expect(details, "SSR mobile menu details").not.to.be.null;
+  expect(details?.tagName).to.eq("DETAILS");
+  expect(details?.classList.contains("group")).to.eq(true);
+  const list = details?.querySelector("ul");
+  expect(list, "SSR mobile menu list").not.to.be.null;
+  expect(list?.classList.contains("hidden")).to.eq(true);
+  expect(list?.classList.contains("group-open:block")).to.eq(true);
+  const style = list?.getAttribute("style") ?? "";
+  expect(style).not.to.match(/display\s*:\s*none/i);
+}
+
 describe("Signed-out public shell and landing", () => {
   it("shows public shell links, route content, exact links, and no auth-only links on every signed-out page", () => {
     cy.intercept("GET", "/api/events/active*").as("activeEvent");
@@ -258,6 +281,7 @@ describe("Signed-out public shell and landing", () => {
         expect(response.body).to.contain('data-cy="public-footer"');
         expect(response.body).to.not.contain("api/events/active");
         expect(response.body).to.not.contain("Unauthenticated");
+        assertSsrMobileMenuMarkup(response.body);
       });
     });
   });
@@ -319,12 +343,38 @@ describe("Signed-out public shell and landing", () => {
       summary?.focus();
       expect(win.document.activeElement).to.eq(summary);
     });
-    cy.get('[data-cy="public-nav-menu"]').trigger("keydown", { key: "Enter" });
+    cy.get('[data-cy="public-nav-menu"]').then(($summary) => {
+      ($summary[0] as HTMLElement).click();
+    });
     cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("be.visible");
-    cy.get('[data-cy="public-nav-menu"]').trigger("keydown", { key: "Enter" });
+    cy.get('[data-cy="public-nav-menu"]').then(($summary) => {
+      ($summary[0] as HTMLElement).click();
+    });
     cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("not.be.visible");
+  });
+
+  it("keeps the native mobile menu usable without JavaScript or hydration", () => {
+    cy.viewport(375, 812);
+    cy.visit("/privacy");
+    cy.request({ url: "/privacy", headers: { Accept: "text/html" } }).then(
+      (response) => {
+        const html = response.body.replace(/<script[\s\S]*?<\/script>/gi, "");
+        cy.window().then((win) => {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+        });
+      },
+    );
+    cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
+    cy.get('[data-cy="public-nav-sign-in-mobile"]').should("not.be.visible");
+    cy.get('[data-cy="public-nav-menu"]').click();
+    cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
+    cy.get('[data-cy="public-nav-sign-in-mobile"]').should("be.visible");
+    cy.visit("/privacy");
+    cy.get('[data-cy="public-header"]').should("be.visible");
   });
 
   it("wraps signed-out 404 responses in the public shell", () => {
@@ -356,6 +406,9 @@ describe("Signed-out public shell and landing", () => {
     cy.get('[data-cy="nav-install-desktop"]').should("not.exist");
     cy.get('[data-cy="nav-install-mobile"]').should("not.exist");
     cy.get('[data-cy="sign-in-install-link"]').should("not.exist");
+    cy.get('[data-cy="public-nav-privacy-desktop"]').should("be.visible");
+    cy.get('[data-cy="public-nav-privacy-mobile"]').should("exist");
+    cy.get('[data-cy="public-nav-sign-in-mobile"]').should("exist");
     cy.get('[data-cy="public-sign-in"]').should(
       "have.attr",
       "href",
@@ -453,7 +506,7 @@ describe("Signed-out public shell and landing", () => {
       );
 
     cy.get(
-      '[data-cy="home-hub"], [data-cy="home-loading"], [data-cy="home-no-active-event"]',
+      '[data-cy="home-hub"], [data-cy="home-loading"], [data-cy="home-no-active-event"], [data-cy="main-nav-drawer"], [data-cy="sign-out"], [data-cy="sign-out-mobile"]',
     ).should("not.exist");
     cy.get('[data-cy="public-landing"] img').should("not.exist");
     cy.get('[data-cy="public-landing"]')
@@ -472,11 +525,22 @@ describe("Signed-out public shell and landing", () => {
 
     cy.get("@activeEvent.all").should("have.length", 0);
     cy.get("@preview.all").should("have.length", 0);
-    cy.request({ url: "/", headers: { Accept: "text/html" } })
-      .its("body")
-      .should("contain", 'data-cy="public-landing"')
-      .and("not.contain", "api/events/active")
-      .and("not.contain", "Unauthenticated");
+    cy.request({
+      url: "/",
+      followRedirect: false,
+      headers: { Accept: "text/html" },
+    }).then((response) => {
+      expect(response.status).to.eq(200);
+      expect(response.body).to.contain('data-cy="public-landing"');
+      expect(response.body).to.contain('data-cy="public-header"');
+      expect(response.body).to.contain('data-cy="public-footer"');
+      expect(response.body).to.not.contain("api/events/active");
+      expect(response.body).to.not.contain("Unauthenticated");
+      expect(response.body).to.not.contain('data-cy="main-nav-drawer"');
+      expect(response.body).to.not.contain('data-cy="sign-out"');
+      expect(response.body).to.not.contain('data-cy="sign-out-mobile"');
+      assertSsrMobileMenuMarkup(response.body);
+    });
   });
 
   it("navigates from the landing Sign in button to sign-in", () => {
@@ -595,7 +659,7 @@ describe("Signed-out public shell and landing", () => {
           body: { statusCode: 500, statusMessage: "Internal Server Error" },
         });
       } else {
-        req.reply({ body: activeEventFixture });
+        req.reply({ body: activeEventResponse("Shared Watch Event") });
       }
     }).as("activeEvent");
     cy.intercept("GET", "/api/watch-lists/movies*", {
@@ -622,6 +686,156 @@ describe("Signed-out public shell and landing", () => {
     cy.wait("@activeEvent");
     cy.get('[data-cy="home-hub"]').should("exist");
     cy.get("@activeEvent.all").should("have.length", 2);
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Shared Watch Event").should("be.visible");
+  });
+
+  it("refetches the active event after a session switch during an in-flight watcher fetch", () => {
+    cy.viewport(1280, 800);
+    let activeEventRequests = 0;
+    cy.intercept("GET", "/api/events/active*", (req) => {
+      activeEventRequests += 1;
+      if (activeEventRequests === 1) {
+        req.reply({
+          delay: 500,
+          body: activeEventResponse("Stale Event A"),
+        });
+      } else {
+        req.reply({ body: activeEventResponse("Fresh Event B") });
+      }
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.visit("/install");
+    waitForInstallPageMounted();
+
+    let currentSession: Record<string, unknown> = editorSession;
+    cy.intercept("GET", "/api/auth/session*", (req) => {
+      req.reply({ statusCode: 200, body: currentSession });
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.get("@activeEvent.all").should("have.length", 1);
+
+    cy.then(() => {
+      currentSession = {
+        user: {
+          ...editorSession.user,
+          id: "test-editor-b",
+          email: "editor-b@example.com",
+          name: "Editor B",
+        },
+      };
+    });
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.get("@activeEvent.all").should("have.length", 2);
+    cy.get('[data-cy="main-nav-drawer"]').should("exist");
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Fresh Event B").should("be.visible");
+  });
+
+  it("refetches the active event when a session switch arrives during a direct initial fetch", () => {
+    cy.viewport(1280, 800);
+    let activeEventRequests = 0;
+    cy.intercept("GET", "/api/events/active*", (req) => {
+      activeEventRequests += 1;
+      if (activeEventRequests === 1) {
+        req.reply({ body: activeEventResponse("Initial Event A") });
+      } else if (activeEventRequests === 2) {
+        req.reply({
+          delay: 1000,
+          body: activeEventResponse("Stale Event A"),
+        });
+      } else {
+        req.reply({ body: activeEventResponse("Fresh Event B") });
+      }
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.visit("/install");
+    waitForInstallPageMounted();
+    cy.get("@activeEvent.all").should("have.length", 0);
+
+    let currentSession: Record<string, unknown> = editorSession;
+    cy.intercept("GET", "/api/auth/session*", (req) => {
+      req.reply({ statusCode: 200, body: currentSession });
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.wait("@activeEvent");
+    cy.get('[data-cy="main-nav-drawer"]').should("exist");
+    cy.get("@activeEvent.all").should("have.length", 1);
+
+    cy.get('.navbar a[href="/"]').click();
+    cy.location("pathname").should("eq", "/");
+    cy.get("@activeEvent.all").should("have.length", 2);
+
+    cy.then(() => {
+      currentSession = {
+        user: {
+          ...editorSession.user,
+          id: "test-editor-b",
+          email: "editor-b@example.com",
+          name: "Editor B",
+        },
+      };
+    });
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.get("@activeEvent.all").should("have.length", 3);
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Fresh Event B").should("be.visible");
+    cy.contains(".dropdown-content", "Stale Event A").should("not.exist");
+  });
+
+  it("makes one active-event request after a settled session switch with multiple mounted watchers", () => {
+    cy.viewport(1280, 800);
+    let activeEventRequests = 0;
+    let currentSession: Record<string, unknown> = editorSession;
+    cy.intercept("GET", "/api/events/active*", (req) => {
+      activeEventRequests += 1;
+      if (activeEventRequests === 1) {
+        req.reply({
+          delay: 100,
+          body: activeEventResponse("Stale Event A"),
+        });
+      } else {
+        req.reply({ body: activeEventResponse("Fresh Event B") });
+      }
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {} },
+    }).as("preview");
+    cy.intercept("GET", "/api/auth/session*", (req) => {
+      req.reply({ statusCode: 200, body: currentSession });
+    }).as("session");
+    cy.visit("/");
+    waitForHydration();
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.wait("@activeEvent");
+    cy.get('[data-cy="home-hub"]').should("exist");
+    cy.get("@activeEvent.all").should("have.length", 1);
+
+    cy.then(() => {
+      currentSession = {
+        user: {
+          ...editorSession.user,
+          id: "test-editor-b",
+          email: "editor-b@example.com",
+          name: "Editor B",
+        },
+      };
+    });
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.wait("@activeEvent");
+    cy.get("@activeEvent.all").should("have.length", 2);
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Fresh Event B").should("be.visible");
   });
 
   it("renders signed-in home without public shell and reuses active-event state on watch-list navigation when a session token is provided", function () {
@@ -630,7 +844,7 @@ describe("Signed-out public shell and landing", () => {
 
     cy.viewport(1280, 800);
     cy.intercept("GET", "/api/events/active*", {
-      body: activeEventFixture,
+      body: activeEventResponse("Shared Watch Event"),
     }).as("activeEvent");
     cy.intercept("GET", "/api/watch-lists/movies*", {
       body: { results: {} },
@@ -661,6 +875,13 @@ describe("Signed-out public shell and landing", () => {
     cy.location("pathname").should("eq", "/users/me/watch-list");
     cy.wait("@activeEvent");
     cy.get("@activeEvent.all").should("have.length", 1);
-    cy.get("h1").should("contain", "Stinkfest 26");
+    cy.get("h1").should("contain", "Shared Watch Event");
+    cy.contains("summary", "Watch Lists").then(($summary) => {
+      const details = $summary.closest("details");
+      if (details.attr("open") === undefined) {
+        cy.wrap($summary).click();
+      }
+    });
+    cy.contains(".dropdown-content", "Shared Watch Event").should("be.visible");
   });
 });

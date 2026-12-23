@@ -9,11 +9,6 @@ function closeMenu() {
   menu.value?.removeAttribute("open");
 }
 
-function toggleMenu() {
-  if (!menu.value) return;
-  menu.value.open = !menu.value.open;
-}
-
 watch(() => route.fullPath, closeMenu);
 </script>
 
@@ -30,8 +25,6 @@ watch(() => route.fullPath, closeMenu);
             class="btn btn-square btn-ghost"
             aria-label="Open menu"
             data-cy="public-nav-menu"
-            @keydown.enter.prevent="toggleMenu"
-            @keydown.space.prevent="toggleMenu"
           >
             <v-icon name="px-menu" />
             <span class="sr-only">Open menu</span>
