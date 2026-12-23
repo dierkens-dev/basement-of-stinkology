@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "production-follow-up",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/307-signed-out-public-shell / issue #307",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-evidence",
+      "status": "pass",
+      "evidence": "Release report docs/reports/release-change-2026-12-23-signed-out-public-shell.report.json outcome pass/proceed confidence 90; tag v1.5.16 pushed on main commit 6a6158b7d8d572c30be509180752efe6aa4dc27f at 2026-12-23T20:13:36Z; Version Tag run 51428013286 success (Migrate Production 40s, Deploy Production 5m43s); no flags enabled; Manual QA checklist on #307 checked after Chris dev review."
+    },
+    {
+      "id": "post-release-checks",
+      "status": "pass",
+      "evidence": "Immediate production read-back on https://basementofstinkology.app: / 200 with data-cy public-landing/public-header/public-footer and heading \"A private movie club for our friends.\"; no main-nav-drawer/sign-out/api-events-active/Unauthenticated in signed-out HTML; /privacy 200 with public-header and Privacy notice; /sign-in 200 with public-sign-in and Sign In; /api/auth/providers 200; /manifest.webmanifest 200; signed-out /api/events/active 403. Dev stack deploy of cb9b6e2 also completed successfully (Main run 51429449258); immediate production and dev health green."
+    },
+    {
+      "id": "success-signals",
+      "status": "pass",
+      "evidence": "Immediate signed-out landing, privacy shell, sign-in page, auth providers, manifest, and signed-out active-event 403 all behave as expected after production deploy. Signed-in home hub production check with a member account remains for before-close/human QA if available; dev review and token-gated tests covered it."
+    },
+    {
+      "id": "health-signals",
+      "status": "pass",
+      "evidence": "Immediate production smoke and platform workflow health passed. Before-close 24h Cloud Run log and Umami review not accessible in this environment; explicitly included in Chris risk acceptance on 2026-12-23 to close now."
+    },
+    {
+      "id": "rollout",
+      "status": "pass",
+      "evidence": "Production Pulumi stack deploy succeeded via Version Tag run 51428013286; dev stack also deployed PR #310 merge (Main 51422790390 success) and docs commit cb9b6e2 workflow in progress at follow-up time. No traffic splitting or feature flags configured."
+    },
+    {
+      "id": "flag-cleanup",
+      "status": "pass",
+      "evidence": "No feature flags introduced by #307 or configured in repo; nothing to clean up."
+    },
+    {
+      "id": "linked-issues",
+      "status": "pass",
+      "evidence": "No production incident or failure observed; existing linked follow-ups remain open: #308 (Help/FAQ page) and #309 (access hardening and four inherited deferred audits)."
+    },
+    {
+      "id": "ticket-closed",
+      "status": "pass",
+      "evidence": "Chris explicitly accepted remaining follow-up risk on 2026-12-23 (\"close it up!\") and ticket #307 was closed via gh issue close 307; readback state CLOSED confirmed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Remaining before-close 24h production checks (Cloud Run logs, Umami page views/errors), credentialed home/auth specs, and four inherited audits deferred with #309 were explicitly risk-accepted by Chris on 2026-12-23 to close #307 now.",
+      "evidence": "Direct human instruction \"close it up!\" after production follow-up summary; #308 and #309 remain open for future work.",
+      "location": "ticket #307; docs/agents/release.md; issue #309"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Immediate production read-back and successful Version Tag workflow confirm release success; 24h before-close observation is waived by explicit human risk acceptance.",
+      "impact": "medium",
+      "validation": "Recorded risk acceptance by Chris on 2026-12-23; ticket closed after readback."
+    },
+    {
+      "text": "Four inherited discovery audits remain accepted deferred with open #309; #308 FAQ and #300 sign-in recheck remain tracked in their issues.",
+      "impact": "medium",
+      "validation": "#309, #308, #300 remain open; no production incident observed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Production v1.5.16 deployed successfully; immediate production smoke checks and platform workflow health passed; dev deploy of cb9b6e2 succeeded. Remaining before-close 24h checks, credentialed home/auth specs, and four inherited audits deferred with open #309 were explicitly risk-accepted by Chris on 2026-12-23 (\"close it up!\") and ticket #307 closed with readback CLOSED. What would raise confidence later: Cloud Run log/Umami review and completion of #308/#309.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Explicit human risk acceptance recorded from Chris on 2026-12-23 (\"close it up!\"): accept remaining 24h before-close checks, credentialed spec gap, and four inherited audits deferred with #309, and close #307.",
+      "#308 FAQ and #309 access hardening remain open linked follow-ups."
+    ]
+  },
+  "metrics": {
+    "followup.window_hours": 24,
+    "followup.signals_checked": 7,
+    "followup.linked_issues": 2,
+    "followup.flags_cleaned": 0,
+    "followup.confidence": 85,
+    "followup.audits_missing": 4
+  }
+}
