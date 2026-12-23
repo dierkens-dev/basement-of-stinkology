@@ -409,11 +409,9 @@ describe("Signed-out public shell and landing", () => {
     cy.get('[data-cy="public-nav-privacy-desktop"]').should("be.visible");
     cy.get('[data-cy="public-nav-privacy-mobile"]').should("exist");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("exist");
-    cy.get('[data-cy="public-sign-in"]').should(
-      "have.attr",
-      "href",
-      "/sign-in",
-    );
+    cy.get('[data-cy="public-sign-in"]')
+      .should("be.visible")
+      .and("have.attr", "href", "/sign-in");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should(
       "have.attr",
       "href",
