@@ -1,4 +1,4 @@
-import type { Role, User } from "@prisma/client";
+import type { Role, User } from "../generated/prisma/browser";
 
 export type { Role };
 

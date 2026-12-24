@@ -12,13 +12,12 @@ WORKDIR /dependencies
 
 COPY package.json ./
 COPY pnpm-lock.yaml ./
+COPY pnpm-workspace.yaml ./
+COPY prisma.config.ts ./
 COPY prisma/schema.prisma ./prisma/schema.prisma
 
-# Install prod dependencies (includes @prisma/client)
+# Install prod dependencies and generate Prisma client in postinstall
 RUN pnpm install --prod --frozen-lockfile
-
-# Generate Prisma client (must happen after install)
-RUN pnpm prisma generate
 
 # -----------------------------
 # 2. Build Stage
@@ -28,13 +27,13 @@ WORKDIR /build
 
 COPY package.json ./
 COPY pnpm-lock.yaml ./
+COPY pnpm-workspace.yaml ./
+COPY prisma.config.ts ./
+COPY prisma/schema.prisma ./prisma/schema.prisma
 
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-
-# Generate Prisma client here too (for build-time type safety)
-RUN pnpm prisma generate
 
 RUN pnpm run build
 

@@ -40,3 +40,6 @@ cypress/videos/*
 # End of https://www.toptal.com/developers/gitignore/api/cypressio
 
 cypress.env.json
+
+# Prisma
+src/generated/
