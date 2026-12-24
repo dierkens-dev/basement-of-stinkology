@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "b559431c35a700fcf7c6b9643242688e805992a226ce33826d9b84ef8f2f917f",
+  "subject": "docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read nuxt.config.ts, prisma/schema.prisma, src/layouts/default.vue, public shell components, member pages (Log Movie, What to Watch, Events, watch lists, profile), server APIs and middleware, Cypress specs, prior discoveries/plans/specs, docs/agents/issue-tracker.md, docs/agents/release.md, git log/tags/branches, and production read-only curl checks on 2026-12-23. Verified #307 public shell shipped in 24d5e15 and tag v1.5.16; signed-in pages still show the cited gaps."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "gh was authenticated on 2026-12-23. Read open issues and PRs read-only; gh pr list --state open returned []. Mapped existing open tickets #309, #308, #300, #301 plus stale/related issues, and ran gh issue list --state all searches for veto, what to watch, log movie, remove movie, and status with no duplicate candidate issue found."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Audited three live comparables on 2026-12-23: Pickaru (https://pickaru.com/movies), Flick Me (https://flick-me.com/collaborative-watchlist-app), and Letterboxd (https://letterboxd.com/). Recorded URLs, access date, observed features, works-well, gaps-here, do-not-copy, differentiation, and table-stakes/non-examples synthesis. Letterboxd returned 403 to the challenge fetcher in round 3, so its 2026-12-23 copy was not independently re-verified; it matches prior verified 2026-12-22 coverage."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Fresh-context challenge round 3 passed at confidence 90 with no findings after fixing round 1 F1-F3 and round 2 F1. Evidence covers code citations, prior discovery lines, git history/tag, live production read-only checks, authenticated gh issue/PR state, and comparable pages. Signed-in member-facing gaps are labeled code-inspection findings because authenticated production QA was not run."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Ranked 4 evidence-backed candidates with outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and what would change the ranking. Ranking: 1) member page loading/empty/error states (candidate 2), 2) remove-movie modal close links (candidate 3), 3) bounded veto/hold (candidate 1, gated by prior deferral and open #309), 4) clarified public status (candidate 4). Order-change triggers are explicit."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Discovery at docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md is status active, date 2026-12-23, with frontmatter and Selection recorded on 2026-12-23. Challenge reports exist for rounds 1-3; latest round 3 is pass with recommendation proceed and confidence 90. Created backlog issues #311 (candidate 2, ranked 1) and #312 (candidate 3, ranked 2) with no labels or stage labels. Older discovery was not rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "The original friend thread asked for a rare bounded veto or hold vote, but the schema and UI still support positive watch-list interest only.",
+      "evidence": "Thread quotes at docs/discoveries/2026-12-21-member-access-home-and-discovery.md:17-18, :33, deferred at :195, :216, :226; prisma/schema.prisma:32-45 has only UserWatchListMovie rows; src/server/api/users/me/watch-list.post.ts:44-95 creates only positive rows; src/server/api/watch-lists/movies.get.ts:17-101 counts positive rows; src/pages/movies/what-to-watch.vue:162-201 shows voter avatars and add only. Comparable Pickaru states a veto benches a movie for the night.",
+      "location": "prisma/schema.prisma"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Log Movie, What to Watch, the Events archive, and Event detail lack loading, empty, and error/retry states, leaving silent blanks or infinite spinners.",
+      "evidence": "src/pages/events/[slug]/log-movie.vue:12-17,50-81,101-105 starts with an empty search and has no state handling; src/pages/movies/what-to-watch.vue:9,29-45,72-207 has only a data branch and fallback spinner, no empty/error/retry, and no catch on add; src/server/api/watch-lists/movies.get.ts:4-15 returns 500 with no active event; src/pages/events/index.vue:8,24-61 and src/pages/events/[slug].vue:12-20,82-96 lack pending/empty/error/not-found states. HomeHub and AddMovie establish the patterns at src/components/HomeHub.vue:58-81,83-103,195-225 and src/components/movie/AddMovie.vue:109-147.",
+      "location": "src/pages/movies/what-to-watch.vue"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Both Remove Movie modal backdrop links send members to /admin/users instead of returning to the event or watch list.",
+      "evidence": "src/pages/events/[slug]/remove-movie.vue:69 and src/pages/users/me/watch-list/remove-movie.vue:67 contain NuxtLink to /admin/users for Close Modal while their Cancel links point to the correct parents; src/server/middleware/auth.ts:5-26 gates /admin paths to ADMIN.",
+      "location": "src/pages/events/[slug]/remove-movie.vue"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Public status remains undefined and absent from the public shell, with meaning, fields, consent, and indexing still undecided.",
+      "evidence": "Prior candidate 4 at docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:150-160; production /status is 404 on 2026-12-23; src/components/PublicHeader.vue:15-94 and src/components/PublicFooter.vue:1-17 have no status link; active event data is auth-gated at src/server/api/events/active.get.ts:1-24 and src/features/events/active-event-response.ts:1-44; watch-list API includes full user rows at src/server/api/watch-lists/movies.get.ts:38,50-68.",
+      "location": "src/components/PublicFooter.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The original two Slack threads recorded in prior discoveries are the available member feedback; no new thread or poll was supplied for 2026-12-23.",
+      "impact": "Veto/hold remains the main deferred feature request; priority may change if newer member messages exist.",
+      "validation": "Confirm with Chris whether newer friend messages arrived."
+    },
+    {
+      "text": "Veto means a rare bounded hold, not a permanent ban or hard block, and its eligibility and storage shape remain undecided while #309 settles role policy.",
+      "impact": "Candidate 1 stays gated in third place until a human overrides the prior deferral or #309 resolves access policy.",
+      "validation": "Chris confirms deferral override, who may hold, visibility, ordering, and separate hold model."
+    },
+    {
+      "text": "Member-facing gaps were verified by code inspection and public read-only checks, not by an authenticated production walkthrough.",
+      "impact": "Error frequency and real signed-in behavior remain unquantified; code paths are concrete.",
+      "validation": "Run a signed-in QA pass in staging or production with an approved session."
+    }
+  ],
+  "openQuestions": [
+    "Should Chris override the prior veto deferral now while #309 is open, and who may create or undo a hold?",
+    "Should a hold be a separate per-user/movie/event model, and what happens on watch-list removal or admin user deletion?",
+    "What does public status mean (uptime, group activity snapshot, or public picks/archive), and which fields, consent, route, and indexing rules apply?",
+    "What should /api/watch-lists/movies return when there is no active event, and should Log Movie ship as its own first slice?",
+    "Which signed-in member page and modal gaps can a real-browser QA pass confirm, including mobile touch behavior for hover-only controls?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context challenge round 3 passed at confidence 90 with no findings; all checklist checks passed. Signed-in production QA was not run, Letterboxd could not be re-fetched because of HTTP 403, and product decisions remain open for veto eligibility/storage plus public status meaning/fields. No required audits are missing per round 3; optional signed-in QA and confirmed product decisions would further raise confidence before planning. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Selection recorded and backlog tickets #311 and #312 created; planning begins only when a human pulls one of them.",
+      "Unselected candidates 1 (veto/hold) and 4 (public status) remain parked with their product decisions open."
+    ]
+  },
+  "metrics": {
+    "discovery.candidates": 4,
+    "discovery.comparables": 3,
+    "discovery.tickets_created": 2,
+    "discovery.confidence": 90,
+    "discovery.audits_missing": 0
+  }
+}

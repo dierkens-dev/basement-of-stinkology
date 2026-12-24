@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-23-remove-movie-modal-close-links.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Issue #312 `gh issue view 312` (OPEN, `stage:plan`, one planning comment) asks to make both Remove Movie dialog backdrop and Close Modal links return to `/events/[slug]` and `/users/me/watch-list`, match Cancel, avoid `/admin/users` and the `/admin` gate, keep modal/Cancel/Escape/Confirm behavior unchanged, change only the two backdrop `to` targets, add coverage for the backdrop and Close Modal path, and complete manual QA. The plan's problem, intended outcome, scope, non-goals, done criteria, and manual QA verification match the ticket (lines 11-16, 20-33, 117-119, 131-133). It records the discovery candidate 3 (ranked 2), the round 3 discovery challenge pass/proceed at confidence 90 with no missing audits, and the open signed-in QA item (line 16). Scope stays on #312 and excludes #311, #309, #308, admin modals, middleware, and unrelated modal cleanup."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The chosen approach changes exactly the two wrong `to` targets to the same parent paths already used by Cancel, Confirm, and `escapeDialog`: event backdrop to `/events/${slug}` and watch-list backdrop to `/users/me/watch-list` (lines 55-59). Both source links are confirmed at `src/pages/events/[slug]/remove-movie.vue:68-70` and `src/pages/users/me/watch-list/remove-movie.vue:66-68`; Cancel and Confirm destinations are at `:54`, `:27-29` and `:52`, `:24-26`; `src/utils/escapeDialog.ts:1-6` strips the last path segment and yields the same parents. The new `cypress/e2e/remove-movie-modal.cy.ts` follows existing Cypress patterns (`cypress/support/commands.ts:14-26` login helper, `requireAdmin` skip in `cypress/e2e/events.cy.ts:3-7` and `add-movie.cy.ts:8-12,48-52`, intercept usage nearby), and tradeoffs cite explicit links versus history back, page-local versus shared component, no `data-cy` changes, one spec versus extending events spec, and no glossary/ADR (lines 61-67). Rejected alternatives are reasoned (lines 80-89)."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most cited facts resolve on the local worktree at 9d40945: both remove-movie pages, middleware auth gates (`src/server/middleware/auth.ts:5-26` returns 403 without a session and gates `/admin` to ADMIN), entry links (`src/pages/events/[slug].vue:152-158`; `src/pages/users/me/watch-list.vue:61-67`), all admin `/admin/users` Close Modal links and `src/pages/events/add-event.vue:107`, Cypress login/config/scripts, no existing remove-movie spec, no open PR, prior #307 baseline at 5006cb3 with 107 typecheck errors, no `node_modules`, and the five untracked discovery/report files. However, finding F2 contradicts the repo fact at line 102: the plan claims branch `opencode/312-remove-movie-modal-close-links-2`, but this worktree is on detached HEAD at 9d40945 and no such local or remote branch exists (`git branch --show-current` is empty; `git branch -a` has no `opencode/312-*`; `git ls-remote --heads origin 'opencode/312*'` returns nothing). The pending-fetch behavior claim at lines 45 and 114 is recorded under `plan-behavior-paths` as finding F1."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan records all choices with reasons in Decisions 1-6 (lines 71-78): mirror Cancel destinations, derive event path from the existing `slug` param and literal watch-list path, one new Cypress spec with credential guard and stubs, no `data-cy` markers, leave other modals and middleware alone, no glossary or ADR. These agree with the ticket constraints and repo patterns and do not contradict any settled answer. The rejected alternatives cover history back, shared component, middleware relaxation, editor redirect, touching Cancel/Escape/Confirm, static-string tests, add-event trailing slash cleanup, and bundling #311 (lines 82-89)."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, behavior, or hard-to-reverse tradeoff remains open: issue #312 fixes both destinations, the two-target source constraint, unchanged Cancel/Escape/Confirm behavior, coverage, and manual QA; the remaining choices are routine and reversible and are explicitly recorded as agent-recorded in Decisions (line 71). The ticket planning comment says grilling round 1 questions were sent to Chris and no answers are visible in the ticket, so the assumption that no human-owned decision remained is recorded below for confirmation at plan approval rather than treated as a finding."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Finding F1: lines 45 and 114 claim that while the movie/viewing fetch is pending only the dialog and backdrop link render with the modal box absent, and the Slice 1 behavior bullet requires the backdrop link to render with the correct `href` during a pending or empty fetch. Both pages use top-level `await useFetch` (`src/pages/events/[slug]/remove-movie.vue:10-12`; `src/pages/users/me/watch-list/remove-movie.vue:12-14`), so setup and template rendering wait for the fetch to resolve and the backdrop is not rendered while the request is pending; only a resolved empty/error result with no record renders the dialog and backdrop without `.modal-box`. Other behavior paths are covered: both modal routes and fetch endpoints resolve, backdrop click follows NuxtLink and closes because the route changes, `/admin` gate behavior matches middleware, and Cancel/Escape/Confirm destinations match. The pending-state defect is detailed in finding F1."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "There is one vertical slice (lines 107-121) with observable user value, exact source and test scope, behavior/failure paths for both dialogs plus unchanged Escape/Cancel/Confirm and credential-skip behavior, acceptance criteria, verification commands, docs updates, no dependencies, and rollback/stop conditions. It is independently verifiable and ordered sanely for a two-link change plus one regression spec. The pending-state bullet is the F1 defect recorded under `plan-behavior-paths`."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Slice verification lists `pnpm install` if needed, `pnpm build`, `pnpm typecheck` compared with the 107-error baseline plus touched-file error check, starting `pnpm dev` and running the new Cypress spec with admin credentials, existing relevant specs `events.cy.ts`, `add-movie.cy.ts`, and `public-shell.cy.ts`, and manual signed-in QA per the ticket checklist (line 118). Acceptance includes both backdrop hrefs/texts, click navigation to each parent, absence of `/admin/users` links, Cancel hrefs, unchanged Confirm/Escape/focus, clean skip or pass, build, and typecheck (line 117). Credential and stubbing limitations are recorded rather than claimed passed (lines 116, 125-126)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover credential-gated Cypress coverage with explicit skip/manual-QA fallback and no secret printing, stubbed modal and parent fetches, no source-diff widening or `data-cy` additions, keeping `/admin` middleware unchanged, and separating untracked discovery/report files with `node_modules` absent (lines 125-129). Rollback is concrete: revert the two template links and remove the new spec; stop conditions cover different modal routes/fetch shapes, another broken Close Modal target, or tests requiring auth/middleware changes (line 121). Reversibility is clear."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "`GLOSSARY.md` exists and defines only Installed mode; no `docs/adr/` directory exists. The change adds no domain term and no durable architectural decision, so no glossary or ADR edit is needed (lines 67, 78, 119). `docs/agents/release.md` has no remove-movie-specific post-release check to update and no new routed URL or deployment behavior is introduced, so the stated no-release-contract-change rationale holds. Docs updates list plan, spec, and report records for #312 and keeping the untracked discovery/report files with the ticket record (line 119)."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the H1, `status: draft` before human approval, and `date: 2026-12-23` matching the filename slug. This is the only plan for #312 under `docs/plans/`; earlier plans `2026-12-21-home-event-hub.md`, `2026-12-21-home-screen-install.md`, and `2026-12-22-signed-out-public-shell.md` are unchanged and no earlier dated record was rewritten. `git status --short` shows only untracked discovery, plan, and report documents plus this new round 1 report; no app code or tracker state was changed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-23-remove-movie-modal-close-links.md:45 and :114. Trigger: the plan says that while the modal fetch is pending only the dialog and backdrop render, and Slice 1 requires the backdrop link to render with the correct href during a pending or empty fetch. Both pages use top-level `await useFetch` (`src/pages/events/[slug]/remove-movie.vue:10-12`; `src/pages/users/me/watch-list/remove-movie.vue:12-14`), so page setup and template rendering wait for the fetch to resolve and the backdrop is not rendered while the request is pending; only a resolved empty or error result without a record renders the dialog and backdrop with the modal box absent. Consequence: a spec or implementer following the pending bullet writes a Cypress assertion that cannot pass without changing fetch semantics, which the two-target source constraint forbids, causing rework or scope creep. Fix direction: state that a pending top-level await suspends the page and is out of scope unless separately planned, and limit the backdrop-without-modal-box path to a resolved empty/error response.",
+      "evidence": "Plan line 45: 'While the movie/viewing fetch is pending, or if it returns no record, only the dialog and backdrop link render; the modal box is behind `v-if`.' Plan line 114: 'Modal data fetch pending or empty: backdrop link still renders with the correct `href` while the modal box is absent; no admin link appears.' Source: `src/pages/events/[slug]/remove-movie.vue:10-12` uses top-level `await useFetch(`/api/movie-viewings/${query.id}`)`; `src/pages/users/me/watch-list/remove-movie.vue:12-14` uses top-level `await useFetch(`/api/users/me/watch-list/movies/${id}`)`; template dialog/backdrop is outside the `v-if` but only renders after async setup resolves. Plan line 59 and Slice 1 line 110 restrict source changes to the two `to` targets.",
+      "location": "docs/plans/2026-12-23-remove-movie-modal-close-links.md:45,114"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-23-remove-movie-modal-close-links.md:102. Trigger: the Repo facts line states the worktree branch is `opencode/312-remove-movie-modal-close-links-2`, but this worktree is on detached HEAD at 9d40945 and that branch does not exist locally or on origin. Consequence: an implementer or handoff step may assume commits land on a named branch when they would be made on detached HEAD, risking lost or hard-to-find commits when the worktree is removed. Fix direction: record the actual detached HEAD state at 9d40945 and create or check out a named branch before committing, or update the fact to the branch actually used.",
+      "evidence": "`git branch --show-current` printed no branch; `git worktree list` shows `/Users/chris/.local/share/opencode/worktree/5180d9/312-remove-movie-modal-close-links-2  9d40945 (detached HEAD)`; `git branch -a` has no `opencode/312-remove-movie-modal-close-links-2`; `git ls-remote --heads origin 'opencode/312*'` returned nothing; HEAD is 9d409454372366d17c80f5238952c9b773c770bc at `v1.5.16-2-g9d40945`.",
+      "location": "docs/plans/2026-12-23-remove-movie-modal-close-links.md:102"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Issue #312 body, planning comment, discovery, discover report, and round 3 discovery challenge report reflect the tracker and document state on 2026-12-23. The planning comment says grilling round 1 questions are with Chris and no human answers are recorded on the ticket, while the plan records no open human-owned decisions.",
+      "impact": "low",
+      "validation": "Confirm at plan approval that grilling answers or a 'just decide' response led to the recorded routine decisions, and record any human answers on the ticket."
+    },
+    {
+      "text": "The #307 plan baseline at 5006cb3 (`pnpm build` exit 0, `pnpm typecheck` exit 1 with 107 pre-existing errors) was not rerun on this worktree at 9d40945 because `node_modules` is absent.",
+      "impact": "low",
+      "validation": "Run the planned `pnpm install`, `pnpm build`, and touched-file `pnpm typecheck` checks during implementation."
+    },
+    {
+      "text": "Cypress specs and signed-in browser flows were not executed in this challenge context, which lacks installed dependencies, a dev server, and admin credentials; behavior was verified by reading the Vue pages, middleware, Cypress patterns, and git state.",
+      "impact": "medium",
+      "validation": "Run the new and existing Cypress specs with credentials when available and complete the ticket manual QA in a real browser."
+    },
+    {
+      "text": "No glossary or ADR update is required: `GLOSSARY.md` defines only Installed mode, `docs/adr/` does not exist, and the fix is a routine reversible two-link correction.",
+      "impact": "low",
+      "validation": "Recheck if implementation scope changes to introduce a new domain concept or durable architectural choice."
+    }
+  ],
+  "openQuestions": [
+    "Did the grilling round 1 questions recorded on #312 resolve with no human-owned decisions, or should any answers be recorded in the plan's Decisions before approval?",
+    "Should the plan remove the pending-fetch bullet entirely or explicitly note pending fetch suspension as an out-of-scope observation for follow-up?",
+    "Will credentialed Cypress runs and the ticket manual QA be completed before release if admin credentials remain unavailable in the worktree?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated in a fresh context against the plan, issue #312, the discovery, discover report, round 3 discovery challenge report, prior plan challenge reports, docs agents contracts, GLOSSARY.md, cited Vue pages, middleware, Cypress specs and helpers, package/config files, git state and branch/worktree list, and authenticated read-only gh issue/PR state. Nine checks pass and two findings remain: F1 medium (pending-fetch behavior contradicts top-level await useFetch and would mislead Slice 1 test design) and F2 low (nonexistent branch claim in Repo facts). Risks left open: (1) pending-state plan wording and possible test assertion need correction; (2) worktree is detached HEAD, so a branch must be created before committing; (3) Cypress and signed-in manual QA are unrun without dependencies or credentials; (4) build/typecheck baseline at 9d40945 was not rerun and relies on the #307 report at 5006cb3; (5) grilling-round answers are not visible on the ticket. No required audits are missing from the discovery challenge report. What would raise confidence: fix F1 and F2, rerun baseline build/typecheck and the new plus existing Cypress specs after install with credentials, complete the ticket manual QA, and confirm the grilling record at plan approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1 requires correcting the pending-fetch behavior wording at plan lines 45 and 114 so slice tests do not assume a backdrop renders before top-level await useFetch resolves.",
+      "Low finding F2 requires recording the detached HEAD state or creating a named branch instead of claiming `opencode/312-remove-movie-modal-close-links-2` exists.",
+      "Plan approval is required before write-spec, and the ticket's grilling round 1 answers are not visible on the tracker for confirmation.",
+      "Optional validation not required for this challenge but still open: credentialed Cypress runs, signed-in manual QA, and a baseline build/typecheck at 9d40945 after dependency install."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 80,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

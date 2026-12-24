@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-23-remove-movie-modal-close-links.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #312, plan docs/plans/2026-12-23-remove-movie-modal-close-links.md (status active after Chris approved on 2026-12-23), GLOSSARY.md (no new term), and confirmed no docs/adr exists. Checked for existing specs; none covered this plan. Ticket is labeled stage:spec. No blocking plan gaps remained after spec revision conformed to the approved plan's fixture-backed test strategy."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 report docs/reports/challenge-artifact-plan-2026-12-23-remove-movie-modal-close-links-round-2.report.json is pass/proceed at confidence 88 with no findings and no missing audits. Discovery challenge round 3 is pass/proceed at confidence 90 with no missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified src/pages/events/[slug]/remove-movie.vue:8,15-35,46,48-70; src/pages/users/me/watch-list/remove-movie.vue:8-32,43,45-68; src/utils/escapeDialog.ts:1-6; admin/other modal Close Modal targets; cypress/e2e/events.cy.ts:3-7, cypress/e2e/add-movie.cy.ts:8-12,48-52, cypress/e2e/public-shell.cy.ts:839-841, cypress/support/commands.ts:14-26, cypress.config.ts:8, package.json:9, event and watch-list card links, API response shapes, and Cypress cy.session behavior. Worktree is detached HEAD at 9d40945 with no node_modules; runtime baseline and Cypress not run."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exactly three touchpoints: event remove-movie backdrop link :68-70 changed to :to=\"`/events/${slug}`\"; watch-list remove-movie backdrop link :66-68 changed to to=\"/users/me/watch-list\"; and new cypress/e2e/remove-movie-modal.cy.ts. All other files and behaviors are explicitly out of scope."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 4 concrete Cypress tests: event happy path with backdrop href, Cancel href, no /admin link, navigation; watch-list happy path; event missing/error modal data with HTTP 404 error body or 200 null body excluding truthy {}; watch-list missing/error modal data. Tests use explicit cy.visit('/') after cy.login for cached cy.session, scoped .navbar Events selector, client-side navigation so intercept fixtures apply, and exact assertions. Fresh challenge round 4 passed all checks at confidence 88 with no findings."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists exact commands: pnpm install; pnpm build; pnpm typecheck with fresh baseline and touched-file grep; start pnpm dev on port 3000 before Cypress; Cypress new spec expected 4 passing with credential skip note; regression specs events/add-movie/public-shell noting public-shell token-gated test skip at lines 839-841; manual QA checklist. cypress.config.ts:8 baseUrl and package.json:9 e2e script verified."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec makes no new product, scope, or behavior decisions. It follows the approved plan's two link targets, fixture-backed client-navigation tests, Cancel assertions, no-admin-link assertions, and missing/error coverage. Round 1 finding on test-strategy divergence was resolved by conforming to the plan rather than changing behavior."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Runtime verification has not run because this worktree has no node_modules, dev server, admin credentials, or session token.",
+      "impact": "Build, typecheck baseline, Cypress specs, and manual QA remain verification work for implementation and validation.",
+      "validation": "Run pnpm install, build, typecheck baseline, start pnpm dev, and run the new and regression Cypress specs with credentials or record skips and complete signed-in manual QA."
+    },
+    {
+      "text": "Client-side navigation plus fixture, 404, and 200-null intercept behavior is source-verified rather than live-executed.",
+      "impact": "The exact Cypress run may reveal timing or selector adjustments within plan scope.",
+      "validation": "Execute cypress/e2e/remove-movie-modal.cy.ts during implementation; if behavior reveals a design or scope gap, stop and return to planning."
+    },
+    {
+      "text": "The worktree is on detached HEAD at 9d40945 with no local or remote named branch for #312.",
+      "impact": "Implementation must create or check out a named branch before committing.",
+      "validation": "Create or check out a named branch before implementation commits."
+    }
+  ],
+  "openQuestions": [
+    "Approve the code-change spec for implementation, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context spec challenge round 4 passed all ten checklist checks at confidence 88 with no findings after resolving round 1 plan-strategy divergence and rounds 2-3 test mechanics findings; round 4 ran after explicit human authorization beyond the three-round cap. No required audits are missing. Open risks are runtime verification not yet run (no node_modules, dev server, credentials, token), source-verified client-side fixture navigation not live-executed, and detached HEAD needing a branch before commits. What would raise confidence: run the implementation verification commands and signed-in manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implementation; nothing enters implement-ticket until the human approves.",
+      "Runtime verification and signed-in manual QA remain pending implementation verification.",
+      "The worktree is detached HEAD at 9d40945 and needs a named branch before committing."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 3,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
