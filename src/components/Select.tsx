@@ -72,8 +72,8 @@ export default defineComponent({
 
           <select
             autofocus={props.autoFocus}
-            class={clsx("select select-bordered", {
-              "input-error": errors.value.length,
+            class={clsx("select", {
+              "select-error": errors.value.length,
             })}
             id={props.id}
             name={props.name}

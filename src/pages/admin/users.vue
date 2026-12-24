@@ -45,14 +45,14 @@ const { data: session } = useAuth();
               <td class="flex gap-3 items-center">
                 <div v-if="user.avatar">
                   <div
-                    class="w-6 bg-base-100 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden"
+                    class="w-6 bg-base-100 rounded-full ring-3 ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden"
                   >
                     <img :src="user.avatar" />
                   </div>
                 </div>
-                <div v-else class="avatar placeholder">
+                <div v-else class="avatar avatar-placeholder">
                   <div
-                    class="bg-neutral text-neutral-content rounded-full w-6 ring ring-primary ring-offset-base-100 ring-offset-2"
+                    class="bg-neutral text-neutral-content rounded-full w-6 ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                   >
                     <span class="text-lg uppercase">{{ user.email[0] }}</span>
                   </div>

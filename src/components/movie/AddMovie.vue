@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { escapeDialog } from "~/utils/escapeDialog";
 import { trackEvent } from "~/utils/analytics";
+import { escapeDialog } from "~/utils/escapeDialog";
 
 useHead({
   title: () => "Add Movie - Basement of Stinkology",
@@ -156,7 +156,7 @@ async function handleAddMovieClick() {
             class="flex justify-between w-full items-center p-2"
             @click="() => handleMovieClick(movie)"
           >
-            <div class="w-[44px] h-[60px] shadow-sm overflow-hidden">
+            <div class="w-[44px] h-[60px] shadow-xs overflow-hidden">
               <NuxtImg
                 v-if="movie.poster_path"
                 :src="`https://image.tmdb.org/t/p/original${movie.poster_path}`"
@@ -165,12 +165,11 @@ async function handleAddMovieClick() {
             </div>
 
             <span class="basis-full min-w-0 flex flex-col">
+              <span class="overflow-hidden whitespace-nowrap text-ellipsis">{{
+                movie.title
+              }}</span>
               <span
-                class="overflow-hidden whitespace-nowrap overflow-ellipsis"
-                >{{ movie.title }}</span
-              >
-              <span
-                class="overflow-hidden whitespace-nowrap overflow-ellipsis text-xs"
+                class="overflow-hidden whitespace-nowrap text-ellipsis text-xs"
                 >{{ movie.overview }}</span
               >
             </span>
@@ -190,7 +189,7 @@ async function handleAddMovieClick() {
         v-if="selectedMovie"
         class="flex justify-between w-full items-center p-2 gap-2 border-dashed border-4 shadow-lg mt-4"
       >
-        <div class="w-[44px] h-[60px] shadow-sm overflow-hidden">
+        <div class="w-[44px] h-[60px] shadow-xs overflow-hidden">
           <NuxtImg
             v-if="selectedMovie.poster_path"
             :src="`https://image.tmdb.org/t/p/original${selectedMovie.poster_path}`"
@@ -199,11 +198,11 @@ async function handleAddMovieClick() {
         </div>
 
         <span class="basis-full min-w-0 flex flex-col">
-          <span class="overflow-hidden whitespace-nowrap overflow-ellipsis">{{
+          <span class="overflow-hidden whitespace-nowrap text-ellipsis">{{
             selectedMovie.title
           }}</span>
           <span
-            class="overflow-hidden whitespace-nowrap overflow-ellipsis text-xs"
+            class="overflow-hidden whitespace-nowrap text-ellipsis text-xs"
             >{{ selectedMovie.overview }}</span
           >
         </span>
@@ -228,7 +227,7 @@ async function handleAddMovieClick() {
       </div>
     </div>
 
-    <div class="modal-backdrop bg-black bg-opacity-30">
+    <div class="modal-backdrop bg-black/30">
       <NuxtLink :to="parentPath">Close Modal</NuxtLink>
     </div>
   </dialog>

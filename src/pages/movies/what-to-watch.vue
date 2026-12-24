@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { WatchListMoviesResponse } from "../../features/watch-lists/watch-list-response";
 import { isEditor } from "~/services/prisma.client";
 import { trackEvent } from "~/utils/analytics";
+import type { WatchListMoviesResponse } from "../../features/watch-lists/watch-list-response";
 
 useHead({
   title: () => "What to Watch - Movies - Basement of Stinkology",
@@ -77,9 +77,9 @@ async function handleAddMovieClick(moviedbId: number) {
     <div class="container p-3 mx-auto my-3 w-screen sm:w-auto">
       <div class="flex justify-between">
         <h1 class="text-3xl font-bold">What to watch</h1>
-        <div class="form-control">
+        <div class="flex flex-col">
           <label class="label cursor-pointer gap-2">
-            <span class="label-text">Show Watched</span>
+            <span>Show Watched</span>
             <input
               v-model="showWatched"
               type="checkbox"
@@ -132,7 +132,7 @@ async function handleAddMovieClick(moviedbId: number) {
         data-cy="what-to-watch-no-active-event"
         class="container mx-auto p-3"
       >
-        <div class="card card-bordered shadow">
+        <div class="card card-border shadow">
           <div class="card-body">
             <h2 class="card-title">No active event yet.</h2>
             <p class="text-base-content/70">
@@ -266,7 +266,7 @@ async function handleAddMovieClick(moviedbId: number) {
                 >
                   <div v-if="user.avatar">
                     <div
-                      class="w-10 h-10 bg-base-100 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden"
+                      class="w-10 h-10 bg-base-100 rounded-full ring-3 ring-primary ring-offset-base-100 ring-offset-2 overflow-hidden"
                     >
                       <img
                         class="object-cover w-full h-full"
@@ -274,9 +274,9 @@ async function handleAddMovieClick(moviedbId: number) {
                       />
                     </div>
                   </div>
-                  <div v-else class="avatar placeholder">
+                  <div v-else class="avatar avatar-placeholder">
                     <div
-                      class="bg-neutral text-neutral-content rounded-full w-10 h-10 ring ring-primary ring-offset-base-100 ring-offset-2"
+                      class="bg-neutral text-neutral-content rounded-full w-10 h-10 ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                     >
                       <span class="text-xl uppercase">{{ user.email[0] }}</span>
                     </div>
@@ -292,7 +292,7 @@ async function handleAddMovieClick(moviedbId: number) {
                   :is-loading="isSubmitting === movie.themoviedbId"
                   :disabled="isSubmitting === movie.themoviedbId"
                   data-cy="what-to-watch-add"
-                  class="btn btn-circle btn-primary relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring ring-primary ring-offset-base-100 ring-offset-2"
+                  class="btn btn-circle btn-primary relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                   @click="handleAddMovieClick(movie.themoviedbId)"
                 >
                   <v-icon name="px-user-plus" scale="1" />

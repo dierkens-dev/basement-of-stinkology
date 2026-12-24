@@ -7,7 +7,7 @@ export default defineComponent({
   },
   setup(props, context) {
     return () => (
-      <div class={clsx("form-control mb-3", props.class)}>
+      <div class={clsx("flex flex-col mb-3", props.class)}>
         {context.slots.default && context.slots.default()}
       </div>
     );

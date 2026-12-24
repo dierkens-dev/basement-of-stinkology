@@ -22,14 +22,14 @@ const { data: user } = await useFetch("/api/users/me", {
         <div class="relative">
           <div v-if="user.avatar" class="avatar">
             <div
-              class="rounded-full w-24 ring ring-primary ring-offset-base-100 ring-offset-2"
+              class="rounded-full w-24 ring-3 ring-primary ring-offset-base-100 ring-offset-2"
             >
               <img :src="user.avatar" :alt="`Avatar for ${user.email}`" />
             </div>
           </div>
-          <div v-else class="avatar placeholder p-2">
+          <div v-else class="avatar avatar-placeholder p-2">
             <div
-              class="bg-neutral text-neutral-content rounded-full w-24 ring ring-primary ring-offset-base-100 ring-offset-2"
+              class="bg-neutral text-neutral-content rounded-full w-24 ring-3 ring-primary ring-offset-base-100 ring-offset-2"
             >
               <span class="text-6xl uppercase">{{ user.email[0] }}</span>
             </div>

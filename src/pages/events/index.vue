@@ -55,7 +55,7 @@ const user = authData.value?.user;
         <div
           v-for="event in events.data"
           :key="event.id"
-          class="card card-bordered shadow"
+          class="card card-border shadow"
         >
           <div class="card-body">
             <NuxtLink :to="`/events/${event.slug}`">
@@ -99,7 +99,7 @@ const user = authData.value?.user;
       <iframe
         title="Stinkfest Playlist"
         allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
-        class="w-full h-[450px] card card-bordered shadow"
+        class="w-full h-[450px] card card-border shadow"
         sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
         src="https://embed.music.apple.com/us/playlist/stinkfest-25/pl.u-kv9lKEVC7e33Dr"
       ></iframe>

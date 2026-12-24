@@ -124,7 +124,7 @@ onMounted(() => {
         :key="device.key"
         :data-cy="`install-device-${device.key}`"
         :data-matched="matchedDevice === device.key ? 'true' : 'false'"
-        class="card card-bordered bg-base-100 shadow"
+        class="card card-border bg-base-100 shadow"
         :class="matchedDevice === device.key ? 'ring-2 ring-primary' : ''"
       >
         <div class="card-body">

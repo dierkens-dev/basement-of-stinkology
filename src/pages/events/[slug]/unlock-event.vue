@@ -53,7 +53,7 @@ const { path } = useRoute();
     </div>
     <div v-else class="loading loading-bars loading-lg"></div>
 
-    <div class="modal-backdrop bg-black bg-opacity-30">
+    <div class="modal-backdrop bg-black/30">
       <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
     </div>
   </dialog>

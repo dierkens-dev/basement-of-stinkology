@@ -31,7 +31,7 @@ export default defineComponent({
             {context.slots.default && context.slots?.default()}
           </div>
 
-          <form method="dialog" class="modal-backdrop bg-black bg-opacity-30">
+          <form method="dialog" class="modal-backdrop bg-black/30">
             <button type="submit">close</button>
           </form>
         </dialog>
