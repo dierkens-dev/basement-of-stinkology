@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "fix/312-remove-movie-modal-close-links (#312)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md on 2026-12-24: merge to main auto-deploys dev via .github/workflows/main.yml (Pulumi stack dev, AUTH_ORIGIN dev.basementofstinkology.app); pushing tag v[12].[0-9]+.[0-9]+ (v1.5.17 matches) runs version_tag.yml migrate with pnpm prisma migrate deploy then deploys production stack (AUTH_ORIGIN basementofstinkology.app); rollback reverts release commit on main and pushes next patch tag or routes Cloud Run traffic to previous revision after owner confirmation; 24h follow-up window with immediate and before-close checks. No feature flags."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Review-change round 1 pass/proceed confidence 88 with 0 findings; verify-change report pass/proceed confidence 88 with 0 missing audits and user-confirmed manual QA; active plan docs/plans/2026-12-23-remove-movie-modal-close-links.md and active spec docs/specs/2026-12-23-remove-movie-modal-close-links.md; plan challenge round 2 pass 88; spec challenge round 4 pass 88; discovery challenge round 3 pass 90. No migrations/schema/config/secrets/flags in diff."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Fresh-context challenge-artifact release check round 2: pass/proceed confidence 85 with 0 findings (docs/reports/challenge-artifact-release-2026-12-24-remove-movie-modal-close-links-round-2.report.json) after revising round 1 observability and tag-target findings. All ten release checklist ids pass."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Chris explicitly approved the release on 2026-12-24 (\"approved\") after the release approval overview; preceding request was \"yes do it\" to proceed to release. Approval recorded in ticket #312 release comment."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Committed review/validation/readiness reports in 114dd08, pushed fix/312-remove-movie-modal-close-links, opened PR #313 (Preview Development 51515347180 success), squash-merged PR #313 at 2026-12-24T05:12:00Z to merge commit 9b6d2f35e36ef4c2a3937633561ca3fefbf8c668; Main run 51515552117 success (Deploy Development completed 05:18:04Z, 5m57s). Fetched origin/main and verified 9b6d2f3; created tag v1.5.17 on exactly 9b6d2f3, verified git rev-list -n 1 v1.5.17 and pushed; ls-remote confirms v1.5.17 dereferences to 9b6d2f3. Version Tag run 51516529013 success: Migrate Production 44s (no pending migrations), Deploy Production 4m19s, completed 2026-12-24T05:23:45Z. No feature flags changed or enabled."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Dev read-back on 2026-12-24: https://dev.basementofstinkology.app /, /sign-in, /privacy, /api/auth/providers, /manifest.webmanifest all HTTP 200; providers JSON lists credentials and email. Production read-back after deploy: https://basementofstinkology.app /, /sign-in, /privacy, /api/auth/providers, /manifest.webmanifest all HTTP 200; public landing HTML contains title Basement of Stinkology; providers JSON lists credentials and email. Signed-in editor checks on deployed dev/production and full Cloud Run log review were not available in release environment and are recorded in ticket follow-up checklist (gcloud logging query for bos-web-service last 15m returned no severity lines)."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "No database migrations or data changes; Version Tag Migrate Production completed with pnpm prisma migrate deploy as a no-op and rollback loses no data.",
+      "impact": "low",
+      "validation": "Rollback by revert squash merge 9b6d2f3 on main and push next patch tag (v1.5.18), or route Cloud Run traffic to previous production revision after owner confirmation."
+    },
+    {
+      "text": "Cypress tests remained credential-gated (4 pending) and manual QA was performed by Chris on local built server head before release; deployed signed-in editor checks remain follow-up items.",
+      "impact": "medium",
+      "validation": "Complete signed-in editor checks for the signed-in home hub and both Remove Movie dialogs on dev and production during the 24h follow-up window, recording results on #312."
+    },
+    {
+      "text": "Cloud Run logs are in GCP; local gcloud query returned no matching severity rows in the 15m window and no dashboards/alerts exist in repo.",
+      "impact": "medium",
+      "validation": "Review dev and production Cloud Run logs and Umami errors/page views before closing follow-up."
+    },
+    {
+      "text": "Release readiness challenge allowed signed-in deployed checks and Cloud Run logs to be recorded as not performed when credentials/GCP access are unavailable, provided they are appended to immediate/before-close follow-up checklist.",
+      "impact": "medium",
+      "validation": "Follow-up checklist on #312 includes these items and a before-close check due by 2026-12-25T05:23:45Z."
+    }
+  ],
+  "openQuestions": [
+    "Can signed-in editor checks on dev and production be completed with admin credentials during the follow-up window?",
+    "Can Cloud Run logs and Umami error/page view signals be reviewed before the 24h window closes at 2026-12-25T05:23:45Z?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Release readiness passed at confidence 85 with 0 findings after round 1 fixes; explicit human release approval obtained; PR #313 squash-merged to main 9b6d2f3; Main run 51515552117 success; tag v1.5.17 verified on 9b6d2f3 and pushed; Version Tag run 51516529013 success (migrate 44s, deploy production 4m19s); dev and production read-backs /, /sign-in, /privacy, /api/auth/providers, /manifest.webmanifest all 200. Residual risk: 4 new Cypress tests skipped without credentials; signed-in deployed checks and Cloud Run log review remain in 24h follow-up; no failed release action. No missing audits. What would raise confidence: complete signed-in dev/prod checks, review Cloud Run logs/Umami during follow-up, and run credential-gated specs later. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Explicit human release approval was required and recorded before merge, tag, and deploy on 2026-12-24.",
+      "Signed-in deployed editor checks and Cloud Run log/Umami review remain 24h follow-up items on #312.",
+      "Credential-gated Cypress tests were skipped; validation relied on user manual QA and build/typecheck evidence."
+    ]
+  },
+  "metrics": {
+    "release.confidence": 88,
+    "release.audits_missing": 0,
+    "release.actions": 6,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}
