@@ -36,7 +36,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountDetails({
-        accountId = null,
+        accountId,
         sessionId,
     }: {
         accountId?: number,
@@ -76,7 +76,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountAddFavorite({
-        accountId = null,
+        accountId,
         sessionId,
         requestBody,
     }: {
@@ -110,7 +110,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountAddToWatchlist({
-        accountId = null,
+        accountId,
         sessionId,
         requestBody,
     }: {
@@ -144,7 +144,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountGetFavorites({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -198,7 +198,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountFavoriteTv({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -252,7 +252,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountLists({
-        accountId = null,
+        accountId,
         page = 1,
         sessionId,
     }: {
@@ -294,7 +294,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountRatedMovies({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -349,7 +349,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountRatedTv({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -404,7 +404,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountRatedTvEpisodes({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -457,7 +457,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountWatchlistMovies({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,
@@ -511,7 +511,7 @@ export class DefaultService {
      * @throws ApiError
      */
     public accountWatchlistTv({
-        accountId = null,
+        accountId,
         language = 'en-US',
         page = 1,
         sessionId,

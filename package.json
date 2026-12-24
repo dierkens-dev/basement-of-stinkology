@@ -17,7 +17,7 @@
     "start": "node .output/server/index.mjs",
     "typecheck": "nuxi typecheck",
     "precodegen": "rimraf src/features/movies/lib/moviedb",
-    "codegen": "openapi -i \"https://developer.themoviedb.org/openapi/tmdb-api.json\" -o src/features/movies/lib/moviedb --useOptions --useUnionTypes --name MovieDbClient",
+    "codegen": "openapi -i \"https://developer.themoviedb.org/openapi/tmdb-api.json\" -o src/features/movies/lib/moviedb --useOptions --useUnionTypes --name MovieDbClient && node scripts/normalize-moviedb-client.cjs",
     "prepare": "husky install",
     "migrate": "prisma migrate dev"
   },
@@ -82,6 +82,7 @@
     "prisma": "^5.4.2",
     "rimraf": "5.0.5",
     "vee-validate": "4.15.1",
+    "vue": "^3.5.21",
     "zod": "4.1.9"
   }
 }

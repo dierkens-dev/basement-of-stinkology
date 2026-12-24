@@ -14,6 +14,7 @@ jobs:
           cache: "pnpm"
       - run: pnpm install
       - run: pnpm test
+      - run: pnpm typecheck
   deploy:
     name: Preview Development
     runs-on: ubuntu-24.04
