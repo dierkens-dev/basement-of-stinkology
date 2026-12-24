@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-remove-movie-modal-close-links.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "The spec's two source touchpoints match the active plan, but its test strategy and coverage diverge from the approved plan. The plan requires stubbing the modal fetch endpoints with small fixtures, asserting the backdrop text/href and no `/admin` links, verifying the Cancel href stays correct, then clicking the backdrop and asserting the parent pathname (docs/plans/2026-12-23-remove-movie-modal-close-links.md:59, :75, :110, :112-113, :117, :126). The spec explicitly drops `cy.intercept` stubs for the modal GETs (lines 61-62), uses arbitrary ids expecting a missing/error fetch result, omits any Cancel href assertion from the tests (lines 79-97), and moves Cancel/Escape/Confirm entirely to manual QA (line 99). The observation that top-level `await useFetch` runs during SSR on direct `cy.visit` is technically accurate, but write-spec requires routing a plan/code contradiction or scope gap back to write-plan rather than changing it in the spec. Finding F1."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "fail",
+      "evidence": "The spec resolves a test-scope decision unilaterally: it replaces the approved plan's fixture-stubbed API tests and Cancel href assertions with direct-visit arbitrary-id tests that rely on a missing/error modal fetch and manual QA for Cancel/Escape/Confirm (spec lines 61-62, 79-99, 145). That changes approved test scope and coverage without stopping to route the gap to planning, contrary to the approved plan (lines 59, 110, 112-113, 117, 126) and the write-spec contract. Finding F1."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited source and Cypress touchpoints and line ranges resolve at detached HEAD 9d40945: `src/pages/events/[slug]/remove-movie.vue` has `const slug = params.slug` at :8, `await useFetch` at :10-12, Confirm at :15-35, Escape at :46, Cancel `:to=\"/events/${slug}\"` at :54, `v-if=\"movieViewing\"` modal box at :48-66, and the wrong `/admin/users` backdrop link at :68-70; `src/pages/users/me/watch-list/remove-movie.vue` has `await useFetch` at :12-14, Confirm at :17-32, Escape at :43, Cancel `/users/me/watch-list` at :52, `v-if=\"watchListMovie\"` modal box at :45-64, and the wrong backdrop link at :66-68. `cypress/support/commands.ts:14-26` defines `cy.login(email, password)` using `Cypress.env(\"admin_user\")`/`admin_password`, and the `requireAdmin` skip pattern matches `cypress/e2e/events.cy.ts:3-7` and `cypress/e2e/add-movie.cy.ts:8-12`. No missing source touchpoint or stale file path found; the citation error at spec line 129 belongs to verification (F3)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The spec keeps API, Prisma schema, query parameters, props, events, and validation unchanged (lines 68-73). Both route shapes match current entry links and page files: `/events/[slug]/remove-movie?id=<viewingId>` and `/users/me/watch-list/remove-movie?id=<watchListMovieId>`, with backdrop hrefs `/events/<slug>` and `/users/me/watch-list`. The DOM claim matches source: the backdrop div is outside the `v-if` modal box in both templates, so a resolved empty/error fetch result still renders the `<dialog open>` and backdrop link. No shape ambiguity or compatibility change is introduced. Note the arbitrary query id `remove-movie-test` is not a UUID for the `@db.Uuid` model fields (`prisma/schema.prisma:32-45,83-95`), so the API request is expected to return an error rather than a record; the spec relies on that error fetch result and does not introduce a new response shape."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "The two proposed Cypress tests are feasible in principle with direct `cy.visit`: `cy.login` follows the existing admin session pattern, the routes render `<dialog open>` with `.modal-backdrop a`, NuxtLink renders the expected hrefs, and both tests fail before implementation because the current backdrop href is `/admin/users`. Top-level `await useFetch` executes its GET during SSR on direct visit (so browser `cy.intercept` cannot stub it), and a failed fetch sets `error` without throwing so the backdrop still renders; Prisma rejects the non-UUID id and returns an error that `useFetch` captures. However, the tests drop the plan-required Cancel href assertion and fixture-backed dialog coverage (F1), and line 99 explicitly excludes Cancel/Escape/Confirm assertions that the approved plan's Slice 1 behavior and acceptance call for (`docs/plans/2026-12-23-remove-movie-modal-close-links.md:112-113,117`)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Repo commands exist: `pnpm build` (`package.json:7`), `pnpm typecheck` (`package.json:13`), and `pnpm e2e` (`package.json:9`); `node_modules` is absent, the worktree is detached at 9d40945 with no named #312 branch, and the prior #307 baseline of 107 typecheck errors at 5006cb3 matches `docs/plans/2026-12-22-signed-out-public-shell.md:127`. Defects: (F2) command 3 (spec lines 119-123) runs Cypress with credentials but omits starting `pnpm dev` on port 3000; `baseUrl` is `http://localhost:3000`, and the only dev-server instruction appears later under command 4 (line 129), so executing commands in order fails at `cy.login`/`cy.visit` with connection refused instead of 2 passing. (F3) Line 129 cites `cypress.config.ts:5` for `baseUrl`, but line 5 is a commented `setupNodeEvents`; `baseUrl` is line 8 (the plan correctly cites `cypress.config.ts:4-10` at line 100). (F4) Command 4 expects credential-dependent tests to skip only when credentials are absent, but `cypress/e2e/public-shell.cy.ts:840-841` also skips a test when `CYPRESS_BOS_TEST_SESSION_TOKEN` is absent, independent of admin credentials."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No glossary or ADR update is needed: `GLOSSARY.md` defines only `Installed mode`, `docs/adr/` does not exist, and this is a routine reversible two-link bug fix with no new domain term or architectural choice. `docs/agents/release.md` needs no change because no routed URL or deployment behavior changes. The spec's docs section records ticket updates (spec link, challenge verdict/confidence, decision overview, approval record, report link), the spec and write-spec report paths, and keeping the copied untracked discovery/report files with the ticket record (lines 136-140), matching the plan and write-spec contract. Rollback is concrete: revert the two `to` edits and delete `cypress/e2e/remove-movie-modal.cy.ts` (line 144)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Code scope is narrow and mechanical: only the event backdrop `to` target at `src/pages/events/[slug]/remove-movie.vue:69`, the watch-list backdrop `to` target at `src/pages/users/me/watch-list/remove-movie.vue:67`, and one new `cypress/e2e/remove-movie-modal.cy.ts` (lines 18-64). The spec explicitly leaves Cancel, Escape, Confirm, dialog markup/classes, admin modals, other modals, middleware, APIs, schema, release contract, glossary, and ADRs untouched, matching the plan non-goals. No unrelated cleanup (such as `add-event.vue` `/events/`) is smuggled in; the test-strategy departure is a plan-fit/gap issue (F1), not extra code scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "The spec declares `Open gaps` as `None` (lines 148-150) and its stop points only cover route/fetch differences, middleware/auth/API changes, or display of a Nuxt error page (line 145). It does not record or route the conflict between the approved plan's fixture-stub test requirement and Cancel href assertion and the SSR/direct-visit behavior documented at lines 61-62, nor the resulting test-scope change. That gap was decided inside the spec instead of being returned to planning, so the hidden gap remains. Finding F1."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title `Fix Remove Movie modal close links` matches the H1, `status: draft` is correct before human approval, and `date: 2026-12-23` matches the filename slug. The approved plan frontmatter is `status: active` and the ticket comments record plan approval on 2026-12-23. This is the only spec for key `2026-12-23-remove-movie-modal-close-links`, and earlier dated specs remain unchanged. `git status --short --branch` shows detached HEAD at 9d40945 with only untracked discovery/plan/report/spec documents, and no prior spec challenge report exists for this key; this round 1 report is written to its new path and overwrites nothing. Issue #312 is OPEN with label `stage:spec` and read-only checks found no open PRs."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-23-remove-movie-modal-close-links.md:58-62,79-99,145-150",
+      "summary": "Location: spec touchpoint 3 and Test cases (lines 61-62, 79-99) and Open gaps (lines 148-150). Trigger: the approved plan requires a Cypress spec with fixture-backed API stubs and a Cancel href assertion (plan lines 59, 75, 110, 112-113, 117, 126), while the spec removes all modal GET stubs, drives tests through arbitrary non-UUID ids expecting missing/error fetches, and defers Cancel/Escape/Confirm to manual QA without an automated Cancel href assertion (line 99). The plan's stub instruction does conflict with direct `cy.visit` top-level `await useFetch` SSR behavior, but that contradiction should have been routed back to write-plan/human rather than decided in the spec. Consequence: accepting the spec drops approved automated coverage and creates an unreviewed divergence from the active plan, likely requiring implementation rework or a retroactive plan amendment. Fix direction: route the test-strategy gap back to write-plan/human and record an approved plan update, then align the spec; or restore plan-required fixture stubbing and Cancel href assertions in the spec.",
+      "evidence": [
+        "docs/plans/2026-12-23-remove-movie-modal-close-links.md:59 (stub modal fetch endpoints with small fixtures, verify Cancel href)",
+        "docs/plans/2026-12-23-remove-movie-modal-close-links.md:75,110,112-113,117,126 (API stubs, Cancel same href, acceptance, no production-data dependency)",
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:61-62 (no matching DB row, no cy.intercept stubs because SSR)",
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:79-99 (backdrop assertions only; Cancel/Escape/Confirm left to manual QA)",
+        "src/pages/events/[slug]/remove-movie.vue:10-12 and src/pages/users/me/watch-list/remove-movie.vue:12-14 (top-level await useFetch)",
+        "Write-spec contract: stop and route plan/code contradictions and scope gaps back to write-plan; do not decide them in the spec"
+      ]
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-23-remove-movie-modal-close-links.md:119-129",
+      "summary": "Location: Verification commands 3 and 4 (lines 119-129). Trigger: command 3 runs the new Cypress spec with admin credentials after build/typecheck, but no `pnpm dev` server has been started; the only instruction to run `pnpm dev` on port 3000 appears later under command 4 (line 129). Consequence: following the commands in order fails at `cy.login`/`cy.visit` with a connection-refused error instead of the expected 2 passing tests. Fix direction: state the `pnpm dev` on port 3000 precondition once before command 3 (covering all Cypress commands) and repeat it in the Cypress expected outcomes.",
+      "evidence": [
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:119-123 (command 3 runs cypress without server start)",
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:129 (pnpm dev instruction only under command 4)",
+        "cypress.config.ts:8 (baseUrl http://localhost:3000)",
+        "cypress/support/commands.ts:14-26 (cy.login visits /sign-in)",
+        "docs/plans/2026-12-23-remove-movie-modal-close-links.md:118 (plan lists starting pnpm dev before running Cypress)"
+      ]
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/specs/2026-12-23-remove-movie-modal-close-links.md:129",
+      "summary": "Location: Verification command 4 note (line 129). Trigger: the spec cites `cypress.config.ts:5` for `baseUrl: \"http://localhost:3000\"`, but line 5 is the commented `// setupNodeEvents(on, config) {` line; `baseUrl` is line 8. Consequence: the citation points at the wrong line, a traceability defect that can mislead a reader checking the config. Fix direction: cite `cypress.config.ts:8` or the range `cypress.config.ts:4-10` used by the plan.",
+      "evidence": [
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:129",
+        "cypress.config.ts:3-10 (line 5 is commented setupNodeEvents; line 8 is baseUrl)",
+        "docs/plans/2026-12-23-remove-movie-modal-close-links.md:100 (correct range cypress.config.ts:4-10)"
+      ]
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/specs/2026-12-23-remove-movie-modal-close-links.md:125-129",
+      "summary": "Location: Verification command 4 and expected outcome (lines 125-129). Trigger: the expected text says existing specs pass and credential-dependent tests skip only when credentials are absent, but `cypress/e2e/public-shell.cy.ts:840-841` skips its signed-in session test when `CYPRESS_BOS_TEST_SESSION_TOKEN` is absent even when `CYPRESS_admin_user` and `CYPRESS_admin_password` are set. Consequence: an implementer running command 4 with only admin credentials sees a skip the expected outcome does not mention and may misread the run as incomplete or failing. Fix direction: document the `CYPRESS_BOS_TEST_SESSION_TOKEN` skip condition for public-shell or qualify the expected outcome accordingly.",
+      "evidence": [
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:125-129",
+        "cypress/e2e/public-shell.cy.ts:840-841 (test gated on Cypress.env(\"BOS_TEST_SESSION_TOKEN\"))"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Issue #312 is OPEN with only the `stage:spec` label, the plan is `status: active` with a recorded 2026-12-23 approval, plan challenge round 2 is pass/proceed at confidence 88 with no missing audits, and discovery challenge round 3 is pass/proceed at confidence 90. These were checked read-only via `gh` and the report files.",
+      "impact": "The challenge evaluates the spec against the correct approved plan and tracker stage; no prerequisite block is present.",
+      "validation": "Recheck issue/plan state if time passes before spec approval or implementation."
+    },
+    {
+      "text": "Cypress, build, typecheck, and signed-in browser flows were not executed in this challenge context because `node_modules` is absent and no dev server, admin credentials, or session token were run. Feasibility was checked from source, config, package scripts, and Cypress patterns. In particular, the direct-visit tests rely on Nuxt `useFetch` capturing the API error for the non-UUID id while still rendering the dialog and backdrop.",
+      "impact": "medium",
+      "validation": "After `pnpm install` and starting `pnpm dev` on port 3000, run the new spec with admin credentials and complete the ticket manual QA; verify a direct visit to each modal with a non-UUID id renders `<dialog open>` and the backdrop link without a Nuxt error page."
+    },
+    {
+      "text": "The worktree remains on detached HEAD at 9d40945 with no named #312 branch and no `node_modules`; the plan and spec both require creating or checking out a named branch before committing and keeping untracked discovery/report docs separate from code commits.",
+      "impact": "low",
+      "validation": "Create or check out a named branch before implementation commits and keep the copied untracked discovery/report files with the ticket record."
+    },
+    {
+      "text": "No glossary or ADR update is required: `GLOSSARY.md` defines only Installed mode, `docs/adr/` does not exist, and the fix introduces no new domain concept or durable architectural decision.",
+      "impact": "low",
+      "validation": "Recheck if implementation scope expands beyond the two backdrop link targets."
+    }
+  ],
+  "openQuestions": [
+    "Should the test-strategy gap go back to write-plan for an approved plan amendment (replacing fixture stubs with direct-visit arbitrary-id tests and deciding whether Cancel href remains an automated assertion), or should the spec be revised to follow the plan's fixture-stub approach?",
+    "Will implementation have a running dev server on port 3000, admin credentials, and (if public-shell is run) a CYPRESS_BOS_TEST_SESSION_TOKEN so credentialed Cypress tests can pass rather than skip?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the spec, active plan, ticket #312 (read-only gh view, comments, labels), plan challenge round 2, discovery and discovery challenge round 3, write-plan/write-spec contracts, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, both remove-movie pages, API handlers and Prisma schema, middleware, escapeDialog, Cypress config/commands/specs, package scripts, and git state at detached HEAD 9d40945. No required audits are missing (audits_missing 0). Supported findings: F1 high (spec drops the approved plan's API-stub fixtures and Cancel href assertions and changes test strategy without routing the plan/code conflict back to planning), F2 medium (Cypress command 3 omits the required dev-server precondition), F3 low (wrong cypress.config.ts line citation), F4 low (public-shell token skip not reflected in expected outcome). The proposed Cypress tests are otherwise feasible with top-level await useFetch and existing cy.login/requireAdmin auth patterns, and the two source touchpoints and citations are accurate. Risks left open: (1) build/typecheck/Cypress/manual QA were not run because node_modules, dev server, admin credentials, and token are unavailable here; (2) direct-visit SSR rendering on the non-UUID API error and dialog/backdrop presence were verified by source inspection, not live browser; (3) the worktree is detached HEAD at 9d40945 and must create/checkout a named branch before committing; (4) the plan test-strategy divergence remains unresolved until F1 is routed and corrected. What would raise confidence: resolve F1 by approved plan amendment or spec revision, fix verification preconditions and citations, install dependencies and run build, typecheck against a fresh baseline, Cypress with credentials (plus token if running public-shell), and complete signed-in manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High-severity finding F1 changes approved test scope and drops plan-required fixture stubs and Cancel href assertions without routing the plan/code conflict back to planning; a human/planning decision is needed.",
+      "Medium and low verification findings F2-F4 require spec corrections before implementation handoff.",
+      "Runtime verification (build, typecheck, Cypress with credentials, signed-in manual QA) was not executed in this challenge context due absent dependencies, dev server, and credentials."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 77,
+      "findings_total": 4,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

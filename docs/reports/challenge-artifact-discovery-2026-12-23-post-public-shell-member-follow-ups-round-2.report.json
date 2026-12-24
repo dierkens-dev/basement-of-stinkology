@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates still fit the goal of picking the next unit after the signed-in signed-out public shell shipped: candidate 1 is the deferred friend-thread veto/hold ask, candidate 2 is signed-in member failure/empty-state reliability, candidate 3 is a concrete wrong close target in two member modals, and candidate 4 carries forward the ambiguous public-status ask. They respect the private friend-group, Nuxt 3, @sidebase/nuxt-auth with globalAppMiddleware: true, Firebase Auth, Prisma/Postgres, Tailwind/DaisyUI constraints (nuxt.config.ts:39-42; prisma/schema.prisma:1-12), keep small reversible slices, avoid unrelated cleanup, and do not re-propose open #309, #308, #300, or #301. Round 1 finding F1 is resolved: line 32 now states the prior deferral accurately (prior discovery line 195 defers veto until candidates 3 and 4 settle; candidate 3 home hub shipped via #302/#304, candidate 4 is now open #309), and candidate 1 is explicitly gated on a human override or #309 settling."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "pass",
+      "evidence": "Round 1 evidence findings F1, F2, and F3 are resolved. Line 32 quotes prior deferral line 195 correctly; Add Movie citations at lines 28 and 103 now match src/components/movie/AddMovie.vue ranges exactly (trim/immediate:false/watch :9-30; idle :109-115; loading :117-123; error/retry :125-139; no-results :141-147; results :149-187), and Cypress coverage at cypress/e2e/add-movie.cy.ts:54-246 does cover those states. All material repo and production claims resolve on 2026-12-23: local main 9d40945, tag v1.5.16 at 6a6158b contains 24d5e15, local origin/main ref is stale at 5006cb3; #307 closed at 2026-12-23T23:53:11Z; schema has only positive UserWatchListMovie rows (prisma/schema.prisma:32-45); add endpoint finds or creates only that row (src/server/api/users/me/watch-list.post.ts:44-95); /api/watch-lists/movies groups positive rows and sorts by contributor count then stored vote average and throws 500 without an active event (src/server/api/watch-lists/movies.get.ts:4-101); Log Movie initial empty search, missing states, results-only rendering, and try/finally without catch match src/pages/events/[slug]/log-movie.vue:12-17,50-81,101-105; What to Watch destructures only data/refresh, spins on v-else, lacks empty/error branches, and has try/finally without catch (src/pages/movies/what-to-watch.vue:9,29-45,72-207); Events archive and detail lack pending/error/not-found branches (src/pages/events/index.vue:8,24-61; src/pages/events/[slug].vue:12-20,82-96); HomeHub and home Cypress specs establish the state pattern (src/components/HomeHub.vue:58-81,83-103,195-225; cypress/e2e/home.cy.ts:299-479); both remove-movie backdrops point to /admin/users while Cancel links are correct (src/pages/events/[slug]/remove-movie.vue:54-69; src/pages/users/me/watch-list/remove-movie.vue:52-67); /admin gating is in src/server/middleware/auth.ts:5-26; all cited admin user modal Close Modal links and line numbers match. Production read-only curl on 2026-12-23 confirms /, /sign-in, /sign-up, /install, /privacy, /manifest.webmanifest 200; /movies/what-to-watch 302 to /api/auth/signin?callbackUrl=%2Fmovies%2Fwhat-to-watch; /api/events/active and /api/watch-lists/movies 403; /faq, /help, /about, /status 404; /api/auth/providers lists only credentials and email. Authenticated read-only gh confirms #309 and #308 open unlabeled, #300 open blocked+stage:validate with branch feat/300-make-sign-in-recoverable at 81 changed files, #301 open stage:follow-up, no open PRs, latest 15 workflow runs successful, and targeted all-state searches show no open duplicate for veto/hold, member loading/error states, or the remove-modal close target. The provenance misstatement in the duplicates section is tracked under discovery-duplicates."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "fail",
+      "evidence": "Duplicate analysis itself is sound: no open issue or PR covers veto/hold, member loading/empty/error states, or the two remove-movie close links; #309, #308, #300, #301, #307, #229 and linked E2E issues, #257, and #293/#294 are mapped as existing or excluded work; origin/feature/293-track-games only adds generated Twitch client files, package.json, and a game index; closed #259 is precedent for the same redirect-bug class in another modal, not an open duplicate. However line 159 misstates prior-discovery provenance: it says 'candidate 3 of 2026-12-22 became #308' and then also says 'candidate 3 became #309'. Issue #308 body records discovery candidate 2 of the 2026-12-22 discovery, issue #309 body records discovery candidate 3 of 2026-12-22 plus prior discovery candidate 4, and the 2026-12-22 selection records candidates 1 and 2 as #307 and #308 with candidates 3 and 4 unselected. Related stale references appear at line 155 ('Candidate 1's post-ship follow-up to link FAQ...') and line 174 ('candidate 1 and candidate 2 should not create a second FAQ surface') where this discovery's candidate 1 is veto/hold and candidate 2 is loading/error states. See finding F1."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Pattern matching still covers Pickaru, Flick Me, and Letterboxd with URLs, access date 2026-12-23, observed behavior, works-well, gaps-here, do-not-copy, and differentiation, plus synthesis of table stakes, gaps, non-examples, and differentiation. Independent fetches on 2026-12-23 verify Pickaru's hero CTAs, 'Free · No install · Works on every couch', no-account 20-film swipe demo, How it works step 3 yes/no/maybe plus one veto and undo, FAQ claim that a veto benches a movie for the night with no debate required, and footer links, and verify Flick Me's shared watchlists, invite by link or username, per-person watch tracking, voting/group ratings, streaming availability, voice search, notifications, email/Google signup, responsive-web-app FAQ answer, and footer links. Letterboxd returned HTTP 403 to the challenge fetcher again this round, so its cited 2026-12-23 copy was not independently re-verified; its observations align with prior verified coverage on 2026-12-22 and are recorded as an open uncertainty, not a supported defect."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Round 1 finding F1 is resolved. Ranking is explicit 1-4 with impact, confidence basis, effort, risk, reversibility, unknowns, and what would change the order for every candidate. Candidate 2 ranks first as ready, low-risk, independent of #309; candidate 3 second as tiny and certain; candidate 1 now ranks third and its outcome, ranking entry, and order-change note all gate it on either an explicit human override of the prior deferral plus chosen eligibility/storage, or waiting for #309 to settle the viewer-role policy; candidate 4 ranks fourth as product-decision and privacy dependent. No candidate outranks an active prior deferral without saying so."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Round 1 finding F3 is resolved. Candidate 1 now prefers a separate per-user/movie/event hold model, explains why a boolean on UserWatchListMovie is not preferred, enumerates the affected positive-row readers and existence check (src/server/api/users/me/watch-list.post.ts:45-95; events/[slug]/watch-list.get.ts:19-28; users/me/watch-list.get.ts:17-23; users/me/watch-list/default.get.ts:4-13; users/me/watch-list/movies/[id].delete.ts:3-11), and names admin user deletion cleanup (src/server/api/admin/users/[id].delete.ts:17-29) and own watch-list removal cleanup, cascade or explicit deletes, migration rollback cleanup, and tests. Candidate 2 surfaces page/API scope and #309 role-copy overlap; candidate 3 surfaces two-link plus test scope and possible broader modal pattern; candidate 4 surfaces permanent public endpoint, PII projection, consent, indexing, and monitoring-scope cost. #300 merge coordination and #309 role-policy overlap are recorded."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals reject or bound real-time swipe matching/Stream Squad, streaming availability, notifications, ratings, voice search, public social features, email notifications for holds, feature flags, full mobile redesign, game tracking now, new uptime monitoring, and duplicate FAQ ownership (#308). Candidate 4 branches uptime versus aggregate snapshot versus larger public picks/archive. Candidate 2 identifies Log Movie as a separable smallest slice. Candidate 1 keeps a bounded hold rather than a hard block or permanent ban and leaves rules open for a human decision; its stale candidate-number wording at line 174 is part of finding F1 rather than an alternatives-scope gap."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Open questions and assumptions remain explicit: original Slack threads are the only recorded feedback and need confirmation if new messages exist; veto eligibility, deferral override, visibility, ordering, own-pick, future-event, logging-while-held, cleanup, and copy are open; candidate 2 API status/copy/split and #309 role-copy coupling are open; candidate 3 backdrop scope and Cypress placement are open; candidate 4 meaning, fields, opt-in, route, indexing, stale state, and #309 timing are open; touch discoverability is labeled unverified until phone testing; signed-in member-facing gaps are labeled code-inspection findings rather than live production behavior; stale local origin/main ref is recorded as an open note. No unverified constraint is presented as observed production behavior."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid and matches the file: title 'Member follow-ups after the public shell', status: draft, date: 2026-12-23; path docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md matches date and slug; draft fits pending human selection at line 191. Prior discoveries remain status: active and unchanged in git; git status shows only the untracked new discovery and round-1 report before this round-2 report. No duplicate draft exists under docs/discoveries. Tracker state was read read-only via authenticated gh; no issues, PRs, labels, or comments were created or edited. This round 2 report is new and does not overwrite round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "The duplicates and non-goals text mis-maps prior-discovery candidates and leaves stale bare candidate references. Trigger: a reader traces which prior candidate became #308/#309 from line 159, or reads lines 155 and 174 against this discovery's renumbered candidates. Consequence: traceability and clarity confusion about issue provenance and FAQ ownership, though ranking, scope, and duplicate findings are unchanged. Fix direction: correct line 159 to say candidate 2 of the 2026-12-22 discovery became #308, and that candidate 3 of the 2026-12-22 discovery plus candidate 4 of the 2026-12-21 discovery became #309 (optionally noting 2026-12-21 candidate 3 shipped via #302/#304); qualify lines 155 and 174 with the issue number or discovery date (#307, #308) instead of bare candidate numbers.",
+      "evidence": "Artifact line 159 says 'candidate 3 of 2026-12-22 became #308' and also 'candidate 3 became #309'. Issue #308 body says 'Discovery: docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md candidate 2'. Issue #309 body says 'This was recorded as discovery candidate 3 and prior discovery candidate 4'. docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:217-222 selects candidates 1 and 2 as #307 and #308 and leaves candidates 3 and 4 unselected. Artifact line 155 says 'Candidate 1's post-ship follow-up to link FAQ from public/signed-in surfaces belongs to #308' and line 174 says 'candidate 1 and candidate 2 should not create a second FAQ surface'; in this discovery candidate 1 is veto/hold and candidate 2 is loading/error states, and line 155 matches the #308 issue follow-up that referred to the prior 2026-12-22 public-shell candidate now shipped as #307.",
+      "location": "docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md:155,159,174"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Production read-only checks were rerun on 2026-12-23 during this challenge. Public routes return 200, /movies/what-to-watch redirects to sign-in as cited, signed-out APIs return 403, /faq /help /about /status return 404, and providers are credentials and email.",
+      "impact": "Public-status and auth-gate evidence in the artifact matches live production; signed-in member pages were not exercised with credentials.",
+      "validation": "Read-only curl on 2026-12-23; repeat signed-in QA in non-production or with an approved session."
+    },
+    {
+      "text": "Repo citations were checked against local main at 9d40945 and tag v1.5.16 at 6a6158b; local origin/main ref remains stale at 5006cb3. Git ls-remote over SSH failed in this environment because the signing agent was unavailable.",
+      "impact": "Code-inspection findings reflect current local main, and production deploy state was confirmed separately via read-only HTTP; remote ref freshness was not independently confirmed this round.",
+      "validation": "Run git fetch or https ls-remote when network access allows if remote ref freshness matters to planning."
+    },
+    {
+      "text": "Comparable pages were fetched independently on 2026-12-23. Pickaru and Flick Me matched the artifact. Letterboxd returned HTTP 403 to the challenge fetcher, so its 2026-12-23 observations rely on the artifact's cited access date and prior 2026-12-22 coverage.",
+      "impact": "Pattern matching is supported by live Pickaru/Flick Me evidence; Letterboxd's exact copy was not independently re-verified this round.",
+      "validation": "Re-fetch Letterboxd from a normal browser or alternative path if its exact wording matters to planning."
+    },
+    {
+      "text": "Tracker checks were read-only via authenticated gh on 2026-12-23. No issue, PR, label, or comment was created or edited.",
+      "impact": "Duplicate and precedence findings reflect live GitHub state on the challenge date.",
+      "validation": "Re-run duplicate searches before ticket creation if time passes."
+    }
+  ],
+  "openQuestions": [
+    "Does Chris override the prior veto deferral and choose candidate 1 now while #309 access/role policy is unresolved, and if so who may create or undo a hold: verified editors only, all verified members, or admins?",
+    "Should a hold be stored as a separate per-user/per-movie/per-event model or a field on UserWatchListMovie, and how should holds interact with positive interest counts, watch-list removal, and admin user deletion?",
+    "What does 'public status' mean (uptime, aggregate group activity, or public picks/archive), and which fields, opt-in controls, route, and indexing policy are acceptable?",
+    "What is the intended no-active-event contract for /api/watch-lists/movies: 200 empty, 404, or a mapped error state, and should Log Movie ship as its own first slice of candidate 2?",
+    "Did any new friend-thread messages arrive after the 2026-12-21 quotes that change the veto ask or its priority?",
+    "Can a signed-in QA pass confirm the Log Movie, What to Watch, Events, and remove-modal findings in a real browser, including mobile touch behavior?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine discovery checks were evaluated in a fresh context against the revised artifact, cited repo files and git history, prior discoveries and reports, authenticated read-only gh issue/PR/branch/run state, production read-only curl checks on 2026-12-23, and live comparable fetches. Round 1 findings F1-F3 are resolved. One low traceability finding remains: F1's wrong prior-candidate-to-issue mapping and stale candidate references in the duplicates and non-goals text. Risks left open: (1) signed-in member pages were not exercised live, so error frequency and actual production role distribution are unknown; (2) #309 access/role policy is open and the prior veto deferral remains unmet; (3) veto eligibility, visibility, ordering, and schema-shape decisions remain open; (4) public status meaning, fields, and consent remain undecided and would add a permanent public surface; (5) Letterboxd could not be independently re-fetched this round because of HTTP 403; (6) #300's 81-file blocked branch touches auth, email, and Pulumi configs and creates coordination risk. Missing audits: (1) signed-in production/staging QA pass for Log Movie, What to Watch, Events, and both remove modals; (2) production/staging authorization test and human access-policy decision under #309; (3) explicit human decision on veto eligibility/semantics and schema shape or deferral override; (4) independent live Letterboxd verification; (5) public-status meaning/fields/consent decision. What would raise confidence: fix the candidate mapping and stale references in F1, run the signed-in QA and #309 authorization tests, resolve the veto deferral/eligibility and public-status product decisions, and re-fetch Letterboxd. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with one low traceability finding on prior-candidate provenance and stale candidate references; round 1 findings F1-F3 are resolved.",
+      "Missing audits remain: signed-in QA pass, #309 authorization/policy decision, veto eligibility/schema-shape decision, independent Letterboxd re-fetch, and public-status product decision.",
+      "Open product decisions remain before candidate 1 or candidate 4 can be planned, and skill requires human review when findings or missing audits remain."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 85,
+      "findings_total": 1,
+      "risks_open": 6,
+      "audits_missing": 5
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-23-remove-movie-modal-close-links.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "reason": "challenge-round-cap",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces the active approved plan (`docs/plans/2026-12-23-remove-movie-modal-close-links.md`, status active, approved by Chris on 2026-12-23 in issue #312 comment) across both backdrop link targets (`src/pages/events/[slug]/remove-movie.vue:68-70`, `src/pages/users/me/watch-list/remove-movie.vue:66-68`), the new fixture-backed Cypress spec (`cypress/e2e/remove-movie-modal.cy.ts`, lines 57-62, 86-128), verification commands (lines 134-171), docs updates (lines 175-177), and rollback/stop points (lines 181-183). Prior findings are fixed: round 1 F1 plan-consistent fixtures and Cancel/no-admin assertions are present (lines 60, 73-81, 90-110, 114-128); round 1 F2 `pnpm dev` on port 3000 now precedes every Cypress command (lines 150-154); round 1 F3 cites `cypress.config.ts:8` (line 154); round 1 F4 documents the `CYPRESS_BOS_TEST_SESSION_TOKEN` skip at `public-shell.cy.ts:839-841` (line 166); round 2 F1 adds explicit `cy.visit(\"/\")` after `cy.login` in every test (lines 59, 86, 89, 101, 113, 122); round 2 F2 scopes the Events nav selector to `.navbar` (line 91); round 2 F3 adds both missing/error modal-data tests (lines 112-128). The remaining defect is the failure-path payload wording recorded under `spec-tests`, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision replaces planning. The fix changes only the two backdrop link targets to the destinations already used by Cancel and `escapeDialog`: `/events/${slug}` (event page Cancel at `src/pages/events/[slug]/remove-movie.vue:54`, Escape at `:46`) and `/users/me/watch-list` (watch-list Cancel at `src/pages/users/me/watch-list/remove-movie.vue:52`, Escape at `:43`). Cancel, Escape, Confirm, modal markup/classes, admin modals, other modals, middleware, APIs, schema, release docs, glossary, and ADRs stay untouched (lines 23, 40, 55, 64, 72, 177). Reaching modals by client-side navigation with `cy.intercept` fixtures is a mechanical test technique consistent with the plan's stub requirement and top-level `await useFetch` note (plan lines 45, 59, 126)."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve at detached HEAD 9d40945. `src/pages/events/[slug]/remove-movie.vue` has `slug` at :8, `await useFetch` at :10-12, Confirm at :15-35, Escape at :46, `v-if=\"movieViewing\"` modal box at :48-66, Cancel `:to=\"/events/${slug}\"` at :54, and wrong backdrop at :68-70. `src/pages/users/me/watch-list/remove-movie.vue` has `await useFetch` at :12-14, Confirm at :17-32, Escape at :43, `v-if=\"watchListMovie\"` modal box at :45-64, Cancel at :52, and wrong backdrop at :66-68. `cypress/support/commands.ts:14-26` is the `cy.login` session helper; `requireAdmin` matches `cypress/e2e/events.cy.ts:3-7` and `cypress/e2e/add-movie.cy.ts:8-12`. `.navbar` exists at `src/layouts/default.vue:29-142` with the sole Events link at :85; desktop Watch Lists dropdown summary and `.dropdown-content` are at :53-79; MovieCard is `src/components/movie/Card.vue` (single root div at :18-34) and the usages pass `tabindex=\"0\"` and `class=\"group\"` at `src/pages/events/[slug].vue:112-166` and `src/pages/users/me/watch-list.vue:48-76`; entry remove links are at `src/pages/events/[slug].vue:152-158` and `src/pages/users/me/watch-list.vue:61-67`. `cypress/e2e/remove-movie-modal.cy.ts` does not exist yet."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, schema, database, query parameter, prop, event, or validation shape changes (lines 66-82). Route and href shapes match current code: `/events/[slug]/remove-movie?id=<viewingId>` with `/events/<slug>` and `/users/me/watch-list/remove-movie?id=<watchListMovieId>` with `/users/me/watch-list`. Success fixture shapes match current handlers and consumers: `/api/events` returns `{ data: [...] }` with `_count`/`_sum` (`src/server/api/events/index.get.ts:29-44`); `/api/events/[slug]` returns `{ data: {...} }`; `/api/events/[slug]/movies` returns `{ data: { movieViewing: [...] } }`; `/api/events/[slug]/watch-list` returns a raw array; `/api/movie-viewings/[id]` and `/api/users/me/watch-list/movies/[id]` return raw objects; `/api/users/me/watch-list` returns a raw array; `/api/events/active` returns `{ data: ActiveEventResponseData | null }` from `buildActiveEventResponse` (`src/features/events/active-event-response.ts:21-44`). The failure-path payload ambiguity in tests 3/4 is recorded under `spec-tests`."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "All four tests are credential-gated via `requireAdmin.call(this)`, call `cy.login`, `cy.viewport(1280, 800)`, and `cy.visit(\"/\")` before clicking, register exact-path `cy.intercept` fixtures, use `.navbar a[href=\"/events\"]:visible`, desktop `summary` Watch Lists and `.dropdown-content`, focus the enclosing `.group` MovieCard, and assert backdrop text/href, Cancel href (success tests), no `/admin` link, and parent pathname after backdrop click; they would fail before implementation on `/admin/users`. However, tests 3 and 4 say to make the modal GET return `HTTP 404 (or an empty object)` (lines 114 and 123) and then assert `cy.get(\"dialog .modal-box\").should(\"not.exist\")` (lines 116 and 125). A 200 empty JSON object `{}` is truthy, so `v-if=\"movieViewing\"` / `v-if=\"watchListMovie\"` (`src/pages/events/[slug]/remove-movie.vue:48`; `src/pages/users/me/watch-list/remove-movie.vue:45`) would render `.modal-box` and then fail reading `movieViewing.movie.title` / `watchListMovie.movie.title` (`:51` / `:49`). That offered alternative directly contradicts the modal-box-absent assertion and the plan's no-record-or-error path (plan lines 45, 114, 126). Finding F1."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands use repo scripts: `pnpm build` (`package.json:7`), `pnpm typecheck` (`package.json:13`) with fresh baseline comparison and prior #307 107-error note at `5006cb3` (`docs/plans/2026-12-22-signed-out-public-shell.md:127`; `docs/plans/2026-12-23-remove-movie-modal-close-links.md:103`), `pnpm dev` (`package.json:11`) started on port 3000 before any Cypress command (lines 150-154), `cypress.config.ts:8` correctly cited for `baseUrl: \"http://localhost:3000\"`, new spec with admin credentials via `CYPRESS_admin_user`/`CYPRESS_admin_password` (lines 156-160), regression specs events/add-movie/public-shell (lines 162-166), and the ticket #312 manual QA checklist (lines 168-171). Line 166 correctly records that `cypress/e2e/public-shell.cy.ts:839-841` skips its session-token test without `CYPRESS_BOS_TEST_SESSION_TOKEN`; grep confirms no other skip gates in those three regression specs. Runtime commands were not executed here because dependencies, dev server, credentials, and token are unavailable."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "No glossary or ADR update is needed: `GLOSSARY.md` defines only `Installed mode` and no `docs/adr/` directory exists; this is a routine reversible two-link bug fix with no new domain term or architectural decision. `docs/agents/release.md` needs no change because no routed URL, deployment behavior, or server behavior changes. The docs section records ticket #312 updates (spec link, challenge verdict/confidence, decision overview, approval record, report link), the spec and write-spec report paths, and keeping copied untracked discovery/report files with the ticket record outside code commits (lines 175-177). Rollback is concrete: revert the two backdrop `to` edits and delete `cypress/e2e/remove-movie-modal.cy.ts` (line 181)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays mechanical and narrow: only the event backdrop target at `src/pages/events/[slug]/remove-movie.vue:69`, the watch-list backdrop target at `src/pages/users/me/watch-list/remove-movie.vue:67`, and one new `cypress/e2e/remove-movie-modal.cy.ts` (lines 23, 27-64). The spec explicitly preserves `slug`, Cancel, Escape, Confirm, and classes; leaves admin modals, other modals, server middleware, APIs, Prisma schema, release docs, glossary, and ADRs untouched (lines 40, 55, 64, 177); and rejects unrelated cleanup such as `add-event.vue`'s trailing slash. Finding F1 is test-case exactness, not smuggled product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The round 1 hidden SSR/plan gap is resolved by aligning with the approved plan's fixture-stub coverage using client-side Nuxt navigation, and Open gaps is legitimately `None` (lines 185-187). Stop points cover unexpected client-side modal fixture behavior, route or response-shape differences, and tests requiring middleware/auth/API changes (line 182); verification gaps record missing admin credentials, session token, or dev server explicitly (line 183). Finding F1 is a concrete test-payload contradiction inside the spec, not a hidden plan or product gap to route back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches H1, `status: draft` is correct before human approval, and `date: 2026-12-23` matches the filename key. `docs/reports/` currently has challenge rounds 1 and 2 for this spec key and no round 3; this report is written to its new round-3 path and overwrites nothing. The approved plan remains `status: active`; read-only `gh issue view 312` shows OPEN with label `stage:spec`. `git status --short --branch` shows detached HEAD at 9d40945 with only untracked discovery, plan, report, and spec documents; no code, docs, or tracker state was changed by this challenge."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-23-remove-movie-modal-close-links.md:114-116,123-125",
+      "evidence": [
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:114 ('make `GET /api/movie-viewings/viewing-1` return HTTP 404 (or an empty object) with an alias') and :116 (`cy.get(\"dialog .modal-box\").should(\"not.exist\")`)",
+        "docs/specs/2026-12-23-remove-movie-modal-close-links.md:123 ('make `GET /api/users/me/watch-list/movies/watch-1` return HTTP 404 (or an empty object) with an alias') and :125 (`cy.get(\"dialog .modal-box\").should(\"not.exist\")`)",
+        "src/pages/events/[slug]/remove-movie.vue:48-51 (`v-if=\"movieViewing\"` renders `.modal-box` and reads `movieViewing.movie.title`) and :10-12 (top-level `await useFetch`)",
+        "src/pages/users/me/watch-list/remove-movie.vue:45-49 (`v-if=\"watchListMovie\"` renders `.modal-box` and reads `watchListMovie.movie.title`) and :12-14 (top-level `await useFetch`)",
+        "docs/plans/2026-12-23-remove-movie-modal-close-links.md:45,114,126 (modal box is behind `v-if` only when the fetch resolves with no record or an error; no pending-state assertion)",
+        "Vue/JS truthiness: a 200 JSON body `{}` is a truthy object, so `v-if` enters and the modal box renders instead of being absent"
+      ],
+      "summary": "Location: Test cases 3 and 4 (docs/specs/2026-12-23-remove-movie-modal-close-links.md:114-116 and :123-125). Trigger: the failure-path instructions offer an `empty object` as an alternative to `HTTP 404` for the modal GET. If an implementer stubs `{ body: {} }` with the default 200 status, Nuxt `useFetch` sets `movieViewing`/`watchListMovie` to `{}`, which is truthy, so `v-if` renders `.modal-box` and the template then tries to read `.movie.title` from undefined, contradicting the asserted `.modal-box should not exist` and likely throwing during render. Consequence: the new missing/error modal-data tests fail after implementation or fail to cover the plan's no-record/error path, causing rework and potentially eroding the failure-path guarantee the tests were added for. Fix direction: replace `(or an empty object)` with the exact failure payloads that make the data falsy, for example `cy.intercept(..., { statusCode: 404 }).as(...)` and/or `{ body: null }` with 200, explicitly excluding `{}`; keep the `.modal-box should not exist`, backdrop href, and no-admin assertions."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Issue #312 is OPEN with only `stage:spec`, the plan `docs/plans/2026-12-23-remove-movie-modal-close-links.md` is `status: active` with its 2026-12-23 approval comment, plan challenge round 2 is pass/proceed at confidence 88, and discovery challenge round 3 is pass/proceed at confidence 90. These were checked read-only via `gh` and report files this round.",
+      "impact": "The spec is evaluated against the correct approved plan and tracker stage, with no prerequisite block.",
+      "validation": "Recheck issue and plan state if time passes before spec approval or implementation."
+    },
+    {
+      "text": "Build, typecheck, Cypress, and signed-in browser flows were not executed in this challenge context because `node_modules` is absent and no dev server, admin credentials, or session token were available. Feasibility was verified from source, config, package scripts, and existing Cypress patterns.",
+      "impact": "medium",
+      "validation": "After `pnpm install` and starting `pnpm dev` on port 3000, run the corrected new spec with admin credentials, run the regression specs with credentials and token where available, run build and a fresh typecheck baseline, and complete issue #312 manual QA."
+    },
+    {
+      "text": "The worktree remains on detached HEAD at 9d40945 with no named #312 branch and no `node_modules`. The plan and spec require creating or checking out a named branch before committing and keeping untracked discovery/report files separate from code commits.",
+      "impact": "low",
+      "validation": "Create or check out a named branch before implementation commits and keep copied untracked discovery/report files with the ticket record."
+    },
+    {
+      "text": "No glossary or ADR update is required: `GLOSSARY.md` defines only Installed mode, `docs/adr/` does not exist, and the two-link fix introduces no new domain concept or durable architectural decision.",
+      "impact": "low",
+      "validation": "Recheck if implementation scope expands beyond the two backdrop link targets."
+    }
+  ],
+  "openQuestions": [
+    "Should tests 3 and 4 use HTTP 404, a 200 null body, or both to cover both plan failure branches while guaranteeing the modal box is absent?",
+    "Will verification have a local dev server on port 3000, admin credentials, and (if public-shell is run in regression) a CYPRESS_BOS_TEST_SESSION_TOKEN so the credentialed specs can pass rather than skip?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the current spec, active approved plan, issue #312 via read-only `gh`, plan challenge round 2, discovery and discovery challenge round 3, docs/agents contracts, GLOSSARY.md, both remove-movie pages, MovieCard, layouts, events/watch-list pages, API handlers, Cypress config/commands/specs, package scripts, and git state at detached HEAD 9d40945. Prior findings are fixed: round 1 F1-F4 (fixture stubs and Cancel/no-admin assertions, `pnpm dev` before Cypress, `cypress.config.ts:8`, public-shell token skip), round 2 F1 (explicit `cy.visit(\"/\")` in every test), round 2 F2 (`.navbar`-scoped Events selector), and the missing failure-path tests were added. One medium finding remains: tests 3/4 offer an `empty object` alternative for the failure-path modal GET while asserting `.modal-box should not exist`; a 200 `{}` is truthy under `v-if` and would render the box and fail reading `.movie.title`. Risks left open: (1) build, typecheck, Cypress, and manual QA were not executed because dependencies, dev server, credentials, and token are unavailable; (2) client-side navigation with top-level `await useFetch` and `cy.intercept` fixtures was verified from source patterns, not executed live; (3) the worktree is detached HEAD at 9d40945 and needs a named branch before commits; (4) the failure-path payload contradiction remains until revised. What would raise confidence: fix the failure-path payload wording, install dependencies, run build and a fresh typecheck baseline, run the new Cypress spec with credentials and the regression specs, complete signed-in manual QA, and re-challenge in a fresh context. This is the third consecutive revise-worthy round for this spec key, so the challenge round cap applies. No required audits are missing (audits_missing 0). Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Medium finding F1: failure-path tests 3/4 offer an `empty object` modal GET response that is truthy for `v-if`, contradicting the asserted `.modal-box should not exist` and the plan's no-record/error path; the tests would fail after implementation if that alternative is chosen.",
+      "This is the third consecutive revise-worthy round for this spec key (round 1 partial, round 2 partial, round 3 fail/escalate per the round cap); a human decision is needed on how to resolve the remaining test-payload defect or accept it.",
+      "Confidence 78 is below the default 80 threshold, and runtime verification (build, typecheck, Cypress with credentials/token, signed-in manual QA) was not executed because dependencies, dev server, credentials, and token are unavailable.",
+      "Spec approval remains with a human before implementation; this challenge does not edit the spec, plan, code, docs, or tracker state."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 78,
+      "findings_total": 1,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

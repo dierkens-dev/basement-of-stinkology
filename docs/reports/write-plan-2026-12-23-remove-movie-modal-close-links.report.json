@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/plans/2026-12-23-remove-movie-modal-close-links.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #312 and its body/labels via authenticated gh. Set stage:plan label on #312 at start. Read docs/agents/issue-tracker.md, docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md candidate 3 (ranked 2), docs/reports/discover-2026-12-23-post-public-shell-member-follow-ups.report.json, and latest discovery challenge round 3 (pass, recommendation proceed, confidence 90, no missing audits). Checked docs/plans; no existing plan or open PR covers #312."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified src/pages/events/[slug]/remove-movie.vue:10-70, src/pages/users/me/watch-list/remove-movie.vue:8-68, src/utils/escapeDialog.ts:1-6, src/server/middleware/auth.ts:5-26, entry links in src/pages/events/[slug].vue:152-158 and src/pages/users/me/watch-list.vue:61-67, admin user modal Close Modal targets, other modal targets, cypress/e2e specs, cypress/support/commands.ts:14-26, cypress.config.ts, package.json, docs/agents/release.md, GLOSSARY.md, absence of docs/adr, and git worktree state at detached HEAD 9d40945. Node_modules is absent in this worktree, so the build/typecheck baseline was not rerun; prior #307 plan recorded build exit 0 and 107 pre-existing typecheck errors at 5006cb3, and the plan requires rerunning after pnpm install during implementation."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "No human product, scope, behavior, auth, or hard-to-reverse decisions were open. Ticket #312 fixes both destinations to match Cancel, and escapeDialog already computes the same parent paths. All routine reversible choices are recorded in Decisions: explicit parent NuxtLink targets, dynamic slug for event and literal watch-list path, one new Cypress spec, no data-cy additions in source, leave admin modals and middleware untouched, no glossary or ADR edits. No grilling question round was needed."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan at docs/plans/2026-12-23-remove-movie-modal-close-links.md has draft frontmatter date 2026-12-23 and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Slices (1 vertical slice), Risks and stop points, and Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 2 passed all 11 plan checklist ids at confidence 88 with no findings after round 1 fixes. Round 1 findings F1 (top-level await useFetch means backdrop does not render while pending) and F2 (worktree is detached HEAD with no named #312 branch) were corrected in Behavior, Slices, Repo facts, and Risks. Plan compares explicit parent NuxtLink targets with router.back, shared modal helper, middleware relaxation, static tests, and wider cleanup, and covers only two source link edits plus one Cypress spec."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written. Remove Movie is ordinary UI copy and the two-link bug fix is routine and reversible; GLOSSARY.md retains only Installed mode and docs/adr does not exist. No unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Credentialed Cypress specs and signed-in manual QA cannot run during planning because admin credentials are not present in this environment.",
+      "impact": "Runtime verification of both modal navigations depends on credentials or implementation-stage manual QA.",
+      "validation": "During implementation, run cypress/e2e/remove-movie-modal.cy.ts and relevant existing specs with CYPRESS_admin_user/CYPRESS_admin_password, or complete signed-in manual QA and record skips."
+    },
+    {
+      "text": "The worktree has no node_modules, so pnpm build and pnpm typecheck baselines were not rerun at 9d40945 during planning.",
+      "impact": "Pre-existing type errors may differ from the prior 107-error count recorded at 5006cb3; implementation must compare against a fresh baseline.",
+      "validation": "Run pnpm install, pnpm build, and pnpm typecheck before implementation changes and record the baseline."
+    },
+    {
+      "text": "The worktree is on detached HEAD at 9d40945 with no local or remote named branch for #312.",
+      "impact": "Committing from detached HEAD would be hard to discover later; the plan requires creating or checking out a named branch before committing.",
+      "validation": "Create or check out a named branch (for example opencode/312-remove-movie-modal-close-links) before implementation commits."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 2 passed all 11 plan checklist ids at confidence 88 with no findings after fixing round 1 F1 (pending-state render claim contradicted top-level await useFetch) and F2 (detached HEAD and branch state). Evidence tested includes issue #312, discovery and round 3 challenge pass at 90, both modal pages, middleware, escapeDialog, admin and sibling modal targets, Cypress patterns, repo docs, and git worktree state. No audits are missing. Risks left open are verification items: credentialed Cypress specs unrun, signed-in manual QA unrun, build/typecheck baseline at 9d40945 not rerun without node_modules, and implementation must create a named branch before committing. What would raise confidence: rerun build/typecheck at 9d40945 after install, run the new and existing Cypress specs with credentials, and complete signed-in manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; nothing enters specification or implementation until the human approves.",
+      "Credentialed Cypress specs and signed-in manual QA remain unrun planning-stage verification items.",
+      "The worktree is detached HEAD at 9d40945; create a named branch before committing during implementation."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 0,
+    "plan.rounds": 0,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
