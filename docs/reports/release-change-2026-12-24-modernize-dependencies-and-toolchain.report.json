@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "subject": "release/319-modernization (#319)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md: main push deploys stack dev via .github/workflows/main.yml; pushing tag v[12].[0-9]+.[0-9]+ (v1.5.20 matches) runs .github/workflows/version_tag.yml Migrate Production (pnpm prisma migrate deploy via Cloud SQL proxy) then Deploy Production (Pulumi stack production); rollback reverts main and pushes next patch tag or routes Cloud Run traffic to previous revision after owner confirmation; 24h follow-up window. Contract line 12 CI statement and line 20 dev URL line are stale and deferred to post-release docs PR with no release-action impact."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "No formal review-change or verify-change reports exist for umbrella #319. Chris reviewed the readiness findings on 2026-12-24 and explicitly granted a scope exception to release based on slice PR CI (Test, Preview Development, Deploy Development), full Cypress 107/107 on the final tree, lint clean, typecheck 0 errors, unit tests 21/21, build exit 0, dev health, and Chris's signed-in dev smoke tests. Ticket #319 is stage:release; release plan docs/releases/2026-12-24-modernize-dependencies-and-toolchain.md records the exception."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Fresh-context challenge-artifact release check round 1 returned blocked/escalate confidence 55 (docs/reports/challenge-artifact-release-2026-12-24-modernize-dependencies-and-toolchain-round-1.report.json) for missing formal reports and no production Pulumi preview. Production preview was then run read-only on 3e11a2a with `pulumi preview --stack production --refresh --non-interactive --cwd infrastructure/app`: exit 0, 6 to update, 9 unchanged, no replacements or deletes. Mechanical findings were fixed in the release plan and human scope exception resolved the missing-report escalation."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Chris said 'looks great! let's release to prod' on 2026-12-24, reviewed the release readiness overview, and then said 'Yes please' approving release with the documented scope exception and production Pulumi preview result. Approval recorded on #319 comment 8046985371 and in release plan."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Verified origin/main and gh api refs/heads/main both at 3e11a2afe4b4d1af926cc12b918c128a0404bccf; v1.5.20 absent locally and remotely. Created annotated tag v1.5.20 on 3e11a2a, verified git rev-list -n 1 matched, pushed to HTTPS remote; git ls-remote shows tag object db561de951a0be294ec8cf3d1e2a5fea3643cb64 and peeled 3e11a2afe4b4d1af926cc12b918c128a0404bccf. Version Tag workflow run 51670959586 succeeded: Migrate Production 159722931873 success (32 migrations found, No pending migrations to apply), Deploy Production 159723270916 success (6 updated, 9 unchanged, no replacements/deletes, completed 2026-12-24T21:41:13Z). No feature flags changed."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Production read-back after deploy on 2026-12-24: https://basementofstinkology.app/ 200 with title Basement of Stinkology and CSS /_nuxt/entry.B8lj-R0C.css (matching local release build); /sign-in 200 with title Sign In - Basement of Stinkology; /privacy 200; /api/auth/providers 200 JSON with credentials and email providers; CSS bundle 200 131489 bytes. Cloud Run logs last 20m: no severity>=ERROR and no httpRequest.status>=500 rows. Signed-in production smoke is pending human verification in the 24h follow-up window. Immediate checks done; before-close checks due 2026-12-25T21:41:13Z."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Explicit human scope exception accepts missing formal review-change and verify-change reports for umbrella #319 in favor of slice CI, full Cypress 107/107, dev manual smoke, and clean production Pulumi preview.",
+      "impact": "medium",
+      "validation": "Approval record in #319 comment 8046985371 and this release report; formal review/validation remains optional follow-up."
+    },
+    {
+      "text": "Production Pulumi provider upgrade previewed locally with 6 in-place updates and 9 unchanged, no replacements or deletes; deployed result matched exactly.",
+      "impact": "low",
+      "validation": "Version Tag Deploy Production log shows 6 updated, 9 unchanged at 2026-12-24T21:40:59Z."
+    },
+    {
+      "text": "No database migrations changed since v1.5.19; Migrate Production found 32 migrations and no pending migrations to apply. Rollback loses no data.",
+      "impact": "low",
+      "validation": "Migrate Production job 159722931873 exit success; rollback is revert on main plus patch tag v1.5.21 or Cloud Run revision traffic routing after owner confirmation."
+    },
+    {
+      "text": "Signed-in production smoke (sign-in, home hub, modal/action spacing, add/log/delete movie) is pending after deploy and must be completed or explicitly accepted as risk in the 24h follow-up window.",
+      "impact": "medium",
+      "validation": "#319 stage:follow-up before-close checklist; production follow-up report."
+    }
+  ],
+  "openQuestions": [
+    "Can Chris complete signed-in production smoke checks before the 24h follow-up window closes at 2026-12-25T21:41:13Z?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Release readiness challenge round 1 was blocked at confidence 55 for missing formal umbrella review/validation reports and lack of production preview. Production preview was run and matched deploy exactly; missing formal reports were explicitly accepted by human scope exception. Release mechanics, migrations no-op, production read-backs, CSS bundle match, and Cloud Run log checks passed. Residual risk: no formal full-range review/validation report and signed-in production smoke pending human confirmation. Missing audits: 2 (review-change for #319, verify-change for #319), accepted by human. What would raise confidence: complete formal full-range review/validation and signed-in production smoke during follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Explicit human release approval and scope exception for missing formal umbrella review/validation reports were required and recorded before tagging v1.5.20.",
+      "Readiness challenge round 1 was blocked at confidence 55 and carried 2 missing audits, resolved by human scope exception and production preview.",
+      "Signed-in production smoke remains a 24h follow-up item."
+    ],
+    "approval": "Chris approved releasing #319 with documented scope exception on 2026-12-24 after readiness overview and clean production preview."
+  },
+  "metrics": {
+    "release.confidence": 84,
+    "release.audits_missing": 2,
+    "release.actions": 4,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}
