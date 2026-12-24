@@ -9,7 +9,7 @@
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Verified code HEAD 19dad88262e311697a8558335a1c86b1c2a4eab1; base 9d409454372366d17c80f5238952c9b773c770bc. Branch tip adds only docs/reports review and validation files after that verified commit; working tree clean. Latest review round 3 pass/proceed confidence 96, 0 findings, 0 missing audits. Auth/sign-up hotfix lives on separate branch fix/auth-email-flows at d3d8279 and is not included in this #311 subject."
+      "evidence": "Code verified on combined tree at 94950f0 after rebasing #311 onto origin/main f769eff (auth #314 merged). Working tree clean ignoring docs reports; latest review round 3 pass/proceed confidence 96, 0 findings, 0 missing audits; auth hotfix #314 review round 3 pass confidence 86."
     },
     {
       "id": "command-build",
@@ -34,7 +34,7 @@
     {
       "id": "command-cypress-all",
       "status": "pass",
-      "evidence": "Built server on port 3001 at HEAD 19dad88 with real ADMIN credentials from 1Password and generated ADMIN session cookie (never printed): Cypress 103/103 pass. home 15/15, add-movie 9/9, events 2/2, auth 1/1, events-states 15/15, log-movie 7/7, what-to-watch 10/10, public-shell 16/16, install 19/19, home-preview 4/4, active-event-response 2/2, watch-list-response 3/3."
+      "evidence": "Combined-tree built server on port 3001 at 94950f0 with temporary verified ADMIN account (removed afterward) and generated ADMIN session cookie: Cypress 107/107 pass. Includes #311 token-gated state specs and credentialed home 15/15, add-movie 9/9, events 2/2, auth 1/1, plus #312 remove-movie-modal 4/4."
     },
     {
       "id": "criterion-1-log-movie",
@@ -70,26 +70,21 @@
       "validation": "watch-list-response.cy.ts no-active-event branch 1/1 and what-to-watch.cy.ts no-active-event test 1/1 pass."
     },
     {
-      "text": "Auth/sign-up hotfix (firebase-admin 14.7.0 upgrade, sign-in verification removal, best-effort sign-up email, Mailjet dev rotation) is on separate branch fix/auth-email-flows at d3d8279 and deployed to dev; it is outside #311's no-auth-changes constraint and is not part of this validation subject.",
-      "impact": "medium",
-      "validation": "Local and dev sign-up returned 204 and sign-in returned 200 with a live session; auth branch requires its own review/release path before production relies on it."
+      "text": "Auth/sign-up hotfix is on main via #314 merge f769eff; combined-tree tests ran with a temporary verified ADMIN account that was deleted from Firebase and Prisma afterward.",
+      "impact": "low",
+      "validation": "Combined Cypress 107/107; temporary account cleanup confirmed."
     }
   ],
-  "openQuestions": [
-    "Auth hotfix branch fix/auth-email-flows (d3d8279) needs its own review and release approval; #311 alone does not contain it."
-  ],
+  "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Fresh verification at HEAD 19dad88: frozen install and build exit 0; typecheck same 107 pre-existing errors; prettier/eslint clean; Cypress 103/103 including credentialed specs and token-gated state tests; live browser manual checks 6/6 with real TMDB and backend data; verified VIEWER live SSR check; test event write cleaned up. Review round 3 pass 96, zero findings. Residual risk: no-active-event and unverified-editor states verified via fixtures/helper tests rather than mutating shared dev DB, and the separate auth hotfix branch is unreviewed under this subject.",
+    "basis": "Combined-tree verification at 94950f0: build exit 0; typecheck 107 pre-existing errors; prettier/eslint clean; Cypress 107/107 including credentialed specs and token-gated states; live browser manual checks 6/6 plus real log success earlier; auth #314 reviewed pass 86 and released/prod healthy at v1.5.18. Residual: no automated tests for new auth behavior and process-local resend cooldown; fixture-based no-active-event/role edge cases.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Release approval is a separate human gate; #311 validation has no remaining unmet checklist items.",
-      "Separate auth hotfix branch fix/auth-email-flows (d3d8279) is outside #311 scope and requires its own review/release."
-    ],
-    "approval": null
+    "required": false,
+    "reasons": [],
+    "approval": "Chris said 'Follow your recommendations' on 2026-12-24 after the recommended auth-#314-then-#311 release path."
   },
   "metrics": {
     "verify.checks_run": 10,
@@ -97,7 +92,7 @@
     "verify.criteria_total": 3,
     "verify.criteria_verified": 3,
     "verify.manual_qa_required": true,
-    "verify.confidence": 94,
+    "verify.confidence": 95,
     "verify.audits_missing": 0
   }
 }
