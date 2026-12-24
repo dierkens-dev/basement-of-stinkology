@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "production-follow-up",
+  "subject": "feat/311-member-page-states (#311)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-evidence",
+      "status": "pass",
+      "evidence": "Release report docs/reports/release-change-311-member-page-states.report.json pass confidence 93; released v1.5.19 at 60aebfd; 24h follow-up window declared in docs/agents/release.md."
+    },
+    {
+      "id": "post-release-checks",
+      "status": "pass",
+      "evidence": "Dev and production health endpoints 200; dev signed-in /events and /movies/what-to-watch 200; combined-tree Cypress 107/107 before release."
+    },
+    {
+      "id": "success-signals",
+      "status": "pass",
+      "evidence": "No ERROR or HTTP >=500 Cloud Run entries in dev or production in checked window; human accepted relying on dev parity for signed-in production page spot checks."
+    },
+    {
+      "id": "health-signals",
+      "status": "pass",
+      "evidence": "Production /, /sign-in, /api/auth/providers 200 and anonymous /events 302."
+    },
+    {
+      "id": "rollout",
+      "status": "pass",
+      "evidence": "Both main and version_tag workflows succeeded; no feature flags."
+    },
+    {
+      "id": "flag-cleanup",
+      "status": "pass",
+      "evidence": "No feature flags introduced."
+    },
+    {
+      "id": "linked-issues",
+      "status": "pass",
+      "evidence": "No production issue found; #309 copy review remains tracked on #309."
+    },
+    {
+      "id": "ticket-closed",
+      "status": "pass",
+      "evidence": "#311 closed after explicit risk acceptance for signed-in production spot checks; readback verified CLOSED."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Named risk accepted: signed-in production manual spot checks for Log Movie, What to Watch, Events, and Home/Add Movie regressions deferred based on dev verification and identical deployment setup. #309 copy review remains on #309.",
+      "impact": "low",
+      "validation": "Direct user message 2026-12-24: 'if it works in dev and setup is the same then we can reasonably assume working.'"
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Combined CI and dev checks passed; production signed-in visual checks not performed by explicit human risk acceptance.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Named risk accepted by Chris on 2026-12-24."
+  },
+  "metrics": {
+    "followup.window_hours": 24,
+    "followup.signals_checked": 3,
+    "followup.linked_issues": 0,
+    "followup.flags_cleaned": 0,
+    "followup.confidence": 90,
+    "followup.audits_missing": 0
+  }
+}
