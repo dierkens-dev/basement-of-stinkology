@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/releases/2026-12-24-modernize-dependencies-and-toolchain.md",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "fail",
+      "evidence": "Read docs/agents/release.md at 3e11a2a. The release mechanics match the plan: main.yml pushes to main and runs Pulumi up on stack dev; version_tag.yml matches v[12].[0-9]+.[0-9]+ (v1.5.20 matches), runs Migrate Production then Deploy Production with needs: migrate on stack production; the 24h follow-up window matches contract line 21. F5 remains: contract line 12 still says no lint, typecheck, unit, or E2E step runs in CI even though this release added pnpm test, pnpm typecheck, and pnpm lint to both Test jobs, and line 20 still says the dev URL is unverified. The plan notes both stale lines but defers the contract update to a post-release PR instead of stopping to update the contract for this change."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "fail",
+      "evidence": "F1: Ticket #319 is OPEN with only label stage:release, zero comments, no manual QA checklist, and no approved plan or spec in docs/plans or docs/specs. docs/reports has no review-change or verify-change report for #319 or any slice #326-#336, and plan line 28 admits no formal review-change or verify-change report exists for umbrella #319. Slice PRs #326-#330, #332, #333, #335, #336 show passing Test and Preview Development checks, latest Main run 51664184477 at 3e11a2a succeeded, and plan records local validation (pnpm test 21/21 verified in this worktree; lint, typecheck, build, and Cypress claims are not backed by a formal validation report), but these do not satisfy release-change's requirement for the latest passing review and validation reports with confidence >= 80, no missing audits, and no unresolved manual QA item."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only v1.5.19..origin/main -- prisma/migrations is empty; prisma/migrations has 33 entries including migration_lock.toml, so 32 migrations, matching the plan. The Prisma 7 change in 6517e56 moved datasource URL to prisma.config.ts reading BOS_DATABASE_URL and changed the generator/datasource config, with no schema model or migration change. version_tag.yml still starts mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 and runs pnpm prisma migrate deploy with BOS_DATABASE_URL set at job level, so the production migrate is expected to be a no-op and rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "infrastructure/app/compute/web-cloud-run.ts sets AUTH_ORIGIN to https://basementofstinkology.app/api/auth for production and https://dev.basementofstinkology.app/api/auth otherwise, matching docs/agents/release.md lines 5-6 and the plan. Dockerfile and .nvmrc are Node 24.24.0 and package.json engines match. version_tag.yml reuses existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets; Pulumi production stack config already carries the existing app secrets. No new feature flag system exists in the repo. The production AUTH_ORIGIN value changes at deploy time, which is part of the observability gap in F3."
+    },
+    {
+      "id": "release-rollout",
+      "status": "fail",
+      "evidence": "F2: The plan relies on #333's dev preview (6 in-place updates, 9 unchanged) to expect no replacements in production, but production stack has no preview evidence and version_tag.yml runs pulumi/actions command up with refresh: true directly. pulumi/actions calls stack.up, and the Pulumi Automation API up() invokes pulumi up --yes --skip-preview (node_modules/@pulumi/pulumi/automation/stack.js:180-181), so pushing the tag auto-applies any production replacement or delete without showing a plan. The production stack differs from dev in stack-specific resources and config (including the AUTH_ORIGIN change), and providers jump major versions (@pulumi/gcp 6.67.0 to 10.6.0, @pulumi/docker 4.4.4 to 5.3.1). The plan's stop point to stop if Deploy Production plans replacements or deletes cannot fire before the automatic apply. There is also no canary or traffic-split configuration in the repo; rollout is a single full production stack deploy."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "The plan names the contract rollback path: revert the release commit on main and push the next patch tag (for example v1.5.21) to redeploy production, or route Cloud Run traffic to the previous production revision after owner confirmation. No migrations or data changes exist, so rollback loses no data. Residual risk not tested in the plan: reverting also downgrades Pulumi SDKs/providers from the upgraded versions against state written by @pulumi/gcp 10.6.0 and @pulumi/docker 5.3.1, so the traffic-routing fallback may be the safer rollback if provider downgrade fails; this is recorded as an assumption."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "F3: docs/agents/release.md lines 16-19 requires confirming signed-in members still reach the home hub, exercising the changed flow in the deployed environment, and checking Cloud Run logs. The plan's immediate production checks are limited to workflow success, /, /sign-in, /api/auth/providers, CSS bundle presence, and optional Cloud Run logs. On 2026-12-24 before release, production /, /sign-in, and /api/auth/providers already return 200 and providers already returns credentials and email, so those checks cannot detect production breakage from the AUTH_ORIGIN change, Nuxt 4, @sidebase/nuxt-auth 1.5, Prisma 7, or Tailwind/daisyUI CSS changes. Signed-in production smoke is only optional before close; signed-in verification was performed on dev only."
+    },
+    {
+      "id": "release-notes",
+      "status": "fail",
+      "evidence": "F5: The plan commits to release records in #319, a release report, and post-release docs, which matches repo precedent. However the Change section says range v1.5.19..3e11a2a has 12 commits, while git rev-list --count v1.5.19..origin/main reports 11 commits, and the listed included slices omit two commits in the range, ff03aa6 (#317) and e5b0c96 (#318), which are docs reports from the prior #311 follow-up."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "F2: release-actions step 2 and stop points rely on stopping if production plans replacements or deletes, but the tag push triggers pulumi up --yes --skip-preview, so there is no pre-apply gate in the commands. F4: step 2 says git push origin v1.5.20 (HTTPS remote), but git remote -v shows origin is git@github.com:dierkens-dev/basement-of-stinkology.git over SSH, and git ls-remote on origin failed here with sign_and_send_pubkey/agent error. Step 1 says to confirm tag v1.5.20 is absent on origin but gives no exact pre-push command; only the post-push ls-remote check is specified. Tag target checks are otherwise sound: fetch origin main, verify origin/main is 3e11a2afe4b4d1af926cc12b918c128a0404bccf (verified via gh api refs/heads/main), tag that explicit SHA, verify git rev-list -n 1 equals it, and confirm the peeled refs/tags/v1.5.20^{} target after push. Both local and remote v1.5.20 are currently absent. F5: step 6 says #319 label changes from idea to stage:release, but the ticket already has only stage:release and no idea label."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan sets a 24-hour follow-up window starting after the production deploy, with immediate checks and before-close checks due by 2026-12-25, matching docs/agents/release.md line 21. Immediate and before-close checklists cover workflow jobs, production HTTP read-backs, provider JSON, HTML/CSS bundle, optional Cloud Run logs, and optional signed-in production smoke. The window length and start are suitable; the missing required signed-in production auth and changed-flow checks are recorded under F3."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: Release plan Prerequisite evidence. Trigger: releasing umbrella #319 without an approved plan or spec, without review-change and verify-change reports, and without a ticket manual QA checklist or approval record, relying instead on slice PR CI, local validation claims, and dev smoke. Consequence: acceptance would bypass release-change's required prerequisite gate for a large dependency and toolchain upgrade spanning auth, Prisma 7, Nuxt 4, Tailwind 4, and Pulumi provider majors; the release plan openly records that no formal review or validation report exists. Fix direction: run fresh review-change and verify-change against the complete v1.5.19..3e11a2a release diff, create or identify the approved plan/spec, add a manual QA checklist and record results on #319, and link passing reports with confidence and zero missing audits in the release plan; if prerequisites cannot pass, stop and obtain explicit human scope exception before release.",
+      "evidence": "Release plan line 28 states no formal review-change or verify-change report exists for umbrella #319. gh issue view 319 shows labels [stage:release] only, zero comments, and no manual QA checklist. docs/plans and docs/specs contain no 319 artifact. docs/reports has no review-change-319, verify-change-319, or slice review/validation reports. Slice PRs #326-#330, #332, #333, #335, #336 show passing CI checks and local verification notes, and Main run 51664184477 at 3e11a2a succeeded, but this is not a formal review or validation report with confidence and audits.",
+      "location": "Release plan: Prerequisite evidence"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: Release plan Release contract alignment Pulumi provider upgrade risk, Release actions steps 2 and 4, and Stop points. Trigger: pushing tag v1.5.20 triggers Version Tag Deploy Production, which runs pulumi/actions command up with refresh: true; pulumi/actions calls stack.up and the Automation API invokes pulumi up --yes --skip-preview. Consequence: the plan expects only in-place provider-default updates based on dev preview and says to stop if production plans replacements or deletes, but production has no preview step and the apply is automatic; a production replacement or delete would be applied before any stop point can act, and rollback may not restore deleted or replaced resources. Fix direction: run and record an authenticated production Pulumi preview with refresh on 3e11a2a before tagging (or add a workflow_dispatch/preview job or environment approval gate) and require zero replacements/deletes or a human-approved plan; keep the tag push blocked until that preview is reviewed.",
+      "evidence": ".github/workflows/version_tag.yml:45-54 sets command: up, refresh: true, stack-name: production, work-dir: infrastructure/app with no preview job. node_modules/@pulumi/pulumi/automation/stack.js:180-181 uses args ['up', '--yes', '--skip-preview']. Release plan line 40 relies on dev preview #333 (6 updated, 9 unchanged), and line 88 says stop if Deploy Production fails or plans replacements/deletes. Commit 54c2662 upgrades @pulumi/gcp 6.67.0 to 10.6.0 and @pulumi/docker 4.4.4 to 5.3.1. infrastructure/app/compute/web-cloud-run.ts and Pulumi.production.yaml differ from dev in stack-specific resources and AUTH_ORIGIN value.",
+      "location": "Release plan: Pulumi provider upgrade risk, Release actions, Stop points"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: Release plan Observability and success signals and Follow-up. Trigger: post-deploy production verification uses only public routes and /api/auth/providers, with signed-in production smoke marked optional before close. Consequence: production could have broken sign-in, session handling, or authenticated database flows after the AUTH_ORIGIN value change, Nuxt/auth 1.5 migration, and Prisma 7 adapter change while all planned immediate checks pass, because those endpoints already return 200 on current production; CSS/visual spacing changes from #332/#335/#336 also have no production check. Fix direction: add an immediate named production authenticated smoke step (credential sign-in, reach home hub, exercise a safe changed flow such as adding/logging/removing a movie or opening a modal, sign out, confirm spacing) and record actor/result; if credentials are unavailable, require explicit human risk acceptance rather than optional before-close wording, and add a concrete Cloud Run log review step or recorded access gap to the immediate and before-close checklist.",
+      "evidence": "docs/agents/release.md:16-19 requires signed-in home hub confirmation, exercising the changed flow in the deployed environment, and checking Cloud Run logs. Release plan lines 42 and 81-84 list public production checks and optional signed-in production smoke only. curl on 2026-12-24 shows production /, /sign-in, and /api/auth/providers already return 200 and providers returns credentials and email before release. Release plan line 31 records signed-in smoke on dev only. infrastructure/app/compute/web-cloud-run.ts changes production AUTH_ORIGIN to https://basementofstinkology.app/api/auth at deploy time.",
+      "location": "Release plan: Observability and success signals, Follow-up"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: Release plan Release actions steps 1-3. Trigger: operator follows the plan's claim that origin is an HTTPS remote and the tag-absence verification steps. Consequence: git remote -v shows origin is SSH, and git ls-remote on origin failed in this environment with an SSH agent/signing error, so the push/read-back commands may fail or require SSH agent attention; step 1 tells the operator to confirm v1.5.20 is absent on origin without giving the command to check remote tags before pushing. Fix direction: correct the remote protocol note to the actual SSH remote or specify an explicit HTTPS URL for push and ls-remote, add a pre-push remote tag check (git ls-remote --tags origin v1.5.20 or gh api matching-refs/tags/v1.5.20) alongside the local check, and keep the existing fetch, SHA verification, git rev-list, and peeled ^{} ls-remote tag-target checks.",
+      "evidence": "Release plan lines 48-60: 'All commands from the repo root with gh authenticated', 'git push origin v1.5.20 (HTTPS remote)', step 1 says confirm tag v1.5.20 is absent locally and on origin with no remote check command, step 3 checks ls-remote only after push. git remote -v shows origin git@github.com:dierkens-dev/basement-of-stinkology.git (fetch and push). git ls-remote --tags origin v1.5.19 v1.5.20 failed with sign_and_send_pubkey and Permission denied (publickey). gh api matching-refs/tags/v1.5.20 returned no tag and refs/heads/main is 3e11a2afe4b4d1af926cc12b918c128a0404bccf.",
+      "location": "Release plan: Release actions steps 1-3"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: Release plan Change, Release contract alignment, and Release actions step 6. Trigger: operator or reviewer relies on the plan's change count, contract freshness, and tracker label instructions. Consequence: the release record misstates the release range (12 vs 11 commits and omits #317/#318 docs commits), the plan defers updating docs/agents/release.md line 12 even though this change makes its CI statement false, and step 6 refers to an idea label that is no longer on #319. Fix direction: correct the range to 11 commits and list or note #317/#318 docs commits, update the stale contract CI and dev URL lines before release or record explicit human acceptance of post-release deferral, and change the ticket step to inspect current labels and set stage:release then stage:follow-up without assuming an idea label.",
+      "evidence": "git rev-list --count v1.5.19..origin/main reports 11 commits: ff03aa6 and e5b0c96 docs commits plus #326, #327, #328, #329, #330, #332, #333, #335, #336. Release plan line 13 says 12 commits and lines 14-23 list only #326-#336. docs/agents/release.md:12 still says no lint, typecheck, unit, or E2E step runs in CI while .github/workflows/main.yml:19-21 and pull_request.yml:16-18 run pnpm test, pnpm typecheck, pnpm lint; release plan line 43 defers the update. gh issue view 319 shows labels [stage:release] only; release plan line 72 says label changes from idea to stage:release.",
+      "location": "Release plan: Change, Release contract alignment, Release actions step 6"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The release commit 3e11a2afe4b4d1af926cc12b918c128a0404bccf is current origin/main and latest Main workflow run 51664184477 succeeded including Test and Deploy Development; dev endpoints return 200 and HTML loads /_nuxt/entry.B8lj-R0C.css.",
+      "impact": "low",
+      "validation": "Confirmed via git rev-parse origin/main, gh api refs/heads/main, gh run list, and curl on 2026-12-24."
+    },
+    {
+      "text": "pnpm test in this worktree passes 21/21 on the release tree; lint, typecheck, build, full Cypress 107/107, and the signed-in dev smoke are taken from the plan and slice PR notes rather than a formal verify-change report.",
+      "impact": "medium",
+      "validation": "Run and record formal verification, including Cypress and signed-in smoke, before accepting the release prerequisites."
+    },
+    {
+      "text": "Production Prisma migrate deploy is a safe no-op because no migration files changed in v1.5.19..3e11a2a and the Prisma 7 config reads the same BOS_DATABASE_URL from the existing secret; this assumes the production migrations table already matches the 32 committed migrations as dev does.",
+      "impact": "medium",
+      "validation": "Confirm Migrate Production exits 0 before Deploy Production starts and inspect its log for no pending migrations; do not bypass the migrate job."
+    },
+    {
+      "text": "Primary rollback by reverting the release commit on main and tagging v1.5.21 also downgrades Pulumi providers to pre-#333 versions against state written by @pulumi/gcp 10.6.0 and @pulumi/docker 5.3.1; if the downgrade deploy fails, route Cloud Run traffic to the previous production revision after owner confirmation as the plan allows.",
+      "impact": "medium",
+      "validation": "If rollback is needed, inspect the reverted deploy plan first or prefer Cloud Run revision traffic routing with owner confirmation; do not retry the tag blindly."
+    },
+    {
+      "text": "Pulumi CLI remains pinned to 3.274.1 in both workflows while SDK packages are 3.283.0; PR #333 records that CLI upgrade is deferred because newer CLI removed the legacy gs:// state backend.",
+      "impact": "low",
+      "validation": "Keep 3.274.1 pinned and PULUMI_DIY_BACKEND_IGNORE_DEPRECATION_ERROR set for this release; verify a planned CLI/state migration separately."
+    }
+  ],
+  "openQuestions": [
+    "Who will run review-change and verify-change for umbrella #319, or will the human record an explicit scope exception accepting slice CI and local validation instead?",
+    "Who will run and review a production Pulumi preview with refresh before v1.5.20 is tagged, and will the release proceed only if it shows zero replacements and deletes?",
+    "Who will perform the signed-in production auth and changed-flow smoke immediately after deploy, and how will Cloud Run log access be satisfied if gcloud access is unavailable?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Tested evidence on 2026-12-24: release plan read in full; docs/agents/release.md and all three workflows read; ticket #319 labels [stage:release], zero comments; no 319 plan, spec, review-change, or verify-change report in docs; origin main 3e11a2a via gh api and local ref; v1.5.20 absent locally and via gh api matching-refs; remote origin is SSH; git history v1.5.19..3e11a2a is 11 commits with #317/#318 docs commits; no prisma/migrations changes and 32 migrations; Prisma 7 config reads BOS_DATABASE_URL; Dockerfile and .nvmrc Node 24.24.0; AUTH_ORIGIN values match contract; latest Main run at 3e11a2a succeeded; pnpm test 21/21 passed locally; dev and production /, /sign-in, /api/auth/providers return 200 with credentials and email before release; dev HTML loads entry.B8lj-R0C.css. Risks left open: production provider upgrade has no preview and version_tag pulumi up auto-applies replacements/deletes; primary rollback downgrades Pulumi providers against new state; production signed-in auth and changed flows are not verified; production CSS/visual spacing is not checked; Cloud Run log access may be unavailable. Missing required audits: 2, review-change report for #319 and verify-change report for #319; approved plan and spec are also absent. What would raise confidence: obtain or run passing review-change and verify-change reports with >= 80 confidence and zero missing audits, record manual QA on #319, add and execute a production Pulumi preview with zero replacements/deletes before tagging, add production signed-in auth and CSS smoke checks, and correct the stale contract, commit count, and remote/tag-absence action details. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Required release prerequisites are missing: no approved plan or spec, no review-change report, no verify-change report, and no ticket manual QA record for umbrella #319 (F1, 2 missing required audits).",
+      "Two high findings remain: missing review and validation prerequisites (F1) and an unpreviewed production Pulumi provider upgrade that auto-applies replacements/deletes without a pre-tag gate (F2).",
+      "Confidence 55 is below the default repo threshold of 80, and release readiness outcome is blocked because required audits are missing.",
+      "Production signed-in auth and changed-flow verification is missing from the immediate checks (F3), and the release actions contain a wrong HTTPS remote claim and missing pre-push remote tag absence check (F4).",
+      "Explicit human release approval is still required by release-change before any tag push or outward action."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 55,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 2
+    }
+  }
+}
