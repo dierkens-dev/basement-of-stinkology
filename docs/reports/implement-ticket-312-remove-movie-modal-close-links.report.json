@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#312 Fix Remove Movie modal close links to return to the event or watch list",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #312, AGENTS.md, docs/agents/issue-tracker.md, active plan docs/plans/2026-12-23-remove-movie-modal-close-links.md, active spec docs/specs/2026-12-23-remove-movie-modal-close-links.md, and repo files/tests. Created branch fix/312-remove-movie-modal-close-links from detached HEAD 9d40945. Committed planning docs in bdd73cb and implementation in aa78b72. No unrelated tracked changes."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 2 is pass/proceed at confidence 88 with no findings (docs/reports/challenge-artifact-plan-2026-12-23-remove-movie-modal-close-links-round-2.report.json). Spec challenge round 4 is pass/proceed at confidence 88 with no findings (docs/reports/challenge-artifact-spec-2026-12-23-remove-movie-modal-close-links-round-4.report.json), run after explicit human authorization beyond the three-round cap. Discovery challenge round 3 pass at confidence 90; no missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "not_run",
+      "evidence": "Wrote cypress/e2e/remove-movie-modal.cy.ts before editing the two Vue pages, with four spec tests and requireAdmin.skip guards. Ran pnpm exec cypress run --spec cypress/e2e/remove-movie-modal.cy.ts against the unmodified source with no CYPRESS_admin_user/CYPRESS_admin_password: 0 passing, 0 failing, 4 pending. The expected failing-before state could not be observed because authenticated tests skip without credentials."
+    },
+    {
+      "id": "tests-pass",
+      "status": "not_run",
+      "evidence": "Cypress spec run with credentials absent: 0 passing, 4 pending (no failures). Runtime verification of backdrop navigations, Cancel assertions, and 404 modal-data paths remains unexecuted; manual QA remains pending. No claim of passing Cypress coverage is made."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm build exit 0; pnpm typecheck exit 1 with 107 pre-existing errors matching recorded baseline and no touched-file errors; prettier check passes on the two Vue files and new Cypress spec; pre-commit eslint/prettier hooks pass on staged source and spec. Note: pnpm dev predev codegen modified generated DefaultService.ts; reverted to HEAD before commit, and no generated file is in the diff."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation commit aa78b72 changes only src/pages/events/[slug]/remove-movie.vue:69 from to=\"/admin/users\" to :to=\"`/events/${slug}`\", src/pages/users/me/watch-list/remove-movie.vue:67 from to=\"/admin/users\" to to=\"/users/me/watch-list\", and adds cypress/e2e/remove-movie-modal.cy.ts. No middleware, API, schema, auth, other modal, glossary, ADR, or unrelated files changed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "All four new Cypress tests skipped without local CYPRESS_admin_user/CYPRESS_admin_password, so runtime behavior is source-verified and build-checked but not executed in a browser.",
+      "evidence": "Cypress output: 4 tests, 0 passing, 0 failing, 4 pending, exit 0. Tests use the repo's requireAdmin skip pattern (cypress/e2e/remove-movie-modal.cy.ts:3-7) and visit signed-in routes through cy.login. No credentials or session token are present in this environment.",
+      "location": "cypress/e2e/remove-movie-modal.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Build and typecheck baseline at 9d40945 is pnpm build exit 0 and pnpm typecheck 107 pre-existing errors with no errors in touched files.",
+      "impact": "No new static errors introduced; runtime coverage still depends on credentialed Cypress or manual QA.",
+      "validation": "Re-run build/typecheck and credentialed Cypress during verification."
+    },
+    {
+      "text": "Tests were written before source edits, but failing-before evidence could not be captured because authenticated tests skip without credentials.",
+      "impact": "Review and validation should treat runtime test execution as pending, not passing.",
+      "validation": "Run cypress/e2e/remove-movie-modal.cy.ts with admin credentials and complete ticket manual QA."
+    },
+    {
+      "text": "Local verification used a symlinked node_modules and .env from the main checkout to run build and typecheck; these are untracked local environment links and not part of the commit.",
+      "impact": "No repository content from main checkout was modified beyond the generated DefaultService revert; implementation diff is limited to the three spec files.",
+      "validation": "Use normal worktree install/dev environment during review and validation."
+    }
+  ],
+  "openQuestions": [
+    "Can cypress/e2e/remove-movie-modal.cy.ts and regression specs run at verification with local CYPRESS_admin_user/CYPRESS_admin_password and CYPRESS_BOS_TEST_SESSION_TOKEN?",
+    "Can signed-in manual QA confirm backdrop, Close Modal, Cancel, Escape, and Confirm behavior on event and watch-list Remove Movie dialogs?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Implementation matches approved spec and plan with a two-line source diff and new four-test Cypress spec; build and typecheck checks pass against baseline; prettier/eslint hooks pass. Runtime Cypress tests were skipped due missing admin credentials (0 passing, 4 pending), so browser navigation and 404 modal paths were not observed live, and manual QA is pending. No required audits are missing. What would raise confidence: run the new Cypress spec and existing regression specs with credentials, then complete signed-in manual QA.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "All four new Cypress tests were skipped without admin credentials; runtime verification and manual QA remain pending.",
+      "Handoff to review-change and later validation should keep credential-gated runtime checks visible.",
+      "Local worktree is on branch fix/312-remove-movie-modal-close-links with untracked local environment links ignored."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 0,
+    "implement.files_changed": 3,
+    "implement.fix_round": 0,
+    "implement.confidence": 72,
+    "implement.audits_missing": 0
+  }
+}
