@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "subject": "feat/311-member-page-states (#311)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "docs/agents/release.md: main push deploys dev via main.yml; v1.5.19 tag runs production migrate then production Pulumi deploy; rollback by revert + patch tag or Cloud Run revision."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Review round 3 pass 96; validation pass confidence 95; manual QA 7/7 checked; combined-tree Cypress 107/107; no missing audits."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "#311 rebased onto auth-inclusive main f769eff; combined-tree build exit 0, typecheck 107 pre-existing, Cypress 107/107; release readiness gaps addressed."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Direct user message 'Follow your recommendations' on 2026-12-24 approving auth-#314-then-#311 release path."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "PR #316 squash-merged with --match-head-commit fb074af to main 60aebfd45b950911bbb0db424cb1a7748cdf972a; main.yml run 51626045735 success; annotated tag v1.5.19 pushed; version_tag.yml run 51626583688 success (Migrate Production + Deploy Production)."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Dev /, /sign-in, signed-in /events and /movies/what-to-watch 200; production /, /sign-in, /api/auth/providers 200 and anonymous /events 302. Follow-up window opened 2026-12-24 for 24h."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Signed-in production visual spot checks for each member page state are tracked in #311's 24h follow-up window.",
+      "impact": "low",
+      "validation": "Follow-up comments on #311."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Combined CI main and version_tag deploys succeeded; health checks on dev and production passed; signed-in production browser QA pending follow-up window.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris said 'Follow your recommendations' on 2026-12-24."
+  },
+  "metrics": {
+    "release.confidence": 93,
+    "release.audits_missing": 0,
+    "release.actions": 4,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}
