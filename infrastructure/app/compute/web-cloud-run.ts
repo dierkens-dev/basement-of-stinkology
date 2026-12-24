@@ -145,8 +145,8 @@ export const webService = new gcp.cloudrunv2.Service(
               name: "AUTH_ORIGIN",
               value:
                 stack === "production"
-                  ? "basementofstinkology.app"
-                  : "dev.basementofstinkology.app",
+                  ? "https://basementofstinkology.app/api/auth"
+                  : "https://dev.basementofstinkology.app/api/auth",
             },
             {
               name: "BOS_SESSION_STORAGE_SECRET",

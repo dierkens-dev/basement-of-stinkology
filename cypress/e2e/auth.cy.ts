@@ -17,10 +17,7 @@ describe("Auth", () => {
 
       cy.get("#submitButton").should("be.visible").click();
 
-      cy.url().should(
-        "eq",
-        `${baseUrl}/sign-in?callbackUrl=${baseUrl}/events&error=undefined`,
-      );
+      cy.url().should("eq", `${baseUrl}/sign-in?callbackUrl=${baseUrl}/events`);
 
       cy.get("input[name=email]").type(admin_user);
       cy.get("input[name=password]").type(admin_password);

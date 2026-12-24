@@ -61,13 +61,43 @@ function toResponse(route: unknown): InterceptHandler | object {
   return { body: route };
 }
 
-function navigateHomeFromEvents(activeRoute: unknown, previewRoute: unknown) {
+const adminSessionUser = {
+  id: "test-admin",
+  email: "admin@example.com",
+  emailVerified: true,
+  role: "ADMIN",
+  name: "Admin",
+};
+
+function navigateHomeFromEvents(
+  activeRoute: unknown,
+  previewRoute: unknown,
+  options: {
+    sessionUser?: Record<string, unknown>;
+    waitForActive?: boolean;
+  } = {},
+) {
   cy.intercept("GET", "/api/events/active*", toResponse(activeRoute)).as(
     "activeEvent",
   );
   cy.intercept("GET", "/api/watch-lists/movies*", toResponse(previewRoute)).as(
     "preview",
   );
+  cy.intercept("GET", "**/api/auth/session*", {
+    user: options.sessionUser ?? adminSessionUser,
+    expires: "2099-01-01T00:00:00.000Z",
+  }).as("homeSession");
+  cy.window().then((win) => {
+    Object.defineProperty(win.document, "visibilityState", {
+      value: "visible",
+      configurable: true,
+    });
+    win.document.dispatchEvent(new Event("visibilitychange"));
+  });
+  cy.wait("@homeSession");
+  if (options.waitForActive !== false) {
+    cy.wait("@activeEvent");
+  }
   cy.get('a[href="/"]:visible').first().click();
 }
 
@@ -300,8 +330,9 @@ describe("Home hub", () => {
     requireAdmin.call(this);
     signInAndOpenEvents();
     navigateHomeFromEvents(
-      { body: activeEventFixture, delay: 500 },
+      { body: activeEventFixture, delay: 1500 },
       previewFixture,
+      { waitForActive: false },
     );
 
     cy.get('[data-cy="home-loading"]').should("be.visible");
@@ -327,25 +358,15 @@ describe("Home hub", () => {
   it("gates actions for a viewer using the session override", function () {
     requireAdmin.call(this);
     signInAndOpenEvents();
-    cy.intercept("GET", "**/api/auth/session*", {
-      user: {
+    navigateHomeFromEvents(activeEventFixture, previewFixture, {
+      sessionUser: {
         id: "viewer-1",
         email: "viewer@example.com",
         emailVerified: true,
         role: "VIEWER",
         name: "Viewer",
       },
-      expires: "2099-01-01T00:00:00.000Z",
-    }).as("session");
-    cy.window().then((win) => {
-      Object.defineProperty(win.document, "visibilityState", {
-        value: "visible",
-        configurable: true,
-      });
-      win.document.dispatchEvent(new Event("visibilitychange"));
     });
-    cy.wait("@session");
-    navigateHomeFromEvents(activeEventFixture, previewFixture);
 
     cy.get('[data-cy="home-hub"]').should("exist");
     cy.get('[data-cy="home-what-to-watch"]').should("exist");
@@ -360,25 +381,15 @@ describe("Home hub", () => {
   it("gates actions for an unverified editor using the session override", function () {
     requireAdmin.call(this);
     signInAndOpenEvents();
-    cy.intercept("GET", "**/api/auth/session*", {
-      user: {
+    navigateHomeFromEvents(activeEventFixture, previewFixture, {
+      sessionUser: {
         id: "unverified-1",
         email: "unverified@example.com",
         emailVerified: false,
         role: "EDITOR",
         name: "Unverified",
       },
-      expires: "2099-01-01T00:00:00.000Z",
-    }).as("session");
-    cy.window().then((win) => {
-      Object.defineProperty(win.document, "visibilityState", {
-        value: "visible",
-        configurable: true,
-      });
-      win.document.dispatchEvent(new Event("visibilitychange"));
     });
-    cy.wait("@session");
-    navigateHomeFromEvents(activeEventFixture, previewFixture);
 
     cy.get('[data-cy="home-hub"]').should("exist");
     cy.get('[data-cy="home-readonly-note"]').should("exist");
