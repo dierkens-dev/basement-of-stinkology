@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "subject": "fix/auth-email-flows auth hotfix",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed fix/auth-email-flows at HEAD 6a8b2b0 on top of origin/main 4ebf724; working tree clean ignoring docs/reports/*.report.json."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context round 3 lenses ran: behavior, architecture, tests, security, auth/ops."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent round 3 judge returned pass/proceed confidence 86; no block/escalate/required-fix findings; 5 low advisories accepted."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected: admin invite raw 500/silent UI (fixed with mapped errors + UI fallback), local fallback success/redacted link (working as designed), pre-existing IAM overgrants and scanner-consuming GET (not introduced by diff)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "Resend cooldown is process-local; Cloud Run replicas/cold starts bypass it. Bounded map, prune, verified-user cleanup, retention on failure implemented.",
+      "evidence": "Module-scope Map with 10k cap and 60s cooldown.",
+      "location": "src/server/api/users/me/resend-verification.post.ts"
+    },
+    {
+      "id": "R3-2",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "Admin invite rollback on ambiguous SMTP timeout could delete seeded row after delivery; rare role-loss edge.",
+      "evidence": "Rollback deleteMany on send error.",
+      "location": "src/server/api/admin/users/index.post.ts"
+    },
+    {
+      "id": "R3-3",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "Legacy mixed-case Prisma emails are not normalized; new invites lowercase and action route looks up case-insensitively.",
+      "evidence": "Sign-in upserts still exact-match email.",
+      "location": "src/server/api/auth/[...].ts"
+    },
+    {
+      "id": "R3-4",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "No automated tests added for new auth/email behavior.",
+      "evidence": "Cypress suite unchanged; typecheck 107 baseline errors, none in touched files.",
+      "location": "cypress/e2e/auth.cy.ts"
+    },
+    {
+      "id": "R3-5",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "Operational Firebase sign-in errors still map to incorrect credentials (pre-existing).",
+      "evidence": "authorize returns null for every FirebaseError.",
+      "location": "src/server/api/auth/[...].ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Pre-existing IAM overgrants and GET verification scanner behavior require separate follow-up/risk acceptance.",
+      "impact": "low",
+      "validation": "Judged out of diff scope."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five lenses and independent judge at 6a8b2b0. Pass confidence 86. Local/dev auth flows, build, Docker build, and typecheck verified; new auth behavior lacks dedicated automated tests.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 5,
+    "review.findings_reported": 8,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 3,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "subject": "fix/auth-email-flows auth hotfix",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Round 2 reviewed fixed auth branch at 5584176; findings fixed in 9010084 and 6a8b2b0."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran: behavior, architecture, tests, security, auth/ops."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Round 2 findings were adopted and fixed: deployed resend session mismatch (moved route under middleware session context), lazy secret, loopback http, admin FirebaseError class, cooldown/throttle, redacted link logging, sent:false UI handling."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "high",
+      "disposition": "fix",
+      "summary": "Resend endpoint getToken mismatched deployed __Secure session cookie and lazy secret; moved to /api/users/me/resend-verification using middleware session context.",
+      "evidence": "Bare AUTH_ORIGIN in Pulumi makes NextAuth issue __Secure cookie while getToken checked next-auth prefix; new route runs outside /api/auth.",
+      "location": "src/server/api/users/me/resend-verification.post.ts, src/server/middleware/auth.ts"
+    },
+    {
+      "id": "R2-2",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "Schemeless loopback origins produced https://localhost links; now explicit scheme preserved and loopback defaults to http.",
+      "evidence": "resolveEmailOrigin tracks hasProtocol and picks protocol before/after parse.",
+      "location": "src/utils/email.util.ts"
+    },
+    {
+      "id": "R2-3",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "Resend error mapping checked client FirebaseError instead of firebase-admin FirebaseError; import corrected and quota/too-many mapped to 429.",
+      "evidence": "src/server/api/users/me/resend-verification.post.ts imports FirebaseError from firebase-admin/app.",
+      "location": "src/server/api/users/me/resend-verification.post.ts"
+    },
+    {
+      "id": "R2-4",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "Resend lacked throttle; added bounded per-user 60s cooldown retained on failure; process-local residual documented.",
+      "evidence": "Map bounded to 10k entries with expired prune and verified-user cleanup.",
+      "location": "src/server/api/users/me/resend-verification.post.ts"
+    },
+    {
+      "id": "R2-5",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "Local fallback logged full token links; now redacted unless BOS_EMAIL_LOG_LINK=true.",
+      "evidence": "sendAuthEmail logs redacted link by default.",
+      "location": "src/utils/email.util.ts"
+    }
+  ],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Round 2 lenses found six issues; all fixed in follow-up commits; residual risks adjudicated in round 3.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 5,
+    "review.findings_reported": 6,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 1,
+    "review.confidence": 95,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
