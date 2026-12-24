@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { WatchListMoviesResponse } from "../../features/watch-lists/watch-list-response";
 import { isEditor } from "~/services/prisma.client";
 import { trackEvent } from "~/utils/analytics";
 
@@ -6,40 +7,7 @@ useHead({
   title: () => "What to Watch - Movies - Basement of Stinkology",
 });
 
-type WhatToWatchUser = {
-  id: string;
-  email: string;
-  avatar?: string | null;
-  nickname?: string | null;
-  name?: string | null;
-};
-
-type WhatToWatchMovie = {
-  id: string;
-  themoviedbId: number;
-  title: string;
-  poster: string;
-  backdrop: string;
-  genres: string[];
-  runtime: number | null;
-  releaseDate: string | null;
-  tagline: string | null;
-  voteAverage: number | null;
-  _count: { movieViewing: number };
-};
-
-type WhatToWatchResult = {
-  movieId: string;
-  users: WhatToWatchUser[];
-  movie: WhatToWatchMovie;
-};
-
-type WhatToWatchResponse = {
-  results: Record<string, WhatToWatchResult>;
-  hasActiveEvent: boolean;
-};
-
-const { data, error, pending, refresh } = useFetch<WhatToWatchResponse>(
+const { data, error, pending, refresh } = useFetch<WatchListMoviesResponse>(
   `/api/watch-lists/movies`,
 );
 const { query } = useRoute();

@@ -10,7 +10,10 @@ import {
   type InterceptHandler,
 } from "./member-page-fixtures";
 
-function visitInstallWithEvents(eventsHandler: object | InterceptHandler) {
+function visitInstallWithEvents(
+  eventsHandler: object | InterceptHandler,
+  waitForArchive = true,
+) {
   cy.viewport(1280, 800);
   cy.setCookie(
     "next-auth.session-token",
@@ -22,16 +25,58 @@ function visitInstallWithEvents(eventsHandler: object | InterceptHandler) {
   }).as("activeEvent");
   cy.intercept("GET", "/api/events", eventsHandler).as("events");
   cy.get('a[href="/events"]:visible').first().click();
+  cy.location("pathname").should("eq", "/events");
+  if (waitForArchive) {
+    cy.wait("@events");
+  }
+}
+
+function pushClientRoute(path: string) {
+  cy.get("#__nuxt")
+    .should(($el) => {
+      expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to
+        .exist;
+    })
+    .then(($el) => {
+      const app = (
+        $el[0] as unknown as {
+          __vue_app__: {
+            config: {
+              globalProperties: {
+                $router: { push: (path: string) => Promise<unknown> };
+              };
+            };
+          };
+        }
+      ).__vue_app__;
+      return app.config.globalProperties.$router.push(path);
+    });
+  cy.location("pathname").should("eq", path);
+}
+
+function visitInstallForChildRoute() {
+  cy.viewport(1280, 800);
+  cy.setCookie(
+    "next-auth.session-token",
+    Cypress.env("BOS_TEST_SESSION_TOKEN"),
+  );
+  cy.visit("/install");
+  cy.get("#__nuxt").should(($el) => {
+    expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to
+      .exist;
+  });
 }
 
 describe("Events archive and detail states", () => {
   it("keeps playlist and Add Event link during archive loading and opens Add Event dialog", function () {
     requireSessionToken.call(this);
     const { gate, release } = makeGate();
-    visitInstallWithEvents((req) =>
-      gate.then(() => {
-        req.reply({ body: archiveEventsFixture });
-      }),
+    visitInstallWithEvents(
+      (req) =>
+        gate.then(() => {
+          req.reply({ body: archiveEventsFixture });
+        }),
+      false,
     );
 
     cy.get('[data-cy="events-loading"]').should("be.visible");
@@ -56,6 +101,9 @@ describe("Events archive and detail states", () => {
     cy.get('a[href="/events/stinkfest-25"]').should("exist");
     cy.get('a[href="/events/missing-event"]').should("exist");
     cy.get('[data-cy="events-playlist"]').should("exist");
+    cy.get('[data-cy="events-playlist"]')
+      .prevAll()
+      .should("contain", "Stinkfest 25");
     cy.get('[data-cy="events-error"]').should("not.exist");
     cy.get('[data-cy="events-empty"]').should("not.exist");
     cy.get('[data-cy="events-loading"]').should("not.exist");
@@ -267,6 +315,9 @@ describe("Events archive and detail states", () => {
     cy.get('a[href="/events/stinkfest-25/log-movie"]').should("not.exist");
     cy.get("h1").should("not.exist");
     cy.get('[data-cy="event-error-retry"]').should("exist");
+    cy.get("@event.all").should("have.length", 2);
+    cy.get("@movies.all").should("have.length", 1);
+    cy.get("@watchList.all").should("have.length", 1);
     cy.then(() => {
       failEvent = false;
     });
@@ -274,7 +325,7 @@ describe("Events archive and detail states", () => {
     cy.get("h1").should("contain", "Stinkfest 25");
     cy.get('a[href="/events/stinkfest-25/log-movie"]').should("be.visible");
     cy.get('[data-cy="event-error"]').should("not.exist");
-    cy.get("@event.all").should("have.length", 2);
+    cy.get("@event.all").should("have.length", 3);
     cy.get("@movies.all").should("have.length", 2);
     cy.get("@watchList.all").should("have.length", 2);
   });
@@ -353,5 +404,74 @@ describe("Events archive and detail states", () => {
     cy.get('[data-cy="event-watch-list-error"]').should("not.exist");
     cy.contains("No movies in your watch list").should("exist");
     cy.contains("No movies watched yet").should("exist");
+  });
+
+  it("renders child modal while parent event detail is loading", function () {
+    requireSessionToken.call(this);
+    visitInstallForChildRoute();
+    const { gate, release } = makeGate();
+
+    cy.intercept("GET", "/api/events/stinkfest-25", (req) =>
+      gate.then(() => {
+        req.reply({ body: eventDetailFixture });
+      }),
+    ).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: emptyMoviesFixture,
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: [],
+    }).as("watchList");
+    pushClientRoute("/events/stinkfest-25/log-movie");
+
+    cy.get('[data-cy="event-loading"]').should("be.visible");
+    cy.get("dialog").should("exist");
+    cy.get('[data-cy="log-movie-idle"]').should("be.visible");
+    cy.then(() => release());
+    cy.get('[data-cy="event-loading"]').should("not.exist");
+    cy.get("dialog").should("exist");
+  });
+
+  it("renders child modal while parent event detail errors", function () {
+    requireSessionToken.call(this);
+    visitInstallForChildRoute();
+
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      statusCode: 500,
+      body: { statusCode: 500, statusMessage: "Internal Server Error" },
+    }).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: emptyMoviesFixture,
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: [],
+    }).as("watchList");
+    pushClientRoute("/events/stinkfest-25/log-movie");
+
+    cy.get('[data-cy="event-error"]').should("be.visible");
+    cy.get("dialog").should("exist");
+    cy.get('[data-cy="log-movie-idle"]').should("be.visible");
+  });
+
+  it("renders child modal when parent event detail is not found", function () {
+    requireSessionToken.call(this);
+    visitInstallForChildRoute();
+
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      statusCode: 404,
+      body: { statusCode: 404, statusMessage: "Not Found" },
+    }).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: { data: null },
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      statusCode: 404,
+      body: { statusCode: 404, statusMessage: "Event not found" },
+    }).as("watchList");
+    pushClientRoute("/events/stinkfest-25/log-movie");
+
+    cy.get('[data-cy="event-not-found"]').should("be.visible");
+    cy.get("dialog").should("exist");
+    cy.get('[data-cy="log-movie-idle"]').should("be.visible");
   });
 });

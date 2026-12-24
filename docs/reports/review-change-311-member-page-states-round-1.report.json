@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/311-member-page-states (#311) round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/311-member-page-states at full commit 03403daf82aeae47fb9a50a745e2cf6d824de4f8; base 9d409454372366d17c80f5238952c9b773c770bc. git status --porcelain --untracked-files=all showed no unrelated changes before writing this report; full diff 9d40945..03403da reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran: behavior/plan conformance (1 finding), architecture/maintainability (2 findings), tests/edge cases (5 findings), security/data safety (0 findings), and risk-specific API contract/role gating (0 findings)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge read full diff, changed files, active plan/spec, plan challenge round 5, spec challenge round 3, implementation report, issues #311/#309, and ofetch retry defaults. Judge merged three retry-policy duplicates into F1, rejected none, accepted six findings, verdict revise at confidence 88; no block or escalate dispositions."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected. Architecture F1, Behavior F1, and Tests F3 were duplicates of the same retry-policy cause and merged into accepted F1."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 docs/reports/challenge-artifact-plan-2026-12-23-member-page-states-round-5.report.json is pass/proceed at confidence 84 with 0 findings and 0 missing audits; spec challenge round 3 docs/reports/challenge-artifact-spec-2026-12-24-member-page-states-round-3.report.json is pass/proceed at confidence 84 with 0 findings and 0 missing audits."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "fail",
+      "evidence": "F1 medium/fix: event detail sets retry:false outside the approved spec, changing failure behavior only on that page and enforcing the deviation through exact request-count assertions. F4 medium/fix: selected-preview assertion passes from the results list, so the selected-preview behavior is untested. Other plan/spec behavior matched."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "fail",
+      "evidence": "F1 medium/fix (merged): retry policy is split across the four updated surfaces, with event detail using retry:false while archive, What to Watch, and Log Movie search keep ofetch default GET retry. F2 low/advisory: What to Watch duplicates watch-list response types locally instead of importing producer types."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "F3 medium/fix: sort test input insertion order already matches expected order, so removing sort or tie-break logic still passes. F4 medium/fix: selected-preview assertion matches results list. F5 low/fix: child modal routes untested during parent event loading/error/not-found. F6 low/advisory: credentialed home/add-movie/events/auth specs remain unrun without admin credentials."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security/data-safety lens returned 0 findings. Prisma lookups, selected fields, grouping/sorting, auth middleware, role gating, fixed error copy, and response exposure were verified unchanged except the approved additive hasActiveEvent contract; existing user:true exposure remains owned by #309."
+    },
+    {
+      "id": "concern-api-role",
+      "status": "pass",
+      "evidence": "Risk-specific API contract/role-gating lens returned 0 findings. All /api/watch-lists/movies callers and fixtures remain compatible with additive hasActiveEvent; helper and handler compile against generated Prisma client; UI role gating matches server POST policy; #309 boundaries unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "fix: Inconsistent fetch retry policy and spec drift. src/pages/events/[slug].vue sets retry:false on all three fetches while events/index.vue, movies/what-to-watch.vue, and log-movie.vue keep ofetch default GET retry. Trigger: 408/409/425/429/5xx failure. Consequence: event detail shows error after one request; archive, What to Watch, and Log Movie search issue two upstream requests and delay error; spec shows only key options and events-states test 28 exact count of 2 enforces the unapproved deviation. Fix minimal spec-conformant: remove retry:false from event detail and adjust test 28 counts for default retry (event 3, movies/watch-list 2), or route an explicit retry-policy change through plan/spec and apply consistently to all peers.",
+      "evidence": "src/pages/events/[slug].vue:12-38; compare events/index.vue:8, what-to-watch.vue:42-44, log-movie.vue:14-18; spec 2026-12-24-member-page-states.md:272-294 and test 28; node_modules ofetch 1.4.1 retry defaults; implementation report F2.",
+      "location": "src/pages/events/[slug].vue:12-38, cypress/e2e/events-states.cy.ts test 28"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "advisory: What to Watch defines local WhatToWatchUser/Movie/Result/Response types instead of importing the watch-list producer contract from src/features/watch-lists/watch-list-response.ts. Trigger: API response shape change. Consequence: producer and page can drift while typecheck stays green; HomeHub imports its shared preview type. Fix: export and import shared response/row contract, keeping only page display types local.",
+      "evidence": "src/pages/movies/what-to-watch.vue:9-44 versus src/features/watch-lists/watch-list-response.ts; src/components/HomeHub.vue:2-6,30.",
+      "location": "src/pages/movies/what-to-watch.vue:9-44"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "fix: Pure sort test cannot detect broken sort. Trigger: remove .sort(...) or voteAverage/null tie-break from buildWatchListResponse. Consequence: test still passes because input row insertion order A,B(9),C(5),D(null) already equals expected output key order A,B,C,D. Fix: scramble input order (for example D, C, B, A rows) so insertion order differs from expected sorted order.",
+      "evidence": "cypress/e2e/watch-list-response.cy.ts:46-72; buildWatchListResponse reduce and sort in src/features/watch-lists/watch-list-response.ts:41-71.",
+      "location": "cypress/e2e/watch-list-response.cy.ts:46-72"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "fix: Log Movie selected-preview assertion passes from results list. Trigger: remove or break selectedMovie preview block while leaving results list. Consequence: cy.get(dialog).should(contain, The Matrix) already matches the still-rendered results list; selection behavior untested. Fix: add additive data-cy marker to selected preview block (for example log-movie-selected) and assert it is visible/contains The Matrix after clicking result.",
+      "evidence": "cypress/e2e/log-movie.cy.ts:82-85; src/pages/events/[slug]/log-movie.vue:192-221; results list remains mounted in same dialog.",
+      "location": "cypress/e2e/log-movie.cy.ts:82-85, src/pages/events/[slug]/log-movie.vue"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "fix: Event child modal routes untested during parent loading/error/not-found. Trigger: move NuxtPage inside v-else or state branch on event detail. Consequence: all new tests still pass even though plan stop point requires child routes to render during those parent states. Fix: add events-states coverage client-navigating to a child route such as /events/stinkfest-25/log-movie while event request is held pending, returns 500, or returns 404, asserting dialog renders alongside event-loading/event-error/event-not-found (use client router navigation, not SSR cy.visit).",
+      "evidence": "cypress/e2e/events-states.cy.ts (no child route navigation); log-movie.cy.ts opens child only after event detail success; src/pages/events/[slug].vue:56 keeps NuxtPage outside branches; spec stop point.",
+      "location": "cypress/e2e/events-states.cy.ts, src/pages/events/[slug].vue:56"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "advisory: Credentialed existing specs home.cy.ts, add-movie.cy.ts, events.cy.ts, auth.cy.ts remain unrun without admin credentials. Trigger: verification without CYPRESS_admin_user/CYPRESS_admin_password. Consequence: events.cy.ts playlist prevAll assertion after wrapping cards in events-list is only statically reasoned; spec permits recording unrun. Fix: run with credentials or complete #311 manual QA during verify-change and keep unrun record.",
+      "evidence": "docs/reports/implement-ticket-311-member-page-states.report.json F1; cypress/e2e/events.cy.ts:27-44; spec verification command 3.",
+      "location": "cypress/e2e/home.cy.ts, cypress/e2e/add-movie.cy.ts, cypress/e2e/events.cy.ts, cypress/e2e/auth.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "F1 can be resolved within approved plan behavior by removing retry:false from event detail and adjusting test 28 counts to account for ofetch default retry; adding retry:false to all pages would change failure behavior on three approved surfaces and needs plan/human confirmation.",
+      "impact": "medium",
+      "validation": "Route F1, F3, F4, F5 to write-spec review-fix revision; if team wants retry:false everywhere, route to write-plan/human first."
+    },
+    {
+      "text": "F2 and F6 are advisory/nonblocking; F2 can be folded into a small spec/implementation cleanup, F6 remains a validation/manual-QA item.",
+      "impact": "low",
+      "validation": "Include F2 optionally in review-fix revision and record F6 unrun status in verification."
+    }
+  ],
+  "openQuestions": [
+    "For F1, confirm the minimal fix (remove retry:false from event detail and adjust test 28 counts) rather than making retry:false universal across archive, What to Watch, and Log Movie.",
+    "Run credentialed home/add-movie/events/auth specs or complete #311 manual QA during verify-change."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Five fresh-context lenses reviewed full diff 9d40945..03403da; independent judge merged three retry-policy duplicates, rejected none, accepted six, verdict revise at confidence 88. Plan challenge round 5 and spec challenge round 3 both pass at 84 with 0 missing audits. Findings are code/test/spec corrections within approved plan except F1 alternate (universal retry:false) which would need plan/human. Residual risks: judge did not rerun build/typecheck/Cypress; implementation self-reported 71/71 passing and clean baseline; credentialed specs and manual QA unrun; small response-type duplication advisory. What would raise confidence: apply F1/F3/F4/F5 fixes plus optional F2 type import, run fresh review and verification with credentials/manual QA. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict revise with fix dispositions F1, F3, F4, F5 requiring write-spec review-fix revision and implementation pass; F2/F6 advisory follow-ups.",
+      "Credentialed specs and manual QA remain for validation; no missing plan/spec audits."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 5,
+    "review.findings_reported": 8,
+    "review.findings_accepted": 6,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

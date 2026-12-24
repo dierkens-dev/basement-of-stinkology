@@ -191,6 +191,7 @@ const { path } = useRoute();
 
       <div
         v-if="selectedMovie"
+        data-cy="log-movie-selected"
         class="flex justify-between w-full items-center p-2 gap-2 border-dashed border-4 shadow-lg mt-4"
       >
         <div class="w-[44px] h-[60px] shadow-sm overflow-hidden">

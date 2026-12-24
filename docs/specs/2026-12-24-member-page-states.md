@@ -1,6 +1,6 @@
 ---
 title: Give member pages consistent loading, empty, and error states
-status: active
+status: superseded
 date: 2026-12-24
 ---
 

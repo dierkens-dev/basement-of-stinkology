@@ -16,7 +16,6 @@ const {
   refresh: refreshEvent,
 } = useFetch(`/api/events/${slug}`, {
   key: `events/${slug}`,
-  retry: false,
 });
 const {
   data: movies,
@@ -25,7 +24,6 @@ const {
   refresh: refreshMovies,
 } = useFetch(`/api/events/${slug}/movies`, {
   key: `${slug}/movies`,
-  retry: false,
 });
 const {
   data: watchListMovies,
@@ -34,7 +32,6 @@ const {
   refresh: refreshWatchList,
 } = useFetch(`/api/events/${slug}/watch-list`, {
   key: `${slug}/watch-list`,
-  retry: false,
 });
 
 const eventNotFound = computed(() => {

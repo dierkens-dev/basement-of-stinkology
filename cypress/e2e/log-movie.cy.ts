@@ -82,7 +82,9 @@ describe("Log Movie states", () => {
     cy.get('[data-cy="log-movie-results"] button')
       .contains("The Matrix")
       .click();
-    cy.get("dialog").should("contain", "The Matrix");
+    cy.get('[data-cy="log-movie-selected"]')
+      .should("be.visible")
+      .and("contain", "The Matrix");
   });
 
   it("shows no-results copy", function () {

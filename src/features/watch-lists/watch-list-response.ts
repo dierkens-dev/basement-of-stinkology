@@ -18,6 +18,39 @@ export type WatchListResponse<T extends WatchListMovieRow> =
   | { results: Record<string, never>; hasActiveEvent: false }
   | { results: Record<string, WithUsers<T>>; hasActiveEvent: true };
 
+export type WatchListUser = {
+  id: string;
+  email: string;
+  avatar?: string | null;
+  nickname?: string | null;
+  name?: string | null;
+};
+
+export type WatchListMovie = {
+  id: string;
+  themoviedbId: number;
+  title: string;
+  poster: string;
+  backdrop: string;
+  genres: string[];
+  runtime: number | null;
+  releaseDate: string | null;
+  tagline: string | null;
+  voteAverage: number | null;
+  _count: { movieViewing: number; watchListMovies?: number };
+};
+
+export type WatchListResultItem = {
+  movieId: string;
+  users: WatchListUser[];
+  movie: WatchListMovie;
+};
+
+export type WatchListMoviesResponse = {
+  results: Record<string, WatchListResultItem>;
+  hasActiveEvent: boolean;
+};
+
 export async function loadWatchListMovies<T extends WatchListMovieRow>(
   lookupActiveEvent: ActiveEventLookup,
   lookupWatchListMovies: WatchListRowsLookup<T>,

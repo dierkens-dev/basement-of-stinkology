@@ -45,11 +45,11 @@ describe("Watch list response builder", () => {
 
   it("groups rows by movie and preserves user count and vote average sorting", () => {
     const rows = [
-      row("movie-a", "user-1", 1),
-      row("movie-b", "user-2", 9),
-      row("movie-c", "user-3", 5),
-      row("movie-a", "user-4", 1),
       row("movie-d", "user-5", null),
+      row("movie-c", "user-3", 5),
+      row("movie-b", "user-2", 9),
+      row("movie-a", "user-1", 1),
+      row("movie-a", "user-4", 1),
     ];
 
     const result = buildWatchListResponse(true, rows);
@@ -61,14 +61,29 @@ describe("Watch list response builder", () => {
       "movie-c",
       "movie-d",
     ]);
-    expect(result.results["movie-a"].users).to.deep.equal([
-      { id: "user-1" },
-      { id: "user-4" },
-    ]);
-    expect(result.results["movie-a"].movie).to.deep.equal({
-      id: "movie-a",
-      title: "movie-a",
-      voteAverage: 1,
+    expect(result.results["movie-a"]).to.deep.equal({
+      id: "movie-a-user-1",
+      movieId: "movie-a",
+      movie: { id: "movie-a", title: "movie-a", voteAverage: 1 },
+      users: [{ id: "user-1" }, { id: "user-4" }],
+    });
+    expect(result.results["movie-b"]).to.deep.equal({
+      id: "movie-b-user-2",
+      movieId: "movie-b",
+      movie: { id: "movie-b", title: "movie-b", voteAverage: 9 },
+      users: [{ id: "user-2" }],
+    });
+    expect(result.results["movie-c"]).to.deep.equal({
+      id: "movie-c-user-3",
+      movieId: "movie-c",
+      movie: { id: "movie-c", title: "movie-c", voteAverage: 5 },
+      users: [{ id: "user-3" }],
+    });
+    expect(result.results["movie-d"]).to.deep.equal({
+      id: "movie-d-user-5",
+      movieId: "movie-d",
+      movie: { id: "movie-d", title: "movie-d", voteAverage: null },
+      users: [{ id: "user-5" }],
     });
     expect(buildWatchListResponse(false, rows)).to.deep.equal({
       results: {},
