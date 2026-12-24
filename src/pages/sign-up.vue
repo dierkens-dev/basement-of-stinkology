@@ -61,7 +61,9 @@ const onSubmit = handleSubmit(async (values) => {
     if (error instanceof FetchError) {
       const errors = readFetchError<SignUpErrors>(error);
 
-      formErrors.value = errors?.formErrors || null;
+      formErrors.value = errors?.formErrors?.length
+        ? errors.formErrors
+        : ["Couldn't create your account. Try again."];
       setErrors(errors?.fieldErrors || {});
 
       return;

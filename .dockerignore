@@ -1,0 +1,13 @@
+.git
+.github
+.nuxt
+.output
+.vscode
+docs
+infrastructure
+node_modules
+cypress/screenshots
+cypress/videos
+*.log
+.env
+.env.*

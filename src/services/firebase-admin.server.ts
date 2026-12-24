@@ -1,9 +1,9 @@
-import admin from "firebase-admin";
-import { applicationDefault, getApps } from "firebase-admin/app";
+import { applicationDefault, getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { invariant } from "~/utils/invariant";
 
 if (getApps().length === 0) {
-  admin.initializeApp({
+  initializeApp({
     projectId: "basement-of-stinkology",
     credential: applicationDefault(),
   });
@@ -11,7 +11,6 @@ if (getApps().length === 0) {
 
 invariant(process.env.BOS_TENANT_ID, "BOS_TENANT_ID should be set");
 
-export const adminAuth = admin
-  .auth()
+export const adminAuth = getAuth()
   .tenantManager()
   .authForTenant(process.env.BOS_TENANT_ID);
