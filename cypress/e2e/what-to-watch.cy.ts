@@ -80,6 +80,7 @@ describe("What to Watch states", () => {
     cy.get('[data-cy="what-to-watch-empty"]').should("not.exist");
     cy.get('[data-cy="what-to-watch-no-active-event"]').should("not.exist");
     cy.get('[data-cy="what-to-watch-all-watched"]').should("not.exist");
+    cy.get('[data-cy="what-to-watch-readonly-note"]').should("not.exist");
     cy.get('a[href="/movies/what-to-watch/add-movie"]:visible').should(
       "be.visible",
     );
@@ -232,6 +233,7 @@ describe("What to Watch states", () => {
       .should("be.visible")
       .and("contain", "can't add or vote");
     cy.get('[data-cy="what-to-watch-add"]').should("not.exist");
+    cy.get('a[href="/movies/what-to-watch/add-movie"]').should("not.exist");
     cy.get('[data-cy="what-to-watch-card"]').should("exist");
   });
 
@@ -262,6 +264,7 @@ describe("What to Watch states", () => {
       .should("be.visible")
       .and("contain", "can't add or vote");
     cy.get('[data-cy="what-to-watch-add"]').should("not.exist");
+    cy.get('a[href="/movies/what-to-watch/add-movie"]').should("not.exist");
     cy.get('[data-cy="what-to-watch-card"]').should("exist");
   });
 

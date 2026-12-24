@@ -1,4 +1,5 @@
 export type InterceptHandler = (req: {
+  query: Record<string, string | string[] | undefined>;
   reply: (response: unknown) => void;
 }) => void | Promise<void>;
 
@@ -78,6 +79,20 @@ export const moviesFixture = {
     ],
   },
 };
+
+export const watchListFixture = [
+  {
+    id: "watch-1",
+    movie: {
+      id: "movie-2",
+      title: "Heat",
+      releaseDate: "1995-12-15",
+      tagline: "",
+      overview: "",
+      poster: "/p.jpg",
+    },
+  },
+];
 
 export const baseMovie = {
   id: "movie-1",

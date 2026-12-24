@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-member-page-states-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Revision 2 stays inside the approved plan docs/plans/2026-12-23-member-page-states.md slices 1-3 and decisions 1-16. It traces review-change round 2 findings T1-T3 to mechanical test additions: T1 gets populated event-detail coverage in test 35 using moviesFixture and a non-empty watchListFixture, T2 gets padded Log Movie trim query assertions in test 34, and T3 gets opposite-role negative assertions in tests 11, 17, and 18. The changed files are only cypress/e2e/member-page-fixtures.ts, log-movie.cy.ts, events-states.cy.ts, and what-to-watch.cy.ts. No plan slice, copy string, role rule, API contract, done criterion, or rollback path is dropped, and no schema, migration, auth, dependency, or role change is introduced."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, copy, role, API-contract, or architecture decision is made. Revision 2 is test-only: it widens the existing InterceptHandler request type for test 34, adds a plain watchListFixture array for test 35, and adds three negative assertions to existing tests. Tests reuse existing DOM and copy (Edit The Matrix./Remove The Matrix. sr-only spans at src/pages/events/[slug].vue:241,254; Card.vue:26-32 poster image; read-only note and floating Add Movie link gating in src/pages/movies/what-to-watch.vue:69-76,93-100). No planning gap is decided in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round 1 finding F1 is resolved. Current cypress/e2e/member-page-fixtures.ts:1-3 declares InterceptHandler with only reply; touchpoint 0 updates the exported type to include query: Record<string, string | string[] | undefined>, which matches how test 34 reads req.query.search and remains assignable to Cypress cy.intercept's object-inclusive RouteHandler. A scratch strict tsc check of the union parameter visitLogMovie(searchHandler: object | InterceptHandler) and the test 34 handler shape exited 0. Current moviesFixture is at member-page-fixtures.ts:63-80, so adding watchListFixture after it matches the current file; watch-list.get.ts returns an array of { id, movie } rows. Current log-movie.cy.ts has 6 tests and visitLogMovie at lines 14-16; events-states.cy.ts has 14 tests and imports at lines 3-11; what-to-watch.cy.ts test 11 is at lines 71-86 and tests 17/18 at lines 208-266 with the negative assertions not yet present. The revision-1 delta is explicitly marked verify-only and is present at HEAD 082d7bd: events/[slug].vue has no retry:false (NuxtPage is line 53), watch-list-response.ts exports the four shared page types, what-to-watch.vue imports them at line 2, log-movie-selected is at log-movie.vue:194, watch-list-response.cy.ts test 3 is scrambled, events-states test 28 counts are 2/1/1 then 3/2/2, pushClientRoute and tests 31-33 exist, and test 21 has the prevAll playlist order assertion."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "watchListFixture matches the /api/events/[slug]/watch-list response from src/server/api/events/[slug]/watch-list.get.ts, which returns an array of { id, movie } rows, and Card.vue only needs movie.id and movie.poster, supplied by id movie-2 and poster /p.jpg. moviesFixture matches the movies endpoint fields and supplies movie-1 poster /m.jpg. The updated InterceptHandler shape is a test-only contract and does not affect production types. The /api/watch-lists/movies response contract, local page state shapes, data-cy marker list, shared WatchList* types, and HomePreviewApiResponse compatibility remain unchanged from the approved plan and revision 1. No storage, schema, or migration shape changes exist."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round 1 findings F2 and F3 are resolved, and T3 negative assertions are specified in both touchpoint 0c and the test cases. Test 34 now records String(req.query.search ?? \"\") into requestedSearches and replies { results: [matrixMovie] } only when search === \"matrix\" and { results: [] } otherwise, so the results assertion waits for the final trimmed request and raw-search code fails deterministically; it then asserts requestedSearches.length > 0, every value equals its trim, neither padded string is present, and the last value is \"matrix\". Test 35 asserts both populated cards through Edit/Remove The Matrix. and distinct poster sources containing /m.jpg and /p.jpg plus absence of both empty messages, which resolves the avatar-confounded image count. NuxtImg src includes the poster path as proven by cypress/e2e/home.cy.ts:219-233; cy.contains matches the hidden sr-only spans and the watch-list section renders for the verified editor token. Test 11 adds the read-only note absence assertion, and tests 17 and 18 add the floating Add Movie link absence assertion. Current counts are log-movie 6, what-to-watch 10, events-states 14, and pure 3; after adding tests 34 and 35 they become 7 + 10 + 15 = 32 token-gated plus 3 pure = 35 new tests, matching the 76 total with the 41 existing uncredentialed tests. Every test states a pre-implementation failure condition and includes failure-path assertions."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo scripts and the revision 2 test set. Command 1 installs frozen lockfile dependencies, runs prisma generate, builds, captures the pre-change typecheck baseline, requires post-change typecheck to remain nonzero, strips line and column numbers, compares sorted error sets with comm -13, and guards the six touched production files while excluding remove-movie.vue. Command 2 runs the 3 pure watch-list-response tests without credentials or a server. Command 3 starts .output/server/index.mjs with port, liveness, and readiness checks, maps BOS_TEST_SESSION_TOKEN to CYPRESS_BOS_TEST_SESSION_TOKEN, runs log-movie 7 + what-to-watch 10 + events-states 15 = 32 token-gated tests plus the 41 existing uncredentialed tests, and runs credentialed home/add-movie/events/auth specs only when admin credentials exist; expected 35 new and 76 total tests match the counts. Command 4 lists the #311 manual QA. Line 391 says to capture the pre-change baseline before editing; the looser phrase before any source edits in a test-only revision is covered by that ordering sentence and recorded as an assumption below."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs scope stays limited to plan/spec/write-spec reports and the #311 stage/gate record. GLOSSARY.md defines only Installed mode and no new term is needed; no docs/adr directory exists; docs/agents/release.md keeps its generic changed-flow post-release check with no route or contract edit required. No Prisma migration, dependency, release note, or committed generated file is required; local pnpm prisma generate stays documented in Source and Verification command 1. Rollback and stop points cover each slice, child modal routes, Prisma inference/typecheck, Home hub/preview fixtures, events.cy.ts playlist assertions, #309 role conflicts, and token-gated chains."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Revision 2 changes only test fixture and Cypress spec files: cypress/e2e/member-page-fixtures.ts, log-movie.cy.ts, events-states.cy.ts, and what-to-watch.cy.ts. No production source, Home hub, Add Movie, auth middleware, role helper, schema, migration, dependency, or unrelated ticket (#309, #312, #308, #300) change is smuggled in. The revision-1 block is explicitly verify-only and matches HEAD 082d7bd. Git status at HEAD 082d7bd shows only untracked spec and report documents."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Review round 2 findings T1-T3 have explicit mechanical dispositions: T1 to test 35 plus watchListFixture, T2 to test 34, T3 to test 11, 17, and 18 negative assertions. Cross-references to review-change round 1 F1-F6 and round 2 T1-T3 are accurate. #309 remains an explicit stop condition and follow-up. No hidden product or planning decision remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Round 1 finding F4 is resolved. Frontmatter has title matching the H1, status: draft while this challenge is pending, date 2026-12-24 matching the artifact key, and Supersedes: docs/specs/2026-12-24-member-page-states-review-1.md, matching repo review-revision precedent. Review-1 remains status: active, which is correct until review-2 passes its challenge; the original docs/specs/2026-12-24-member-page-states.md is superseded. Only round 1 exists for artifact key 2026-12-24-member-page-states-review-2, so this report writes round 2 without overwriting an earlier round. Git status shows the review-2 spec and round 1 report untracked at HEAD 082d7bd; this challenge wrote only this report and changed no spec, code, plan, tracker, or other docs."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Revision 2 test additions have not been implemented or executed in this challenge. The only executable verification was a scratch strict tsc check of the InterceptHandler union handler shape, which exited 0.",
+      "impact": "Test 34/35 runtime behavior, handler typecheck in the real Cypress project, and the 76-test total remain to be confirmed after implementation.",
+      "validation": "Implement the revision-2 test delta and run Verification commands 1-3 with the local environment and a verified EDITOR or ADMIN token, recording any unrun spec."
+    },
+    {
+      "text": "The worktree now has node_modules, .nuxt, and .output from the revision-1 implementation even though Source line 18 still says it has no node_modules. For this test-only revision, the baseline block should run before any test edits per the line 391 sentence capture the pre-change baseline before editing, not after test edits under the looser before any source edits phrase.",
+      "impact": "The stale environment note has no command impact because command 1 reinstalls and regenerates; capturing the baseline after test edits could absorb new test-only TypeScript errors into the baseline.",
+      "validation": "Capture the pre-change baseline on clean HEAD 082d7bd before editing any file, then rerun after the test edits."
+    },
+    {
+      "text": "Token-gated UI specs require a verified EDITOR or ADMIN local session token, and credentialed home/add-movie/events/auth specs require admin credentials that may be unavailable during verification.",
+      "impact": "Those specs may be recorded unrun and leave runtime coverage to manual QA.",
+      "validation": "Confirm token and credential availability during verification and record unrun specs explicitly rather than claiming a pass."
+    },
+    {
+      "text": "Cypress cy.contains yields hidden sr-only elements, so test 35's Edit The Matrix./Remove The Matrix. assertions work against the hidden group-hover controls without hovering.",
+      "impact": "No visibility workaround is needed for those assertions; this was verified from Cypress behavior and prior documentation, not executed in this challenge.",
+      "validation": "Run events-states.cy.ts with the token during verification and confirm test 35 passes."
+    },
+    {
+      "text": "The revision-1 verify-only block cites line ranges from 03403da, for example NuxtPage at line 56, while current HEAD 082d7bd has NuxtPage at line 53; it is explicitly verify-only and was confirmed applied, so no implementation action is expected.",
+      "impact": "Low clarity risk only if an implementer reads the verify-only block as current line references.",
+      "validation": "Treat revision-1 items 1-7 as verify-only no-ops as stated in the spec."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 2 challenge evaluated docs/specs/2026-12-24-member-page-states-review-2.md against the full approved plan, plan challenge round 5 report (pass, confidence 84, audits_missing 0), review-change round 1 report F1-F6, review-change round 2 report T1-T3 (confidence 90, audits_missing 0), issues #311 and #309, original and review-1 specs, HEAD 082d7bd repo source and Cypress specs, package and tsconfig files, Cypress 13 net-stubbing types, write-spec rules, GLOSSARY.md, AGENTS.md, docs/agents/issue-tracker.md, absent docs/adr, and the round 1 report for key 2026-12-24-member-page-states-review-2. Round 1 findings F1-F4 are resolved: InterceptHandler now includes query typing and a scratch strict tsc check exited 0; test 35 asserts distinct /m.jpg and /p.jpg poster sources instead of an avatar-confounded image count; test 34 replies success only for the final trimmed matrix query; and frontmatter is draft with Supersedes pointing to review-1. Tests 34-35, negative assertions, 7+10+15=32 token-gated plus 3 pure = 35 new tests, and 76 total are consistent with current files and verification commands. No required audits are missing. Risks left open: revision-2 tests are unexecuted; the baseline must be captured before test edits; token-gated specs and credentialed home/add-movie/events/auth specs may be recorded unrun without credentials; #311 manual QA remains pending; the #309 role/copy follow-up remains open; Source line 18 still has the stale no-node_modules note. What would raise confidence: implement tests 34-35 and the three negative assertions, capture the baseline before edits, run Verification commands 1-3 with a verified EDITOR or ADMIN token, complete manual QA, and run fresh review round 3. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "All ten spec checklist checks pass with no findings, confidence 86 is above the default 80 threshold, no required audits are missing, no checks are not_run, uncertainty is medium, and no unresolved questions remain.",
+      "This review-fix revision stays within approved plan behavior and scope, so write-spec does not require new human approval; after pass the metadata chain moves review-1 to superseded and review-2 to active, and implementation and runtime verification remain downstream."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

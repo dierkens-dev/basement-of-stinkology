@@ -199,4 +199,32 @@ describe("Log Movie states", () => {
     cy.contains("button", "Log Movie").should("not.be.disabled");
     cy.get("dialog").should("exist");
   });
+
+  it("trims surrounding whitespace before searching movies", function () {
+    requireSessionToken.call(this);
+    const requestedSearches: string[] = [];
+    visitLogMovie((req) => {
+      const search = String(req.query.search ?? "");
+      requestedSearches.push(search);
+      if (search === "matrix") {
+        req.reply({ body: { results: [matrixMovie] } });
+      } else {
+        req.reply({ body: { results: [] } });
+      }
+    });
+
+    cy.get('input[name="search"]').type(" matrix ");
+    cy.get('[data-cy="log-movie-results"]').should("contain", "The Matrix");
+    cy.then(() => {
+      expect(requestedSearches.length).to.be.greaterThan(0);
+      requestedSearches.forEach((value) => {
+        expect(value).to.equal(value.trim());
+      });
+      expect(requestedSearches).not.to.include(" matrix ");
+      expect(requestedSearches).not.to.include("matrix ");
+      expect(requestedSearches[requestedSearches.length - 1]).to.equal(
+        "matrix",
+      );
+    });
+  });
 });

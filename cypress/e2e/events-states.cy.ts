@@ -6,7 +6,9 @@ import {
   emptyMoviesFixture,
   eventDetailFixture,
   makeGate,
+  moviesFixture,
   requireSessionToken,
+  watchListFixture,
   type InterceptHandler,
 } from "./member-page-fixtures";
 
@@ -473,5 +475,33 @@ describe("Events archive and detail states", () => {
     cy.get('[data-cy="event-not-found"]').should("be.visible");
     cy.get("dialog").should("exist");
     cy.get('[data-cy="log-movie-idle"]').should("be.visible");
+  });
+
+  it("renders populated Movies Watched and Your Watch List cards", function () {
+    requireSessionToken.call(this);
+    visitInstallWithEvents({ body: archiveEventsFixture });
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      body: eventDetailFixture,
+    }).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: moviesFixture,
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: watchListFixture,
+    }).as("watchList");
+    cy.get('a[href="/events/stinkfest-25"]').click();
+
+    cy.contains("Edit The Matrix.").should("exist");
+    cy.contains("Remove The Matrix.").should("exist");
+    cy.get("img").then(($images) => {
+      const sources = Array.from(
+        $images,
+        (element) => element.getAttribute("src") ?? "",
+      );
+      expect(sources.some((src) => src.includes("/m.jpg"))).to.equal(true);
+      expect(sources.some((src) => src.includes("/p.jpg"))).to.equal(true);
+    });
+    cy.contains("No movies watched yet").should("not.exist");
+    cy.contains("No movies in your watch list").should("not.exist");
   });
 });

@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-member-page-states-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Revision 2 traces all three accepted review-change round 2 findings T1-T3 to the approved plan docs/plans/2026-12-23-member-page-states.md slices 1-3 and decisions 1-16 without dropping scope: T1 gets populated event-detail coverage in test 35 using moviesFixture and a non-empty watchListFixture, T2 gets padded trim query coverage in test 34, and T3 adds opposite-role negative assertions to tests 11, 17, and 18. The test-only framing, watchListFixture shape, and 7+10+15=32 token-gated plus 3 pure = 35 new tests all stay inside approved plan behavior. No plan slice, copy string, role rule, API contract, or done criterion is removed, and no new product behavior, schema, migration, auth, or role change is introduced."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, copy, scope, role, API-contract, or architecture decision is made. The delta is test-only: one shared watch-list fixture, test 34, test 35, and three negative assertions. Existing DOM is reused (Edit The Matrix./Remove The Matrix. sr-only spans at src/pages/events/[slug].vue:241,254; poster images from Card.vue:26-32; existing read-only note and floating Add Movie link gating in what-to-watch.vue:69-76,93-100). Gaps found below are mechanical spec/test exactness and metadata defects that can be fixed in this revision without returning to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Revision 2 file list and current references are accurate: moviesFixture is at cypress/e2e/member-page-fixtures.ts:63-80 with baseMovie next at 82; tests 11, 17, and 18 exist in what-to-watch.cy.ts at lines 71-86 and 208-266; log-movie and events-states support tests 34 and 35. The revision-1 block is clearly marked verify-only and is applied at 082d7bd: events/[slug].vue has no retry:false (NuxtPage is now line 53, not the verify-only 03403da reference at line 56), watch-list-response.ts exports the four shared page types, what-to-watch.vue imports them at line 2, log-movie-selected is at log-movie.vue:194, watch-list-response.cy.ts test 3 is scrambled at lines 46-92, events-states test 28 counts are 2/1/1 then 3/2/2, pushClientRoute and tests 31-33 exist, and test 21 has prevAll order assertion. Finding F1: touchpoint 0/0a does not update the exported InterceptHandler type in member-page-fixtures.ts:1-3, so test 34's req.query.search access fails typecheck against the current helper contract."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "watchListFixture matches the /api/events/[slug]/watch-list response shape { id, movie } and Card.vue only needs movie.poster, which /p.jpg supplies; the second card therefore renders an img element. moviesFixture matches /api/events/[slug]/movies select fields (id, viewingTime, movie id/title/releaseDate/tagline/overview/poster). The /api/watch-lists/movies response contract, local state shapes, data-cy marker list, and HomePreviewApiResponse compatibility are unchanged from the approved plan and revision 1. No storage, schema, or migration shape changes exist."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test numbering and counts are correct: log-movie.cy.ts currently has 6 tests (becomes 7 with test 34), what-to-watch.cy.ts has 10 (11/17/18 modified in place), events-states.cy.ts has 14 (becomes 15 with test 35), so 7+10+15=32 token-gated plus 3 pure = 35 new tests, and 35+41=76 total matches verification command 3. T3's negative assertions match current gating in what-to-watch.vue:69-76,93-100, T1 uses the right fixtures and exact existing DOM copy, and cy.contains for the hidden sr-only Edit/Remove spans works because Cypress cy.contains yields hidden elements. However three supported test defects remain: F1 test 34 cannot compile as written because InterceptHandler's req has no query property; F2 test 35's at-least-2-images assertion can be satisfied by the layout avatar plus the Movies Watched card when the local token user has an avatar, so the watch-list populated card branch is not uniquely asserted; F3 test 34's always-success handler can satisfy the results assertion from an earlier per-keystroke response before the final matrix query is recorded, making the last-value assertion race-prone. T1-T3 are otherwise covered."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands 1-4 remain grounded in repo scripts and structure. Command 1 installs with frozen lockfile, runs prisma generate, builds, captures a fresh pre-change typecheck baseline, requires post-change typecheck nonzero, normalizes line and column numbers, compares sorted error sets with comm -13, then filters the six touched source files with a regex that includes events/[slug].vue, events/[slug]/log-movie.vue, events/index.vue, movies/what-to-watch.vue, features/watch-lists/watch-list-response.ts, and server/api/watch-lists/movies.get.ts and excludes remove-movie.vue. Command 2 runs the 3 pure helper tests without credentials. Command 3 maps BOS_TEST_SESSION_TOKEN to CYPRESS_BOS_TEST_SESSION_TOKEN, starts .output/server/index.mjs with liveness and readiness checks, runs log-movie 7 + what-to-watch 10 + events-states 15 = 32 token-gated tests plus 41 existing uncredentialed tests, and runs home/add-movie/events/auth only when admin credentials exist; expected total 35 new and 76 overall matches. Command 4 lists the #311 manual QA. The phrase 'before any source edits' in a test-only revision could let a literal run capture baseline after test edits, so the stated 'before editing' sentence should govern; noted as an assumption, not a command defect."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs scope stays limited to plan/spec/write-spec reports and ticket #311 stage/gate record. GLOSSARY.md defines only Installed mode and no new term is needed; no docs/adr directory exists; docs/agents/release.md has only its generic changed-flow check and no affected route or contract. No Prisma migration, dependency, release note, or committed generated file is required; local pnpm prisma generate stays documented in Source and Verification command 1. Rollback and stop points remain concrete per slice and cover child modal routes, Prisma inference/typecheck, Home hub/preview fixtures, events.cy.ts playlist assertions, #309 role conflicts, and token-gated chains."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Revision 2 changes only test fixture and Cypress spec files: cypress/e2e/member-page-fixtures.ts, log-movie.cy.ts, events-states.cy.ts, and what-to-watch.cy.ts. No production source, Home hub, Add Movie, auth middleware, role helper, schema, migration, dependency, or unrelated ticket (#309, #312, #308, #300) change is smuggled in. The revision-1 delta is explicitly verify-only and matches current HEAD 082d7bd."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Review T1-T3 have explicit mechanical dispositions: T1 -> test 35 plus watchListFixture, T2 -> test 34, T3 -> negative assertions in tests 11, 17, and 18. Cross-references to the round 2 review report are accurate (T1-T3). No hidden product or planning decision remains; the supported findings are test exactness and frontmatter/status defects fixable within this review-fix spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "Report round calculation is correct: no earlier challenge report exists for key 2026-12-24-member-page-states-review-2, so this is round 1 and does not overwrite an earlier round. However frontmatter is wrong in two concrete ways: the file has status: active before passing this spec challenge, while write-spec line 84 says a review-fix revision gets status: active only after it passes the spec challenge (it should be draft now), and Supersedes points to docs/specs/2026-12-24-member-page-states.md, which is already superseded, instead of the currently active revision docs/specs/2026-12-24-member-page-states-review-1.md; review-1 also remains status: active, leaving two active revisions and a broken supersession chain. Repo precedent sets review-N to supersede review-(N-1) (signed-out-public-shell review-2 supersedes review-1, review-3 supersedes review-2)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-2.md:28-47 (touchpoint 0/0a) and :377 (test 34), with cypress/e2e/member-page-fixtures.ts:1-3,156-169. Trigger: test 34 tells the implementer to pass a handler that reads req.query.search into visitLogMovie, but visitLogMovie is typed searchHandler: object | InterceptHandler and InterceptHandler declares req as only { reply: (response: unknown) => void }, so the handler's req has no query property. A scratch tsc check produced error TS2339: Property 'query' does not exist on type '{ reply: (response: unknown) => void; }'. Consequence: a literal implementation adds a new typecheck error in cypress/e2e/log-movie.cy.ts and fails Verification command 1's new_errors comparison unless the implementer invents an unlisted change to the shared fixture handler type. Fix direction: add a touchpoint to extend InterceptHandler's req with query: Record<string, string | number> (or type the handler with Cypress's RouteHandler types) in cypress/e2e/member-page-fixtures.ts and reference that contract in touchpoint 0/0a.",
+      "evidence": "cypress/e2e/member-page-fixtures.ts:1-3 (InterceptHandler req has only reply), :156-169 (makeGate/triggerVisibilityRefresh); cypress/e2e/log-movie.cy.ts:14-16 (visitLogMovie searchHandler: object | InterceptHandler); spec lines 28-47 and 377; scratch tsc command against member-page-fixtures produced TS2339 for req.query; existing cypress/e2e/add-movie.cy.ts:135 uses req.query only on a handler passed directly to cy.intercept, where Cypress types provide query.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-2.md:28-47,377; cypress/e2e/member-page-fixtures.ts:1-3"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-2.md:50 and :378 (test 35). Trigger: remove or break only the Your Watch List MovieCard loop while leaving the section without its empty message, and run with a local verified editor/admin token whose User.avatar is set. The Movies Watched card satisfies Edit/Remove The Matrix., and cy.get('img').should('have.length.at.least', 2) is satisfied by the Movies Watched poster plus the layout avatar img at src/layouts/default.vue:98-105; no assertion targets the watch-list poster /p.jpg or a watch-list-specific marker. Consequence: T1's watch-list populated card regression can stay green, contradicting the spec claim that test 35 fails if either populated card branch stops rendering. Fix direction: assert the watch-list card's specific poster (for example cy.get('img[src*=\"p.jpg\"]').should('exist') or count >= 1 after waiting for cards) or assert both distinct poster sources instead of only total img count.",
+      "evidence": "spec line 378; src/pages/events/[slug].vue:201-260 (Movies Watched card with Edit/Remove), :305-317 (Watch List MovieCard loop with no title text); src/components/movie/Card.vue:26-32 (only poster img); src/layouts/default.vue:98-105 (conditional avatar img); cypress/e2e/member-page-fixtures.ts:63-80 (moviesFixture poster /m.jpg); Prisma User.avatar exists at prisma/schema.prisma:21-22.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-2.md:378"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-2.md:377 (test 34). Trigger: typing ' matrix ' triggers a search refresh on each trimmed change (log-movie.vue:20-24), but the specified handler replies { results: [matrixMovie] } for every request. The results assertion can pass from an early 'm' response before the final 'matrix' request reaches the intercept handler, after which cy.then reads requestedSearches and checks the last value equals 'matrix', producing a timing-dependent failure. Consequence: flaky token-gated verification even though implementation is correct. Fix direction: mirror cypress/e2e/add-movie.cy.ts:135-149 by replying { results: [matrixMovie] } only when String(req.query.search ?? '') === 'matrix' and { results: [] } otherwise, so the results assertion waits for the final request and raw-search code fails deterministically, then assert the recorded array.",
+      "evidence": "spec line 377; src/pages/events/[slug]/log-movie.vue:20-24 watcher calls refresh on each trimmed change; cypress/e2e/add-movie.cy.ts:135-149 filters non-final searches with search !== 'matrix'; existing log-movie.cy.ts:72-87 relies on a held gate because per-keystroke requests are independent.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-2.md:377"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-2.md:1-6 frontmatter. Trigger: the new review-fix revision is marked status: active while this challenge has not passed, and its Supersedes field points at docs/specs/2026-12-24-member-page-states.md (already superseded) instead of docs/specs/2026-12-24-member-page-states-review-1.md, while review-1 remains status: active. Consequence: the supersession chain used by prior review revisions is broken, two specs are active at once, and an unpassed revision appears active for the spec gate. Fix direction: set review-2 status to draft until the challenge passes, set Supersedes to docs/specs/2026-12-24-member-page-states-review-1.md, and after the challenge passes update review-1 frontmatter status to superseded and review-2 to active (metadata only, no body rewrite).",
+      "evidence": "spec lines 1-6; docs/specs/2026-12-24-member-page-states-review-1.md:1-6 still has status: active and Supersedes the original; docs/specs/2026-12-24-member-page-states.md:1-5 is status: superseded; write-spec/SKILL.md:84 (status active only after passing spec challenge) and :85 (after pass mark original superseded); precedent docs/specs/2026-12-23-signed-out-public-shell-review-2.md:1-6 Supersedes review-1 and review-1 is superseded.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-2.md:1-6"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Revision 2 test additions and fixes have not been implemented or executed in this challenge; the implementation report for revision 1 records 71/71 passing and a clean normalized typecheck, but this challenge did not rerun build, typecheck, or Cypress.",
+      "impact": "Test 34/35 runtime behavior, handler typecheck, and the 76-test total remain to be confirmed after implementation.",
+      "validation": "Implement the revision-2 test delta and run Verification commands 1-3 with the local environment and a verified EDITOR or ADMIN token, recording any unrun spec."
+    },
+    {
+      "text": "The worktree now has node_modules, .nuxt, and .output from the revision-1 implementation even though Source line 18 still says it has no node_modules. For this test-only revision, the baseline block should run before test edits as line 384 says ('before editing'), not after test edits under the looser 'before any source edits' phrase.",
+      "impact": "If a baseline were captured after test edits, new test-only TypeScript errors such as F1 would be absorbed into the baseline and masked by comm -13.",
+      "validation": "Capture the pre-change baseline on clean HEAD 082d7bd before editing any file, then rerun after the test edits."
+    },
+    {
+      "text": "Token-gated UI specs require a verified EDITOR or ADMIN local session token, and credentialed home/add-movie/events/auth specs require admin credentials that may be unavailable during verification.",
+      "impact": "Those specs may be recorded unrun and leave runtime coverage to manual QA.",
+      "validation": "Confirm token and credential availability during verification and record unrun specs explicitly rather than claiming a pass."
+    },
+    {
+      "text": "Cypress cy.contains yields hidden sr-only elements, so test 35's Edit The Matrix./Remove The Matrix. assertions work against the hidden group-hover controls without hovering.",
+      "impact": "No visibility workaround is needed for those assertions; this was verified from Cypress documentation, not executed in this challenge.",
+      "validation": "Run events-states.cy.ts with the token during verification and confirm the test passes."
+    },
+    {
+      "text": "The revision-1 verify-only block cites line ranges from 03403da (for example NuxtPage at line 56) while current HEAD 082d7bd has NuxtPage at line 53; it is explicitly marked verify-only and was confirmed applied, so no implementation action is expected.",
+      "impact": "Low clarity risk only if an implementer reads the verify-only block as current line references.",
+      "validation": "Treat revision-1 items as verify-only no-ops as stated at line 56."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 challenge evaluated docs/specs/2026-12-24-member-page-states-review-2.md against the full approved plan, plan challenge round 5 report, review-change round 2 report T1-T3, review-change round 1 report, original and review-1 specs, HEAD 082d7bd repo source and Cypress specs, package and tsconfig files, Cypress 13.17 types and documentation, write-spec rules, GLOSSARY.md, AGENTS.md, docs/agents/issue-tracker.md, absent docs/adr, and absence of earlier review-2 challenge reports. The revision-1 delta is properly marked verify-only and was confirmed applied at HEAD 082d7bd, including retry removal, shared types, selected preview marker, scrambled sort test, playlist order assertion, test 28 retry counts, and child-route tests 31-33. Test numbering 7+10+15=32 plus 3 pure = 35 and 76 total matches verification command 3. No required audits are missing (plan challenge round 5 and review-change round 2 list audits_missing 0). Supported findings: F1 medium (test 34 req.query access conflicts with the current InterceptHandler type and would add a TS2339 error / fail verification command 1 unless the fixture type is extended, a change not specified), F2 low (test 35's avatar-confounded image count does not uniquely cover the watch-list populated card), F3 low (test 34's always-success handler can satisfy results before the final matrix query is recorded), F4 low (frontmatter status active before passing challenge and Supersedes pointing to the already-superseded original instead of review-1). Risks left open: test additions are unexecuted; the F1 fixture type fix must be included and typechecked; baseline must be captured before test edits; token-gated specs and credentialed home/add-movie/events/auth specs may be recorded unrun without credentials; #311 manual QA remains pending; #309 role/copy follow-up remains open. What would raise confidence: fix F1-F4, implement tests 34-35 and negative assertions, run baseline typecheck before any edits, then Verification commands 1-3 with a verified EDITOR/ADMIN token and complete manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with medium finding F1 (test 34 handler accesses req.query against an InterceptHandler type that lacks query, causing a new TypeScript error and verification failure unless the fixture type touchpoint is added) and low findings F2-F4 (watch-list image assertion confounded by layout avatar, test 34 final-query race, and frontmatter status/Supersedes defects).",
+      "Revision-2 status is active before this challenge passed and review-1 remains active; both should be corrected to a draft/active/superseded chain before spec approval.",
+      "Implementation and runtime verification of revision 2 remain pending: tests 34-35, negative assertions, baseline capture before test edits, token-gated specs, credentialed specs, and #311 manual QA."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 77,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

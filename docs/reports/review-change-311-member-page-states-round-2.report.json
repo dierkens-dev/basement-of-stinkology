@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/311-member-page-states (#311) round 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/311-member-page-states at full commit 082d7bd06581cd1d1fb9b1fe0f05731a30450d03; base 9d409454372366d17c80f5238952c9b773c770bc. Working tree clean before writing this report; full diff reviewed including review-fix commit fa4ffbc."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran: behavior/plan (0 findings), architecture/maintainability (0 findings), tests/edge cases (3 findings), security/data safety (0 findings), risk-specific API contract/role gating (0 findings)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge read full diff, plan, review-fix spec, round 1 report, implementation reports, issues #311/#309, and lens outputs; merged 0 duplicates, rejected 0, accepted 3 test-coverage findings; verdict revise at confidence 90 with no block/escalate dispositions."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected; all three tests-lens findings verified against source and test files."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed confidence 84; review-fix spec challenge review-1 round 2 pass/proceed confidence 86; both 0 findings and 0 missing audits."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior/plan lens found 0 issues after F1 retry removal, F2 shared types, F3 sort test, F4 selected preview, F5 child-route coverage; full behavior matches plan/spec including retry counts, role gating, playlist placement, and child NuxtPage outside branches."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture lens found 0 issues: retry policy aligned; shared watch-list response types in feature module imported by What to Watch; relative imports avoid lint restriction; helper boundaries and state branch placement fit existing patterns."
+    },
+    {
+      "id": "concern-tests",
+      "status": "fail",
+      "evidence": "Three accepted test gaps: T1 medium/fix event detail populated Movies Watched/Your Watch List card branches untested (moviesFixture unused, all detail tests use empty arrays); T2 medium/fix Log Movie surrounding whitespace trim not asserted (tests only whitespace-only or unspaced values); T3 low/fix What to Watch missing opposite-role negative assertions (editor note absent, viewer/unverified floating Add Movie link absent)."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security/data safety lens found 0 findings: auth middleware/roles unchanged, UI gating aligned, no new write/retry paths, additive hasActiveEvent only, existing user:true payload owned by #309, tests contain no real secrets and intercept all writes."
+    },
+    {
+      "id": "concern-api-role",
+      "status": "pass",
+      "evidence": "API contract/role-gating lens found 0 findings: watch-list response shapes/grouping/sort preserved, HomeHub compatibility unaffected, shared types imported/used, role gating matches middleware/#309, event detail retry/not-found precedence intact."
+    }
+  ],
+  "findings": [
+    {
+      "id": "T1",
+      "severity": "medium",
+      "summary": "fix: Event detail populated Movies Watched and Your Watch List card branches have no test coverage. All events-states detail fixtures use empty arrays/null; moviesFixture is defined but unused. Trigger: remove/break either populated card branch. Consequence: all 14 events-states tests stay green while cards disappear. Fix: add event detail test using moviesFixture and non-empty watch-list fixture asserting populated cards render and empty messages are absent.",
+      "evidence": "cypress/e2e/events-states.cy.ts:184-475; cypress/e2e/member-page-fixtures.ts:63-80; src/pages/events/[slug].vue:201-260,305-317; events-states detail intercepts use emptyMoviesFixture/empty arrays; grep shows moviesFixture unused.",
+      "location": "cypress/e2e/events-states.cy.ts, cypress/e2e/member-page-fixtures.ts, src/pages/events/[slug].vue"
+    },
+    {
+      "id": "T2",
+      "severity": "medium",
+      "summary": "fix: Log Movie trim behavior untested with surrounding whitespace. Tests type only whitespace-only or unspaced values and never assert request query. Trigger: change query from trimmedSearch to raw search; suite stays green. Consequence: padded input sends untrimmed search, violating approved plan/spec trim behavior. Fix: add test typing padded input and asserting intercepted requests carry trimmed search values/final search=matrix.",
+      "evidence": "cypress/e2e/log-movie.cy.ts:47-125; src/pages/events/[slug]/log-movie.vue:9-18; tests use only \"   \", \"matrix\", \"zzzzzz\" with no query assertions.",
+      "location": "cypress/e2e/log-movie.cy.ts, src/pages/events/[slug]/log-movie.vue"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "summary": "fix: What to Watch role tests omit negative assertions for the opposite role. Editor tests never assert read-only note absent; viewer/unverified tests never assert floating Add Movie link absent. Trigger: drop !isEditor from note condition or v-if isEditor from floating link; suite stays green. Fix: assert note absent in editor test and floating Add Movie link absent in viewer/unverified tests.",
+      "evidence": "cypress/e2e/what-to-watch.cy.ts:46-206,208-266; src/pages/movies/what-to-watch.vue:69-76,93-100.",
+      "location": "cypress/e2e/what-to-watch.cy.ts, src/pages/movies/what-to-watch.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "All three round 2 findings are test-only gaps within approved plan behavior and can route to a review-fix spec revision, test additions, and fresh multi-lens review without new product decisions.",
+      "impact": "low",
+      "validation": "Write spec review-2 adding tests 34-36; implement test-only changes; run fresh review round 3."
+    },
+    {
+      "text": "Round 1 F1-F5 fixes are verified resolved; F6 credentialed-spec unrun remains advisory for validation/manual QA.",
+      "impact": "low",
+      "validation": "Keep credentialed specs recorded unrun and complete manual QA during verify-change."
+    }
+  ],
+  "openQuestions": [
+    "Route T1-T3 test-only additions through review-fix spec revision 2 and fresh review round 3; credentialed specs/manual QA remain validation items."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Five fresh-context lenses reviewed HEAD 082d7bd and full diff; judge accepted three tests-lens findings, rejected 0, confidence 90. Behavior, architecture, security, API/role lenses clean. Plan challenge 84 and spec challenge 86 pass with 0 missing audits. Risks: judge did not rerun tests; implementation report records 74/74 pass and clean build/typecheck; credentialed specs/manual QA unrun; round 2 findings are test coverage only. What would raise confidence: add tests 34-36, rerun specs/build/typecheck, fresh review round 3, complete manual QA/credentialed specs. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Verdict revise with fix dispositions T1-T3 requiring review-fix spec revision and test additions.",
+      "Credentialed specs and manual QA remain for validation."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 5,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
