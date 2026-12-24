@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "production-follow-up",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "fix/312-remove-movie-modal-close-links (#312)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-evidence",
+      "status": "pass",
+      "evidence": "Release report docs/reports/release-change-2026-12-24-remove-movie-modal-close-links.report.json outcome pass/proceed confidence 88, audits_missing 0; tag v1.5.17 pushed on main commit 9b6d2f35e36ef4c2a3937633561ca3fefbf8c668 at 2026-12-24T05:12 merge; Version Tag run 51516529013 success (Migrate Production 44s, Deploy Production 4m19s completed 2026-12-24T05:23:45Z); Main dev deploy run 51515552117 success; no feature flags enabled. Manual QA checklist on #312 checked by Chris after local built-server QA."
+    },
+    {
+      "id": "post-release-checks",
+      "status": "pass",
+      "evidence": "Immediate dev read-back: https://dev.basementofstinkology.app /, /sign-in, /privacy, /api/auth/providers, /manifest.webmanifest all HTTP 200; providers JSON lists credentials and email. Immediate production read-back: https://basementofstinkology.app same five endpoints all HTTP 200; landing HTML title Basement of Stinkology; providers JSON lists credentials and email. Signed-in editor checks on deployed dev/production not run in release environment and explicitly risk-accepted by Chris on 2026-12-24 as covered by completed local built-server QA plus deploy and read-backs."
+    },
+    {
+      "id": "success-signals",
+      "status": "pass",
+      "evidence": "CI Main and Version Tag workflows succeeded, production/deploy health read-backs returned HTTP 200, tag v1.5.17 dereferences to verified merge commit 9b6d2f3, and no production failure signal was observed. Signed-in deployed dialog checks remain waived by explicit human acceptance."
+    },
+    {
+      "id": "health-signals",
+      "status": "pass",
+      "evidence": "Platform deployment workflows succeeded and immediate HTTP read-backs are green. Full Cloud Run log and Umami error/page-view review for the before-close 24h window was unavailable in this environment (gcloud query returned no matching severity rows in 15m window); waived by Chris on 2026-12-24 as remaining risk."
+    },
+    {
+      "id": "rollout",
+      "status": "pass",
+      "evidence": "Production Pulumi stack deploy succeeded via Version Tag run 51516529013; dev auto-deployed via Main run 51515552117 and docs report commit d109937 via Main run 51517535224 success. No traffic splitting or feature flags configured; full rollout confirmed."
+    },
+    {
+      "id": "flag-cleanup",
+      "status": "pass",
+      "evidence": "No feature flags introduced by #312 or configured in repo; nothing to clean up."
+    },
+    {
+      "id": "linked-issues",
+      "status": "pass",
+      "evidence": "No production incident or failure observed, so no production issue tickets were created. Existing related work remains tracked: #311 member page states open, #308 Help/FAQ open, #309 access hardening open."
+    },
+    {
+      "id": "ticket-closed",
+      "status": "pass",
+      "evidence": "Chris explicitly accepted remaining follow-up risk on 2026-12-24 (\"accept\") after immediate post-release checks and local manual QA confirmation; updated Follow-up checklist recorded waivers; ticket #312 closed and readback confirmed state CLOSED at 2026-12-24T05:34:18Z."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Remaining deployed signed-in editor checks, 24h before-close Cloud Run/Umami review, and credential-gated Cypress run were explicitly risk-accepted by Chris on 2026-12-24 to close follow-up now.",
+      "evidence": "Direct human message \"accept\" after immediate checks and local QA were reported; ticket #312 Follow-up checklist updated with named waivers and comment 8022143537; readback CLOSED confirmed.",
+      "location": "ticket #312; docs/reports/release-change-2026-12-24-remove-movie-modal-close-links.report.json"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Immediate dev and production HTTP read-backs plus successful CI deploys and local built-server manual QA confirm release success; remaining before-close observation is waived by explicit human risk acceptance.",
+      "impact": "medium",
+      "validation": "Recorded risk acceptance by Chris on 2026-12-24; ticket closed after readback CLOSED."
+    },
+    {
+      "text": "Related open tickets #311 (member states), #308 (FAQ), and #309 (access hardening) remain tracked independently; none are production incidents from #312.",
+      "impact": "low",
+      "validation": "No new production issue ticket needed; existing issues remain open in backlog."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Production v1.5.17 deployed successfully; immediate dev/production read-backs /, /sign-in, /privacy, /api/auth/providers, /manifest.webmanifest all returned 200; providers JSON credentials + email; CI Main and Version Tag workflows succeeded. Remaining signed-in deployed checks, 24h Cloud Run/Umami before-close review, and credential-gated Cypress run were explicitly risk-accepted by Chris on 2026-12-24; #312 closed and readback CLOSED. No missing audits. What would raise confidence later: complete signed-in deployed checks and log/Umami review if desired. Calibration uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Explicit human risk acceptance recorded from Chris on 2026-12-24 (\"accept\") for remaining deployed signed-in checks, before-close Cloud Run/Umami review, and credential-gated Cypress run.",
+      "Ticket #312 closed with readback CLOSED after follow-up waivers were recorded."
+    ]
+  },
+  "metrics": {
+    "followup.window_hours": 24,
+    "followup.signals_checked": 8,
+    "followup.linked_issues": 0,
+    "followup.flags_cleaned": 0,
+    "followup.confidence": 88,
+    "followup.audits_missing": 0
+  }
+}
