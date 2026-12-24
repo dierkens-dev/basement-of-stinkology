@@ -5,9 +5,9 @@ useHead({
   title: () => `Events - Basement of Stinkology`,
 });
 
-const { data: events } = useFetch(`/api/events`);
-const { data } = useAuth();
-const user = data.value?.user;
+const { data: events, error, pending, refresh } = useFetch(`/api/events`);
+const { data: authData } = useAuth();
+const user = authData.value?.user;
 </script>
 
 <template>
@@ -22,43 +22,78 @@ const user = data.value?.user;
     </div>
 
     <div
-      v-for="event in events?.data"
-      :key="event.id"
-      class="card card-bordered shadow"
+      v-if="pending"
+      data-cy="events-loading"
+      class="flex justify-center py-12"
     >
-      <div class="card-body">
-        <NuxtLink :to="`/events/${event.slug}`">
-          <h2 class="card-title items-baseline">
-            <span
-              class="flex items-center self-stretch shrink-0 grow-1 text-primary text-lg"
-              ><v-icon scale="1.5" name="px-link"
-            /></span>
-            <span>
-              {{ event.name }}
-              <span v-if="event.year" class="text-sm">{{ event.year }}</span>
-            </span>
-            <span v-if="event.isLocked"
-              ><v-icon scale="1.15" name="px-lock"
-            /></span>
-          </h2>
-        </NuxtLink>
-        <div class="stats">
-          <div class="stat">
-            <div class="stat-value text-primary">
-              {{ event._count.movieViewing }}
-            </div>
-            <div class="stat-title">Movies Watched</div>
-          </div>
+      <div class="loading loading-bars loading-lg"></div>
+    </div>
+    <div
+      v-else-if="error"
+      data-cy="events-error"
+      class="alert alert-error flex justify-between items-center"
+    >
+      <span>Couldn't load events right now.</span>
+      <button
+        type="button"
+        class="btn btn-sm"
+        data-cy="events-error-retry"
+        @click="refresh()"
+      >
+        Try again
+      </button>
+    </div>
+    <div
+      v-else-if="!events?.data?.length"
+      data-cy="events-empty"
+      class="text-center py-12"
+    >
+      <h3 class="text-xl font-semibold mb-2">No events yet.</h3>
+    </div>
+    <template v-else>
+      <div data-cy="events-list">
+        <div
+          v-for="event in events.data"
+          :key="event.id"
+          class="card card-bordered shadow"
+        >
+          <div class="card-body">
+            <NuxtLink :to="`/events/${event.slug}`">
+              <h2 class="card-title items-baseline">
+                <span
+                  class="flex items-center self-stretch shrink-0 grow-1 text-primary text-lg"
+                  ><v-icon scale="1.5" name="px-link"
+                /></span>
+                <span>
+                  {{ event.name }}
+                  <span v-if="event.year" class="text-sm">{{
+                    event.year
+                  }}</span>
+                </span>
+                <span v-if="event.isLocked"
+                  ><v-icon scale="1.15" name="px-lock"
+                /></span>
+              </h2>
+            </NuxtLink>
+            <div class="stats">
+              <div class="stat">
+                <div class="stat-value text-primary">
+                  {{ event._count.movieViewing }}
+                </div>
+                <div class="stat-title">Movies Watched</div>
+              </div>
 
-          <div class="stat">
-            <div class="stat-value text-primary">
-              {{ Math.round(event._sum.runtime / 60) }}
+              <div class="stat">
+                <div class="stat-value text-primary">
+                  {{ Math.round(event._sum.runtime / 60) }}
+                </div>
+                <div class="stat-title">Hours Watched</div>
+              </div>
             </div>
-            <div class="stat-title">Hours Watched</div>
           </div>
         </div>
       </div>
-    </div>
+    </template>
     <div class="mt-4" data-cy="events-playlist">
       <h2 class="text-2xl font-bold mb-2">Playlist</h2>
       <iframe
