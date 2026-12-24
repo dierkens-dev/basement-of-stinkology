@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/311-member-page-states (#311) round 3",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/311-member-page-states at full commit 19dad88262e311697a8558335a1c86b1c2a4eab1; base 9d409454372366d17c80f5238952c9b773c770bc. Working tree clean at HEAD before writing this report; full diff including review-fix commits fa4ffbc and 19dad88 reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context round 3 lenses ran: behavior/plan conformance (0 findings), architecture/maintainability (0 findings), tests/edge cases (0 findings), security/data safety (0 findings), risk-specific API contract/role gating (0 findings)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge reviewed full diff, plan, active review-fix spec review-2, challenge reports, implementation report, issues #311/#309, and five lens outputs; accepted 0 findings, rejected 0, merged 0 duplicates; verdict pass/proceed at confidence 96."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings raised or rejected in round 3; prior round 1 F1-F5 and round 2 T1-T3 findings verified resolved in the current branch."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed confidence 84; active review-fix spec review-2 challenge round 2 pass/proceed confidence 86; both 0 findings and 0 missing audits."
+    },
+    {
+      "id": "concern-behavior-plan",
+      "status": "pass",
+      "evidence": "Behavior/plan lens found 0 findings: Log Movie trim/padded test, What to Watch states/role gating/negative assertions, watch-list API contract, Events archive playlist order/Add Event, event detail loading/not-found/error/populated cards, retry policy, and child-route placement all match approved plan/spec."
+    },
+    {
+      "id": "concern-architecture",
+      "status": "pass",
+      "evidence": "Architecture lens found 0 findings: pure helper/shared response type boundary intact with no server imports in client, relative imports avoid lint restriction, state boundaries follow existing patterns, test helper query typing/fixtures are sound and used, no concrete-cost duplication beyond approved decisions."
+    },
+    {
+      "id": "concern-tests",
+      "status": "pass",
+      "evidence": "Tests lens found 0 findings: T1 populated event-detail card test asserts distinct /m.jpg and /p.jpg poster sources plus Edit/Remove DOM and absent empty messages; T2 padded trim test records every query, replies results only on exact matrix, asserts all trimmed and final matrix; T3 editor note-absent and viewer/unverified floating link-absent assertions added; intercept/gate ordering and 76/76 final evidence verified."
+    },
+    {
+      "id": "concern-security",
+      "status": "pass",
+      "evidence": "Security/data-safety lens found 0 findings: input trimming/validation unchanged, UI role gating matches middleware/#309, no secrets/real tokens committed, write POSTs intercepted in tests, additive hasActiveEvent only, no schema/migration, no unsafe concurrency or mutation."
+    },
+    {
+      "id": "concern-api-role",
+      "status": "pass",
+      "evidence": "API contract/role-gating lens found 0 findings: /api/watch-lists/movies callers remain compatible; shared types align with Prisma fields and What to Watch; HomeHub ignores additive flag; role gating and #309 boundaries unchanged; event detail retry/not-found precedence intact."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review lenses and judge did not rerun Cypress/build/typecheck; implementation report records 76/76 Cypress, build pass, normalized typecheck baseline unchanged, prettier/eslint clean across review-fix rounds.",
+      "impact": "low",
+      "validation": "Rerun verification commands in verify-change with a verified editor/admin token; complete manual QA and record credentialed specs unrun."
+    },
+    {
+      "text": "Credentialed home/add-movie/events/auth specs remain unrun without admin credentials; test fixtures rely on intercepted API responses.",
+      "impact": "low",
+      "validation": "Run credentialed specs or complete #311 manual QA during verification/validation."
+    }
+  ],
+  "openQuestions": [
+    "Proceed to verify-change; complete manual QA and decide whether credentialed specs need to run before release approval."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five round 3 lenses returned 0 findings; judge verdict pass/proceed confidence 96; plans/spec challenge pass 84/86 with 0 missing audits. Full diff and review-fix commits fa4ffbc/19dad88 inspected; prior findings F1-F5 and T1-T3 verified resolved; final self-reported verification 76/76 Cypress, build pass, typecheck baseline unchanged, lint clean. Residual risks: live backend vs fixture fidelity, shared helper load-bearing across pages, credentialed specs/manual QA unrun. What would raise confidence to ~99: live end-to-end run against real backend and manual QA/credentialed specs. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass at confidence 96 with all five lenses clean and 0 missing audits; no block/escalate/critical findings.",
+      "Manual QA and credentialed specs remain verification follow-ups, not review blockers."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 5,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.confidence": 96,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
