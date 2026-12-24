@@ -26,6 +26,17 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusMessage: "Unauthorized", statusCode: 400 });
   }
 
+  // Unverified members may request another verification email.
+  const pathname = getRequestURL(event).pathname.replace(/\/+$/, "");
+
+  if (
+    event.method.toUpperCase() === "POST" &&
+    pathname === "/api/users/me/resend-verification"
+  ) {
+    event.context.user = session.user;
+    return;
+  }
+
   // All other api endpoints.
   if (
     event.method.toUpperCase() === "POST" &&

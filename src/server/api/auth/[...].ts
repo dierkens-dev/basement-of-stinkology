@@ -4,7 +4,6 @@ import { signInWithEmailAndPassword, signInWithEmailLink } from "firebase/auth";
 import type { CredentialsProvider } from "next-auth/providers/credentials";
 import Credentials from "next-auth/providers/credentials";
 import { auth } from "~/features/auth";
-import { sendEmailVerification } from "~/utils/email.util";
 import { prisma } from "../../../services/prisma.server";
 import { invariant } from "../../../utils/invariant";
 
@@ -38,7 +37,7 @@ export default NuxtAuthHandler({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials, req) {
+      async authorize(credentials) {
         if (!credentials) {
           throw new Error("No credentials");
         }
@@ -72,19 +71,16 @@ export default NuxtAuthHandler({
             },
           });
 
-          if (!user.emailVerified) {
-            await sendEmailVerification(
-              userCredential.user.email,
-              req?.headers?.host,
-            );
-          }
-
           return user;
         } catch (error) {
           if (error instanceof FirebaseError) {
+            console.warn("[auth] credentials sign-in rejected", {
+              code: error.code,
+            });
             return null;
           }
 
+          console.error("[auth] credentials sign-in failed", error);
           throw error;
         }
       },
@@ -132,9 +128,13 @@ export default NuxtAuthHandler({
           return user;
         } catch (error) {
           if (error instanceof FirebaseError) {
+            console.warn("[auth] email-link sign-in rejected", {
+              code: error.code,
+            });
             return null;
           }
 
+          console.error("[auth] email-link sign-in failed", error);
           throw error;
         }
       },

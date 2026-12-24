@@ -31,7 +31,6 @@
     "@types/folder-hash": "4.0.4",
     "@types/node": "^18.17.1",
     "@types/nodemailer": "6.4.14",
-    "@types/nodemailer-smtp-transport": "2.7.8",
     "@vueuse/core": "10.5.0",
     "@vueuse/nuxt": "10.5.0",
     "daisyui": "^3.9.2",
@@ -51,7 +50,7 @@
     "webpack": "^5.88.2"
   },
   "engines": {
-    "node": "22.20.0"
+    "node": "24.12.0"
   },
   "packageManager": "pnpm@10.17.1",
   "lint-staged": {
@@ -68,13 +67,12 @@
     "clsx": "^2.0.0",
     "cypress": "^13.6.0",
     "firebase": "^10.4.0",
-    "firebase-admin": "11.11.0",
+    "firebase-admin": "14.7.0",
     "folder-hash": "4.0.4",
     "husky": "^8.0.3",
     "moviedb-promise": "4.0.3",
     "next-auth": "4.21.1",
     "nodemailer": "6.9.7",
-    "nodemailer-smtp-transport": "2.7.4",
     "nuxt": "3.19.2",
     "oh-vue-icons": "1.0.0-rc3",
     "postcss-custom-properties": "13.3.2",

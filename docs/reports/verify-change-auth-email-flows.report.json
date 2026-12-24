@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "fix/auth-email-flows auth hotfix (#314)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch fix/auth-email-flows rebased on origin/main 4ebf724; verified code at 6a8b2b0 with docs reports added after."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile && pnpm build exit 0 at 6a8b2b0; Docker build on node:24.12.0 exit 0."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck 107 pre-existing errors; no errors in touched files. Prettier/eslint clean on changed files."
+    },
+    {
+      "id": "local-signup-signin",
+      "status": "pass",
+      "evidence": "Local sign-up 200 {emailSent:true}; sign-in 200 with live VIEWER session; sign-up with unconfigured SMTP returns emailSent true via loopback fallback; duplicate sign-up maps to email-in-use form error."
+    },
+    {
+      "id": "local-verification-resend",
+      "status": "pass",
+      "evidence": "Verification link generated with http://localhost:3001/users/profile/action; clicked before first sign-in returned 302 to email-verified and created verified Prisma user; resend via session route returned mapped 429 on upstream rate limit and rejects unauthenticated requests."
+    },
+    {
+      "id": "origin-security",
+      "status": "pass",
+      "evidence": "Sign-up request with Host: attacker.example still logs/generates link for trusted AUTH_ORIGIN; local fallback redacts link unless BOS_EMAIL_LOG_LINK=true; non-local request without AUTH_ORIGIN throws configuration error."
+    },
+    {
+      "id": "dev-signup-signin",
+      "status": "pass",
+      "evidence": "Dev Cloud Run deployed with auth fix and rotated Mailjet credentials: sign-up 204/200 without ECONNRESET; sign-in 200 with live VIEWER session."
+    },
+    {
+      "id": "migration-script",
+      "status": "pass",
+      "evidence": "scripts/migrate-production-tenants.cjs migrated to firebase-admin v14 modular imports and passes node --check; admin users API returns 200 with firebase-admin v14."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Cross-replica resend cooldown is process-local best effort; bounded map retained. New auth behavior lacks dedicated automated tests.",
+      "impact": "low",
+      "validation": "Review round 3 accepted as low advisories."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Build, Docker build, typecheck, local and dev auth smoke, verification link first-click, resend error/cooldown paths, origin spoof guard, and migration script syntax verified. Review round 3 pass 86.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Release approval for #314 is required before merging or deploying."
+    ],
+    "approval": "Chris said 'Follow your recommendations' on 2026-12-24 after the recommended review-and-release path for the auth hotfix then #311."
+  },
+  "metrics": {
+    "verify.checks_run": 8,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 3,
+    "verify.criteria_verified": 3,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 92,
+    "verify.audits_missing": 0
+  }
+}

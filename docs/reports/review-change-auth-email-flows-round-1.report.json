@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "subject": "fix/auth-email-flows auth hotfix",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch fix/auth-email-flows at d3d8279 (pre-rebase); working tree clean."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran: behavior/plan conformance, architecture/maintainability, tests/edge cases, security/data safety, and auth/identity operational risk."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge returned revise at confidence 95, accepting 11 findings (3 block, 3 fix, 4 advisory, 1 escalate) and rejecting 3."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected: verification link path/__/auth/action (live generation returns /users/profile/action and route updates emailVerified); duplicated SMTP config policy (no concrete runtime failure); deployment/Mailjet production rotation accusations (unsupported without provider evidence)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A",
+      "severity": "high",
+      "disposition": "block",
+      "summary": "scripts/migrate-production-tenants.cjs uses removed firebase-admin v14 namespaced admin.credential/admin.auth API and fails with TypeError.",
+      "evidence": "firebase-admin 14 exposes modular initializeApp/cert/getAuth; script calls admin.credential.cert and admin.auth().",
+      "location": "scripts/migrate-production-tenants.cjs"
+    },
+    {
+      "id": "C",
+      "severity": "high",
+      "disposition": "block",
+      "summary": "Sign-up swallows verification email failure and returns success; UI says check email; no member-facing resend remains after removing sign-in resend.",
+      "evidence": "sign-up.post.ts catches all sendEmailVerification errors and returns 204; sign-up.vue always shows check-email toast; only admin resend endpoint exists.",
+      "location": "src/server/api/auth/sign-up.post.ts, src/pages/sign-up.vue, src/server/api/auth/[...].ts"
+    },
+    {
+      "id": "D",
+      "severity": "high",
+      "disposition": "block",
+      "summary": "First-click verification link before first sign-in returns 500 because sign-up creates no Prisma User row and action route uses update.",
+      "evidence": "action.get.ts prisma.user.update throws P2025 after applyActionCode consumes the action code.",
+      "location": "src/server/routes/users/profile/action.get.ts"
+    },
+    {
+      "id": "E/F",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "Email link host comes from untrusted Host header; local fallback prefix check logs full token links and misses 127.0.0.1/::1.",
+      "evidence": "email.util.ts url.host = request Host; fallback gated on host.startsWith('localhost') and logs oobCode link.",
+      "location": "src/utils/email.util.ts"
+    },
+    {
+      "id": "H",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "firebase-admin 14.7 transitive @firebase packages require Node >=24.12 while repo pins Node 22.20.0.",
+      "evidence": "pnpm-lock engines show >=24.12.0; package engines/.nvmrc/Dockerfile pin 22.20.0.",
+      "location": "package.json, .nvmrc, Dockerfile, pnpm-lock.yaml"
+    },
+    {
+      "id": "G",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": ".dockerignore omits .credentials and cypress.env.json secret paths.",
+      "evidence": ".gitignore lists both; .dockerignore excluded only .env*.",
+      "location": ".dockerignore"
+    },
+    {
+      "id": "I",
+      "severity": "medium",
+      "disposition": "advisory",
+      "summary": "Admin invite creates Prisma user before sendEmailInvitation; send failure leaves orphaned row and retry fails unique constraint.",
+      "evidence": "admin/users/index.post.ts prisma.user.create precedes sendEmailInvitation without rollback.",
+      "location": "src/server/api/admin/users/index.post.ts"
+    },
+    {
+      "id": "J",
+      "severity": "medium",
+      "disposition": "advisory",
+      "summary": "SMTP transport on port 2525 did not require TLS and used deprecated nodemailer-smtp-transport wrapper.",
+      "evidence": "nodemailer.ts configured host/port/auth only.",
+      "location": "src/services/nodemailer.ts"
+    },
+    {
+      "id": "K",
+      "severity": "medium",
+      "disposition": "escalate",
+      "summary": "Pre-existing IAM overgrants: serviceAccountUser allUsers and project-level serviceAccountTokenCreator on web service account.",
+      "evidence": "infrastructure/app/compute/web-cloud-run.ts bindings.",
+      "location": "infrastructure/app/compute/web-cloud-run.ts"
+    },
+    {
+      "id": "L",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "All Firebase sign-in errors map to CredentialsSignin/incorrect credentials; pre-existing behavior.",
+      "evidence": "authorize returns null for every FirebaseError; sign-in pages only render CredentialsSignin message.",
+      "location": "src/server/api/auth/[...].ts, src/pages/sign-in.vue"
+    },
+    {
+      "id": "N",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "No automated coverage added for new auth/email behavior.",
+      "evidence": "Diff adds no tests; auth.cy.ts covers verified admin sign-in only.",
+      "location": "cypress/e2e/auth.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "No plan/spec/ticket existed for this hotfix; review used the stated sign-up/sign-in requirement and repo conventions.",
+      "impact": "low",
+      "validation": "Human requested fixes directly; separate auth branch created outside #311 constraints."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five lenses plus judge at d3d8279; 3 blocking findings accepted; live checks disproved link-path finding.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 5,
+    "review.findings_reported": 14,
+    "review.findings_accepted": 11,
+    "review.findings_rejected": 3,
+    "review.confidence": 95,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

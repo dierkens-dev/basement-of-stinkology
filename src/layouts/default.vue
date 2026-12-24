@@ -1,18 +1,53 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
-const { data } = useAuth();
+const { data, getSession } = useAuth();
 const route = useRoute();
 const { installed } = useInstalledMode();
+const { $toast } = useNuxtApp();
+const isResendingVerification = ref(false);
 
 const user = computed(() => data.value?.user);
-const { data: activeEvent } = await useActiveEvent();
-const refresh = async (event: any) => {
+
+async function resendVerificationEmail() {
   try {
-    const { data, pending, error } = await useFetch(`/api/admin/sync/sync`, {
+    isResendingVerification.value = true;
+    const result = await $fetch<{ sent: boolean }>(
+      "/api/users/me/resend-verification",
+      {
+        method: "POST",
+      },
+    );
+
+    if (!result?.sent) {
+      await getSession();
+      await $toast.show({
+        title: "Email already verified",
+        message: "Your account is ready to use.",
+      });
+      return;
+    }
+
+    await $toast.show({
+      title: "Verification email sent",
+      message: "Please check your email for a verification link.",
+    });
+  } catch {
+    await $toast.show({
+      title: "Couldn't send verification email",
+      message: "Try again in a moment.",
+    });
+  } finally {
+    isResendingVerification.value = false;
+  }
+}
+const { data: activeEvent } = await useActiveEvent();
+const refresh = async () => {
+  try {
+    const { data } = await useFetch(`/api/admin/sync/sync`, {
       method: "GET",
     });
     console.log("data", data);
@@ -150,6 +185,19 @@ const refresh = async (event: any) => {
           <span class="text-start">
             Site is in readonly mode. Check your email for a verification link.
           </span>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="isResendingVerification"
+            data-cy="resend-verification"
+            @click="resendVerificationEmail"
+          >
+            {{
+              isResendingVerification
+                ? "Sending..."
+                : "Resend verification email"
+            }}
+          </button>
         </span>
       </div>
       <div class="pt-16">

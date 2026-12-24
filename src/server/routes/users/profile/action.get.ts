@@ -33,12 +33,24 @@ export default defineEventHandler(async (event) => {
         const searchParams = new URLSearchParams();
 
         if (data.email) {
-          await prisma.user.update({
-            where: { email: data.email },
-            data: { emailVerified: true },
+          const email = data.email.trim().toLowerCase();
+          const existingUser = await prisma.user.findFirst({
+            where: { email: { equals: email, mode: "insensitive" } },
+            select: { id: true },
           });
 
-          searchParams.set("email", data.email);
+          if (existingUser) {
+            await prisma.user.update({
+              where: { id: existingUser.id },
+              data: { emailVerified: true },
+            });
+          } else {
+            await prisma.user.create({
+              data: { email, emailVerified: true },
+            });
+          }
+
+          searchParams.set("email", email);
         }
 
         return sendRedirect(

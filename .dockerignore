@@ -1,0 +1,16 @@
+.git
+.github
+.nuxt
+.output
+.vscode
+.credentials
+.credentials/**
+cypress.env.json
+cypress/screenshots
+cypress/videos
+docs
+infrastructure
+node_modules
+*.log
+.env
+.env.*

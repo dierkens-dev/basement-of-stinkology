@@ -13,14 +13,34 @@ export type SignUpErrors = z.inferFlattenedErrors<typeof schema>;
 
 export default defineValidatedEventHandler(
   schema,
-  async (event): Promise<void | SignUpErrors> => {
+  async (event): Promise<{ emailSent: boolean } | SignUpErrors> => {
     const { email, password } = await readBody(event);
     const host = getRequestHost(event);
 
     await createUserWithEmailAndPassword(auth, email, password);
 
-    await sendEmailVerification(email, host);
+    console.info("[auth] sign-up user created", {
+      host,
+      emailDomain: email.split("@")[1],
+    });
 
-    sendNoContent(event);
+    try {
+      await sendEmailVerification(email, host);
+      return { emailSent: true };
+    } catch (error) {
+      console.error("[auth] sign-up verification email failed", {
+        host,
+        emailDomain: email.split("@")[1],
+        error:
+          error instanceof Error
+            ? {
+                name: error.name,
+                message: error.message,
+                code: (error as { code?: string }).code,
+              }
+            : String(error),
+      });
+      return { emailSent: false };
+    }
   },
 );

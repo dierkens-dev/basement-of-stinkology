@@ -6,9 +6,9 @@ config:
   basement-of-stinkology-app:BOS_FIREBASE_AUTH_DOMAIN:
     secure: v1:1LZHx9zcxEJ045Ik:FrkdqQvvlQNC3lk6GJOPTZ0g0BTftPQNbDPewfPx+IIpyjRRpurVm8P9D9hAmIeU+LvCHcj8
   basement-of-stinkology-app:BOS_MAILJET_API_KEY:
-    secure: v1:Ruwnzl3j8E3n+Dvp:Maq8DqCXGxDJ/oH6WmKjtw0ycJPA2PiXTc8zW3S/TMJ8Bcwe/Cm1Y43Ux5KwTACa
+    secure: v1:j4F/aZLksYRbSQ33:JqF873u2TFl2ES6AXbK0TfIwUpCW23L+qCoydpR4+Hk7NtFiEJHJ2QHSABPNSwx3
   basement-of-stinkology-app:BOS_MAILJET_API_SECRET:
-    secure: v1:Ki6ICWqbS5FknwIs:xt1sGnFiiY4Jwx/hrHp4dtE92RJziA/K+93W752gMe36fRdobpCtHp7yMC7p/kkJ
+    secure: v1:v8sGxCH/znYHU7TE:4jY4UPiu3N396X6qyROL+voL8IWaNpXLuZjd6nGxWMsQOA/HZ1f6SMgMFweCfaMy
   basement-of-stinkology-app:BOS_POSTGRES_PASSWORD:
     secure: v1:l/ItCGSDKMRufvSZ:zR+nSJKWqWmleYMJlOP3djTfor12EjMzGyO4XQ==
   basement-of-stinkology-app:BOS_POSTGRES_USER:
