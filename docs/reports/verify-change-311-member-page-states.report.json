@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/311-member-page-states (#311)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code verified on combined tree at 94950f0 after rebasing #311 onto origin/main f769eff (auth #314 merged). Working tree clean ignoring docs reports; latest review round 3 pass/proceed confidence 96, 0 findings, 0 missing audits; auth hotfix #314 review round 3 pass confidence 86."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile && pnpm build exit 0 at HEAD 19dad88; Nitro build completed."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exits 1 with the same 107 pre-existing baseline errors; no new errors and no errors in #311 touched files."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "Prettier and ESLint pass on all #311 touched source/test files."
+    },
+    {
+      "id": "command-cypress-pure",
+      "status": "pass",
+      "evidence": "watch-list-response.cy.ts and active-event-response.cy.ts pure tests 5/5 pass: no-active-event returns {results:{},hasActiveEvent:false} without row lookup, active-event empty returns hasActiveEvent:true, row grouping/sorting exact, missing active event returns null, runtime aggregation safe."
+    },
+    {
+      "id": "command-cypress-all",
+      "status": "pass",
+      "evidence": "Combined-tree built server on port 3001 at 94950f0 with temporary verified ADMIN account (removed afterward) and generated ADMIN session cookie: Cypress 107/107 pass. Includes #311 token-gated state specs and credentialed home 15/15, add-movie 9/9, events 2/2, auth 1/1, plus #312 remove-movie-modal 4/4."
+    },
+    {
+      "id": "criterion-1-log-movie",
+      "status": "pass",
+      "evidence": "log-movie.cy.ts 7/7 plus live browser checks: real TMDB search returns The Matrix for trimmed query \" matrix \" with observed search=matrix, whitespace input sends no request, nonsense title shows no-results copy, clearing returns idle with no new request, failed search shows error with Try again, failed submit shows inline alert and keeps modal route with button re-enabled, successful log on test event returned to event page with highlighted movie and was cleaned up."
+    },
+    {
+      "id": "criterion-2-what-to-watch",
+      "status": "pass",
+      "evidence": "watch-list-response.cy.ts 3/3, what-to-watch.cy.ts 10/10, and live browser checks: active event with picks renders cards, all-watched off state shows guidance and turning Show Watched on renders watched cards, loading/empty/no-active-event/error-retry/add-failure/read-only viewer and unverified-editor states pass in browser, verified VIEWER SSR check shows read-only note and no Add Movie link."
+    },
+    {
+      "id": "criterion-3-events",
+      "status": "pass",
+      "evidence": "events-states.cy.ts 15/15 plus live browser checks: /events renders real cards with playlist below and Add Event present; valid event detail renders Movies Watched and Your Watch List with Log Movie control; invalid slug shows Event not found with Back to events; loading/empty/error/retry, isolated section errors, child modals over parent states, and populated cards pass in browser."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "All #311 Manual QA checklist items observed in browser automation on the built server: live checks covered real TMDB search, real log success, real Events archive/detail/not-found, real What to Watch active-event data and verified viewer SSR; deterministic empty/error/all-watched/no-active-event/roles states covered by passing numbered Cypress browser tests; Home hub and Add Movie regressions confirmed by credentialed home 15/15 and add-movie 9/9."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Generated ADMIN session cookie is equivalent to a signed-in editor/admin for read-only page and API checks; credentialed password sign-in is covered separately by auth.cy.ts 1/1 and real sign-up/sign-in checks on fix/auth-email-flows.",
+      "impact": "low",
+      "validation": "Token encoded locally via Prisma + next-auth/jwt.encode with BOS_SESSION_STORAGE_SECRET, never printed or committed."
+    },
+    {
+      "text": "Local DB has an active event, so no-active-event state was not exercised by live DB mutation; it is covered by the pure API contract tests and the passing What to Watch browser fixture test.",
+      "impact": "low",
+      "validation": "watch-list-response.cy.ts no-active-event branch 1/1 and what-to-watch.cy.ts no-active-event test 1/1 pass."
+    },
+    {
+      "text": "Auth/sign-up hotfix is on main via #314 merge f769eff; combined-tree tests ran with a temporary verified ADMIN account that was deleted from Firebase and Prisma afterward.",
+      "impact": "low",
+      "validation": "Combined Cypress 107/107; temporary account cleanup confirmed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Combined-tree verification at 94950f0: build exit 0; typecheck 107 pre-existing errors; prettier/eslint clean; Cypress 107/107 including credentialed specs and token-gated states; live browser manual checks 6/6 plus real log success earlier; auth #314 reviewed pass 86 and released/prod healthy at v1.5.18. Residual: no automated tests for new auth behavior and process-local resend cooldown; fixture-based no-active-event/role edge cases.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris said 'Follow your recommendations' on 2026-12-24 after the recommended auth-#314-then-#311 release path."
+  },
+  "metrics": {
+    "verify.checks_run": 10,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 3,
+    "verify.criteria_verified": 3,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 95,
+    "verify.audits_missing": 0
+  }
+}

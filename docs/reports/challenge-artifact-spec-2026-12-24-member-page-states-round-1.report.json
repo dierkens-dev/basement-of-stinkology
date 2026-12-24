@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-member-page-states.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The spec traces to the active approved plan docs/plans/2026-12-23-member-page-states.md across all three slices: Log Movie Add Movie parity and submit error (plan lines 42-48, 153-162; spec lines 24-67); What to Watch states, /api/watch-lists/movies { results, hasActiveEvent } 200 contract, injected helper, read-only note, editor add gating, and add error (plan lines 50-57, 164-173; spec lines 69-212); Events archive and event detail loading/empty/error/not-found/section states with playlist, Add Event sibling route, and NuxtPage preservation (plan lines 59-69, 175-185; spec lines 214-269). Copy strings and data-cy markers match plan decisions 6-8 and the approval comment recording decision 16 (gh issue view 311 comments). Source citations to discovery candidate 2, plan challenge round 5 pass/proceed confidence 84, and issue #311/#309 match the tracker and reports. No plan slice is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, copy, role-affordance, API-contract, and failure-granularity choices map to the approved plan's human-confirmed decisions 1-8 (plan lines 99-108) and routine decisions 9-16 (plan lines 110-119), including the all-watched copy explicitly approved by Chris on 2026-12-24 (issue comment 8021252805). The spec does not introduce a new role permission, vote endpoint, schema change, shared component, Home hub change, or #309 policy decision. The helper typing fixes needed below are mechanical type corrections against existing code, not new product or scope choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Finding F1: the new helper types and the instruction to preserve the existing type Result/reduce/sort logic in generic functions do not compile against the actual prisma result extension types. Running tsc with the repo's generated Prisma client on the spec's helper template produced TS2536 (Result[\"movieId\"]), TS2345 ({} not assignable to Record), TS18046 (a/b unknown), and TS2322 because the handler's Prisma row has movie.voteAverage typed as a JsonValue union, not number | null. Finding F6: the Log Movie script replacement set (lines 9 and 12-17) includes a snippet containing selectedMovie, which already exists at current line 10. All other cited files, line ranges, route structure, APIs, and selectors resolve against current code: log-movie.vue 9-17,50-82,101-138; AddMovie.vue 9-30,109-187; movies.get.ts 4-105; what-to-watch.vue 9,28-46,51-60,71-82,189-207; events/index.vue 8,15,17-22,24-61,62-71; events/[slug].vue 12-20,28,30-96,108-211; events/add-event.vue 59-109; HomeHub.vue 25-34,171-178; home-preview.ts 21-37; cypress public-shell.cy.ts 839-853, home.cy.ts 327-388, add-movie.cy.ts 54-254; layouts/default.vue 53-91."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding F1: WatchListMovieRow constrains movie.voteAverage to number | null | undefined, but the repo's prisma result extension (src/services/prisma.server.ts:42-101) computes title, overview, tagline, releaseDate, runtime, poster, backdrop, voteAverage, and genres from moviedbJson, with voteAverage typed as JsonValue | undefined. Passing the spec's Prisma lookup callback to loadWatchListMovies therefore fails assignability (TS2322). The spec's documented active response shape (lines 273-275) also states strict nullable types (title string, voteAverage number | null, genres string[], _count with only movieViewing) that do not match the extension's inferred JsonValue types, and _count: true on Movie includes both movieViewing and watchListMovies relation counts. The no-active-event branch, additive hasActiveEvent contract, HomePreviewApiResponse compatibility, and fixture backward compatibility are otherwise clear and accurate."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F4: several tests are not mechanically exact or executable as written. The Log Movie helper (line 294) names archiveEventFixture and intercepts /api/events/stinkfest-25, /movies, and /watch-list without bodies or statuses, so a bare cy.intercept passes through to the live server. matrixMovie, unwatchedMovie, watchedMovie, and activeEventFixture are referenced (lines 297, 307-314, 305) without field definitions; test 14 says to 'click the Show Watched toggle' without a selector; tests 8 and 16 explicitly leave two alternative structures ('separate it blocks or tests', '500 on first call and success on second (or only 500...)'); and test 17's visibilitychange override order conflicts with the visitWhatToWatch helper that clicks the nav link. Finding F5: test 10 (1000ms delay, asserts loading still behind modal after modal assertions) and test 23 (400ms event delay and 600ms section delays, leaving roughly 200ms to observe both section spinners after event loading disappears) have tight real-time windows likely to be flaky. Positive checks: the three pure handler tests and UI test cases cover the plan's required paths and would fail before implementation because the new modules/markers/branches do not exist; requireSessionToken skipping and viewport 1280x800 match public-shell.cy.ts; test 18's live API identity matches /api/events/active returning { data: null } when absent."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F2: verification command 1 cannot pass on a fresh checkout. The spec says this worktree has no node_modules and requires installing dependencies and rerunning the baseline (line 16), but package.json postinstall only runs nuxt prepare; Dockerfile runs pnpm prisma generate before build/typecheck. Without prisma generate, the sibling 312 fresh-install typecheck log (/tmp/bos-312-verify-typecheck.log, report docs/reports/verify-change-312-remove-movie-modal-close-links.report.json in worktree 312) has 173 errors including touched files what-to-watch.vue (30), movies.get.ts (14), and log-movie.vue (1). Even with generated Prisma client, the 107-error baseline log (/tmp/bos-312-typecheck.log) contains two pre-existing TS2339 errors in touched src/pages/events/[slug].vue at lines 35 and 85. The command hardcodes [ \"$count\" -eq 107 ] despite the spec's own note to record a different observed baseline. Finding F3: the touched-file grep at line 346 matches src/pages/events/[slug].vue, so those two pre-existing errors make the block exit 1 even for a clean implementation; the regex also includes untouched remove-movie.vue. Command 2 matches the active-event-response pure spec pattern. Command 3's server startup, AUTH_ORIGIN, readiness, trap, env prefix mapping (CYPRESS_BOS_TEST_SESSION_TOKEN -> Cypress.env(\"BOS_TEST_SESSION_TOKEN\")), and spec lists match repo patterns, but no .env exists in this worktree and the hard token guard has no unrun branch despite the prose allowing recording unrun."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec records the changed /api/watch-lists/movies response contract in Data and interface shapes (lines 273-275), matching the plan Slice 2 docs requirement. GLOSSARY.md only defines Installed mode and no new glossary term is needed. No docs/adr directory exists in this worktree and the change is reversible presentation/fetch-state behavior; no ADR is needed. docs/agents/release.md contains only the generic changed-flow post-release check and no route/contract-specific claim to update. No schema, migration, or dependency change is required; rollback is per-slice file revert plus deleting the slice specs. The docs bullet's phrase 'Update plan/spec/write-spec reports' should be read as reports only, not rewriting the approved plan."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every code touchpoint is within the approved plan's file list: log-movie.vue, new watch-list-response.ts, movies.get.ts, what-to-watch.vue, events/index.vue, events/[slug].vue, and the four named Cypress specs. HomeHub.vue, home-preview.ts, AddMovie.vue, auth middleware, role helpers, Prisma schema/migrations, and child modal routes are explicitly left unchanged. The only new server behavior is the plan-approved 200 { results, hasActiveEvent } contract and thin lookup wrapper. No unrelated ticket scope (#309, #312, #308, #300) is pulled in."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The spec lists no open product or planning gaps and does not hide an unresolved decision from the approved plan. Plan open questions are none; the only follow-up is the plan-recorded #309 role copy recheck in the ticket. The issues found here are spec mechanical/type/verification defects with concrete corrections, not missing product decisions that require returning to planning. Token/.env availability and unrun credentialed specs are explicitly recorded as risks and stop conditions (lines 363, 399, 415)."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, status draft fits before human approval, and date 2026-12-24 matches docs/specs/2026-12-24-member-page-states.md. docs/specs has no earlier spec for this key and docs/reports has no earlier challenge report for this spec key; this is round 1 and does not overwrite an earlier round. git status --short shows the new spec and prior stage docs as untracked with no app code, plan, ticket, or dated report modified by this check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:71-112 and 273-275. Trigger: the new src/features/watch-lists/watch-list-response.ts template types WatchListMovieRow.movie.voteAverage as number | null and says to preserve the existing type Result/reduce/sort logic in generic functions. Consequence: the spec's helper snippet does not compile, and the thin movies.get.ts handler cannot pass its Prisma lookup callback into loadWatchListMovies without a type error, so implementation cannot proceed mechanically and the spec's own touched-file typecheck gate fails. Fix direction: type the movie fields with the actual loose computed-field types (for example voteAverage?: unknown or Prisma.JsonValue) and narrow with typeof === \"number\"; give buildWatchListResponse an explicit row/result generic type (for example Record<string, Omit<T,\"user\"> & { users: Array<T[\"user\"]> }>) instead of 'preserve type Result exactly'; supply the full builder body in the spec; document the real serialized response shape or map computed fields explicitly.",
+      "evidence": "src/services/prisma.server.ts:42-101 computes title/overview/tagline/releaseDate/runtime/poster/backdrop/voteAverage/genres from moviedbJson via getValueAtPath returning Prisma.JsonValue | undefined. Scratch tsc check against the repo's generated Prisma client and the spec's exact helper template reported check.ts(26,49) TS2536 Error '\"movieId\"' cannot be used to index type 'Result'; TS2345; TS18046 for a/b; and line 89 TS2322 because Prisma's movie.voteAverage type (JsonValue | ... | undefined) is not assignable to number | null | undefined. A revised snippet with voteAverage?: unknown and an explicit Record<string, WithUsers<T>> accumulator compiled with zero errors. The spec's response shape claims _count: { movieViewing: number } while _count: true on Movie includes watchListMovies as well.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:71-112,273-275"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:16,335-353. Trigger: verification command 1 runs pnpm build and pnpm typecheck after a fresh pnpm install and requires exactly 107 errors with zero in touched files, but the spec does not run pnpm prisma generate and the repo's fresh-install baseline differs. Consequence: the verification block exits 1 before implementation quality is assessed; touched files show errors from an ungenerated Prisma client and the count check rejects the observed fresh-install baseline. Fix direction: add pnpm prisma generate (or state it as an explicit prerequisite from Dockerfile) before build/typecheck, capture the pre-change error set as the baseline and compare post-change errors against it instead of hardcoding 107, and document the observed fresh-install count.",
+      "evidence": "package.json postinstall is only 'nuxt prepare'; Dockerfile lines 21 and 37 run 'RUN pnpm prisma generate'; README setup only says pnpm install. Sibling worktree 312 verify report docs/reports/verify-change-312-remove-movie-modal-close-links.report.json records '173 pre-existing errors on fresh install' vs 107 from symlinked dependencies. /tmp/bos-312-verify-typecheck.log has 173 errors including src/pages/movies/what-to-watch.vue (30 errors, mostly 'does not exist on type never'), src/server/api/watch-lists/movies.get.ts (14), and src/pages/events/[slug]/log-movie.vue (1), with src/services/prisma.server.ts reporting missing exports from @prisma/client. The spec baseline repeats the 107 figure from #307 reports while telling implementation to install dependencies and rerun the baseline.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:16,335-353"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:346. Trigger: the touched-file grep fails on pre-existing type errors in a file the spec touches. Consequence: the command exits 1 with 'new-or-changed-file type errors' even when the implementation introduces no new errors, and the grep also includes untouched remove-movie.vue. Fix direction: remove remove-movie.vue from the touched regex, either fix the two pre-existing errors in events/[slug].vue as part of the spec or compare against a captured baseline error list and exclude known pre-existing lines, and state the expected pre-existing lines.",
+      "evidence": "src/pages/events/[slug].vue is in the touched regex. /tmp/bos-312-typecheck.log (107-error generated-client baseline) lines 117 and 119 show src/pages/events/[slug].vue(35,46) and (85,51) TS2339 errors for activeEvent and backdropUrl because useFetch('/api/events/${slug}') types event.data as a union including /api/events/active. The spec keeps line 35's !event?.data?.activeEvent nested link and line 85's event.data.backdropUrl hero markup unchanged. The regex also names remove-movie.vue, which this spec does not touch.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:346"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:307,325. Trigger: tests 10 and 23 rely on short fixed-intercept delays while performing multiple Cypress assertions between response times. Consequence: test 10's 1000ms delay may expire before asserting what-to-watch-loading is still rendered behind the Add Movie modal, and test 23's 400ms event vs 600ms section delays leave roughly 200ms to assert the hero and both section spinners after event loading disappears, making both tests flaky. Fix direction: hold responses with a handler that stores the request and releases it after assertions (or use a much larger stagger such as event 100ms and sections 2000ms), and wait on aliases before releasing pending requests.",
+      "evidence": "Spec test 10 registers delay 1000 and after clicking Add Movie link asserts pathname, dialog, add-movie-idle, input[name=search], and that what-to-watch-loading is still rendered. Spec test 23 delays event 400ms and movies/watch-list 600ms, waits for event-loading to disappear, asserts hero and log link, then asserts event-movies-loading and event-watch-list-loading visible. Cypress command timing plus retries can exceed these windows; existing repo specs use delay 400-500 for single spinners but not overlapping post-response assertions.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:307,325"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:284-329 (helpers, tests 8, 10-17, 19-24). Trigger: the test section leaves fixtures, intercept handlers, selectors, and test structure unspecified or optional. Consequence: tests are not exact or mechanically executable: Log Movie's helper intercepts detail URLs without bodies, referenced fixtures lack required fields (for example _count.movieViewing, themoviedbId, title, genres, users, active event shape), Show Watched has no selector, and alternatives allow different test counts/assertions. Fix direction: define complete fixture constants once (matrixMovie, archiveEventFixture/eventDetailFixture, movies/watch-list success bodies, unwatchedMovie, watchedMovie, activeEventFixture), specify every intercept body/status/handler and alias for Log Movie and detail flows, give the Show Watched toggle an exact selector or data-cy, remove the 'or' alternatives in tests 8 and 16, and state test 17's exact pre-navigation sequence around visiting /install and the session override.",
+      "evidence": "Line 294 names archiveEventFixture and intercepts /api/events/stinkfest-25, /api/events/stinkfest-25/movies, and /api/events/stinkfest-25/watch-list without response bodies or statuses. Line 305 references activeEventFixture without a definition. Tests 5, 6, 9, 11, 14 reference matrixMovie, unwatchedMovie, and watchedMovie with only partial fields described elsewhere. Test 14 says 'click the Show Watched toggle' while what-to-watch.vue:65-68 has a label and input.toggle with no data-cy. Test 8 says 'Run two subcases in separate it blocks or tests'; test 16 says '500 on first call and success on second (or only 500 and assert button re-enabled)'. Test 17 says trigger visibilitychange and wait @session then navigate, while the visitWhatToWatch helper includes the navigation click.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:284-329"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:26-48. Trigger: the Log Movie script instruction says to replace lines 9 and 12-17 with a snippet that includes const selectedMovie = ref<Movie | null>(null), but that declaration already exists at current line 10, which is not in the replacement set. Consequence: a literal application duplicates selectedMovie and fails compilation; an implementer must silently reinterpret which lines to replace. Fix direction: say to replace lines 9-17 with the snippet (or omit selectedMovie from the snippet and keep line 10).",
+      "evidence": "src/pages/events/[slug]/log-movie.vue line 9 is const search = ref(\"\"); line 10 is const selectedMovie = ref<Movie | null>(null); lines 12-17 are the useFetch. Spec snippet at lines 29-32 includes const selectedMovie = ref<Movie | null>(null) and line 27 says replace lines 9 and 12-17.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:26-48"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The generated Prisma client in sibling worktree 312 and the repo schema/service extension match this worktree's schema and code except remove-movie.vue.",
+      "impact": "The helper type findings and baseline error counts apply to this worktree after pnpm prisma generate.",
+      "validation": "Run pnpm install, pnpm prisma generate, pnpm build, and pnpm typecheck in this worktree before implementation and after revising the spec, then compile the revised helper/handler."
+    },
+    {
+      "text": "The three new UI Cypress specs and existing uncredentialed specs were not executed in this worktree during this check because there is no node_modules, server build, .env, or BOS_TEST_SESSION_TOKEN here.",
+      "impact": "Cypress chain execution, timing, fixtures, and live API checks remain unverified at runtime; findings are based on source, existing specs, and sibling verification evidence.",
+      "validation": "After spec revision and implementation, start the built server with local .env and a verified editor/admin token and run the four named commands, recording any unrun token-gated or credentialed specs."
+    },
+    {
+      "text": "The pre-existing errors in src/pages/events/[slug].vue at lines 35 and 85 originate from typed route-union inference and are not fixed by the spec's branch restructuring.",
+      "impact": "The current verification command 1 touched-file grep will fail unless the spec fixes or excludes those errors.",
+      "validation": "Rerun typecheck after the spec change and inspect the touched-file error list."
+    }
+  ],
+  "openQuestions": [
+    "Should the revised WatchListMovieRow/helper use unknown or Prisma.JsonValue types with explicit generic result types, and should the full buildWatchListResponse body be written into the spec?",
+    "Should the spec fix the two pre-existing type errors in src/pages/events/[slug].vue as part of this ticket or record them as baseline exclusions in verification?",
+    "Which verified EDITOR or ADMIN session token and local .env will run the token-gated Cypress specs and the live API hasActiveEvent check, and how will unrun specs be recorded?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the spec, active plan, plan round 5 report, issues #311 and #309, discovery candidate 2, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, and every cited repo file and Cypress spec at 9d40945, with generated Prisma client/type inference checks and sibling fresh-install typecheck logs. Two high findings are directly verified: the helper template fails tsc against the actual Prisma result extension types (revised types compile cleanly), and verification command 1 fails on its 107 hardcoded baseline, missing prisma generate, and two pre-existing touched-file errors in events/[slug].vue. Medium findings cover Cypress timing races and underspecified fixtures/intercepts/selectors; one low finding covers the Log Movie replacement-range ambiguity. Risks left open: revised helper and handler need a fresh compiler check; fresh-install prisma generate/baseline count must be observed in this worktree; the new Cypress chains and session override are unexecuted without a token/server; credentialed specs remain unrun without admin credentials; #309 role copy follow-up stays open. No required audit is missing (plan round 5 audits_missing 0). What would raise confidence: revise the six findings, include pnpm prisma generate and a relative baseline comparison, define exact fixtures/selectors and held intercept handlers, compile the revised helper and touched files, and run the new and existing specs with a verified token. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "The spec is not mechanically implementable as written because the helper/snippet types fail against the actual Prisma result extension inference (high finding F1).",
+      "The required verification command 1 cannot pass due to the missing pnpm prisma generate step, hardcoded 107-error baseline, and pre-existing touched-file type errors in events/[slug].vue (high finding F2 and medium finding F3).",
+      "A fresh spec challenge round is required after revision before implementation; token-gated Cypress execution remains unrun without a verified editor/admin token and local .env."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 38,
+      "findings_total": 6,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

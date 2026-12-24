@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#311 review-fix round 2 for member page states",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2026-12-23-member-page-states.md; active review-fix spec docs/specs/2026-12-24-member-page-states-review-2.md (supersedes review-1); review round 2 report T1-T3; spec challenge review-2 round 2 pass/proceed confidence 86; branch feat/311-member-page-states at HEAD 082d7bd before test-only edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed 84; spec review-2 challenge round 2 pass/proceed 86 with 0 findings, 0 missing audits; review-1 spec superseded."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added tests 34 (padded trim query recording, handler returns results only for matrix), 35 (populated event detail cards with moviesFixture/watchListFixture and distinct /m.jpg,/p.jpg sources), editor note-absent assertion, and viewer/unverified floating Add Movie link-absent assertions before final implementation verification. Changes are test-only; no production source edits."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final built server port 3001 with generated EDITOR token: pure watch-list-response 3/3; log-movie 7/7, what-to-watch 10/10, events-states 15/15 = 32/32; existing uncredentialed public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 = 41/41; total 76/76 passing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Prettier and eslint clean on all changed test/source files; pnpm typecheck after test edits 107 errors with normalized baseline diff empty (0 new errors); production source unchanged since successful pnpm build at fa4ffbc."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only test files changed in this review-fix round: cypress/e2e/member-page-fixtures.ts (InterceptHandler query type + watchListFixture), log-movie.cy.ts (test 34), what-to-watch.cy.ts (negative role assertions), events-states.cy.ts (test 35). No production source, schema, auth, API, or unrelated tracker changes; no push/PR/close."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Credentialed home/add-movie/events/auth specs and manual QA remain unrun without admin credentials; advisory validation gap.",
+      "evidence": "Final 76/76 Cypress run includes pure, new token-gated, and existing uncredentialed specs; no admin credentials env present.",
+      "location": "cypress/e2e/home.cy.ts, add-movie.cy.ts, events.cy.ts, auth.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "InterceptHandler query addition only enables test 34 to inspect request query; existing handlers remain compatible.",
+      "impact": "low",
+      "validation": "Typecheck and eslint clean; log-movie 7/7 passing."
+    },
+    {
+      "text": "Event detail populated cards assertion verifies distinct poster sources rather than total image count, avoiding avatar false positives.",
+      "impact": "low",
+      "validation": "events-states test 35 passes."
+    }
+  ],
+  "openQuestions": [
+    "Credentialed specs and manual QA remain for verify-change."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Test-only review-fix 2 fully implemented and verified: 76/76 Cypress passing, typecheck normalized diff empty, prettier/eslint clean. Risks: credentialed specs/manual QA unrun; event detail populated test uses /m.jpg and /p.jpg poster sources through NuxtImg, verified passing; port 3001 used. What raises confidence: fresh multi-lens review round 3, credentialed specs/manual QA. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome partial because credentialed specs/manual QA remain for validation.",
+      "Fresh multi-lens review round 3 is next before verify-change."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 76,
+    "implement.files_changed": 4,
+    "implement.fix_round": 2,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

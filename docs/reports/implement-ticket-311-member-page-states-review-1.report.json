@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "8c5a817a6bb20fdc5dfa91d901d581925c9909ddb02146819337f7fc3a34f038",
+  "subject": "#311 review-fix round 1 for member page states",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2026-12-23-member-page-states.md; active review-fix spec docs/specs/2026-12-24-member-page-states-review-1.md (supersedes original spec, now status superseded); review report docs/reports/review-change-311-member-page-states-round-1.report.json F1-F6; spec challenge review-1 round 2 pass/proceed confidence 86; branch feat/311-member-page-states at 03403da before fixes, implementation commit fa4ffbc."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed confidence 84; revised spec challenge round 2 pass/proceed confidence 86; both 0 findings and 0 missing audits. Original spec now superseded; review-fix revision active."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Strengthened/added tests for review findings before final fix verification: watch-list-response rows scrambled D,C,B,A with exact objects (old order could not detect broken sort), log-movie scoped log-movie-selected assertion (old dialog assertion matched results list), events-states playlist prevAll and child-route tests 31-33, request counts updated to ofetch default retry. Original implementation's pure spec failing-before-implementation evidence remains in implement-ticket-311-member-page-states.report.json."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final built server port 3001 with generated verified EDITOR token: pure watch-list-response 3/3; new UI log-movie 6/6, what-to-watch 10/10, events-states 14/14 = 30/30; existing uncredentialed public-shell 16/16, install 19/19, active-event-response 2/2, home-preview 4/4 = 41/41; total 74/74 passing. First combined run had one events-states test-28 failure due archive intercept race; moved archive wait into helper (wait for @events except held-gate test 20) and full rerun passed 71 UI + 3 pure."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm prisma generate and AUTH_ORIGIN=http://localhost:3000 pnpm build exit 0; pnpm typecheck 107 errors with normalized pre-change baseline diff empty (0 new errors, 0 new touched-file errors). Prettier and eslint clean on all changed source/test files. Review-fix implementation commit fa4ffbc."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review fixes touch src/pages/events/[slug].vue (remove retry:false), src/features/watch-lists/watch-list-response.ts (export shared WatchListUser/Movie/ResultItem/MoviesResponse types), src/pages/movies/what-to-watch.vue (import shared type, remove local copies), src/pages/events/[slug]/log-movie.vue (data-cy log-movie-selected), and three specs (scrambled sort/exact objects, scoped preview assertion, playlist assertion, default-retry counts, pushClientRoute child-route tests 31-33). No schema/auth/API field changes beyond approved work; no push/PR/close."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Credentialed home/add-movie/events/auth specs remain unrun without admin credentials; manual QA remains for validation. Token-gated events-states now asserts playlist ordering after cards, covering the specific events.cy concern.",
+      "evidence": "Final Cypress run 74/74 passing includes new token-gated playlist prevAll assertion; no CYPRESS_admin_user/admin_password in environment; spec permits recording unrun.",
+      "location": "cypress/e2e/home.cy.ts, add-movie.cy.ts, events.cy.ts, auth.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Event detail ofetch default retry causes 2 failed event requests before error state and 3 total after manual retry, matching revised spec test 28.",
+      "impact": "low",
+      "validation": "Final events-states 14/14 pass including request-count assertions."
+    },
+    {
+      "text": "Shared page response types exported from watch-list-response.ts keep What to Watch and producer contract synchronized; relative import avoids restricted ~/features/*/* path.",
+      "impact": "low",
+      "validation": "pnpm build and normalized typecheck baseline comparison pass."
+    },
+    {
+      "text": "Child-route regression tests use app router push from #__nuxt mount; they pass for loading/error/not-found parent states.",
+      "impact": "low",
+      "validation": "Final events-states tests 12-14 pass."
+    }
+  ],
+  "openQuestions": [
+    "Run credentialed specs if admin credentials become available and complete #311 manual QA during verify-change."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review findings F1-F5 fixed and F6 advisory covered by token-gated playlist ordering plus recorded unrun credentialed specs. Final checks: 74/74 Cypress, build pass, typecheck normalized baseline diff empty, prettier/eslint clean. Risks: credentialed specs and manual QA unrun; new child-route helper relies on Nuxt app router but passed; event default retry count assertions rely on ofetch 1.4.1 default; port 3001 used because port 3000 occupied by other worktree server. What would raise confidence: fresh multi-lens review, credentialed specs/manual QA. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review-fix implementation is partial because credentialed specs/manual QA remain for validation.",
+      "Fresh multi-lens review round 2 is next before verify-change."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 74,
+    "implement.files_changed": 8,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

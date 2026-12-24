@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-23-member-page-states.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Issue #311 (gh issue view 311: OPEN, stage:plan) asks for consistent loading, empty, error/retry, and not-found states on Log Movie, What to Watch, Events archive, and Event detail; Add Movie search parity; failed add/log feedback aligned with #309 without inventing permissions; a documented decision for `/api/watch-lists/movies` with no active event; unchanged Home hub and Add Movie behavior and selectors; Cypress coverage; and a passing `pnpm build` plus existing specs. The plan's problem, intended outcome, scope, non-goals, and done criteria (lines 13-15, 21-36) match that ask. The distinct no-active-event state and editor-only add affordance stay inside the ticket's outcome and constraint, are recorded as human-confirmed decisions, and do not change permissions. Discovery candidate 2 ranked 1 and the round-3 discovery pass at confidence 90 with no missing audits are cited accurately (lines 15-16; docs/reports/challenge-artifact-discovery-2026-12-23-post-public-shell-member-follow-ups-round-3.report.json)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach is grounded in current code: Add Movie's trim, `immediate: false`, `watch: false`, refresh watcher, and state branches (`src/components/movie/AddMovie.vue:9-30,109-187`); Log Movie's current immediate empty-query fetch and uncatch submit (`src/pages/events/[slug]/log-movie.vue:12-17,50-82,101-105`); the watch-list endpoint's 500 branch and grouping/sorting (`src/server/api/watch-lists/movies.get.ts:4-105`); What to Watch's data-only fetch, uncaught add, always-shown add button, and endless spinner (`src/pages/movies/what-to-watch.vue:9,28-46,72-82,189-201,207`); HomeHub's state pattern (`src/components/HomeHub.vue:25-34,58-103,195-225`); Events archive and detail fetch shapes (`src/pages/events/index.vue:8,24-71`; `src/pages/events/[slug].vue:12-20,28,30-211`); and event APIs (`src/server/api/events/[slug].get.ts:6-22`, `movies.get.ts:31-33`, `watch-list.get.ts:12-17`). Tradeoffs for the additive `hasActiveEvent` field, editor gating, section-level errors, token-gated client navigation, and additive selectors are explicit (lines 88-94), with rejected alternatives recorded (lines 119-130). The baseline from #307 reports matches the current public-shell 16, install 19, active-event-response 2, and home-preview 4 test counts."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Nearly all material citations resolve on 2026-12-23 at 9d40945, including nuxt.config.ts:39-42, prisma.client.ts:5-21, auth.ts:29-36, auth/[...].ts:24-33, home-preview.ts:21-37, HomeHub.vue:25-34,58-103,171-178,195-225, all four page files, event APIs, install.vue:6-8, layouts/default.vue:53-91, cypress.config.ts baseUrl, commands.ts:14-25, public-shell.cy.ts:839-853, and home.cy.ts:299-479 and :327-388. Low finding F4 remains: `cypress/e2e/events.cy.ts:1-70` exceeds the 62-line file, and `cypress/e2e/add-movie.cy.ts:54-246` stops inside the final hydration test even though the file has 254 lines and that test ends at 254."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan separates human-confirmed decisions 1-8 (lines 98-107) from routine reversible choices 9-15 (lines 109-117), each with reasons. The recorded decisions do not contradict #311 or any open/settled record: no-active-event is a documented 200 `{ results, hasActiveEvent }` choice rather than the prior 500; editor-only add affordance matches current POST verification and `isEditor` (`src/server/middleware/auth.ts:29-36`; `src/services/prisma.client.ts:19-21`) without changing permissions; section-level detail errors and nested `<NuxtPage />` placement preserve child modal routes; no Home hub or Add Movie change; #309 stays the owner of future role policy. Routine choices are recorded rather than hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, copy, API-contract, role-affordance, and error-granularity choices are attributed to human grilling rounds 1 and 2 on 2026-12-23 (lines 98-107), including the no-active-event contract, editor-only add with the Home hub read-only note, Log Movie and What to Watch copy, section-level detail errors, token-gated test strategy, and keeping everything in one ticket with three slices. The issue tracker has no comment recording the answers beyond the plan-triage note that grilling questions were with Chris, so the record rests on the plan's attribution; this is recorded as an assumption and approval-gate check, not a contradiction. No open branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Most state, failure, recovery, and precedence paths are specified: Log Movie idle/whitespace no-request/loading/results/no-results/error-retry/clear-to-idle/selection/submit fail and success (lines 44-48); What to Watch pending/error-retry/no-active-event/empty-picks/cards/role note/add failure and success (lines 52-56); Events archive pending/error-retry/empty/cards with playlist preserved (lines 61-62); Event detail page pending, not-found via `{ data: null }` or 404 taking precedence over movies null and watch-list 404, event error-retry refreshing all three reads, section-level loading/error-retry, floating controls only with event data, and `<NuxtPage />` outside branches (lines 66-69). Low finding F3 remains: What to Watch's all-picks-watched state with `showWatched` off is not covered. Current card markup applies `hidden` to every watched card when `showWatched` is false (`src/pages/movies/what-to-watch.vue:77-81`), while the plan's empty branch only checks `Object.keys(data.results).length === 0` (line 53), so a non-empty result set whose cards are all hidden renders a blank section, contrary to the done criterion on line 15 and inconsistent with HomeHub's explicit all-watched empty state (`src/components/HomeHub.vue:219-225`; `cypress/e2e/home.cy.ts:469-479`)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "The three slices are vertical outcomes with observable value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop: Slice 1 Log Movie search states and failed-log feedback (lines 149-158); Slice 2 What to Watch states, the `/api/watch-lists/movies` contract, and add/role feedback (lines 160-169); Slice 3 Events archive and detail states (lines 171-180). Each slice includes UI plus its required API change or none, can ship independently, and no slice is a horizontal layer. Ordering is valid because all slices are independent and can ship in any order after review."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Each slice includes `pnpm build`, `pnpm typecheck` against the 107-error baseline, new token-gated Cypress specs, existing regression specs, manual QA handoff, and explicit recording of unrun credentialed checks (lines 154-158, 165-169, 176-180). Three supported defects remain. Medium F1: Slice 2 verification never exercises the server's no-active-event 200 branch; the live check can only observe the existing local singleton ActiveEvent state, and prior verification records note that state cannot be toggled on the shared local DB without deactivating the real event, while intercept fixtures bypass the server. Medium F2: the new token-gated chains say to click the signed-in desktop nav links from `/install` without specifying a desktop viewport, but the desktop nav is `hidden lg:flex` (Tailwind lg 1024px; src/layouts/default.vue:51-52), Cypress's default viewport is 1000x660, and the cited public-shell test sets `cy.viewport(1280, 800)` at line 843, so the clicks are not executable as written. Low F5: the event detail not-found chain names fixture slug `missing-event` without specifying a client-side navigation step to reach it; an SSR `cy.visit` would bypass intercepts."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover the material failure modes with concrete per-slice rollback (lines 158, 169, 180, 182-192): Cypress SSR/intercept limits and client-navigation strategy; editor token availability and recording unrun specs; nested child modal routes and stopping if parent states break them; existing Home hub, Add Movie, and events playlist contracts; additive API compatibility with HomePreviewApiResponse and existing fixtures; #309 role-policy coordination; baseline accuracy with no `node_modules` in the worktree; no schema, migration, auth, or data-loss risk; and working-tree artifact hygiene. Rollback is file revert plus deleting the slice spec, which is concrete and reversible."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No glossary update is needed because `GLOSSARY.md` only defines Installed mode and the change uses existing domain language (active event, watch list, What to Watch) for reversible presentation and fetch-state behavior. No ADR directory or current-state API document exists to contradict the new response field; the contract is recorded in the plan and required in slice docs updates (lines 116-117, 156, 167, 178). `docs/agents/release.md` keeps a generic changed-flow check and does not name these routes or contracts, so no release-contract edit is needed. Dated discovery, plan, spec, and report records are not rewritten."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, `status: draft` fits before human approval, and `date: 2026-12-23` matches `docs/plans/2026-12-23-member-page-states.md` and ticket #311. `docs/plans` has no earlier plan for this key and `docs/reports` has no earlier plan challenge report for this key, so this round 1 report is new. Existing dated plan and report files were not rewritten, and `git status --short` shows only untracked discovery, plan, and report documents with no app code modified."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-23-member-page-states.md:76,165-166. Trigger: Slice 2 verification says the live API check against `/api/events/active` and `/api/watch-lists/movies` proves the endpoint returns 200 `{ results, hasActiveEvent }` in both local DB states, but a single run only observes whichever singleton ActiveEvent row the local database has; intercept fixtures bypass the server, and prior verification records state the shared local DB cannot disable the real active event for QA. Consequence: a broken server no-active-event branch (still 500 or wrong shape) would pass the planned new spec and acceptance criterion unless the local DB happens to have no active event. Fix direction: add an executable check for the no-active-event server state (for example a documented command/script that temporarily clears and restores the ActiveEvent row and calls the endpoint, or a handler-level test with Prisma stubbed), or explicitly record the live branch as manual QA and correct the claim that one run proves both DB states.",
+      "evidence": "Plan line 76: 'call `/api/events/active` and `/api/watch-lists/movies` and assert `hasActiveEvent` matches whether active-event data is non-null, proving the endpoint returns 200 `{ results, hasActiveEvent }` in both local DB states.' Plan lines 165-166 make the 200 no-active-event response an acceptance criterion and list only the live contract check plus fixture-intercept UI cases. `docs/reports/verify-change-302-home-event-hub.report.json` manual-qa-no-active-event: 'Cannot be exercised against the shared local DB without deactivating the real event, so it is covered by the passing Cypress test'. `cypress/e2e/home.cy.ts:497` asserts `/api/events/active` body data is not null in the local test flow. `src/server/api/watch-lists/movies.get.ts:4-15` is the branch being changed.",
+      "location": "docs/plans/2026-12-23-member-page-states.md:76,165-166"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-23-member-page-states.md:73,75-77. Trigger: The token-gated test chains say each spec visits `/install` and clicks the signed-in desktop `Events` or `What to Watch` nav link, but the model and chains never specify a desktop viewport; Cypress's default viewport is 1000x660 while the desktop nav container is `hidden lg:flex` with Tailwind `lg` at 1024px. Consequence: at the default viewport those desktop links are display:none and the first navigation click times out, so all three new specs are not executable as written. Fix direction: state `cy.viewport(1280, 800)` before visiting `/install` in the test model and each chain, matching `cypress/e2e/public-shell.cy.ts:843` and `home.cy.ts` helpers, or explicitly navigate via the mobile drawer controls at a narrow viewport.",
+      "evidence": "Plan line 73: 'navigates client-side through the signed-in desktop shell (`src/layouts/default.vue:53-91`)'. Plan line 75: 'click the desktop `Events` nav link'. Plan line 76: 'before clicking the desktop `What to Watch` nav link'. `src/layouts/default.vue:51-52`: `<div class=\"hidden lg:flex\">` wraps the desktop links; Events is at :85 and What to Watch at :82. Tailwind default `lg` is 1024px and `tailwind.config.js` does not override screens. `cypress.config.ts` sets no viewport; Cypress default is 1000x660. `cypress/e2e/public-shell.cy.ts:843` sets `cy.viewport(1280, 800)` before the same token-gated desktop flow.",
+      "location": "docs/plans/2026-12-23-member-page-states.md:73,75-77"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-23-member-page-states.md:53. Trigger: What to Watch's empty branch checks only whether `Object.keys(data.results).length === 0`, leaving the existing all-picks-watched case with `showWatched` off uncovered; current card markup adds `hidden` to every watched card when `!showWatched && movie._count.movieViewing > 0`. Consequence: when the active event has picks but all are watched, the page still renders no visible cards or empty message, which conflicts with the done criterion against blank sections on empty data and differs from HomeHub's explicit all-watched empty state. Fix direction: add a visible empty or filter-guidance state when results are non-empty but no cards are visible under the current toggle (or explicitly scope this state out and record it), and add a watched-movie fixture case.",
+      "evidence": "Plan line 53: 'An active event with no picks (`Object.keys(data.results).length === 0`) shows \"No movies on the watch list yet.\" Cards render otherwise, with the existing `showWatched` filter and query update unchanged.' Plan line 15 done criterion: 'no page spins forever or renders a blank section on failed or empty data'. `src/pages/movies/what-to-watch.vue:77-81` applies `hidden: !showWatched && movie._count.movieViewing > 0`. `src/components/HomeHub.vue:219-225` renders `home-preview-empty` for the empty preview, and `cypress/e2e/home.cy.ts:469-479` covers all watched.",
+      "location": "docs/plans/2026-12-23-member-page-states.md:53"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-23-member-page-states.md:135,142. Trigger: Two cited Cypress ranges do not resolve to clean file or test spans: `cypress/e2e/events.cy.ts:1-70` names 8 lines past the 62-line file, and `cypress/e2e/add-movie.cy.ts:54-246` stops inside the final hydration test even though that file has 254 lines and the test ends at 254. Consequence: a reader or implementer following the range lands outside the cited evidence, reducing traceability. Fix direction: cite `cypress/e2e/events.cy.ts:1-62` and `cypress/e2e/add-movie.cy.ts:54-254` (or split the final test as :230-254).",
+      "evidence": "`wc -l` reports `cypress/e2e/events.cy.ts` 62 lines and `cypress/e2e/add-movie.cy.ts` 254 lines; `sed -n '230,254p'` shows the final hydration test continues through line 254. Plan line 135 cites `cypress/e2e/add-movie.cy.ts:54-246`; plan line 142 cites `cypress/e2e/events.cy.ts:1-70`.",
+      "location": "docs/plans/2026-12-23-member-page-states.md:135,142"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-23-member-page-states.md:77. Trigger: The event detail test chain specifies not-found via fixture slug `missing-event` but only describes clicking the `stinkfest-25` event card and registering intercepts for `stinkfest-25`; it never says how to client-navigate to a `missing-event` route. Consequence: an implementer may use `cy.visit('/events/missing-event')`, which hits SSR and bypasses the planned intercepts, or hit the real API instead of the deterministic not-found fixture. Fix direction: include a `missing-event` card in the `/api/events` archive fixture and click it after registering `/api/events/missing-event`, `/movies`, and `/watch-list` intercepts, or state the exact in-app client navigation path used to reach the fixture slug.",
+      "evidence": "Plan line 73 states intercepts only observe browser requests and tests navigate client-side from `/install`. Plan line 77: 'For event detail, click the event card after intercepting `/api/events/stinkfest-25`, `/api/events/stinkfest-25/movies`, and `/api/events/stinkfest-25/watch-list`; cover delayed loading, not-found via fixture slug `missing-event` with event `{ data: null }`, movies `{ data: null }`, and watch-list 404'. No route or card step for `missing-event` is specified.",
+      "location": "docs/plans/2026-12-23-member-page-states.md:77"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human confirmations in grilling rounds 1 and 2 are recorded in the plan; the tracker shows only the initial note that grilling round 1 questions were with Chris, with no separate comment capturing answers.",
+      "impact": "The product decisions (no-active-event 200 contract, editor-only add with read-only note, copy, slice split) rest on the plan's attribution.",
+      "validation": "Confirm the recorded human decisions at the plan approval gate."
+    },
+    {
+      "text": "The #307 baseline of `pnpm build` exit 0, 107 pre-existing typecheck errors, and 41/41 targeted uncredentialed Cypress passing was taken from the #307 reports and not rerun because this worktree has no `node_modules`.",
+      "impact": "New typecheck and Cypress failures could be mixed with an older baseline if dependencies or reports changed before implementation.",
+      "validation": "Install dependencies and rerun build, typecheck, and baseline specs before implementation and verification."
+    },
+    {
+      "text": "The token-gated client navigation from `/install` through the signed-in desktop shell is expected to work with a valid local editor/admin session cookie, following `cypress/e2e/public-shell.cy.ts:839-884` and #302 verification records, but the new chains were not executed this round.",
+      "impact": "The three new specs will skip entirely when `CYPRESS_BOS_TEST_SESSION_TOKEN` is absent and may need small selector or fixture adjustments when first run.",
+      "validation": "Run the new specs with an existing verified EDITOR or ADMIN session token and record them as unrun if no suitable token exists."
+    },
+    {
+      "text": "The local verification database likely has an active event row, matching the assumption in `cypress/e2e/home.cy.ts:497` and prior #302 verification notes, so the live API check will usually observe only `hasActiveEvent: true`.",
+      "impact": "The no-active-event server response branch remains unproven without changing DB state or adding a handler test.",
+      "validation": "Verify both ActiveEvent states in a disposable or restorable local DB state as described in F1."
+    },
+    {
+      "text": "Existing credential-gated `home.cy.ts`, `add-movie.cy.ts`, `events.cy.ts`, and `auth.cy.ts` remain unrun without local admin credentials; the plan explicitly requires recording them rather than claiming a pass.",
+      "impact": "Existing regression coverage may be partial in a verification run that lacks credentials or a session token.",
+      "validation": "Run the credentialed specs when credentials exist or record each unrun spec and manual QA coverage."
+    }
+  ],
+  "openQuestions": [
+    "Can the local verification environment temporarily clear and restore the singleton ActiveEvent row to prove `/api/watch-lists/movies` returns HTTP 200 `{ results: {}, hasActiveEvent: false }`, or should that branch be proven by a handler-level test or recorded manual QA?",
+    "Which existing verified EDITOR or ADMIN session token will be used for the token-gated specs, and will verification record the new specs as unrun if no suitable token is available?",
+    "Should What to Watch show an empty or filter-guidance message when all picks are watched and Show Watched is off, or is that existing hidden-card state explicitly outside this ticket?",
+    "Will #309 role-policy or copy changes require updating the What to Watch read-only note and add-button gating after it settles?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated in a fresh context against the plan, issue #311, issue #309, the discovery and discovery reports, AGENTS.md, issue-tracker.md, GLOSSARY.md, docs/agents/release.md, and every cited repo file and Cypress spec, plus fresh line-count checks and prior #302/#307 verification records. Most citations, API shapes, component behavior, and slice boundaries resolved. Supported findings remain: medium F1 (Slice 2 verification cannot prove the no-active-event server 200 branch from the shared local DB state) and medium F2 (new token-gated chains click desktop nav links without a desktop viewport, while `hidden lg:flex` needs at least 1024px), plus low F3 (What to Watch all-watched hidden-card blank state), low F4 (citation ranges past file or test ends), and low F5 (missing-event fixture has no specified client navigation step). No inherited audit is missing from the discovery round-3 report (audits_missing 0). Risks left open: new token-gated specs skip without a verified editor/admin session token; baseline build/typecheck/Cypress was not rerun here because there is no `node_modules`; the Cypress client-navigation chains were not executed; signed-in production QA was not run; #309 role/copy policy remains open. What would raise confidence: fix F1-F5, install dependencies and rerun the baseline, execute the new specs with a suitable session token including both ActiveEvent DB states, and confirm the recorded human decisions at plan approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium findings F1 and F2 require plan revisions: add an executable check for the server no-active-event 200 branch and specify a desktop viewport (or mobile drawer navigation) for the token-gated chains.",
+      "Low findings F3-F5 leave the What to Watch all-watched blank state, two Cypress citation ranges, and the missing-event client-navigation fixture step unresolved.",
+      "Confidence 78 is below the 80 automatic progression threshold, and plan approval is required before write-spec.",
+      "Open questions remain on how both local ActiveEvent states will be verified, which session token will run the new specs, the all-watched copy scope, and #309 role-copy follow-up."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

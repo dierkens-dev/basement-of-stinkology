@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-member-page-states-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The review-fix revision traces all six review-change findings to the approved plan (docs/plans/2026-12-23-member-page-states.md slices 1-3 and decisions 1-16; review-change-311-member-page-states-round-1.report.json F1-F6). F1 removes the event-detail retry:false deviation to match archive/What to Watch/Log Movie default ofetch GET retry and updates test 28 counts; F2 exports WatchListUser/WatchListMovie/WatchListResultItem/WatchListMoviesResponse from src/features/watch-lists/watch-list-response.ts and imports them in what-to-watch.vue; F3 scrambles pure sort input; F4 adds log-movie-selected and asserts the selected preview marker; F5 adds child-route tests 31-33; F6 adds the playlist-order assertion to events-states test 21 and keeps credentialed specs recorded unrun. No approved plan slice or done criterion is dropped, and no new schema, migration, auth, role, or dependency change is introduced."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision makes no new product, scope, copy, role, or API-contract decision beyond the approved plan: the 200 { results, hasActiveEvent } contract, editor-only add affordance, read-only note, all-watched copy, section-level event errors, and #309 follow-up remain as planned. Review-fix changes are mechanical alignment: remove retry:false on event detail, share page response types from the feature module, strengthen two tests, add child-route regression coverage, and add an equivalent playlist-order assertion. No gap is silently decided in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Finding F1. The review-1 spec supersedes the pre-implementation spec for a fix pass on the implemented branch (HEAD 03403da; implementation eaf0bf8 + report 03403da), but its code touchpoints still cite pre-implementation baseline line ranges and say to add/replace code that already exists. Current src/pages/events/[slug]/log-movie.vue already has Add Movie parity at lines 9-24, state branches at lines 112-190, and submitError alert at lines 223-229; spec touchpoint 1 says replace lines 9-17 and 101-138 and add the submit alert. Current what-to-watch.vue has local types at lines 9-40, fetch at lines 42-44, computeds at lines 63-70, and state branches/read-only note/action error at lines 125-336; spec touchpoint 4 says change line 9 to useFetch and replace lines 72-207. Current events/index.vue already has the error/pending/refresh fetch at line 8 and branches/list at lines 24-96; spec touchpoint 6 says change line 8 and replace bare v-for cards at lines 24-61. Most importantly for F1, current src/pages/events/[slug].vue already has destructured state and retry:false at lines 19, 28, and 37; spec touchpoint 7 says replace lines 12-20 and 'Do not add retry: false', which does not literally instruct removing the existing retry:false options. Literal application risks corrupting the Vue files or leaving the F1 retry:false deviation in place while test 28's new counts expect removal. Fix direction: rewrite touchpoints as deltas against HEAD 03403da with current line references, explicitly mark already-applied code as verify/no-op, explicitly remove retry:false from events/[slug].vue lines 19/28/37, add data-cy log-movie-selected to the current preview at log-movie.vue:192-194, and replace what-to-watch.vue local types at 9-40 with the shared import."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Both /api/watch-lists/movies shapes remain explicit (HTTP 200 { results: {}, hasActiveEvent: false } without calling the rows lookup; HTTP 200 { results: Record<string, WithUsers<T>>, hasActiveEvent: true } with existing selected fields, grouping, contributor-count then voteAverage descending sort, and non-numeric voteAverage last). The added WatchListUser, WatchListMovie, WatchListResultItem, and WatchListMoviesResponse types are consistent with what-to-watch.vue template usage (id, title, poster, backdrop, genres, runtime, releaseDate, tagline, voteAverage, _count.movieViewing, users[]) and with Prisma selected row shapes; a scratch tsc check of the shared type declarations and computed filter/add predicate passed with no errors. Log Movie/What to Watch/Events local state shapes, additive data-cy markers including log-movie-selected, and backward compatibility of HomePreviewApiResponse and existing fixtures are explicit; no storage, schema, or migration change. The WatchListMoviesResponse page shape is structurally separate from generic WatchListResponse<T> but co-located in the same feature module and structurally compatible."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F2. F3's scramble, F4's selected-preview assertion, F5's tests 31-33, and F6's playlist-order assertion are present and executable: tests 31-33 use pushClientRoute (Nuxt 3.19.2 built route manifest confirmed events-slug-log-movie under events-slug at .nuxt/dist/server/server.mjs:41794-41808 and app.config.globalProperties.$router at :41626; auth session is resolved during SSR of /install so direct client push works), tests 28 counts (2/1/1 then 3/2/2) match ofetch 1.4.1 GET default retry 1 on HTTP 500 plus retryEvent refreshing all three reads, and the 6+10+14=30 test count matches. However, pure sort test 3 leaves movie A's voteAverage unspecified: it lists D (null), C (5), B (9), then both A rows (2 users) and expects A,B,C,D. If an implementer picks A's voteAverage above B (allowed by the text), removing contributor-count priority and sorting only by voteAverage still yields A,B,C,D and the test passes; exact per-movie field assertions are also described only generically ('each movie object keeps its fields'). Fix direction: specify A's voteAverage below 9 (for example 1 as in the current row fixture) or state that the 2-user movie has the lowest vote average, and require exact value assertions for each result's users and movie fields."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands 1-4 are grounded in the repo: command 1 installs frozen-lockfile deps, runs prisma generate, builds, captures a fresh pre-change typecheck baseline, rejects a zero-exit typecheck, normalizes line/column numbers, compares normalized error sets with comm -13, and filters the six touched files including the new shared-types file and excluding remove-movie.vue; command 2 runs the pure 3-test watch-list-response spec without credentials or server; command 3 starts the built Nitro server with port/liveness checks and runs log-movie 6 + what-to-watch 10 + events-states 14 = 30 token-gated tests plus the four existing uncredentialed specs, runs credentialed home/add-movie/events/auth specs only when admin credentials exist, and requires recording unrun specs; command 4 lists #311 manual QA. Expected outcomes mention the updated counts, live hasActiveEvent check, missing-event path, playlist ordering, and child-route coverage, with unrun recording explicit. Commands were not executed in this challenge; node_modules is present but review fixes are not implemented."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs scope is limited to plan/spec/write-spec reports and the #311 stage/gate record. GLOSSARY.md defines only Installed mode, no new term is needed, docs/adr does not exist, and docs/agents/release.md keeps only its generic changed-flow check with no affected route or contract change. No Prisma schema migration or committed generated file is required; local pnpm prisma generate is documented in Source and Verification command 1. Rollback and stop points are concrete per slice (revert listed files and delete slice specs; stop on child-route, Prisma-inference, Home hub/preview, events playlist, #309 role copy, or token-gated-chain failures)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "All review fixes stay inside the approved plan file set: log-movie.vue, new watch-list-response.ts, movies.get.ts, what-to-watch.vue, events/index.vue, events/[slug].vue, and the four Cypress specs (plus existing member-page-fixtures helper). HomeHub.vue, home-preview.ts, AddMovie.vue, auth middleware, role helpers, schema/migrations, child modal pages, #309/#312/#308/#300 work, and unrelated docs remain explicitly unchanged. The review-fix edits add only additive data-cy, shared types, retry-option removal, test assertions, and playlist/child-route coverage already within plan scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Review F1-F5 have explicit dispositions and F6 remains an advisory verification gap with all conditional checks recorded as unrun when credentials/token are unavailable; #309 role/copy recheck is carried as an explicit stop condition and follow-up. The stale touchpoints and test-3 ambiguity are fixable within the same spec revision and do not require returning to planning or inventing product behavior."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, status draft fits pre-approval, date 2026-12-24 matches the artifact key and superseded original docs/specs/2026-12-24-member-page-states.md, and Supersedes points to the original active spec. Per repo precedent the original spec remains active until this revision passes and is approved; it was not rewritten. No earlier challenge report exists for artifact key 2026-12-24-member-page-states-review-1, so this report is round 1 at docs/reports/challenge-artifact-spec-2026-12-24-member-page-states-review-1-round-1.report.json and does not overwrite an earlier round. This challenge wrote only this report and changed no spec, code, plan, docs, or tracker state."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-1.md code touchpoints lines 26-71, 244-290, 297-352. Trigger: the review-fix spec supersedes the original spec for implementation on HEAD 03403da (commits eaf0bf8 + 03403da), but its touchpoints are copied from the pre-implementation baseline 9d40945 and cite ranges that already contain the target code. Consequence: literal edits would duplicate existing useFetch/watch/state markup or corrupt current files, an implementer may leave the existing event-detail retry:false (events/[slug].vue lines 19, 28, 37) in place because the text says only 'Do not add retry: false' while test 28 expects its removal, and the F1/F2 changes are easy to miss or misapply. Fix direction: rewrite the touchpoints as a delta against current HEAD with current line references: log-movie.vue preview 192-194 gets data-cy log-movie-selected (other lines already applied); what-to-watch.vue lines 9-40 local types are removed and replaced by the shared import while line 42 fetch gets the generic; events/[slug].vue explicitly removes retry:false at 19/28/37 (snippet already matches 12-38 otherwise); events/index.vue and the other already-implemented touchpoints are marked verify-only no-ops.",
+      "evidence": "Current source at 03403da: src/pages/events/[slug]/log-movie.vue:9-24 already matches the spec snippet, template branches are at 112-190, submitError alert at 223-229; src/pages/movies/what-to-watch.vue:9-40 local types, fetch at 42-44, computeds at 63-70, note/action error at 125-139, state branches at 140-336; src/pages/events/index.vue:8 destructures error/pending/refresh, branches at 24-96; src/pages/events/[slug].vue:12-38 destructured with retry:false at 19, 28, 37. Spec lines 27, 54, 245, 260, 263, 272, 309, 352 still say replace baseline ranges/lines or 'Do not add retry: false'.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-1.md:26-71,244-290,297-352 (compared with current src/pages/events/[slug]/log-movie.vue, src/pages/movies/what-to-watch.vue, src/pages/events/index.vue, src/pages/events/[slug].vue)"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states-review-1.md:531 (pure handler-helper test 3). Trigger: the scrambled sort test names D (null), C (5), B (9), then both A rows with 2 users, but never fixes movie A's voteAverage and only generically requires each movie object to keep its fields. Consequence: if A's voteAverage is chosen above 9, a regression that drops contributor-count priority and sorts by voteAverage alone still yields A,B,C,D and passes the test, and vague field assertions can miss dropped fields. Fix direction: state A's voteAverage below 9 (for example 1 as in the current cypress/e2e/watch-list-response.cy.ts row fixture) or assert explicitly that the 2-user movie with the lowest vote average sorts first, and require exact deep-equality checks for each result's users and movie fields.",
+      "evidence": "Spec lines 531, 96-100; current cypress/e2e/watch-list-response.cy.ts:8-13,46-77; buildWatchListResponse comparator at src/features/watch-lists/watch-list-response.ts:52-71 sorts by users.length first then voteAverage descending with non-numbers after numbers. With A.voteAverage > 9 and only voteAverage sorting, expected order A,B,C,D still matches.",
+      "location": "docs/specs/2026-12-24-member-page-states-review-1.md:531"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The review-fix code changes and updated tests have not been implemented or executed in this challenge; node_modules and the built .nuxt manifest from commit 03403da were available for static checks.",
+      "impact": "Removing retry:false, importing shared types, the selected-preview marker, tests 21/28, and tests 31-33 still need implementation and a fresh token-gated Cypress run.",
+      "validation": "Apply the fixes, run Verification commands 1-3 with local .env and a verified EDITOR/ADMIN token, and record any unrun specs."
+    },
+    {
+      "text": "Token-gated specs and the live API check need a suitable local session token, and credentialed home/add-movie/events/auth specs need admin credentials that may be unavailable during implementation verification.",
+      "impact": "Those specs may be recorded unrun; manual QA command 4 must cover the unrun UI paths.",
+      "validation": "Confirm token/credential availability and record unrun status explicitly rather than claiming a pass."
+    },
+    {
+      "text": "WatchListMoviesResponse and loadWatchListMovies's WatchListResponse<T> are separate declarations exported from the same feature module; they are structurally compatible with the Prisma select fields but not linked by a compile-time annotation.",
+      "impact": "Future producer field changes could still drift from the page type, though the page no longer keeps local copies.",
+      "validation": "Typecheck after implementation and review any future handler select change against the exported page type."
+    },
+    {
+      "text": "The /api/watch-lists/movies no-active-event branch is covered by stubbed handler-helper tests; the live API check depends on the local DB ActiveEvent row and may only exercise the active-event branch.",
+      "impact": "The thin Nitro wrapper's no-active-event runtime path could remain unexecuted if the database always has an ActiveEvent row.",
+      "validation": "Complete manual QA or a restorable no-active-event DB check, or accept the stubbed-helper coverage."
+    },
+    {
+      "text": "#309 remains open and owns any future role or copy policy change; the What to Watch read-only note and add-button gating follow current server rules.",
+      "impact": "Copy or role affordances may need a follow-up once #309 settles.",
+      "validation": "Recheck the read-only note and add gating when #309 is resolved."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 challenge evaluated the review-fix spec against the full spec, approved plan, plan challenge round 5, original spec challenge round 3, review-change round 1 report findings F1-F6, issues #311/#309, discovery candidate 2, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, docs/adr absence, every cited source/test file at HEAD 03403da, node_modules/ofetch 1.4.1 retry defaults, Nuxt 3.19.2 router/auth behavior, and the built route manifest. Substantively F1-F6 are addressed: retry policy/test counts are consistent with ofetch default GET retry (2/1/1 then 3/2/2), shared types and what-to-watch usage are structurally compatible, F3/F4/F5/F6 test additions are executable (client push to /events/stinkfest-25/log-movie resolves to the nested child route and auth session is resolved on SSR /install), and no required audit is missing (plan round 5 and spec round 3 audits_missing 0). Risks left open: review fixes and updated tests are unexecuted; token/credentials may leave token-gated or credentialed specs unrun; manual QA and verify-change remain; live no-active-event handler branch depends on local DB state; #309 role/copy follow-up remains open. What would raise confidence: rewrite touchpoints as deltas against HEAD 03403da including explicit retry:false removal, fix test 3's movie-A voteAverage exactness, then run a fresh challenge and execute Verification commands 1-3 plus manual QA with a verified EDITOR/ADMIN token. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with medium finding F1: the review-fix touchpoints cite pre-implementation line ranges and do not explicitly instruct removing the existing event-detail retry:false options, creating a concrete risk of misapplied edits or an unfulfilled F1 fix on HEAD 03403da.",
+      "Low finding F2: pure sort test 3 leaves movie A's voteAverage unspecified, weakening the review F3 regression test against a count-priority sort regression.",
+      "Spec remains draft and requires revision plus a fresh spec challenge before human spec approval and implementation; runtime verification, token-gated specs, credentialed specs, and #311 manual QA remain pending."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

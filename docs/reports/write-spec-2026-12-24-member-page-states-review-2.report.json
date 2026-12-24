@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-24-member-page-states-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #311, active approved plan, review-change round 2 report T1-T3, review-fix spec review-1 read. Revision 2 is test-only within approved plan behavior and supersedes review-1."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed confidence 84; spec review-2 challenge round 2 pass/proceed confidence 86 with 0 findings and 0 missing audits after round 1 revisions F1-F4."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Current HEAD 082d7bd source/tests verified; test-only delta touchpoints cover InterceptHandler query typing, watchListFixture, moviesFixture/watchListFixture poster assertions, padded input query handler, and What to Watch negative role assertions."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Four test-only touchpoints: member-page-fixtures.ts, log-movie.cy.ts, events-states.cy.ts, what-to-watch.cy.ts; revision-1 delta marked already applied/verify-only; no production source changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "35 total tests: pure 3, log-movie 7 (incl. padded trim test 34 replying results only on trimmed matrix), what-to-watch 10 (incl. editor note absent and viewer/unverified floating link absent), events-states 15 (incl. populated cards test 35 using distinct /m.jpg and /p.jpg posters)."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Prisma generate + normalized baseline compare; pure Cypress 3 tests; token-gated 32 tests (7+10+15) plus existing 41 uncredentialed = 76 total expected; credentialed specs recorded unrun without admin credentials; manual QA remains."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "No production behavior changes; T1-T3 only add test coverage. Review-2 draft supersedes review-1; review-1 marked superseded after pass, review-2 active."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Tests 34-35 and negative assertions were implemented and run after this spec passed; verified 76/76 Cypress passing and baseline typecheck unchanged.",
+      "impact": "low",
+      "validation": "Final implementation report records runs."
+    },
+    {
+      "text": "Credentialed home/add-movie/events/auth specs remain unrun without admin credentials; manual QA remains for validation.",
+      "impact": "low",
+      "validation": "Run at validation/manual QA and record unrun."
+    }
+  ],
+  "openQuestions": [
+    "No new human approval needed for test-only review-fix revision; hand off to implement-ticket and fresh review round 3."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 2 passed all 10 checks at confidence 86 with 0 findings and 0 missing audits after fixing round 1 F1-F4 (handler query type, distinct poster sources, results-only-on-matrix handler, draft/Supersedes frontmatter). Verified test counts 35, selectors/shapes, and verification commands. Residual risks: implementation rerun and fresh review; credentialed specs/manual QA unrun; #309 follow-up open. What raises confidence: implement tests, run commands, fresh review round 3, manual QA. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Test-only review-fix revision within approved plan behavior; no new human approval required.",
+      "Implementation rerun and fresh review round 3 follow."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 35,
+    "spec.touchpoints": 4,
+    "spec.confidence": 86,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

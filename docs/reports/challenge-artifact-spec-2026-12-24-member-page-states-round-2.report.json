@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-member-page-states.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "The revised spec still traces every approved plan slice: Log Movie Add Movie parity and failed-submit feedback (plan lines 42-48, 153-162; spec lines 24-67), What to Watch states, the additive /api/watch-lists/movies { results, hasActiveEvent } 200 contract, injected helper, read-only note, editor-only add button, and add error (plan lines 50-57, 164-173; spec lines 69-249), and Events archive/detail loading, empty, error/retry, not-found, and section states with playlist, Add Movie and Events child routes, and independent /events/add-event sibling route preserved (plan lines 59-69, 175-185; spec lines 251-306). Copy strings and data-cy markers match plan decisions 6-8 and the human-approved all-watched copy recorded in issue #311 comment on 2026-12-24. Source citations to discovery candidate 2, plan challenge round 5 pass/proceed confidence 84, GLOSSARY.md Installed mode only, and issues #311/#309 match the tracker and repo."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, copy, role-affordance, API-contract, and failure-granularity choices map to the approved plan's human-confirmed decisions 1-8 and recorded decisions 9-16. The spec does not invent a role permission, vote endpoint, schema change, shared component, Home hub change, or #309 policy decision. The helper typing changes are mechanical corrections against current Prisma result extension inference, not product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round 1 F1 and F6 are resolved. The exact WatchListMovieRow, ActiveEventLookup, WatchListRowsLookup, WithUsers, WatchListResponse, loadWatchListMovies, buildWatchListResponse, and handler snippets from spec lines 73-197 were compiled with tsc --strict against sibling worktree 312's installed Prisma 5.22 client and generated result extension types; both watch-list-response.ts and the thin Prisma handler compiled with exit 0. The Log Movie replacement now correctly says lines 9-17 and includes selectedMovie, matching current log-movie.vue lines 9-17. All cited touchpoints resolve at 9d40945: log-movie.vue lines 9-17, 101-138, modal-action at 171; AddMovie.vue 9-30, 109-187; movies.get.ts 4-105; what-to-watch.vue 9, 51-60, 65-68, 71, 72-207; events/index.vue 8, 15, 17-22, 24-61, 62-71; events/[slug].vue 12-20, 28, 30-96, 108-176, 178-211; events/add-event.vue dialog h2 Add Event and input name at 59-109; HomeHub.vue 25-34, 171-178; home-preview.ts 21-37; server/api/events/[slug].get.ts returns { data } with null for unknown slugs; movies.get.ts 31-33 returns { data }; watch-list.get.ts 12-17 throws 404; layouts/default.vue 53-91 nav links; TextField/Input/SubmitButton selectors match the listed dialog and input selectors."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round 1 F1's shape defect is resolved. WatchListMovieRow accepts movie.voteAverage?: unknown and the helper narrows with typeof === number, matching getValueAtPath's Prisma.JsonValue return in src/services/prisma.server.ts:32-94. The full buildWatchListResponse body is supplied with explicit Record<string, WithUsers<T>> and WatchListResponse<T> union types; scratch tsc confirmed both the helper and the Prisma callback satisfy the generic constraints. The documented serialized active-event response includes both _count.movieViewing and _count.watchListMovies from _count: true and notes loose computed-field types and JSON serialization. The false branch is HTTP 200 { results: {}, hasActiveEvent: false } without invoking the rows lookup; active-empty and active grouping/sorting preserve existing fields and ordering; HomePreviewApiResponse stays unchanged and existing fixtures without hasActiveEvent remain valid. Scratch tsc also confirmed what-to-watch's Object.values(data.value?.results ?? {}), visibleResults filter, and length computeds compile against the WatchListResponse union."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 1 F4 timing delays and most of F5 fixture/selector/alternative gaps are resolved: fixtures are fully defined, Show Watched has data-cy what-to-watch-show-watched, mutable test alternatives were removed, Log Movie intercepts now have bodies, matrix/archive/detail/watch-list fixtures exist, and test 17/18 session override ordering matches home.cy.ts. Remaining supported test defects: (1) the shared held-gate intercept code at line 321 returns void instead of returning the gate promise, so Cypress does not hold the request and later req.reply throws after the handler finishes; test 20 also never releases its held /api/events gate. (2) requireSessionToken.call(this) is required at lines 321, 479, 490, 499, 500, 501, 505 but no requireSessionToken helper exists anywhere in the repo or spec, and helpers call it with this even though navigation helpers are not the Mocha test callbacks. (3) Test 8 line 485 hardcodes request counts (1) and (2) for typing 'matrix', while the Log Movie watcher refreshes on each non-empty trimmedSearch change and existing add-movie.cy.ts captures counts dynamically. (4) Tests 7, 15, 16, 24, 28, 29, and 30 say to set mutable fail flags false after an assertion and then click retry without placing the assignment in cy.then; literal synchronous assignment runs before queued Cypress commands and flips the handler before the error request even fires. (5) Test 21's claim that it fails before implementation is false because all its assertions already hold on current code. Positive checks: the three pure helper tests cover the no-active-event/no-rows-query contract and grouping/sorting, the new state/failure paths cover the plan matrix, and tests 4-20 and 22-30 fail before implementation due missing modules, markers, branches, or API behavior."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Round 1 F2 and F3 are resolved. Verification command 1 now runs pnpm install --frozen-lockfile, pnpm prisma generate, pnpm build, and a pre-change pnpm typecheck baseline before edits; the post-change block runs pnpm prisma generate and build, requires typecheck nonzero, normalizes away line/column numbers, and uses comm -13 against the observed baseline instead of hardcoding 107. The touched regex now matches only src/pages/events/[slug]/log-movie.vue, src/pages/events/index.vue, src/pages/events/[slug].vue, src/pages/movies/what-to-watch.vue, src/features/watch-lists/watch-list-response.ts, and src/server/api/watch-lists/movies.get.ts; it no longer matches remove-movie.vue. Applying the exact normalize and touched regex to /tmp/bos-312-typecheck.log showed only the two pre-existing events/[slug].vue TS2339 lines, which are filtered by the baseline comparison, and no remove-movie matches. Command 2 runs the pure watch-list-response spec without a token or server, matching active-event-response.cy.ts. Command 3 matches the established repo built-server pattern: source .env, export AUTH_ORIGIN and PORT, reject an already-serving port, start .output/server/index.mjs with trap cleanup and a liveness/readiness loop, export CYPRESS_BOS_TEST_SESSION_TOKEN, run the three new specs and the four uncredentialed 41-test specs, and run credentialed home/add-movie/events/auth specs only when admin credentials exist. Expected outcomes and unrun recording are explicit. These commands were not executed in this worktree because node_modules, .env, and a session token are absent; static checks and sibling logs were used."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec records the changed /api/watch-lists/movies response contract and helper contracts in Data and interface shapes (lines 308-317), satisfying the plan Slice 2 docs requirement. GLOSSARY.md only defines Installed mode; no new glossary term is needed. No docs/adr directory exists and the change is reversible presentation/fetch-state behavior. docs/agents/release.md has only its generic changed-flow post-release check and names no affected route or contract. No Prisma schema migration or committed generated files are required; local pnpm prisma generate is documented. Rollback per slice is file revert plus deleting the slice spec."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every code touchpoint is within the approved plan's file list: log-movie.vue, new src/features/watch-lists/watch-list-response.ts, movies.get.ts, what-to-watch.vue, events/index.vue, events/[slug].vue, and the four named Cypress specs. HomeHub.vue, home-preview.ts, AddMovie.vue, auth middleware, role helpers, Prisma schema/migrations, child modal routes, and #309/#312/#308/#300 work are explicitly untouched. The only new server behavior is the plan-approved 200 { results, hasActiveEvent } contract and thin lookup wrapper; no unrelated cleanup or dependency is smuggled in."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "The spec lists no hidden product or planning gaps; Open gaps is None and the only recorded follow-up remains the plan's #309 role copy recheck. All remaining findings are mechanical test-harness and test-case defects with concrete corrections in this spec, not missing product decisions that require returning to write-plan. Missing local .env, token availability, and unrun credentialed specs are explicitly treated as risks/stop conditions in the plan and spec prose."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, status draft fits before human spec approval, and date 2026-12-24 matches docs/specs/2026-12-24-member-page-states.md. docs/reports has round 1 for this spec key and no earlier round 2; this report does not overwrite round 1. Round 1's outcome was partial (revise), so this round 2 revise is the second consecutive revise and remains under the three-round cap. git status --short shows the spec and prior stage docs untracked with no app code, plan, ticket, or dated report modified by this check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:321 and 507. Trigger: the shared held-response gate is written as `cy.intercept(url, (req) => { void gate.then(() => req.reply(response)); }).as(alias)`, which returns undefined from the route handler, and test 20 holds `/api/events` without ever releasing the gate. Consequence: Cypress only awaits a handler promise when the handler returns it; with void it proceeds to the next handler or the live destination server, and calling req.reply after the handler finishes fails, so loading assertions in tests 5, 10, 20, and 25 are not reliable and can hit the real server. Fix test 20 by releasing its gate before navigating away, for example `cy.then(() => release())` after asserting the archive loading marker. Consequence if accepted: verification command 3's new token-gated specs cannot be trusted or run as written, leaving loading-state coverage broken. Fix direction: return the gate promise from the intercept callback (`cy.intercept(url, (req) => gate.then(() => { req.reply(response); }))` or `async (req) => { await gate; req.reply(response); }`) and release every held gate in each test, including test 20 before clicking Add Event.",
+      "evidence": "Cypress 13 net-stubbing types in sibling worktree 312 (node_modules/cypress/types/net-stubbing.d.ts:223,398) define HttpRequestInterceptor as returning void | Promise<void>, and Cypress docs state that a returned Promise holds the request while a handler that returns without replying passes the request to the next handler or destination server. The spec's arrow uses `void gate.then(...)` and returns undefined. Test 20 lines 507 clicks `a[href=\"/events/add-event\"]` while the held `/api/events` gate has no release step; tests 5 (line 482), 10 (line 492), 20 (line 507), and 25 (line 512) all rely on this helper.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:321,507"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:321,479,490,499,500,501,505. Trigger: the spec requires each UI test and helper to call `requireSessionToken.call(this)`, but the repository has no requireSessionToken helper and the spec never defines it; it also tells navigation helpers like visitLogMovie and visitWhatToWatch to call it with `this`. Consequence: a literal implementation fails with ReferenceError on every token-gated test, and inside a top-level navigation helper called as visitLogMovie() the Mocha test context is not bound, so this.skip() cannot work when the token is absent. Fix direction: define `function requireSessionToken(this: Mocha.Context) { if (!Cypress.env(\"BOS_TEST_SESSION_TOKEN\")) this.skip(); }` in each UI spec or a shared helper, call it only from `it(..., function () { ... })` test bodies (or pass the test context explicitly), and remove the helper-level calls or require callers to invoke helpers with .call(this).",
+      "evidence": "A repo-wide grep for requireSessionToken matches only docs/specs/2026-12-24-member-page-states.md and docs/reports/challenge-artifact-spec-2026-12-24-member-page-states-round-1.report.json; existing Cypress specs instead define local requireAdmin helpers and inline `const token = Cypress.env(\"BOS_TEST_SESSION_TOKEN\"); if (!token) this.skip();` (cypress/e2e/public-shell.cy.ts:839-841, cypress/e2e/home.cy.ts:8-12). Lines 479 and 490 put requireSessionToken.call(this) inside the visitLogMovie and visitWhatToWatch helpers, while line 321 says it is called at the start of each test.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:321,479,490,499-505"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:485. Trigger: test 8 says to type 'matrix', wait for results, record `@searchRequest.all` length as (1), clear, and later assert length (2) after typing 'matrix' again with failSearch true. Consequence: the Log Movie implementation specified at lines 43-47 calls refresh() on every non-empty trimmedSearch watcher change, and Cypress .type dispatches sequential input events, so typing 'matrix' can produce multiple search requests; hardcoding 1 and 2 will fail a correct implementation. Fix direction: capture the alias length dynamically after results appear (for example `cy.get('@searchRequest.all').its('length').then((count) => { ... })`), compare the count unchanged after clearing, then capture the new count after the failed search and compare unchanged after the second clear instead of hardcoding 1 and 2.",
+      "evidence": "Spec lines 43-47 mirror src/components/movie/AddMovie.vue:22-26, which calls refresh() on every trimmedSearch change. Existing cypress/e2e/add-movie.cy.ts:173-185 deliberately records requestCountBeforeClear dynamically and asserts equality after clearing; it does not assume one request for typing 'matrix'. Spec test 8 line 485 instead states 'record @searchRequest.all length (1)' and 'record count (2)'.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:485"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:484,497,498,511,515,516,517. Trigger: tests 7, 15, 16, 24, 28, 29, and 30 say to assert the error, then 'set failX = false', then click retry. Consequence: if written literally as synchronous JavaScript, the flag flip runs at Cypress command enqueue time before the initial click and assertion commands execute, so the first request already uses the success response and the error state never appears; all seven retry tests fail. Fix direction: explicitly put every mutable flag flip inside a `.then(() => { failX = false; })` chained to the error assertion (the existing repo pattern in cypress/e2e/home.cy.ts:421-427 and cypress/e2e/add-movie.cy.ts:152-158), or inside the retry click callback after the error assertion has completed.",
+      "evidence": "Spec lines 484, 497, 498, 511, 515, 516, 517 describe mutable handler flags without showing Cypress .then sequencing. Existing tests in the repo use `cy.get(...).should(...).then(() => { failX = false; });` before clicking the retry button. Cypress commands are queued, so a bare assignment after a queued assertion executes before queued clicks and requests run.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:484,497,498,511,515,516,517"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-member-page-states.md:508. Trigger: test 21 says it fails before implementation because markers do not exist, but every assertion in it already passes on current code. Consequence: the test provides no red-before-green evidence for the archive success state and the spec's failure claim is false. Fix direction: either state that test 21 is a success-path regression check that passes before implementation, or add an assertion on a marker that is newly added in the success branch (or fold the success assertions into test 24's retry success check) so the test adds new-branch coverage.",
+      "evidence": "On current events/index.vue (lines 24-71), archive cards render from events.data, data-cy events-playlist exists, events-loading/events-error/events-empty markers do not exist, the editor Add Event link a[href=\"/events/add-event\"] is present, and clicking it navigates to the independent src/pages/events/add-event.vue dialog with h2 Add Event and input[name=name]; the archive cards and playlist are absent on that route. Test 21 asserts only those conditions plus absent markers that are already absent.",
+      "location": "docs/specs/2026-12-24-member-page-states.md:508"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Sibling worktree 312's node_modules, Prisma 5.22 generated client, and result extension types match this worktree's schema and src/services/prisma.server.ts; only the two remove-movie files differ.",
+      "impact": "The tsc compile checks of the revised helper and handler apply to this worktree after pnpm install and pnpm prisma generate.",
+      "validation": "Run pnpm install --frozen-lockfile, pnpm prisma generate, pnpm build, and the baseline/after typecheck comparison from verification command 1 in this worktree."
+    },
+    {
+      "text": "The three new UI Cypress specs and the revised held-gate tests were not executed in this worktree because node_modules, a built server, .env, and BOS_TEST_SESSION_TOKEN are absent.",
+      "impact": "Runtime Cypress behavior, fixture rendering, selector matches, and live API checks remain unverified until execution; findings F1-F4 are based on Cypress 13 types/docs, current source, and existing spec patterns.",
+      "validation": "After fixing findings and implementing, start the built server with local .env and a verified editor/admin token and run verification command 3 and command 2, recording any unrun specs explicitly."
+    },
+    {
+      "text": "The baseline comparison in verification command 1 was checked against /tmp/bos-312-typecheck.log and the sibling fresh-install log rather than rerun here; the observed fresh-install error count in this worktree may differ.",
+      "impact": "The comparison command is designed for any count, but the implementation must still record the actual baseline and confirm no new touched-file errors after edits.",
+      "validation": "Capture the pre-change baseline in this worktree and inspect the normalized comparison output during implementation."
+    },
+    {
+      "text": "A verified EDITOR or ADMIN session token and local .env/database can be supplied during verification, or the token-gated specs will be recorded unrun rather than pass.",
+      "impact": "The live API hasActiveEvent check and UI specs skip or cannot run without a token; credentialed home/add-movie/events/auth specs also remain unrun without admin credentials.",
+      "validation": "Confirm token and .env availability during implementation/verification and record each unrun spec."
+    }
+  ],
+  "openQuestions": [
+    "Which local .env and verified editor/admin BOS_TEST_SESSION_TOKEN will run verification command 3, and will the token-gated specs be explicitly recorded unrun if unavailable?",
+    "Should test 21 remain a success-path regression test without a fail-before claim, or should it assert a newly added success-state marker?",
+    "Should test 8 capture search request counts dynamically after each typing step instead of assuming one request per typed query?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the revised spec, approved plan, plan challenge round 5 report, issues #311 and #309, discovery candidate 2, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, and every cited repo file and Cypress spec at 9d40945. Round 1 F1-F6 were checked independently: F1 helper/handler types now compile with tsc --strict against the generated Prisma client; F2/F3 verification command 1 now runs prisma generate, captures a relative baseline, and excludes pre-existing events/[slug].vue errors via baseline filtering while removing remove-movie.vue from the touched regex; F5 fixture/selector/alternative gaps and F6 Log Movie replacement range are resolved; F4 timing delays were replaced by held gates but the new held-gate code is broken (new F1). Rounds 1-2 findings F1-F5 in this report are supported by Cypress 13 types/docs, repo source, and existing spec patterns. Risks left open: revised Cypress specs and verification commands are unexecuted in this worktree without node_modules/.env/token; fresh-install baseline count must be observed here; #309 role copy follow-up remains open; runtime watcher request counts may need dynamic assertions. No required audit is missing (plan round 5 audits_missing 0). What would raise confidence: fix F1-F5, execute the revised helper/handler compile and full typecheck after install/generate, and run the new specs plus existing 41 uncredentialed specs with a verified token or record unrun specs. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "A fresh spec challenge round is required after revision because supported medium/high findings remain in the Cypress test cases (held-gate handler returns void, release missing in test 20, undefined requireSessionToken, hardcoded request counts, and synchronous mutable flag flips in retry tests).",
+      "The revised helper and handler compile in scratch tsc, but the final spec has not been rechecked by a fresh challenge round and verification commands/specs could not be executed here without node_modules, .env, and a verified session token.",
+      "Token-gated and credentialed Cypress coverage remains unrun in this worktree and must be recorded explicitly during validation."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 60,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { WatchListMoviesResponse } from "../../features/watch-lists/watch-list-response";
 import { isEditor } from "~/services/prisma.client";
 import { trackEvent } from "~/utils/analytics";
 
@@ -6,7 +7,9 @@ useHead({
   title: () => "What to Watch - Movies - Basement of Stinkology",
 });
 
-const { data, refresh } = useFetch(`/api/watch-lists/movies`);
+const { data, error, pending, refresh } = useFetch<WatchListMoviesResponse>(
+  `/api/watch-lists/movies`,
+);
 const { query } = useRoute();
 const { push } = useRouter();
 const auth = useAuth();
@@ -25,9 +28,20 @@ watch(showWatched, (value) => {
   });
 });
 
+const results = computed(() => Object.values(data.value?.results ?? {}));
+const visibleResults = computed(() =>
+  showWatched.value
+    ? results.value
+    : results.value.filter(({ movie }) => movie._count.movieViewing === 0),
+);
+const hasResults = computed(() => results.value.length > 0);
+const hasVisibleResults = computed(() => visibleResults.value.length > 0);
+
 const isSubmitting = ref<number | null>(null);
+const actionError = ref<string | null>(null);
 async function handleAddMovieClick(moviedbId: number) {
   isSubmitting.value = moviedbId;
+  actionError.value = null;
 
   try {
     await $fetch("/api/users/me/watch-list", {
@@ -40,6 +54,8 @@ async function handleAddMovieClick(moviedbId: number) {
     trackEvent("watchlist-add", { surface: "what-to-watch" });
 
     await refresh();
+  } catch {
+    actionError.value = "Couldn't add this movie. Try again.";
   } finally {
     isSubmitting.value = null;
   }
@@ -64,20 +80,101 @@ async function handleAddMovieClick(moviedbId: number) {
         <div class="form-control">
           <label class="label cursor-pointer gap-2">
             <span class="label-text">Show Watched</span>
-            <input v-model="showWatched" type="checkbox" class="toggle" />
+            <input
+              v-model="showWatched"
+              type="checkbox"
+              class="toggle"
+              data-cy="what-to-watch-show-watched"
+            />
           </label>
         </div>
       </div>
       <div class="divider"></div>
-      <div v-if="data" class="flex flex-wrap gap-3 justify-center">
+      <p
+        v-if="currentUser && !isEditor(currentUser)"
+        data-cy="what-to-watch-readonly-note"
+        class="text-sm text-base-content/70 mb-3"
+      >
+        Your account can view the list but can't add or vote. Ask an admin if
+        you need edit access.
+      </p>
+      <div
+        v-if="actionError"
+        data-cy="what-to-watch-action-error"
+        class="alert alert-error mb-4"
+      >
+        <span>{{ actionError }}</span>
+      </div>
+      <div
+        v-if="pending"
+        data-cy="what-to-watch-loading"
+        class="flex justify-center py-12"
+      >
+        <div class="loading loading-bars loading-lg"></div>
+      </div>
+      <div
+        v-else-if="error"
+        data-cy="what-to-watch-error"
+        class="alert alert-error flex justify-between items-center"
+      >
+        <span>Couldn't load What to Watch right now.</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-cy="what-to-watch-retry"
+          @click="refresh()"
+        >
+          Try again
+        </button>
+      </div>
+      <div
+        v-else-if="data?.hasActiveEvent === false"
+        data-cy="what-to-watch-no-active-event"
+        class="container mx-auto p-3"
+      >
+        <div class="card card-bordered shadow">
+          <div class="card-body">
+            <h2 class="card-title">No active event yet.</h2>
+            <p class="text-base-content/70">
+              An admin can set an active event from an event page.
+            </p>
+            <NuxtLink
+              to="/events"
+              class="btn btn-primary mt-2"
+              data-cy="what-to-watch-no-active-event-link"
+            >
+              Events
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+      <div
+        v-else-if="!hasResults"
+        data-cy="what-to-watch-empty"
+        class="text-center py-12"
+      >
+        <h3 class="text-xl font-semibold mb-2">
+          No movies on the watch list yet.
+        </h3>
+      </div>
+      <div
+        v-else-if="!hasVisibleResults"
+        data-cy="what-to-watch-all-watched"
+        class="text-center py-12"
+      >
+        <p class="text-base-content/70">
+          All picks have been watched. Turn on Show Watched to see them.
+        </p>
+      </div>
+      <div v-else class="flex flex-wrap gap-3 justify-center">
         <div
-          v-for="{ movie, users } in data.results"
+          v-for="{ movie, users } in visibleResults"
           :key="movie.id"
+          data-cy="what-to-watch-card"
           class="card card-side bg-base-100 shadow-xl flex-col grow xl:max-w-[50%] sm:flex-row basis-full xl:basis-5/12"
           :class="{
             'grayscale relative indicator opacity-50':
               movie._count.movieViewing > 0,
-            hidden: !showWatched && movie._count.movieViewing > 0,
           }"
         >
           <span
@@ -188,12 +285,13 @@ async function handleAddMovieClick(moviedbId: number) {
 
                 <SubmitButton
                   v-if="
-                    currentUser &&
+                    isEditor(currentUser) &&
                     users.findIndex((user) => user.id === currentUser?.id) ===
                       -1
                   "
                   :is-loading="isSubmitting === movie.themoviedbId"
                   :disabled="isSubmitting === movie.themoviedbId"
+                  data-cy="what-to-watch-add"
                   class="btn btn-circle btn-primary relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring ring-primary ring-offset-base-100 ring-offset-2"
                   @click="handleAddMovieClick(movie.themoviedbId)"
                 >
@@ -204,7 +302,6 @@ async function handleAddMovieClick(moviedbId: number) {
           </div>
         </div>
       </div>
-      <div v-else class="loading loading-bars loading-lg"></div>
     </div>
   </div>
 </template>

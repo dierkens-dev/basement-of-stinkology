@@ -7,13 +7,20 @@ const { params } = useRoute();
 const slug = params.slug;
 
 const search = ref("");
+const trimmedSearch = computed(() => search.value.trim());
+const hasQuery = computed(() => trimmedSearch.value.length > 0);
 const selectedMovie = ref<Movie | null>(null);
 
-const { data } = await useFetch(`/api/movies/search`, {
-  query: {
-    search,
-  },
-  watch: [search],
+const { data, error, pending, refresh } = await useFetch(`/api/movies/search`, {
+  query: { search: trimmedSearch },
+  immediate: false,
+  watch: false,
+});
+
+watch(trimmedSearch, (value) => {
+  if (value.length > 0) {
+    refresh();
+  }
 });
 
 function handleSearchUpdateValue(value: string) {
@@ -43,6 +50,7 @@ function handleMovieClick(movie: Movie) {
 }
 
 const isSubmitting = ref(false);
+const submitError = ref<string | null>(null);
 
 const input = ref();
 useFocus(input, { initialValue: true });
@@ -53,6 +61,7 @@ async function handleLogMovieClick() {
   }
 
   isSubmitting.value = true;
+  submitError.value = null;
 
   try {
     const movie = await $fetch("/api/movies/log", {
@@ -76,6 +85,8 @@ async function handleLogMovieClick() {
       },
     );
     await refreshNuxtData(`${slug}/movies`);
+  } catch {
+    submitError.value = "Couldn't log this movie. Try again.";
   } finally {
     isSubmitting.value = false;
   }
@@ -98,8 +109,49 @@ const { path } = useRoute();
         @update:value="handleSearchUpdateValue"
       />
 
+      <p
+        v-if="!hasQuery"
+        class="text-sm text-base-content/70 py-4"
+        data-cy="log-movie-idle"
+      >
+        Search by title to log a movie.
+      </p>
+
+      <div
+        v-else-if="pending"
+        data-cy="log-movie-loading"
+        class="flex justify-center py-4"
+      >
+        <div class="loading loading-bars loading-lg"></div>
+      </div>
+
+      <div
+        v-else-if="error"
+        data-cy="log-movie-error"
+        class="alert alert-error flex justify-between items-center"
+      >
+        <span>Couldn't search movies right now.</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          data-cy="log-movie-retry"
+          @click="refresh()"
+        >
+          Try again
+        </button>
+      </div>
+
+      <p
+        v-else-if="!data?.results?.length"
+        class="text-sm text-base-content/70 py-4"
+        data-cy="log-movie-no-results"
+      >
+        No movies found for that title. Try another title.
+      </p>
+
       <ul
-        v-if="data?.results?.length"
+        v-else
+        data-cy="log-movie-results"
         class="menu px-1 bg-base-200 max-h-52 rounded-box overflow-y-auto flex-nowrap gap-1"
       >
         <li v-for="movie in data.results" :key="movie.id">
@@ -139,6 +191,7 @@ const { path } = useRoute();
 
       <div
         v-if="selectedMovie"
+        data-cy="log-movie-selected"
         class="flex justify-between w-full items-center p-2 gap-2 border-dashed border-4 shadow-lg mt-4"
       >
         <div class="w-[44px] h-[60px] shadow-sm overflow-hidden">
@@ -166,6 +219,14 @@ const { path } = useRoute();
             })
           }}</span>
         </span>
+      </div>
+
+      <div
+        v-if="submitError"
+        data-cy="log-movie-submit-error"
+        class="alert alert-error mt-4"
+      >
+        <span>{{ submitError }}</span>
       </div>
 
       <div class="modal-action">

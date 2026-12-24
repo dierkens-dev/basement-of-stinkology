@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "subject": "fix/auth-email-flows auth hotfix (#314)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md: merge to main auto-deploys dev via main.yml; version tag v1.5.18 runs prisma migrate deploy then production Pulumi deploy via version_tag.yml; rollback by revert + new patch tag or Cloud Run revision."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Review round 3 pass 86, validation pass 92, no missing audits; issue #314 manual QA verified; user approved recommended two-release path ('Follow your recommendations')."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Release readiness challenge returned pass on code/prerequisites with bookkeeping items resolved before merge; merge-tree clean against origin/main 4ebf724."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Direct user message 'Follow your recommendations' on 2026-12-24 approving recommended review-and-release order for auth hotfix then #311."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Pushed fix/auth-email-flows 38e26b1, opened PR #315, squash-merged with --match-head-commit to main f769eff3f8b4dc78b3aee6b5f89c189110f45827; main.yml run 51621866793 success; pushed annotated tag v1.5.18; version_tag.yml run 51622882085 success (Migrate Production + Deploy Production)."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Dev /, /sign-in, /api/auth/providers 200 and dev sign-in 200 with live VIEWER session; production https://basementofstinkology.app /, /sign-in, /api/auth/providers 200. Follow-up window opened 2026-12-24 16:25 UTC for 24h."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Production verification covered health, providers, and sign-in path; real production email delivery and resend require a production test account/inbox check during follow-up.",
+      "impact": "low",
+      "validation": "Follow-up checklist on #314."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "CI main and version_tag runs succeeded; dev and production endpoints healthy; production email delivery not externally observed.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris said 'Follow your recommendations' on 2026-12-24."
+  },
+  "metrics": {
+    "release.confidence": 90,
+    "release.audits_missing": 0,
+    "release.actions": 4,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}

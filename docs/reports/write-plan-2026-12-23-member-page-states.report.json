@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/plans/2026-12-23-member-page-states.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #311 (OPEN, stage:plan), issue #309 for role policy coordination, discovery docs/discoveries/2026-12-23-post-public-shell-member-follow-ups.md candidate 2 (ranked 1), docs/reports/discover-2026-12-23-post-public-shell-member-follow-ups.report.json, and latest discovery challenge round 3 (pass/proceed, confidence 90, no missing audits). No existing plan for #311. Baseline recorded from #307 reports: pnpm build exit 0, pnpm typecheck 107 pre-existing errors, uncredentialed targeted Cypress 41/41; worktree has no node_modules so baseline not rerun."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified src/pages/events/[slug]/log-movie.vue, src/pages/movies/what-to-watch.vue, src/server/api/watch-lists/movies.get.ts, src/pages/events/index.vue, src/pages/events/[slug].vue, HomeHub and AddMovie state patterns, Home preview helper, event/watch-list APIs, role helpers, middleware, and Cypress specs/patterns. Plan cites exact files, line ranges, response shapes, role rules, and existing test behavior."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Two grilling rounds resolved all eight human decisions: three-slice scope; 200 { results: {}, hasActiveEvent: false } / { results, hasActiveEvent: true } contract; editor-only add button with read-only note and inline add failure; page/section failure granularity and archive playlist visibility; token-gated client-navigation Cypress specs; Log Movie state/copy and add/vote scope; What to Watch copy; Events archive/detail copy. Routine choices are recorded, including the pure/injected watch-list helper, additive data-cy markers, all-watched guidance state, and modal-route preservation."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan at docs/plans/2026-12-23-member-page-states.md has draft frontmatter date 2026-12-23 and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Slices (3 vertical slices), Risks and stop points, and Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge rounds 1-5 tested ticket fit, approach, decisions, behavior paths, slices, risks, docs, and status. Plan compares page-local state handling, additive hasActiveEvent contract with injected Prisma lookups, editor-only add affordance, section-level event detail errors, token-gated client-navigation specs, and rejected alternatives. Round 5 was human-authorized beyond the cap and passed all 11 plan checklist ids at confidence 84 with no findings. Round 4 F1 (`/events/add-event` is an independent sibling route) is fixed in behavior, tests, slices, risk audit, and repo facts; rounds 1-3 findings remain fixed."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written. Existing active event, watch list, and What to Watch language suffices; changes are reversible presentation and fetch-state behavior. GLOSSARY.md retains Installed mode and docs/adr has 0001 only. No unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The pure/injected watch-list helper is tested with stubbed lookups in Cypress, but the Nitro handler wrapper itself is not executed against a no-active-event database state.",
+      "impact": "medium",
+      "validation": "Keep handler thin and run the pure spec; also record no-active-event endpoint branch in manual QA or verify with a local DB state if available."
+    },
+    {
+      "text": "The three new UI Cypress specs require a verified editor/admin CYPRESS_BOS_TEST_SESSION_TOKEN and skip cleanly when absent; credentialed home/add-movie/events/auth specs require admin credentials.",
+      "impact": "medium",
+      "validation": "Run new specs with a generated or supplied editor/admin token at implementation/verification; record unrun credentialed specs explicitly."
+    },
+    {
+      "text": "Baseline build/typecheck/Cypress figures are copied from #307 reports because this worktree has no node_modules.",
+      "impact": "low",
+      "validation": "Install dependencies and rerun pnpm build and pnpm typecheck before implementation/verification."
+    },
+    {
+      "text": "Decision 16 (all-watched What to Watch guidance copy) was recorded as a routine reversible choice after grilling and still needs confirmation at plan approval.",
+      "impact": "low",
+      "validation": "Confirm decision 16 with decisions 1-8 at the plan approval gate."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan challenge round 5 was human-authorized beyond the cap and passed all 11 checklist ids at confidence 84 with no findings. Round 1 findings (no-active-event branch untested, missing viewport, all-watched blank state, citation ranges, missing-event path), round 2 findings (handler branch, NuxtPage host pages, Log Movie intercept order, delayed section/control assertions), round 3 low findings (modal assertions, HomeHub citation), and round 4 medium finding (`/events/add-event` sibling route) are all fixed in the draft. No missing audits in discovery round 3. Risks left open: thin Nitro handler wrapper not executed in no-active-event DB state (stubbed helper spec covers the logic); token-gated specs skip without editor/admin token; credentialed existing specs unrun without credentials; baseline not rerun without node_modules; new Cypress client-navigation chains and session overrides unexecuted; #309 role policy and decision 16 all-watched copy confirmation remain for approval. What would raise confidence: rerun baseline after install, execute new specs with token, prove or manually QA the no-active-event handler branch, and confirm decisions at approval. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; nothing enters specification or implementation until the human approves.",
+      "Decisions 1-8 and routine decision 16 (all-watched What to Watch guidance copy) need confirmation at the plan approval gate.",
+      "Verification gaps remain for implementation/validation: no-active-event handler wrapper, token-gated specs unrun, baseline not rerun without node_modules, signed-in QA."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 8,
+    "plan.rounds": 2,
+    "plan.confidence": 84,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
