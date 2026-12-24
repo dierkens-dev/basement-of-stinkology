@@ -15,10 +15,7 @@ function visitLogMovie(
   searchHandler: object | InterceptHandler = { body: { results: [] } },
 ) {
   cy.viewport(1280, 800);
-  cy.setCookie(
-    "next-auth.session-token",
-    Cypress.env("BOS_TEST_SESSION_TOKEN"),
-  );
+  cy.setSessionTokenCookie();
   cy.visit("/install");
   cy.intercept("GET", "/api/events", {
     body: { data: [archiveEventFixture] },

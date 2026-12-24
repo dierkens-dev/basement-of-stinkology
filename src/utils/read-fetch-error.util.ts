@@ -1,4 +1,4 @@
-import { FetchError } from "ofetch";
+import type { FetchError } from "ofetch";
 
 export function readFetchError<T>(
   fetchError: FetchError<{ data: T }>,

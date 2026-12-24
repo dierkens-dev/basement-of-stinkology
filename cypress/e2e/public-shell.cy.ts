@@ -837,8 +837,7 @@ describe("Signed-out public shell and landing", () => {
   });
 
   it("renders signed-in home without public shell and reuses active-event state on watch-list navigation when a session token is provided", function () {
-    const token = Cypress.env("BOS_TEST_SESSION_TOKEN");
-    if (!token) this.skip();
+    if (!Cypress.expose("hasSessionToken")) this.skip();
 
     cy.viewport(1280, 800);
     cy.intercept("GET", "/api/events/active*", {
@@ -850,7 +849,7 @@ describe("Signed-out public shell and landing", () => {
     cy.intercept("GET", "/api/users/me/watch-list*", { body: [] }).as(
       "watchList",
     );
-    cy.setCookie("next-auth.session-token", token);
+    cy.setSessionTokenCookie();
     cy.visit("/", {
       onBeforeLoad(win) {
         captureConsole(win);

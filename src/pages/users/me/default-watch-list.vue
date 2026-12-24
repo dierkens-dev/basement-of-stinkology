@@ -9,9 +9,6 @@ const { hash } = useRoute();
 const { data: watchListMovies } = useFetch(`/api/users/me/watch-list/default`, {
   key: "/users/me/watch-list/default",
 });
-
-const { data } = useAuth();
-const user = data.value?.user;
 </script>
 
 <template>
@@ -29,7 +26,7 @@ const user = data.value?.user;
         class="flex flex-wrap gap-3 justify-center"
       >
         <MovieCard
-          v-for="{ movie, id } in watchListMovies"
+          v-for="{ movie } in watchListMovies"
           :id="movie.id"
           :key="movie.id"
           :movie="movie"

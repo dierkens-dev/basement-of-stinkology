@@ -1,21 +1,21 @@
 <script setup lang="ts">
-definePageMeta({
-  auth: {
-    unauthenticatedOnly: true,
-  },
-});
-
 import { toTypedSchema } from "@vee-validate/zod";
 import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
 import * as z from "zod";
+import type { PasswordUpdateErrors } from "~/features/auth";
 import {
   codeSchema,
   componentBindsConfig,
   passwordSchema,
 } from "~/features/forms";
-import type { PasswordUpdateErrors } from "~/features/auth";
 import { readFetchError } from "~/utils/read-fetch-error.util";
+
+definePageMeta({
+  auth: {
+    unauthenticatedOnly: true,
+  },
+});
 
 useHead({
   title: () => "Password Update - Basement of Stinkology",

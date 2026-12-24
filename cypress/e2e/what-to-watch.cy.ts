@@ -16,10 +16,7 @@ import {
 
 function visitWhatToWatch(watchListHandler: object | InterceptHandler) {
   cy.viewport(1280, 800);
-  cy.setCookie(
-    "next-auth.session-token",
-    Cypress.env("BOS_TEST_SESSION_TOKEN"),
-  );
+  cy.setSessionTokenCookie();
   cy.visit("/install");
   cy.intercept("GET", "/api/events/active*", {
     body: activeEventFixture,
@@ -209,10 +206,7 @@ describe("What to Watch states", () => {
   it("shows read-only note and no add button for a viewer", function () {
     requireSessionToken.call(this);
     cy.viewport(1280, 800);
-    cy.setCookie(
-      "next-auth.session-token",
-      Cypress.env("BOS_TEST_SESSION_TOKEN"),
-    );
+    cy.setSessionTokenCookie();
     cy.visit("/install");
     cy.get('[data-cy="install-device-desktop"][data-matched="true"]').should(
       "exist",
@@ -240,10 +234,7 @@ describe("What to Watch states", () => {
   it("shows read-only note and no add button for an unverified editor", function () {
     requireSessionToken.call(this);
     cy.viewport(1280, 800);
-    cy.setCookie(
-      "next-auth.session-token",
-      Cypress.env("BOS_TEST_SESSION_TOKEN"),
-    );
+    cy.setSessionTokenCookie();
     cy.visit("/install");
     cy.get('[data-cy="install-device-desktop"][data-matched="true"]').should(
       "exist",
@@ -271,10 +262,7 @@ describe("What to Watch states", () => {
   it("matches the live API contract to active-event state", function () {
     requireSessionToken.call(this);
     cy.viewport(1280, 800);
-    cy.setCookie(
-      "next-auth.session-token",
-      Cypress.env("BOS_TEST_SESSION_TOKEN"),
-    );
+    cy.setSessionTokenCookie();
     cy.visit("/install");
     cy.get("#__nuxt").should(($el) => {
       expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to

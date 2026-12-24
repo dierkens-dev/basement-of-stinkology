@@ -1,12 +1,12 @@
 <script setup lang="ts">
-definePageMeta({
-  auth: false,
-});
-
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import * as z from "zod";
 import { componentBindsConfig, emailSchema } from "~/features/forms";
+
+definePageMeta({
+  auth: false,
+});
 
 useHead({
   title: () => "Sign In - Basement of Stinkology",

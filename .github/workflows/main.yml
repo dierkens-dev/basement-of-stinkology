@@ -18,6 +18,7 @@ jobs:
       - run: pnpm install
       - run: pnpm test
       - run: pnpm typecheck
+      - run: pnpm lint
   deploy:
     name: Deploy Development
     needs: test

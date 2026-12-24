@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 function requireAdmin(this: Mocha.Context) {
-  if (!Cypress.env("admin_user") || !Cypress.env("admin_password")) {
+  if (!Cypress.expose("hasAdminCredentials")) {
     this.skip();
   }
 }
@@ -26,7 +26,7 @@ const playlistUrl =
 describe("Events playlist", () => {
   it("renders the playlist below event cards", function () {
     requireAdmin.call(this);
-    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.loginAsAdmin();
     cy.viewport(1280, 800);
     cy.visit("/users/me/profile");
     cy.intercept("GET", "/api/events", { body: eventsFixture }).as("events");
@@ -45,7 +45,7 @@ describe("Events playlist", () => {
 
   it("renders the playlist when there are no events", function () {
     requireAdmin.call(this);
-    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.loginAsAdmin();
     cy.viewport(1280, 800);
     cy.visit("/users/me/profile");
     cy.intercept("GET", "/api/events", { body: { data: [] } }).as("events");

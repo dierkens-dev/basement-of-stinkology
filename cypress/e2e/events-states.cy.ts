@@ -17,10 +17,7 @@ function visitInstallWithEvents(
   waitForArchive = true,
 ) {
   cy.viewport(1280, 800);
-  cy.setCookie(
-    "next-auth.session-token",
-    Cypress.env("BOS_TEST_SESSION_TOKEN"),
-  );
+  cy.setSessionTokenCookie();
   cy.visit("/install");
   cy.intercept("GET", "/api/events/active*", {
     body: activeEventFixture,
@@ -58,10 +55,7 @@ function pushClientRoute(path: string) {
 
 function visitInstallForChildRoute() {
   cy.viewport(1280, 800);
-  cy.setCookie(
-    "next-auth.session-token",
-    Cypress.env("BOS_TEST_SESSION_TOKEN"),
-  );
+  cy.setSessionTokenCookie();
   cy.visit("/install");
   cy.get("#__nuxt").should(($el) => {
     expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to

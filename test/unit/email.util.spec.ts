@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sendEmailInvitation, sendEmailVerification } from "~/utils/email.util";
 
 const { generateEmailVerificationLink, generateSignInWithEmailLink, sendMail } =
   vi.hoisted(() => ({
@@ -17,8 +18,6 @@ vi.mock("~/services/firebase-admin.server", () => ({
 vi.mock("~/services/nodemailer", () => ({
   transport: { sendMail },
 }));
-
-import { sendEmailInvitation, sendEmailVerification } from "~/utils/email.util";
 
 const ENV_KEYS = [
   "AUTH_ORIGIN",

@@ -6,7 +6,7 @@ type CapturedWindow = Window & {
 };
 
 function requireAdmin(this: Mocha.Context) {
-  if (!Cypress.env("admin_user") || !Cypress.env("admin_password")) {
+  if (!Cypress.expose("hasAdminCredentials")) {
     this.skip();
   }
 }
@@ -38,7 +38,7 @@ function assertNoHydrationMessages() {
 }
 
 function signInAndOpenEvents() {
-  cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+  cy.loginAsAdmin();
   cy.viewport(1280, 800);
   cy.visit("/events");
 }
@@ -492,7 +492,7 @@ describe("Home hub", () => {
 
   it("hydrates a direct / load with a required active event without mismatch", function () {
     requireAdmin.call(this);
-    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.loginAsAdmin();
     cy.viewport(1280, 800);
     cy.request("/api/events/active").its("body.data").should("not.be.null");
     cy.on("uncaught:exception", (err) => {

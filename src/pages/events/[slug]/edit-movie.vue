@@ -25,7 +25,7 @@ function getDateTimeLocal(value: string) {
     return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, -1);
-  } catch (error) {
+  } catch {
     return value;
   }
 }

@@ -6,7 +6,7 @@ type CapturedWindow = Window & {
 };
 
 function requireAdmin(this: Mocha.Context) {
-  if (!Cypress.env("admin_user") || !Cypress.env("admin_password")) {
+  if (!Cypress.expose("hasAdminCredentials")) {
     this.skip();
   }
 }
@@ -46,7 +46,7 @@ const matrixMovie = {
 };
 
 function visitAddMovie() {
-  cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+  cy.loginAsAdmin();
   cy.viewport(1280, 800);
   cy.visit("/users/me/watch-list/add-movie");
 }
@@ -71,7 +71,7 @@ describe("Add movie search states", () => {
 
   it("sends no request on client navigation to add-movie", function () {
     requireAdmin.call(this);
-    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.loginAsAdmin();
     cy.viewport(1280, 800);
     cy.visit("/users/me/watch-list");
     cy.intercept("GET", "/api/movies/search*").as("searchRequest");
@@ -233,7 +233,7 @@ describe("Add movie search states", () => {
 
   it("renders the modal states without hydration warnings", function () {
     requireAdmin.call(this);
-    cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+    cy.loginAsAdmin();
     cy.viewport(1280, 800);
     cy.on("uncaught:exception", (err) => {
       throw err;

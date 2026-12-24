@@ -25,6 +25,23 @@ Cypress.Commands.add("login", (email: string, password: string) => {
   });
 });
 
+Cypress.Commands.add("loginAsAdmin", () => {
+  cy.env<{ admin_user: string; admin_password: string }>([
+    "admin_user",
+    "admin_password",
+  ]).then(({ admin_user, admin_password }) => {
+    cy.login(admin_user, admin_password);
+  });
+});
+
+Cypress.Commands.add("setSessionTokenCookie", () => {
+  cy.env<{ BOS_TEST_SESSION_TOKEN: string }>(["BOS_TEST_SESSION_TOKEN"]).then(
+    ({ BOS_TEST_SESSION_TOKEN }) => {
+      cy.setCookie("next-auth.session-token", BOS_TEST_SESSION_TOKEN);
+    },
+  );
+});
+
 Cypress.Commands.add("getByDataCy", (selector: string, ...args) => {
   cy.get(`[data-cy=${selector}]`, ...args);
 });

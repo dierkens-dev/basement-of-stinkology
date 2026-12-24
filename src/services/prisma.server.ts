@@ -1,4 +1,5 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 
 export type {
   $Enums,
@@ -13,7 +14,6 @@ export { Role } from "@prisma/client";
 let client: PrismaClient;
 
 declare global {
-  // eslint-disable-next-line no-var
   var __db: PrismaClient | undefined;
 }
 
