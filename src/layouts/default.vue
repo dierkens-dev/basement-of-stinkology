@@ -4,7 +4,7 @@ import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
-const { data } = useAuth();
+const { data, getSession } = useAuth();
 const route = useRoute();
 const { installed } = useInstalledMode();
 const { $toast } = useNuxtApp();
@@ -15,9 +15,22 @@ const user = computed(() => data.value?.user);
 async function resendVerificationEmail() {
   try {
     isResendingVerification.value = true;
-    await $fetch("/api/auth/resend-verification", {
-      method: "POST",
-    });
+    const result = await $fetch<{ sent: boolean }>(
+      "/api/users/me/resend-verification",
+      {
+        method: "POST",
+      },
+    );
+
+    if (!result?.sent) {
+      await getSession();
+      await $toast.show({
+        title: "Email already verified",
+        message: "Your account is ready to use.",
+      });
+      return;
+    }
+
     await $toast.show({
       title: "Verification email sent",
       message: "Please check your email for a verification link.",

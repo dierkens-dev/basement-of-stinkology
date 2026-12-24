@@ -19,10 +19,8 @@ function resolveEmailOrigin(requestHost?: string) {
     throw new Error("AUTH_ORIGIN should be set to build email links.");
   }
 
-  const withProtocol = /^https?:\/\//i.test(rawOrigin)
-    ? rawOrigin
-    : `https://${rawOrigin}`;
-  const parsed = new URL(withProtocol);
+  const hasProtocol = /^https?:\/\//i.test(rawOrigin);
+  const parsed = new URL(hasProtocol ? rawOrigin : `https://${rawOrigin}`);
   const isLocal = isLoopbackHostname(parsed.hostname);
 
   if (!configured && !isLocal) {
@@ -32,7 +30,11 @@ function resolveEmailOrigin(requestHost?: string) {
   }
 
   return {
-    protocol: isLocal && parsed.protocol === "http:" ? "http:" : "https:",
+    protocol: hasProtocol
+      ? (parsed.protocol as "http:" | "https:")
+      : isLocal
+        ? "http:"
+        : "https:",
     host: parsed.host,
     isLocal,
   };
@@ -73,7 +75,7 @@ async function sendAuthEmail({
         {
           to,
           subject,
-          link,
+          link: process.env.BOS_EMAIL_LOG_LINK === "true" ? link : "[redacted]",
         },
       );
       return;
