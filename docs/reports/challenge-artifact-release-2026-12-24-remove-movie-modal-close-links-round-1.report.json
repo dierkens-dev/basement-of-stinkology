@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "Ticket #312 release plan: commit pending reports, PR/squash-merge to main for dev, tag v1.5.17 for production, verify, and hand off to follow-up",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md at main 9d40945. .github/workflows/main.yml triggers on push to main and runs Pulumi up on stack dev; .github/workflows/version_tag.yml triggers on tags matching v[12].[0-9]+.[0-9]+ and runs Migrate Production (cloud-sql proxy plus pnpm prisma migrate deploy) before Deploy Production with needs: migrate on stack production. Plan matches environments, no feature flags, rollback, and 24h follow-up. Contract line 20 still says the dev URL has not been verified live, but https://dev.basementofstinkology.app/ returned 200 on 2026-12-24 and the stale line does not change release actions. The plan's contract mismatch on post-release changed-flow checks is recorded under release-observability F1."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #312 is OPEN with stage:release and all three Manual QA boxes checked. Plan docs/plans/2026-12-23-remove-movie-modal-close-links.md and spec docs/specs/2026-12-23-remove-movie-modal-close-links.md are status: active with recorded human approval comments. review-change round 1: pass/proceed, confidence 88, 0 findings (docs/reports/review-change-312-remove-movie-modal-close-links-round-1.report.json). verify-change: pass/proceed, confidence 88, 0 findings, 0 audits_missing after user-confirmed manual QA on local built server (docs/reports/verify-change-312-remove-movie-modal-close-links.report.json). Plan challenge round 2 pass 88, spec challenge round 4 pass 88 (human-authorized beyond round cap), discovery challenge round 3 pass 90, all audits_missing 0. No open PR covers #312. Residual: implement report is outcome partial with four Cypress tests pending without admin credentials; the spec allows skip plus manual QA, and verification records this as an assumption rather than an unresolved manual QA item."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only main...HEAD contains only cypress/e2e/remove-movie-modal.cy.ts, docs discovery/plan/spec/reports, and the two Vue link targets; no prisma/, schema, migration, seed, or data changes. Latest local migration remains 20251025232448_add_event_to_watchlist_unique unchanged. The Version Tag migrate job still runs pnpm prisma migrate deploy, which should be a no-op with no new migrations. No migration dry run is required because no migration or data change exists; rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No changes in main...HEAD or v1.5.16..main to infrastructure, .github/workflows, nuxt.config.ts, package.json, lockfiles, env files, or secrets. infrastructure/app/compute/web-cloud-run.ts:145-150 still sets AUTH_ORIGIN to basementofstinkology.app or dev.basementofstinkology.app by stack, matching docs/agents/release.md:5-6. Tag workflow reuses existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets and no feature-flag system exists."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flags are introduced or configured. Rollout is the normal full Pulumi production stack deploy of bos-web-service for stack production after the main squash merge deploys stack dev. The disable path is the contract rollback path: revert the squash merge commit and push a patch tag, or route Cloud Run traffic to the previous production revision after owner confirmation. No canary or traffic-splitting config exists in the repo."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md:14: revert the squash merge commit on main and push the next patch tag, or route Cloud Run traffic to the previous production revision after owner confirmation. No database migrations or data changes are in the release, so rollback is expected to lose no data. The tag must be created from the fetched merged main commit rather than stale local state; that action-order detail is recorded in release-actions F2."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "F1: Plan success signals are GitHub Actions workflow success plus dev/production read-backs of /, /sign-in, /privacy, and /api/auth/providers, with Cloud Run logs noted in GCP. docs/agents/release.md:16-19 also requires confirming signed-in members reach the home hub and exercising the changed flow in the deployed environment before checking Cloud Run logs. Observed before release on 2026-12-24: both https://basementofstinkology.app and https://dev.basementofstinkology.app return 200 for /, /sign-in, /privacy, and /api/auth/providers, and /api/auth/providers returns credentials and email. Those read-backs already pass before #312 ships and cannot detect whether the Remove Movie backdrop/Close Modal links still target /admin/users. Plan omits any post-deploy signed-in editor check of both Remove Movie dialogs and signed-in home hub on dev and production."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "No release-notes file is required by docs/agents/release.md, and repo precedent #307 recorded release evidence in ticket and docs/reports rather than docs/releases (docs/releases contains only the 2026-12-21 home-screen-install infrastructure plan). This change has no user-facing copy or docs needing updates beyond the already committed plan/spec/implementation reports and the pending review/validation reports. Ticket and report records are sufficient."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "F2: Plan says base/main and origin/main are 9d40945, but local git rev-parse origin/main is 5006cb39468e81e90fb9785c498ce9057eba09a6 while git ls-remote origin refs/heads/main is 9d409454372366d17c80f5238952c9b773c770bc. Branch HEAD is 05e3f562dc539b80189db5cbd3f85cee3e650917; local main is 9d40945. Tag v1.5.17 is absent locally and on origin, which is good. Untracked review and verify report JSON files exist and the plan accounts for committing them before push. Squash merge to main will trigger Main/dev deploy per main.yml, and pushing tag v1.5.17 will trigger Version Tag migrate then production deploy per version_tag.yml. However the plan gives no fetch/verify step for the merged main commit before tagging, so local stale main/origin state can lead to tagging 9d40945 instead of the new squash merge commit, deploying production without the fix while workflows report success."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan sets a 24-hour follow-up window starting after the production deploy, with an immediate check and a before-close check, matching docs/agents/release.md:21. Ticket #312 has a Follow-up section currently marked 'None yet' that the plan will replace with the release/follow-up checklist. The window timing is suitable; the checklist content should include the changed-flow and Cloud Run log checks from F1 and the tag-target check from F2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: release plan Observability/success signals and post-release verification. Trigger: after dev and production deploys, verification consists of workflow success and HTTP read-backs of public routes plus /api/auth/providers. Consequence: those endpoints already return 200 on both environments before #312 is merged, so they would also pass if the deployed build still sent both Remove Movie backdrop links to /admin/users; docs/agents/release.md:17-19 requires signed-in home hub confirmation, exercising the changed flow in the deployed environment, and checking Cloud Run logs, and the plan omits a post-deploy signed-in editor check of the two Remove Movie dialogs. Fix direction: add explicit dev and production checks with a signed-in editor (or credentialed Cypress/session-stub equivalent) that open both Remove Movie dialogs and confirm backdrop/Close Modal return to /events/[slug] and /users/me/watch-list with no /admin/users link, confirm signed-in home hub still loads, record who runs the check, and append these plus Cloud Run log review to the immediate and before-close follow-up checklist.",
+      "evidence": "Plan observability/success-signals bullets; docs/agents/release.md:16-20; curl on 2026-12-24 returned 200 for /, /sign-in, /privacy, /api/auth/providers on both basementofstinkology.app and dev.basementofstinkology.app; /api/auth/providers returned [credentials,email]; docs/reports/verify-change-312-remove-movie-modal-close-links.report.json records local built-server manual QA only and 4 pending Cypress tests; ticket #312 manual QA covers localhost, not deployed environments.",
+      "location": "Release plan: Observability/success signals and dev/production verification"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: release plan Change base claim and Release actions tag step. Trigger: operator tags v1.5.17 on the merged main commit using local main or the stale local origin/main ref without fetching post-merge state. Consequence: local origin/main still points at 5006cb3 and local main at 9d40945, both pre-merge, so a tag created before fetching current origin/main would point at 9d40945 without the #312 fix; Version Tag would still succeed, Migrate would no-op, production would deploy the old app, and existing read-backs would not reveal the miss. Fix direction: after the squash merge, run git fetch origin main, verify git rev-parse origin/main equals the PR merge commit SHA, create v1.5.17 on that exact SHA (or git tag v1.5.17 origin/main), verify git rev-list -n 1 v1.5.17 before pushing, and confirm git ls-remote origin refs/tags/v1.5.17 points at the merge commit after push.",
+      "evidence": "git rev-parse origin/main = 5006cb39468e81e90fb9785c498ce9057eba09a6; git ls-remote origin refs/heads/main = 9d409454372366d17c80f5238952c9b773c770bc; git rev-parse main = 9d409454372366d17c80f5238952c9b773c770bc; git rev-parse HEAD = 05e3f562dc539b80189db5cbd3f85cee3e650917; git ls-remote --tags origin v1.5.17 returned no tag; release plan claims origin/main is 9d40945 and says to tag the merged main commit without a fetch/verify step; .github/workflows/version_tag.yml triggers on v[12].[0-9]+.[0-9]+.",
+      "location": "Release plan: Change base claim and Release actions tag v1.5.17"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The pending release-stage docs commit adds only report JSON files (review and verify reports plus this release challenge report) on top of branch HEAD 05e3f562dc539b80189db5cbd3f85cee3e650917, with no source, spec, workflow, or config change, so existing review and validation evidence remains valid for the code.",
+      "impact": "low",
+      "validation": "Before push, inspect git diff --name-only 05e3f56..HEAD to confirm only docs/reports/*.report.json changed; release stage should also commit the release-change and follow-up reports per #307 precedent without changing app code."
+    },
+    {
+      "text": "The four new Cypress tests in cypress/e2e/remove-movie-modal.cy.ts remain unexecuted without CYPRESS_admin_user/CYPRESS_admin_password; the approved spec allows a clean skip plus manual QA, and user-confirmed manual QA on the local built server is the accepted substitute for this change.",
+      "impact": "medium",
+      "validation": "If admin credentials become available, run pnpm exec cypress run --spec cypress/e2e/remove-movie-modal.cy.ts and the targeted regression specs; otherwise record the credential gap again in the release report and follow-up."
+    },
+    {
+      "text": "The Version Tag Migrate Production job running pnpm prisma migrate deploy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 is a safe no-op because main...HEAD adds no migrations and v1.5.16 already deployed the latest schema.",
+      "impact": "low",
+      "validation": "Confirm Migrate Production step exits 0 before Deploy Production starts; do not bypass the migrate job."
+    },
+    {
+      "text": "docs/agents/release.md line 20 still says the dev URL has not been verified live, but dev is live and returning 200 on 2026-12-24; the stale line does not affect #312 release actions or safety.",
+      "impact": "low",
+      "validation": "Treat live dev read-back and prior #307 follow-up records as authoritative; contract cleanup can be a separate docs follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Which person or automated credential-backed check will exercise both signed-in Remove Movie dialogs on dev and production after deploy, given admin credentials are absent in this environment?",
+    "Will the human release approval be recorded explicitly before the branch push, PR merge, and production tag, as release-change requires?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: docs/agents/release.md matches both workflows and the tag pattern matches v1.5.17; branch HEAD 05e3f56, local main 9d40945, local origin/main stale at 5006cb3, remote origin main 9d40945 via git ls-remote; v1.5.17 absent locally and remotely; 20251025232448_add_event_to_watchlist_unique is the latest migration; no migrations, config, secrets, flags, or workflows changed in main...HEAD; only review and verify report JSON files are untracked; review round 1 pass 88, validation pass 88 with 0 audits_missing and manual QA checked; plan/spec active and approved; challenge reports pass with 0 missing audits; production and dev public endpoints already return 200 before release. Risks left open: post-deploy checks cannot verify the changed Remove Movie links and omit signed-in home hub and Cloud Run log exercise (F1); stale local origin/main and missing fetch/verify before tagging can deploy a tag without the fix (F2); four new Cypress tests and credentialed regression checks remain unexecuted. Missing required audits: 0. What would raise confidence: revise the release plan with named signed-in dev/production checks and the fetch-verify-tag step, then rerun a fresh release challenge; after deploy, record actual signed-in results, tag SHA, workflow runs, and Cloud Run log review. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Release readiness outcome is partial/revise with two medium findings F1 and F2, and confidence 78 is below the default repo threshold of 80.",
+      "F1 requires adding signed-in changed-flow verification on dev and production and Cloud Run log review to the release plan and follow-up checklist before shipping.",
+      "F2 requires adding fetch-origin, verify-merge-SHA, and verify-tag-target steps so v1.5.17 cannot be cut from stale local main.",
+      "Explicit human release approval remains required before any branch push, PR merge, or production tag push."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 2,
+      "risks_open": 3,
+      "audits_missing": 0
+    }
+  }
+}

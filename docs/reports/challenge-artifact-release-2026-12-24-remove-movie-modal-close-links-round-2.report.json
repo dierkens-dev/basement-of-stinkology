@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "Ticket #312 release plan: commit pending reports, push branch and PR to main for dev, verify dev signed-in flows, tag v1.5.17 on fetched verified merge commit for production, verify production signed-in flows, and hand off to follow-up",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md at main 9d409454372366d17c80f5238952c9b773c770bc. .github/workflows/main.yml triggers on push to main and runs Pulumi up on stack dev. .github/workflows/version_tag.yml triggers on tags matching v[12].[0-9]+.[0-9]+ (v1.5.17 matches), runs Migrate Production (cloud-sql proxy then pnpm prisma migrate deploy), and Deploy Production with needs: migrate on stack production. Revised plan follows that sequence, rollback path, and 24h follow-up window. Contract line 20 still says the dev URL has not been verified live, but https://dev.basementofstinkology.app/ returned 200 on 2026-12-24 and the stale line does not change release actions."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #312 is OPEN with label stage:release and all three Manual QA checkboxes checked. Active approved plan docs/plans/2026-12-23-remove-movie-modal-close-links.md and spec docs/specs/2026-12-23-remove-movie-modal-close-links.md; ticket comments record plan approval and spec approval by Chris on 2026-12-23. review-change round 1 pass/proceed confidence 88 with 0 findings (docs/reports/review-change-312-remove-movie-modal-close-links-round-1.report.json); verify-change pass/proceed confidence 88 with 0 audits_missing after user-confirmed manual QA on the local built server (docs/reports/verify-change-312-remove-movie-modal-close-links.report.json); plan challenge round 2 pass 88, spec challenge round 4 pass 88, discovery challenge round 3 pass 90, all with 0 missing audits. Implementation report partial because the four new Cypress tests skipped without admin credentials; the approved spec allows skip plus manual QA, and manual QA was completed. Residual risk is recorded, not an unmet prerequisite."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --stat main...HEAD shows only the two Vue link targets, new cypress/e2e/remove-movie-modal.cy.ts, and discovery/plan/spec/report docs; no prisma, schema, migration, seed, or data changes. Latest local migration remains 20251025232448_add_event_to_watchlist_unique. Version Tag Migrate Production still runs pnpm prisma migrate deploy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 and should be a safe no-op. Rollback reverts a commit with no data changes and loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "main...HEAD changes no infrastructure, .github/workflows, nuxt.config.ts, package.json, pnpm-lock.yaml, env files, secrets, permissions, or feature flags. infrastructure/app/compute/web-cloud-run.ts:145-150 still sets AUTH_ORIGIN to basementofstinkology.app for production and dev.basementofstinkology.app otherwise, matching docs/agents/release.md:5-6. Version Tag reuses existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets. No feature-flag system exists in the repo."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flags are introduced or configured. Rollout is the normal full Pulumi deploy: squash merge to main deploys stack dev via main.yml, then pushing tag v1.5.17 deploys stack production via version_tag.yml after migrate. Disable path is the contract rollback: revert the squash merge commit on main and push the next patch tag (for example v1.5.18), or route Cloud Run traffic to the previous production revision after owner confirmation. No canary or traffic-split config exists in the repo."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md:14 and names the actual release commit: revert the squash merge commit on main and push the next patch tag, or route Cloud Run traffic to the previous revision after owner confirmation. No migrations or data changes are in the release, so rollback loses no data. Round 1 finding F2 on tagging stale local state is resolved by the fetch, SHA verification, and tag-target checks now in the release actions."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Round 1 finding F1 is resolved. docs/agents/release.md:16-19 requires signed-in home hub confirmation, exercising the changed flow in the deployed environment, and Cloud Run log review; the revised plan now requires dev and production read-backs of /, /sign-in, /privacy, and /api/auth/providers, plus signed-in editor checks on both environments for the signed-in home hub and both Remove Movie dialogs (event and watch list: backdrop/Close Modal returns parent, no /admin/users, Cancel/Escape/Confirm unchanged), plus Cloud Run log review where accessible, and appends these to the immediate and before-close follow-up checklist. Observed before release on 2026-12-24: both https://basementofstinkology.app and https://dev.basementofstinkology.app return 200 for /, /sign-in, /privacy, and /api/auth/providers, and providers returns credentials and email for each origin, confirming those read-backs alone cannot verify the fix and that the added signed-in checks are the right signal. Residual: if editor credentials are unavailable the plan allows explicitly recording that, so the release report must carry the gap into follow-up."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "No release-notes file is required by docs/agents/release.md, and repo precedent #307 recorded release evidence in ticket and docs/reports rather than docs/releases (docs/releases contains only the 2026-12-21 home-screen-install infrastructure plan). This change has no user-facing copy, docs, or communication beyond the plan/spec/implementation/validation reports and the release and follow-up reports the plan commits to record."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Round 1 finding F2 is resolved. Verified current state: branch HEAD 05e3f562dc539b80189db5cbd3f85cee3e650917; local main and remote main per git ls-remote are 9d409454372366d17c80f5238952c9b773c770bc; local origin/main ref is stale at 5006cb39468e81e90fb9785c498ce9057eba09a6; tag v1.5.17 is absent locally and on origin; remote branch fix/312-remove-movie-modal-close-links does not exist yet; untracked files are the review, validation, and challenge release reports in docs/reports. Revised plan requires committing pending reports, pushing the branch, opening a PR with Refs #312, squash merging with match-head-commit, fetching origin main and verifying git rev-parse origin/main equals the PR merge commit SHA, watching Main workflow success, performing dev read-backs and signed-in checks, fetching origin main again, verifying origin/main SHA, creating annotated tag v1.5.17 on that exact SHA, verifying git rev-list -n 1 v1.5.17 equals the verified SHA before push, pushing the tag, confirming git ls-remote --tags origin v1.5.17 targets the merge SHA, watching Version Tag success, and performing production read-backs and signed-in checks. No database, config, secret, or feature-flag side effects."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan sets a 24-hour follow-up window starting after the production deploy, with immediate and before-close checks, matching docs/agents/release.md:21. Plan appends immediate and before-close checklist items covering signed-in Remove Movie modal checks and Cloud Run log review, moves ticket #312 to stage:follow-up, and records the release/follow-up reports. Ticket #312 Follow-up is currently 'None yet' and will be replaced by that checklist."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The pre-push release-stage docs commit adds only report JSON files (pending review, validation, challenge, release, and follow-up reports) on top of 05e3f56, with no source, Cypress, workflow, config, or spec changes, so existing review and validation evidence stays valid for the code.",
+      "impact": "low",
+      "validation": "Before push, inspect git diff --name-only 05e3f56..HEAD and confirm only docs/reports/*.report.json files changed; keep the release/follow-up report commits report-only."
+    },
+    {
+      "text": "The four new Cypress tests in cypress/e2e/remove-movie-modal.cy.ts remain unexecuted without CYPRESS_admin_user/CYPRESS_admin_password; the approved spec allows clean skip plus manual QA, and the ticket manual QA checklist is checked complete.",
+      "impact": "medium",
+      "validation": "If credentials become available, run pnpm exec cypress run --spec cypress/e2e/remove-movie-modal.cy.ts and regression specs; otherwise record the credential gap in the release report and follow-up."
+    },
+    {
+      "text": "The revised plan allows signed-in editor checks on dev and production to be explicitly recorded if credentials are unavailable, and Cloud Run logs to be reviewed where accessible. That is the honest fallback, but unperformed signed-in checks or inaccessible logs should be named in the release report and accepted at human release approval rather than reported as passed.",
+      "impact": "medium",
+      "validation": "During release execution, record performed checks with actor and result, or record not performed and carry the item in the immediate and before-close follow-up checklist for human risk acceptance."
+    },
+    {
+      "text": "Version Tag Migrate Production running pnpm prisma migrate deploy is a safe no-op because main...HEAD adds no migrations and v1.5.16 already deployed the latest schema.",
+      "impact": "low",
+      "validation": "Confirm the Migrate Production job exits 0 before Deploy Production runs; do not bypass the migrate job."
+    },
+    {
+      "text": "For an annotated tag v1.5.17, git ls-remote --tags origin v1.5.17 shows the tag object SHA on the plain ref line and the peeled commit SHA on the ^{} line; the target check should compare the peeled commit line (or git rev-list -n 1 v1.5.17) to the verified merge commit SHA.",
+      "impact": "low",
+      "validation": "After tag push, confirm refs/tags/v1.5.17^{} equals the merge commit SHA and git rev-list -n 1 v1.5.17 matched before push."
+    },
+    {
+      "text": "docs/agents/release.md line 20 still says the dev URL has not been verified live, but dev is live and returning 200 on 2026-12-24; the stale line does not affect #312 release actions or safety.",
+      "impact": "low",
+      "validation": "Treat live dev read-back and prior #307 follow-up records as authoritative; contract cleanup can be a separate docs follow-up."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: docs/agents/release.md matches both workflows and the tag pattern matches v1.5.17; branch HEAD 05e3f56, local main 9d40945, stale local origin/main 5006cb3, remote main 9d40945 via git ls-remote; v1.5.17 absent locally and remotely; no remote branch yet; latest migration 20251025232448; no migrations, config, secrets, flags, or workflows changed in main...HEAD; repo diff is two Vue link lines plus Cypress spec and docs; review round 1 pass 88, validation pass 88 with 0 audits_missing and manual QA checked; plan/spec active and approved; plan round 2 pass 88, spec round 4 pass 88, discovery round 3 pass 90; production and dev public endpoints return 200 and providers JSON before release. Both round 1 findings are fixed: F1 signed-in dev/production checks and log review are in the plan and follow-up checklist, and F2 fetch/verify/rev-list/ls-remote tag checks are in the actions. Risks left open: four new Cypress tests and credentialed regressions remain unexecuted; signed-in editor checks and Cloud Run logs depend on credentials and GCP access that are not available in this worktree; the pre-push docs commit must stay report-only; human release approval must be explicit before any outward action. Missing required audits: 0. What would raise confidence: execute the signed-in checks and log review during release, record actual results, and run credentialed Cypress later if credentials become available. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Both round 1 findings F1 and F2 are resolved in the revised release plan and no supported finding remains across all ten release checks.",
+      "Confidence 85 is above the default repo threshold of 80 with 0 missing required audits and no open question.",
+      "Residual operational risks remain documented (credentialed Cypress and signed-in deployed checks, Cloud Run log access, report-only docs commit), and explicit human release approval is still required by release-change before branch push, PR merge, or production tag push."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 85,
+      "findings_total": 0,
+      "risks_open": 3,
+      "audits_missing": 0
+    }
+  }
+}

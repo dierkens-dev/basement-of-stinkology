@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "fix/312-remove-movie-modal-close-links (#312)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch fix/312-remove-movie-modal-close-links at HEAD 05e3f562dc539b80189db5cbd3f85cee3e650917 matches review-change round 1; base 9d409454372366d17c80f5238952c9b773c770bc. git status --porcelain --untracked-files=all shows only allowed untracked docs/reports/*.report.json files."
+    },
+    {
+      "id": "review-prerequisites",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-312-remove-movie-modal-close-links-round-1.report.json is pass/proceed at confidence 88 with 0 findings and 0 missing audits. Active plan and spec; plan challenge round 2 pass 88, spec challenge round 4 pass 88, discovery challenge round 3 pass 90."
+    },
+    {
+      "id": "command-install",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0 (9.3s) in worktree; node_modules installed. pnpm exec prisma generate later regenerated client locally (not a tracked change)."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 at HEAD 05e3f56 after prisma generate; Nitro production server built."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 1 with 173 pre-existing errors on fresh install; zero errors in src/pages/events/[slug]/remove-movie.vue, src/pages/users/me/watch-list/remove-movie.vue, or cypress/e2e/remove-movie-modal.cy.ts. Implementation's 107 count came from symlinked dependencies; touched files have none."
+    },
+    {
+      "id": "command-runtime-server",
+      "status": "pass",
+      "evidence": "pnpm dev hit EMFILE watcher limits in this worktree (environment only; predev codegen change restored to HEAD). Built server from pnpm build was started on port 3000 with .env and AUTH_ORIGIN=http://localhost:3000; / and /sign-in returned HTTP 200. This healthy built server served Cypress and the manual QA session."
+    },
+    {
+      "id": "command-cypress-new",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --spec cypress/e2e/remove-movie-modal.cy.ts against healthy built server: 4 pending, 0 failing, exit 0. Spec explicitly allows skipping when admin credentials are absent and completing manual QA instead; user completed manual QA. No claim that the 4 Cypress tests executed."
+    },
+    {
+      "id": "command-regression-cypress",
+      "status": "pass",
+      "evidence": "Conditional regression command in the spec requires admin credentials; CYPRESS_admin_user, CYPRESS_admin_password, and CYPRESS_BOS_TEST_SESSION_TOKEN were unavailable. Spec's credential-absent path (skip and manual QA) applies; no code beyond two link targets changed."
+    },
+    {
+      "id": "criterion-1-event-backdrop",
+      "status": "pass",
+      "evidence": "Source matches approved spec: src/pages/events/[slug]/remove-movie.vue:69 is :to=\"`/events/${slug}`\", matching Cancel at :54 and escapeDialog parent path. User confirmed manual QA all the way through on built server: event Remove Movie backdrop and Close Modal return to event page, Cancel/Escape behavior consistent, no /admin/users navigation."
+    },
+    {
+      "id": "criterion-2-watch-list-backdrop",
+      "status": "pass",
+      "evidence": "Source matches approved spec: src/pages/users/me/watch-list/remove-movie.vue:67 is to=\"/users/me/watch-list\", matching Cancel at :52 and escapeDialog parent path. User confirmed manual QA all the way through on built server: watch-list Remove Movie backdrop and Close Modal return to /users/me/watch-list, no /admin/users navigation."
+    },
+    {
+      "id": "criterion-3-missing-error-modal-data",
+      "status": "pass",
+      "evidence": "Cypress spec tests 3 and 4 stub HTTP 404 modal responses and assert dialog/backdrop remain while modal box is absent; review tests lens verified assertions and v-if behavior. Runtime Cypress skipped without credentials; behavior source-verified and user manual QA covered both dialogs without error regressions."
+    },
+    {
+      "id": "criterion-4-build-typecheck-spec",
+      "status": "pass",
+      "evidence": "pnpm install exit 0; pnpm build exit 0; pnpm typecheck no touched-file errors; prettier/eslint pass through pre-commit; new Cypress spec ran against healthy server and skipped cleanly (4 pending, exit 0) per credential-absent spec path."
+    },
+    {
+      "id": "criterion-5-manual-qa",
+      "status": "pass",
+      "evidence": "User confirmed manually tested all the way through on local built server on 2026-12-23. Ticket #312 Manual QA checklist checked complete for both Remove Movie dialogs, backdrop/Close Modal return targets, Cancel, Escape, and Confirm behavior."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Manual QA checklist on ticket #312 completed by user confirmation (\"tested manually all the way through\") after local built server on http://localhost:3000; checklist boxes updated to checked."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "pnpm dev could not start in this worktree because Nuxt/Parcel file watching hit EMFILE limits; validation used the production build on port 3000 instead.",
+      "evidence": "/tmp/bos-312-verify-dev.log and dev2.log show EMFILE: too many open files, watch / Cannot start nuxt despite default and raised ulimits. Built server with .env and AUTH_ORIGIN served HTTP 200; Cypress and manual QA ran against it.",
+      "location": "worktree environment (pnpm dev watcher)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "pnpm typecheck pre-existing error count differs from implementation (173 fresh install vs 107 symlinked dependencies); no touched-file errors in either run.",
+      "impact": "low",
+      "validation": "Keep baseline comparison tied to touched-file error grep and fresh environment count."
+    },
+    {
+      "text": "The four new Cypress tests remain unexecuted because admin credentials were absent; the spec allows skip plus manual QA in that case, and the user completed manual QA.",
+      "impact": "medium",
+      "validation": "If desired later, run cypress/e2e/remove-movie-modal.cy.ts with credentials for extra automated confidence; not required for this validation pass."
+    },
+    {
+      "text": "Manual QA was performed on the built server at http://localhost:3000 (commit 05e3f56), not on https://dev.basementofstinkology.app, because the branch is not merged/deployed to dev.",
+      "impact": "low",
+      "validation": "Normal release flow deploys dev after merge; production release still requires separate release approval."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review round 1 pass 88 with 0 findings and 0 missing audits; active plan/spec checks pass; pnpm install/build pass; typecheck no touched-file errors; healthy built server returned 200; new Cypress spec ran and skipped 4 pending per spec's credential-absent path; user manually tested both Remove Movie dialogs end-to-end on localhost:3000. Residual risks: Cypress assertions were not executed with credentials, and pnpm dev specifically failed due environment watcher limits (built server substituted). No missing audits. What would raise confidence further: run the Cypress spec with credentials. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Validation passed with user-confirmed manual QA and clean build/typecheck/review evidence.",
+      "No unresolved manual QA or missing audits; release approval remains the next gate."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 8,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}
