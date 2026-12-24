@@ -23,19 +23,19 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "@nuxt/devtools": "1.0.0-beta.0",
+    "@nuxt/devtools": "4.4.0",
     "@nuxt/eslint-config": "^1.17.0",
     "@nuxtjs/tailwindcss": "^6.8.0",
     "@pulumi/docker": "4.4.4",
     "@pulumi/gcp": "6.67.0",
     "@pulumi/pulumi": "3.91.1",
-    "@sidebase/nuxt-auth": "^0.6.0-rc.1",
+    "@sidebase/nuxt-auth": "^1.5.0",
     "@total-typescript/ts-reset": "0.5.1",
     "@types/folder-hash": "4.0.5",
     "@types/node": "^24.19.5",
     "@types/nodemailer": "6.4.14",
-    "@vueuse/core": "10.5.0",
-    "@vueuse/nuxt": "10.5.0",
+    "@vueuse/core": "15.1.0",
+    "@vueuse/nuxt": "15.1.0",
     "cypress": "^16.7.0",
     "daisyui": "^3.9.2",
     "eslint": "^10.17.0",
@@ -48,7 +48,7 @@
     "start-server-and-test": "3.0.13",
     "tailwindcss": "^3.3.3",
     "typescript": "5.9.3",
-    "vite": "^7.1.6",
+    "vite": "^8.4.6",
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "5.1.2",
     "vue-eslint-parser": "^10.5.1",
@@ -56,7 +56,7 @@
     "webpack": "^5.114.3"
   },
   "engines": {
-    "node": "24.12.0"
+    "node": "24.24.0"
   },
   "packageManager": "pnpm@10.17.1",
   "lint-staged": {
@@ -64,9 +64,9 @@
     "*.{js,jsx,ts,tsx}": "eslint --fix"
   },
   "dependencies": {
-    "@cssninja/nuxt-toaster": "0.3.12",
+    "@cssninja/nuxt-toaster": "0.5.0",
     "@google-cloud/storage": "7.5.0",
-    "@nuxt/image": "1.0.0",
+    "@nuxt/image": "2.2.1",
     "@prisma/client": "^5.4.2",
     "@tailwindcss/typography": "0.5.10",
     "@vee-validate/zod": "4.15.1",
@@ -78,13 +78,13 @@
     "moviedb-promise": "4.0.8",
     "next-auth": "4.21.1",
     "nodemailer": "6.9.7",
-    "nuxt": "3.19.2",
+    "nuxt": "4.7.1",
     "oh-vue-icons": "1.0.0-rc3",
     "postcss-custom-properties": "13.3.2",
     "prisma": "^5.4.2",
     "rimraf": "6.1.6",
     "vee-validate": "4.15.1",
-    "vue": "^3.5.21",
+    "vue": "^3.5.48",
     "zod": "4.6.7"
   }
 }

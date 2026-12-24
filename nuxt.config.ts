@@ -38,7 +38,7 @@ export default defineNuxtConfig({
   },
   auth: {
     globalAppMiddleware: true,
-    baseUrl: "http://localhost:3000",
+    baseURL: "/api/auth",
   },
   build: {
     transpile: ["oh-vue-icons"],
@@ -62,6 +62,10 @@ export default defineNuxtConfig({
     },
   },
   srcDir: "./src",
+  serverDir: "./src/server",
+  dir: {
+    public: "src/public",
+  },
   vite: {
     plugins: [
       tsconfigPaths({

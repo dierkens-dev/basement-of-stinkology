@@ -73,10 +73,11 @@ export function buildWatchListResponse<T extends WatchListMovieRow>(
 
   const results = watchListMovies.reduce<Record<string, WithUsers<T>>>(
     (acc, { user, ...value }) => {
-      if (!acc[value.movieId]) {
-        acc[value.movieId] = { ...value, users: [] } as WithUsers<T>;
-      }
-      acc[value.movieId].users.push(user as T["user"]);
+      const entry = (acc[value.movieId] ??= {
+        ...value,
+        users: [],
+      } as WithUsers<T>);
+      entry.users.push(user as T["user"]);
       return acc;
     },
     {},

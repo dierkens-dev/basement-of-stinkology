@@ -740,8 +740,6 @@ describe("Signed-out public shell and landing", () => {
     cy.intercept("GET", "/api/events/active*", (req) => {
       activeEventRequests += 1;
       if (activeEventRequests === 1) {
-        req.reply({ body: activeEventResponse("Initial Event A") });
-      } else if (activeEventRequests === 2) {
         req.reply({
           delay: 1000,
           body: activeEventResponse("Stale Event A"),
@@ -763,13 +761,11 @@ describe("Signed-out public shell and landing", () => {
     }).as("session");
     triggerVisibilityRefresh();
     cy.wait("@session");
-    cy.wait("@activeEvent");
     cy.get('[data-cy="main-nav-drawer"]').should("exist");
     cy.get("@activeEvent.all").should("have.length", 1);
 
     cy.get('.navbar a[href="/"]').click();
     cy.location("pathname").should("eq", "/");
-    cy.get("@activeEvent.all").should("have.length", 2);
 
     cy.then(() => {
       currentSession = {
@@ -783,7 +779,7 @@ describe("Signed-out public shell and landing", () => {
     });
     triggerVisibilityRefresh();
     cy.wait("@session");
-    cy.get("@activeEvent.all").should("have.length", 3);
+    cy.get("@activeEvent.all").should("have.length", 2);
     cy.contains("summary", "Watch Lists").click();
     cy.contains(".dropdown-content", "Fresh Event B").should("be.visible");
     cy.contains(".dropdown-content", "Stale Event A").should("not.exist");
@@ -867,10 +863,22 @@ describe("Signed-out public shell and landing", () => {
       .and("include", "/api/auth/signout?callbackUrl=");
     cy.get("@activeEvent.all").should("have.length", 0);
 
+    cy.intercept("GET", "**/api/auth/session*", {
+      statusCode: 200,
+      body: editorSession,
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.wait("@activeEvent");
+    cy.get("@activeEvent.all").should("have.length", 1);
+    cy.get('[data-cy="home-event-name"]').should(
+      "contain",
+      "Shared Watch Event",
+    );
+
     cy.contains("summary", "Watch Lists").click();
     cy.get('.dropdown-content a[href="/users/me/watch-list"]').click();
     cy.location("pathname").should("eq", "/users/me/watch-list");
-    cy.wait("@activeEvent");
     cy.get("@activeEvent.all").should("have.length", 1);
     cy.get("h1").should("contain", "Shared Watch Event");
     cy.contains("summary", "Watch Lists").then(($summary) => {

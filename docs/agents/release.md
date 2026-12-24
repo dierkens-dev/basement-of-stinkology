@@ -2,8 +2,8 @@
 
 - **Release action:** Merge to `main` auto-deploys the development stack. Pushing a version tag matching `v[12].[0-9]+.[0-9]+` runs production database migrations, then deploys the production stack.
 - **Environments:**
-  - Development: Pulumi stack `dev` from `.github/workflows/main.yml`; `AUTH_ORIGIN` is `dev.basementofstinkology.app` in `infrastructure/app/compute/web-cloud-run.ts:145-150`.
-  - Production: Pulumi stack `production` from `.github/workflows/version_tag.yml`; `AUTH_ORIGIN` is `basementofstinkology.app`.
+  - Development: Pulumi stack `dev` from `.github/workflows/main.yml`; `AUTH_ORIGIN` is `https://dev.basementofstinkology.app/api/auth` in `infrastructure/app/compute/web-cloud-run.ts` (also used by `@sidebase/nuxt-auth` as the server auth base URL).
+  - Production: Pulumi stack `production` from `.github/workflows/version_tag.yml`; `AUTH_ORIGIN` is `https://basementofstinkology.app/api/auth`.
   - Pull requests run Pulumi `preview` against `dev` from `.github/workflows/pull_request.yml`.
 - **Commands:**
   - CI installs with `pnpm install`, authenticates with `google-github-actions/auth`, configures Docker for `gcr.io`, and runs `pulumi up` or `pulumi preview` from `infrastructure/app` using state bucket `gs://bos-pulumi-state-bucket`.

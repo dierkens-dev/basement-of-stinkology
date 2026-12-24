@@ -1,5 +1,5 @@
 # Base image
-FROM node:24.12.0 AS base
+FROM node:24.24.0 AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable

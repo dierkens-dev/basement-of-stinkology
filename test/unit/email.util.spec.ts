@@ -88,6 +88,21 @@ describe("sendEmailVerification", () => {
     );
   });
 
+  it("uses only the host when AUTH_ORIGIN includes a path", async () => {
+    vi.stubEnv("AUTH_ORIGIN", "https://app.example.com/api/auth");
+
+    await sendEmailVerification("person@example.com");
+
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "https://app.example.com/__/auth/action?mode=verifyEmail&token=abc",
+        ),
+      }),
+    );
+    expect(sendMail.mock.calls[0][0].text).not.toContain("/api/auth");
+  });
+
   it("builds an https origin when AUTH_ORIGIN has no protocol", async () => {
     vi.stubEnv("AUTH_ORIGIN", "app.example.com");
 
