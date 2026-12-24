@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-23-member-page-states.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Issue #311 (gh issue view 311: OPEN, stage:plan) asks for consistent loading, empty, error/retry, and not-found states on Log Movie, What to Watch, Events archive, and Event detail; Add Movie search parity; failed add/log feedback without inventing permissions; a documented no-active-event decision for /api/watch-lists/movies; unchanged Home hub and Add Movie behavior and selectors; Cypress coverage; and a passing pnpm build plus existing home, home-preview, add-movie, events, and public-shell specs. The plan's problem, intended outcome, done criteria, scope, and non-goals (lines 13-36) match that ask. The distinct no-active-event state, all-watched guidance, and editor-only add affordance stay within the ticket's outcome and constraints; no role permission is widened. Discovery candidate 2 ranked 1 and the round-3 discovery report pass/proceed at confidence 90 with audits_missing 0 are cited accurately (lines 15-16; docs/reports/challenge-artifact-discovery-2026-12-23-post-public-shell-member-follow-ups-round-3.report.json)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The approach is grounded in current code: Add Movie's trim, immediate:false, watch:false, refresh watcher, and state branches (src/components/movie/AddMovie.vue:9-30,109-187); Log Movie's immediate empty-query fetch and try/finally without catch (src/pages/events/[slug]/log-movie.vue:12-17,50-82,101-105); the watch-list endpoint's 500 branch and grouping/sorting (src/server/api/watch-lists/movies.get.ts:4-15,17-48,56-70,103-105); What to Watch's data-only fetch, uncaught add, always-shown add button, and endless spinner (src/pages/movies/what-to-watch.vue:9,28-46,72-82,189-201,207); HomeHub's state pattern (src/components/HomeHub.vue:25-34,58-103,171-178,195-260); and event APIs (src/server/api/events/[slug].get.ts:6-22, movies.get.ts:31-33, watch-list.get.ts:12-17, events/index.get.ts:3-45). The injected-lookup helper and pure spec mirror the repo's active-event-response and home-preview pattern and are executable without Prisma or DB mutation; the handler becomes a thin Prisma lookup wrapper. Tradeoffs for additive hasActiveEvent, pure helper, editor gating, section-level errors, token-gated navigation, and additive selectors are explicit (lines 88-95) with rejected alternatives (lines 121-133)."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Round 4 finding F1 is resolved. Plan lines 62, 77, 143, 178-181, 189-190 now describe /events/add-event as an independent sibling route rendered by src/pages/events/add-event.vue:59-109, not a child of events/index.vue through NuxtPage; the generated route manifest in sibling worktree 312-remove-movie-modal-close-links-2/.nuxt/dist/server/server.mjs (05e3f56, which differs from 9d40945 only in remove-movie.vue per git diff --stat 9d40945 05e3f56) has top-level name 'events' path '/events' with no children at :41794-41798 and top-level name 'events-add-event' path '/events/add-event' at :41859-41863, while 'movies-what-to-watch' at :41905-41915 has the add-movie child confirming that What to Watch assertion remains valid. All other cited ranges resolve at 9d40945: Log Movie 12-17,50-82,92,101-105; AddMovie 9-30,61-91,109-147,149-187; add-movie.cy.ts 54-254 (254 lines); what-to-watch 9,28-46,51,72-82,189-201,207; movies.get.ts 4-15,17-48,56-70,103-105; active-event-response.cy.ts 1-36 (36 lines); HomeHub 25-34,58-103,171-178,195-260; home-preview.ts 21-37; events/index.vue 8,15,24-61,62-71; events/index.get.ts 3-45,26; events/[slug].vue 12-20,28,30-80,82-96,108-176,178-211; events/[slug].get.ts 6-22; events/[slug]/movies.get.ts 31-33; events/[slug]/watch-list.get.ts 12-17; add-event.vue 59-109 heading 'Add Event' and input name passed through TextField.tsx; cypress.config.ts baseUrl; commands.ts 14-25; public-shell.cy.ts 839-853 and 843; install.vue 6-8; layouts/default.vue 53-91; home.cy.ts 299-479 and 327-388; events.cy.ts 1-62 (62 lines); auth middleware 29-36; prisma.client.ts 5-21; auth handler 24-33. The #307 baseline in lines 17 and 148 matches verify-change-307-signed-out-public-shell.report.json (build exit 0, 107 typecheck errors, 41/41 targeted Cypress: public-shell 16, install 19, active-event-response 2, home-preview 4; credentialed specs unrun), and node_modules is absent in this worktree. No citation or factual evidence finding remains."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "The plan separates human-confirmed decisions 1-8 (lines 99-108) from routine reversible choices 9-16 (lines 110-119), each with reasons. Decisions do not contradict #311, #309, or accepted records: the additive 200 { results, hasActiveEvent } contract replaces the old no-active-event 500 and is documented in the plan and final report; editor-only add affordance matches verified-editor POST middleware (src/server/middleware/auth.ts:29-36) and isEditor (src/services/prisma.client.ts:19-21) without widening permissions; section-level event detail errors and keeping NuxtPage outside branches preserve real child routes under events/[slug].vue and movies/what-to-watch.vue while treating /events/add-event as a sibling; Home hub and Add Movie stay untouched; #309 remains the owner of future role policy. Routine choices such as injected-lookup helper, additive data-cy markers, and all-watched guidance are recorded rather than hidden."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, API-contract, role-affordance, copy, and error-granularity choices are attributed to human grilling rounds 1 and 2 on 2026-12-23 (lines 99-108): scope and three slices, no-active-event 200 contract, editor-only add with Home hub read-only note, section-level detail errors and archive playlist, token-gated test strategy, Log Movie and What to Watch copy, and archive/detail copy. The tracker shows only the planning-start note that grilling round 1 questions were with Chris and round 4/5 authorization comments, with no separate answer record, so the human attribution rests on the plan and is recorded as an approval-gate assumption, not a contradiction. Decision 16 (all-watched copy/behavior) is explicitly recorded as a routine agent choice with a reason rather than silently assumed; its confirmation remains an approval-gate item. No open branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 4 finding F1 is resolved in behavior paths. Log Movie idle/whitespace no-request/loading/results/no-results/error-retry/clear-to-idle/selection/submit failure and success (lines 44-48); What to Watch pending/error-retry/no-active-event with Events link/empty-picks/all-watched guidance with Show Watched off/role note/add failure and success, with NuxtPage outside branches at what-to-watch.vue:51 (lines 52-56,119); Events archive pending/error-retry/empty/cards with playlist and Add Event link preserved, and /events/add-event accurately modeled as a sibling route whose dialog appears after navigation with the archive unmounted (lines 61-62,178-180); Event detail page loading, not-found via { data: null } or 404 taking precedence over movies null and watch-list 404, event error-retry refreshing all three reads, section-level loading/error-retry preserving the healthy section, floating controls only with event data, existing empty copy, and NuxtPage outside branches (lines 66-69). Child modal routes under events/[slug].vue and movies/what-to-watch.vue are real nested routes; events/index.vue has no child routes."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "The three slices are vertical outcomes with observable value, scope, behavior and failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop: Slice 1 Log Movie search states and failed-log feedback (lines 152-161); Slice 2 What to Watch states, the /api/watch-lists/movies contract, injected-lookup helper spec, and add/role feedback (lines 163-172); Slice 3 Events archive and detail states, now treating /events/add-event as the existing independent sibling route with archive-unmounted acceptance (lines 174-183). Each carries its UI plus required API/helper change or none, can ship independently, and no slice is a horizontal layer. Ordering is valid because all slices are independent after review."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Round 4 finding F1 is resolved in verification. Each slice includes pnpm build, pnpm typecheck against the 107-error baseline, new Cypress specs, existing regression specs, manual QA handoff, and explicit recording of unrun credentialed checks (lines 154-158,165-169,176-180). Lines 77 and 180 now assert the floating a[href='/events/add-event'] link stays rendered in loading/error/empty/success states, then clicking navigates to the independent /events/add-event route rendering the Add Event dialog (dialog heading 'Add Event', input[name=name]) with the archive state unmounted, matching the generated sibling route; the false 'renders alongside the archive state' assertion is gone. Earlier round fixes stay resolved: watch-list-response.cy.ts stubs both lookups to cover the no-active-event and active-event branches (lines 52,71,84,113,166-169); Log Movie intercepts search before opening the modal and asserts zero calls on open and whitespace (line 75); What to Watch modal marker assertion is valid for the nested /movies/what-to-watch/add-movie child route; events-states covers delayed movies/watch-list spinners, floating control absence during event loading/error, viewport 1280x800, fixtures, navigation, role overrides, missing-event card click, and failure assertions."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover the material failure modes with concrete per-slice rollback (lines 161,172,183,185-195): Cypress SSR/intercept limits and client-navigation strategy; verified editor/admin token availability and recording unrun specs; nested child modal routes with /events/[slug].vue and /movies/what-to-watch.vue correctly identified as hosts, events/index.vue noted as rendering NuxtPage with no current children, and /events/add-event correctly treated as an independent sibling route that will not layer over the archive; existing Home hub, Add Movie, events playlist, and payload-fixture contracts; additive API compatibility with HomePreviewApiResponse and fixtures omitting hasActiveEvent; #309 role-policy coordination; baseline accuracy with no node_modules in the worktree; no schema, migration, auth, or data-loss risk; and working-tree artifact hygiene. Rollback is file revert plus deleting the slice spec, which is concrete and reversible."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No glossary term is needed because GLOSSARY.md only defines Installed mode and the change uses existing domain language (active event, watch list, What to Watch) for reversible presentation and fetch-state behavior. There is no docs/adr directory in the tracked tree or sibling worktrees and no current-state API document contradicting the additive hasActiveEvent response field; the contract is recorded in the plan and required in slice docs updates (lines 52,102,113,166,170). docs/agents/release.md keeps a generic changed-flow check and names no affected route or contract, so no release-contract edit is needed. Dated discovery, plan, spec, and report records are not rewritten."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title matches the H1, status: draft fits before human approval, and date: 2026-12-23 matches docs/plans/2026-12-23-member-page-states.md and ticket #311. docs/plans has no earlier plan for this key, and docs/reports has round 1 through round 4 plan challenge reports for this key before this round 5 report; this report does not overwrite an earlier round. Existing dated plan and report files were not rewritten, and git status --short shows only untracked discovery, plan, and report documents with no app code modified."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human confirmations in grilling rounds 1 and 2 are recorded in the plan; the tracker shows only the planning-start note that grilling round 1 questions were with Chris plus the round 4 and round 5 authorization comments, with no separate answer comment. Decision 16 (all-watched copy/behavior) is recorded as a routine agent choice.",
+      "impact": "The product decisions (no-active-event 200 contract, editor-only add with read-only note, copy, slice split, all-watched guidance) rest on the plan's attribution and the upcoming human plan approval.",
+      "validation": "Confirm decisions 1-8 and decision 16 at the plan approval gate before write-spec."
+    },
+    {
+      "text": "The #307 baseline of pnpm build exit 0, 107 pre-existing typecheck errors, and 41/41 targeted uncredentialed Cypress passing was taken from #307 reports and not rerun because this worktree has no node_modules.",
+      "impact": "New typecheck and Cypress failures could be mixed with an older baseline if dependencies or reports changed before implementation.",
+      "validation": "Install dependencies and rerun build, typecheck, and baseline specs before implementation and verification."
+    },
+    {
+      "text": "The token-gated client navigation from /install through the signed-in desktop shell is expected to work with a valid local verified EDITOR or ADMIN session cookie, following cypress/e2e/public-shell.cy.ts:839-884 and the home.cy.ts visibilitychange role override, but the three new chains were not executed this round.",
+      "impact": "The three new specs skip entirely when CYPRESS_BOS_TEST_SESSION_TOKEN is absent and may need small selector or fixture adjustments when first run.",
+      "validation": "Run the new specs with an existing verified EDITOR or ADMIN session token and record them as unrun if no suitable token exists."
+    },
+    {
+      "text": "The Nuxt route structure for /events/add-event vs /movies/what-to-watch/add-movie was verified from the generated route manifest in sibling worktree 312-remove-movie-modal-close-links-2 whose events/movies pages are identical to 9d40945, because this worktree has no node_modules and no clean build was run here.",
+      "impact": "The round 4 F1 fix is based on generated routing behavior matching current Nuxt 3.19.2 and the current file tree; a fresh build in this worktree would confirm the same manifest.",
+      "validation": "After installing dependencies, inspect .nuxt route output for events, events-add-event, and movies-what-to-watch when running verification."
+    },
+    {
+      "text": "The pure watch-list-response helper spec stubs both lookups, but the thin Nitro handler wrapper itself is not executed in a no-active-event database state; the live API check observes only the local DB's current ActiveEvent row.",
+      "impact": "Residual risk remains that the handler wiring could diverge from the helper contract while the helper spec and live active-event check pass.",
+      "validation": "Review the thin wrapper and, if possible, prove the endpoint with a restorable or disposable no-active-event DB state; otherwise record manual QA coverage."
+    },
+    {
+      "text": "Existing credential-gated home.cy.ts, add-movie.cy.ts, events.cy.ts, and auth.cy.ts remain unrun without local admin credentials; the plan explicitly requires recording them rather than claiming a pass.",
+      "impact": "Existing regression coverage may be partial in a verification run that lacks credentials or a session token.",
+      "validation": "Run the credentialed specs when credentials exist or record each unrun spec and manual QA coverage."
+    }
+  ],
+  "openQuestions": [
+    "Are human-confirmed decisions 1-8 confirmed as recorded, and does Chris confirm routine decision 16 (all-watched What to Watch guidance copy) at plan approval?",
+    "Which verified EDITOR or ADMIN session token will run the three new token-gated specs, and will verification record them as unrun if no suitable token is available?",
+    "Will the thin /api/watch-lists/movies handler wrapper be checked with no ActiveEvent row (for example a restorable local DB state or manual QA), or is the stubbed helper spec plus live current-state check accepted coverage?",
+    "Will #309 role-policy or copy changes require updating the What to Watch read-only note and add-button gating after it settles?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All eleven plan checklist ids were evaluated in a fresh context against the current plan, issue #311, issue #309, the discovery document and reports, the round-3 discovery challenge, the round 1-4 plan challenge reports, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, and every cited repo file and Cypress spec at 9d40945, with fresh line-number, line-count, grep, and generated-route checks on 2026-12-23. Round 4 finding F1 is resolved: the plan now consistently describes /events/add-event as an independent sibling route, the test chain asserts the Add Event link in each archive state and then navigates to /events/add-event with the Add Event dialog rendered there and the archive unmounted, and the risk/audit wording no longer treats it as a child route of events/index.vue. All earlier findings from rounds 1-3 remain fixed. No supported finding remains and no required audit is missing (discovery round 3 audits_missing 0). Risks left open: (1) the Nitro handler wrapper's no-active-event branch is not executed by the stubbed helper spec and the live check depends on local DB state; (2) the three new token-gated specs skip without a verified editor/admin token and the credentialed home/add-movie/events/auth specs remain unrun without admin credentials; (3) the baseline build/typecheck/Cypress was not rerun here because node_modules is absent; (4) the new Cypress client-navigation chains and session override were not executed; (5) #309 role/copy policy remains open and decision 16 all-watched copy needs confirmation at approval. What would raise confidence: install dependencies and rerun the baseline, execute the new specs with a suitable session token, prove the no-active-event handler branch or record manual QA coverage, and confirm decisions 1-8 plus decision 16 at plan approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "The plan passes all eleven checks with no findings and is clear for its standard human plan approval gate before write-spec; confirm recorded decisions 1-8 and routine decision 16 (all-watched guidance copy) at that gate.",
+      "This round 5 was explicitly authorized beyond the three-round cap and resolves round 4 finding F1 with no new findings.",
+      "Open verification items remain for implementation/verification: rerun the build/typecheck/Cypress baseline after installing dependencies, run the three new token-gated specs with a verified editor/admin token or record them unrun, and prove or record manual QA for the no-active-event handler branch."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 5,
+      "confidence": 84,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
