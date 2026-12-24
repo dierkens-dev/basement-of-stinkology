@@ -1,6 +1,19 @@
 name: Pull Request
 on: pull_request
 jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.3.0
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+      - run: pnpm install
+      - run: pnpm test
   deploy:
     name: Preview Development
     runs-on: ubuntu-24.04
