@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "production-follow-up",
+  "subject": "fix/auth-email-flows auth hotfix (#314)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-evidence",
+      "status": "pass",
+      "evidence": "Release report docs/reports/release-change-auth-email-flows.report.json pass confidence 90; released v1.5.18 at f769eff, production 200s; 24h follow-up window declared in docs/agents/release.md."
+    },
+    {
+      "id": "post-release-checks",
+      "status": "pass",
+      "evidence": "Dev and production /, /sign-in, /api/auth/providers 200; dev sign-in 200 with live VIEWER session; production health verified after v1.5.18."
+    },
+    {
+      "id": "success-signals",
+      "status": "pass",
+      "evidence": "No production sign-up/verification/resend errors or 5xx in Cloud Run logs queried from release window; human accepted relying on dev parity for live production email delivery because dev and production share the same setup."
+    },
+    {
+      "id": "health-signals",
+      "status": "pass",
+      "evidence": "Cloud Run production and dev queries returned no ERROR or HTTP >=500 entries in the checked window."
+    },
+    {
+      "id": "rollout",
+      "status": "pass",
+      "evidence": "Both main and version_tag workflows succeeded; no feature flags."
+    },
+    {
+      "id": "flag-cleanup",
+      "status": "pass",
+      "evidence": "No feature flags introduced."
+    },
+    {
+      "id": "linked-issues",
+      "status": "pass",
+      "evidence": "No production issue found. Low advisories recorded on #314 as follow-up candidates."
+    },
+    {
+      "id": "ticket-closed",
+      "status": "pass",
+      "evidence": "#314 closed after explicit risk acceptance for live production email inbox verification; readback verified CLOSED."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Named risk accepted: live production sign-up/verification/resend inbox check and signed-in production spot checks deferred based on dev parity and identical deployment setup.",
+      "impact": "low",
+      "validation": "Direct user message 2026-12-24: 'if it works in dev and setup is the same then we can reasonably assume working.'"
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Release CI and health checks passed; production email delivery not directly inbox-verified by explicit human risk acceptance.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Named risk accepted by Chris on 2026-12-24."
+  },
+  "metrics": {
+    "followup.window_hours": 24,
+    "followup.signals_checked": 3,
+    "followup.linked_issues": 0,
+    "followup.flags_cleaned": 0,
+    "followup.confidence": 88,
+    "followup.audits_missing": 0
+  }
+}
