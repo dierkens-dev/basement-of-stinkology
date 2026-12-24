@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "docs/specs/2026-12-24-member-page-states-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #311, active approved plan docs/plans/2026-12-23-member-page-states.md, review-change round 1 report F1-F6, and active original spec read. Revision stays within approved plan behavior and supersedes the original spec."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 5 pass/proceed confidence 84 with 0 findings and 0 missing audits; original spec challenge round 3 pass/proceed 84; revised spec challenge round 2 pass/proceed 86 with 0 findings and 0 missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Review-fix spec rewritten as a current-HEAD delta against implementation HEAD 03403da with exact line references for event detail retry option removal, shared watch-list response types, what-to-watch imports, log-movie selected marker, scrambled test rows/exact objects, playlist-order assertion, request counts under ofetch default retry, and child-route state tests using Nuxt router push."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Seven delta touchpoints list exact removals/additions; previously implemented source is explicitly verify-only and no unrelated files are named."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "33 exact tests total: 3 pure handler-helper tests (scrambled sort rows with exact A-D result objects), 6 Log Movie tests including scoped selected-preview marker assertion, 10 What to Watch tests, and 14 Events states tests including playlist ordering and child-route rendering during parent loading/error/not-found."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands include install + pnpm prisma generate + pre-change normalized typecheck baseline capture and post-change comparison, pure Cypress spec, token-gated built-server Cypress with generated verified editor/admin token, existing uncredentialed specs, and credentialed specs recorded unrun when credentials are unavailable. Manual QA remains for validation."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision beyond approved plan and review findings; F1 keeps default ofetch retry rather than expanding retry:false, F2 shares existing feature contract types, F3-F5 strengthen/regression tests, F6 remains verification gap. Original spec status changed to superseded only after revision exists."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation of the review-fix delta and updated tests were not executed by the spec challenge; they are executed in the following implement-ticket pass.",
+      "impact": "medium",
+      "validation": "Run verification commands 1-3 with generated editor token and record credentialed unrun specs."
+    },
+    {
+      "text": "Credentialed home/add-movie/events/auth specs remain dependent on admin credentials; the new token-gated events-states playlist-order assertion covers the specific events.cy.ts concern.",
+      "impact": "low",
+      "validation": "Run credentialed specs or complete manual QA during validation and record unrun specs."
+    }
+  ],
+  "openQuestions": [
+    "Approve the review-fix revision? No new human approval required because findings stay within the approved plan; hand off to implement-ticket."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 1 partial/revise at confidence 74 with F1 stale pre-implementation touchpoints and F2 unspecified A voteAverage; both fixed. Round 2 passed all 10 checklist ids at confidence 86 with no findings and 0 missing audits; verified current-HEAD line references, shared type import path under eslint restrictions, test counts, sort exact objects, ofetch retry counts, child-route router push helper, and playlist prevAll assertion. Risks: delta/tests unexecuted by this check; token-gated and credentialed specs need tokens/credentials; manual QA remains; #309 role copy follow-up open. What would raise confidence: execute implementation verification commands and fresh review. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Review-fix revision stays within approved plan behavior and no new human approval is required by write-spec review-fix mode.",
+      "Implementation fixes and fresh multi-lens review follow before validation."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 33,
+    "spec.touchpoints": 7,
+    "spec.confidence": 86,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
