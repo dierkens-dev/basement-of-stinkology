@@ -46,7 +46,7 @@ const onSubmit = handleSubmit(async (values) => {
   formErrors.value = [];
 
   try {
-    await $fetch("/api/auth/sign-up", {
+    const result = await $fetch<{ emailSent: boolean }>("/api/auth/sign-up", {
       method: "POST",
       body: values,
     });
@@ -55,7 +55,9 @@ const onSubmit = handleSubmit(async (values) => {
 
     await $toast.show({
       title: `User '${values.email}' created.`,
-      message: "Please check your email for a verification link.",
+      message: result?.emailSent
+        ? "Please check your email for a verification link."
+        : "We couldn't send the verification email. Sign in and use Resend verification email.",
     });
   } catch (error) {
     if (error instanceof FetchError) {

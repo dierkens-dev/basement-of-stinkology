@@ -13,7 +13,7 @@ export type SignUpErrors = z.inferFlattenedErrors<typeof schema>;
 
 export default defineValidatedEventHandler(
   schema,
-  async (event): Promise<void | SignUpErrors> => {
+  async (event): Promise<{ emailSent: boolean } | SignUpErrors> => {
     const { email, password } = await readBody(event);
     const host = getRequestHost(event);
 
@@ -26,6 +26,7 @@ export default defineValidatedEventHandler(
 
     try {
       await sendEmailVerification(email, host);
+      return { emailSent: true };
     } catch (error) {
       console.error("[auth] sign-up verification email failed", {
         host,
@@ -39,8 +40,7 @@ export default defineValidatedEventHandler(
               }
             : String(error),
       });
+      return { emailSent: false };
     }
-
-    sendNoContent(event);
   },
 );

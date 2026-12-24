@@ -3,11 +3,14 @@
 .nuxt
 .output
 .vscode
+.credentials
+.credentials/**
+cypress.env.json
+cypress/screenshots
+cypress/videos
 docs
 infrastructure
 node_modules
-cypress/screenshots
-cypress/videos
 *.log
 .env
 .env.*

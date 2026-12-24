@@ -11,7 +11,12 @@ export default defineValidatedEventHandler(
       data: body,
     });
 
-    await sendEmailInvitation(user.email, getRequestHost(event));
+    try {
+      await sendEmailInvitation(user.email, getRequestHost(event));
+    } catch (error) {
+      await prisma.user.deleteMany({ where: { id: user.id } });
+      throw error;
+    }
 
     return user;
   },

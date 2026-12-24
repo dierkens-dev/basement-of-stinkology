@@ -33,9 +33,10 @@ export default defineEventHandler(async (event) => {
         const searchParams = new URLSearchParams();
 
         if (data.email) {
-          await prisma.user.update({
+          await prisma.user.upsert({
             where: { email: data.email },
-            data: { emailVerified: true },
+            update: { emailVerified: true },
+            create: { email: data.email, emailVerified: true },
           });
 
           searchParams.set("email", data.email);

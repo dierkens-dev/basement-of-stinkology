@@ -1,23 +1,25 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
-const admin = require("firebase-admin");
-const dotenv = require("dotenv");
+const { cert, initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
 
-dotenv.config();
+try {
+  process.loadEnvFile();
+} catch {
+  console.warn("No .env file loaded.");
+}
 
-admin.initializeApp({
+initializeApp({
   projectId: "basement-of-stinkology",
   // Download from https://console.cloud.google.com/iam-admin/serviceaccounts/details/117491397100251121931/keys?orgonly=true&project=basement-of-stinkology&supportedpurview=organizationId
-  credential: admin.credential.cert(".credentials/basement-of-stinkology.json"),
+  credential: cert(".credentials/basement-of-stinkology.json"),
 });
 
 // Use this for project default tenant (no tenant).
-// const authFromOrTo = admin.auth()
-const authFrom = admin
-  .auth()
+// const authFromOrTo = getAuth()
+const authFrom = getAuth()
   .tenantManager()
   .authForTenant(process.env.FROM_TENANT_ID);
-const authTo = admin
-  .auth()
+const authTo = getAuth()
   .tenantManager()
   .authForTenant(process.env.TO_TENANT_ID);
 
