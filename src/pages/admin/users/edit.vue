@@ -120,7 +120,7 @@ const { path } = useRoute();
       <div class="loading loading-bars loading-lg"></div>
     </div>
 
-    <div class="modal-backdrop bg-black bg-opacity-30">
+    <div class="modal-backdrop bg-black/30">
       <NuxtLink to="/admin/users">Close Modal</NuxtLink>
     </div>
   </dialog>

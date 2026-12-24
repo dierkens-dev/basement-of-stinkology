@@ -56,7 +56,7 @@ const user = data.value?.user;
         >
           <div
             v-if="isEditor(user)"
-            class="absolute bg-base-100 text-base bg-opacity-90 bottom-0 w-full p-2 shadow-inner font-mono hidden group-hover:flex group-focus-within:flex justify-end"
+            class="absolute bg-base-100/90 text-base bottom-0 w-full p-2 shadow-inner font-mono hidden group-hover:flex group-focus-within:flex justify-end"
           >
             <NuxtLink
               :to="{

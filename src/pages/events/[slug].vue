@@ -76,7 +76,7 @@ const user = authData.value?.user;
       data-cy="event-not-found"
       class="container mx-auto p-3"
     >
-      <div class="card card-bordered shadow">
+      <div class="card card-border shadow">
         <div class="card-body">
           <h1 class="card-title">Event not found</h1>
           <NuxtLink
@@ -164,7 +164,7 @@ const user = authData.value?.user;
         class="hero min-h-[calc(100vh-62px)]"
         :style="`background-image: url(${event.data.backdropUrl});`"
       >
-        <div class="hero-overlay bg-opacity-60"></div>
+        <div class="hero-overlay bg-black/60"></div>
         <div class="hero-content text-center text-neutral-content">
           <div>
             <h1 class="mb-5 text-5xl font-bold">{{ event.data.name }}</h1>
@@ -223,7 +223,7 @@ const user = authData.value?.user;
               class="group"
             >
               <div
-                class="absolute bg-base-100 text-base bg-opacity-90 bottom-0 w-full p-2 shadow-inner font-mono flex justify-between items-center"
+                class="absolute bg-base-100/90 text-base bottom-0 w-full p-2 shadow-inner font-mono flex justify-between items-center"
               >
                 <span class="py-2">
                   <v-icon scale="1.5" name="px-eye" />

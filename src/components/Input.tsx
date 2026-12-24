@@ -41,13 +41,7 @@ export default defineComponent({
     return () => {
       const { class: className, ...rest } = props;
 
-      return (
-        <input
-          ref={target}
-          class={clsx("input input-bordered", className)}
-          {...rest}
-        />
-      );
+      return <input ref={target} class={clsx("input", className)} {...rest} />;
     };
   },
 });

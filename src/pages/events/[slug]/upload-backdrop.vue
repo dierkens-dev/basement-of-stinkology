@@ -97,7 +97,7 @@ const { path } = useRoute();
       </form>
     </div>
 
-    <div class="modal-backdrop bg-black bg-opacity-30">
+    <div class="modal-backdrop bg-black/30">
       <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
     </div>
   </dialog>

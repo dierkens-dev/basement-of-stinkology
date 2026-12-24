@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import path, { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import tsconfigPaths from "vite-tsconfig-paths";
@@ -51,7 +52,6 @@ export default defineNuxtConfig({
   modules: [
     "@nuxt/devtools",
     "@nuxt/image",
-    "@nuxtjs/tailwindcss",
     "@sidebase/nuxt-auth",
     "@cssninja/nuxt-toaster",
     "@vueuse/nuxt",
@@ -68,6 +68,7 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [
+      tailwindcss(),
       tsconfigPaths({
         projects: [
           path.resolve(__dirname, "tsconfig.json"),

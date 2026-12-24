@@ -47,7 +47,7 @@ const { installed } = useInstalledMode();
       <h2 id="public-landing-steps" class="sr-only">How it works</h2>
       <div class="grid gap-4 md:grid-cols-3">
         <article
-          class="card card-bordered bg-base-100 shadow-sm"
+          class="card card-border bg-base-100 shadow-xs"
           data-cy="public-landing-step"
         >
           <div class="card-body">
@@ -58,7 +58,7 @@ const { installed } = useInstalledMode();
           </div>
         </article>
         <article
-          class="card card-bordered bg-base-100 shadow-sm"
+          class="card card-border bg-base-100 shadow-xs"
           data-cy="public-landing-step"
         >
           <div class="card-body">
@@ -69,7 +69,7 @@ const { installed } = useInstalledMode();
           </div>
         </article>
         <article
-          class="card card-bordered bg-base-100 shadow-sm"
+          class="card card-border bg-base-100 shadow-xs"
           data-cy="public-landing-step"
         >
           <div class="card-body">

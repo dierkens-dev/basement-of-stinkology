@@ -15,9 +15,7 @@ export default defineComponent({
       const { class: className, ...rest } = props;
       return (
         <label {...rest} class={clsx("label", className)}>
-          <span class="label-text">
-            {context.slots.default && context.slots.default()}
-          </span>
+          <span>{context.slots.default && context.slots.default()}</span>
         </label>
       );
     };

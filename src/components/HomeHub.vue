@@ -85,7 +85,7 @@ function movieYear(releaseDate?: string | null) {
     data-cy="home-no-active-event"
     class="container mx-auto p-3"
   >
-    <div class="card card-bordered shadow">
+    <div class="card card-border shadow">
       <div class="card-body">
         <h1 class="card-title">No active event yet</h1>
         <p class="text-base-content/70">
@@ -103,7 +103,7 @@ function movieYear(releaseDate?: string | null) {
   </div>
 
   <div v-else class="container mx-auto p-3 flex flex-col gap-4">
-    <div class="card card-bordered shadow" data-cy="home-hub">
+    <div class="card card-border shadow" data-cy="home-hub">
       <div class="card-body">
         <h1 class="card-title text-3xl" data-cy="home-event-name">
           <NuxtLink :to="`/events/${activeEvent.slug}`" class="link link-hover">
@@ -179,7 +179,7 @@ function movieYear(releaseDate?: string | null) {
       </div>
     </div>
 
-    <section class="card card-bordered shadow" data-cy="home-preview">
+    <section class="card card-border shadow" data-cy="home-preview">
       <div class="card-body">
         <div class="flex items-center justify-between gap-2">
           <h2 class="card-title">What to Watch</h2>
@@ -233,7 +233,7 @@ function movieYear(releaseDate?: string | null) {
             v-for="item in previewMovies"
             :key="item.movieId"
             data-cy="home-preview-movie"
-            class="card card-side bg-base-200 shadow-sm"
+            class="card card-side bg-base-200 shadow-xs"
           >
             <figure class="w-16 shrink-0">
               <NuxtImg

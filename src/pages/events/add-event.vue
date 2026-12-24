@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 import { toTypedSchema } from "@vee-validate/zod";
-import { type EventsPostErrors, eventsPostBodySchema } from "~/features/events";
 import { FetchError } from "ofetch";
-import { componentBindsConfig } from "~/features/forms";
 import { useForm } from "vee-validate";
-import { escapeDialog } from "~/utils/escapeDialog";
+import { type EventsPostErrors, eventsPostBodySchema } from "~/features/events";
+import { componentBindsConfig } from "~/features/forms";
 import { trackEvent } from "~/utils/analytics";
+import { escapeDialog } from "~/utils/escapeDialog";
 const { path } = useRoute();
 useHead({
   title: () => `Add Event - Basement of Stinkology`,
@@ -103,7 +103,7 @@ const onSubmit = handleSubmit(async (values) => {
       </form>
     </div>
 
-    <div class="modal-backdrop bg-black bg-opacity-30">
+    <div class="modal-backdrop bg-black/30">
       <NuxtLink :to="`/events/`">Close Modal</NuxtLink>
     </div>
   </dialog>
