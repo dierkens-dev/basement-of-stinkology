@@ -55,12 +55,12 @@ export default defineComponent({
       }
 
       const errors = computed(() => {
-        if (Array.isArray(errors.value)) {
-          return errors.value;
+        if (Array.isArray(props.errors)) {
+          return props.errors;
         }
 
-        if (typeof errors.value === "string" && errors.value.length) {
-          return [errors.value];
+        if (typeof props.errors === "string" && props.errors.length) {
+          return [props.errors];
         }
 
         return [];

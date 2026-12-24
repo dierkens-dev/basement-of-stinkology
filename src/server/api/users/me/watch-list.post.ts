@@ -52,21 +52,22 @@ export default defineValidatedEventHandler(
 
     if (existingWatchListItem) {
       // Already exists, just return it
-      const userWatchListMovie = await prisma.userWatchListMovie.findUnique({
-        where: { id: existingWatchListItem.id },
-        select: {
-          movie: {
-            select: {
-              id: true,
-              title: true,
-              releaseDate: true,
-              tagline: true,
-              overview: true,
-              poster: true,
+      const userWatchListMovie =
+        await prisma.userWatchListMovie.findUniqueOrThrow({
+          where: { id: existingWatchListItem.id },
+          select: {
+            movie: {
+              select: {
+                id: true,
+                title: true,
+                releaseDate: true,
+                tagline: true,
+                overview: true,
+                poster: true,
+              },
             },
           },
-        },
-      });
+        });
 
       return {
         result: userWatchListMovie,

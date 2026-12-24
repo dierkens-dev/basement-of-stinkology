@@ -9,12 +9,23 @@ useHead({
   title: () => `${slug} - Events - Basement of Stinkology`,
 });
 
+type EventDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  year: number;
+  isLocked: boolean;
+  activeEvent: { id: number; eventId: string } | null;
+  backdropUrl: string | null;
+  createdAt: string;
+};
+
 const {
   data: event,
   error: eventError,
   pending: eventPending,
   refresh: refreshEvent,
-} = useFetch(`/api/events/${slug}`, {
+} = useFetch<{ data: EventDetail | null }>(`/api/events/${slug}`, {
   key: `events/${slug}`,
 });
 const {
