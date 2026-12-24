@@ -27,7 +27,12 @@ export default defineEventHandler(async (event) => {
   }
 
   // Unverified members may request another verification email.
-  if (event.path === "/api/users/me/resend-verification") {
+  const pathname = getRequestURL(event).pathname.replace(/\/+$/, "");
+
+  if (
+    event.method.toUpperCase() === "POST" &&
+    pathname === "/api/users/me/resend-verification"
+  ) {
     event.context.user = session.user;
     return;
   }

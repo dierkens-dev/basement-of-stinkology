@@ -41,7 +41,9 @@ const onSubmit = handleSubmit(async (values) => {
     if (error instanceof FetchError) {
       const errors = readFetchError<AdminUsersPostErrors>(error);
 
-      formErrors.value = errors?.formErrors || null;
+      formErrors.value = errors?.formErrors?.length
+        ? errors.formErrors
+        : ["Couldn't invite this user. Try again."];
       setErrors(errors?.fieldErrors || {});
 
       return;
