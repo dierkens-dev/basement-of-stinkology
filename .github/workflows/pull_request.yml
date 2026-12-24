@@ -15,6 +15,7 @@ jobs:
       - run: pnpm install
       - run: pnpm test
       - run: pnpm typecheck
+      - run: pnpm lint
   deploy:
     name: Preview Development
     runs-on: ubuntu-24.04

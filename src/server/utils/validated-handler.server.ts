@@ -1,7 +1,7 @@
 import { FirebaseError } from "firebase/app";
 import type { EventHandler, EventHandlerRequest } from "h3";
 import { defineEventHandler } from "h3";
-import { z } from "zod";
+import type { z } from "zod";
 import { getErrorMessage } from "~/features/auth";
 
 export const defineValidatedEventHandler = <

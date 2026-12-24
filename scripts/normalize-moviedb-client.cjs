@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
 // TMDB's OpenAPI spec marks account_id with a null default while the generator
 // emits a non-nullable type. Drop the incompatible default in generated code.
 const fs = require("node:fs");

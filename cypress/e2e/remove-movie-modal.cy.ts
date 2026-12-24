@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 function requireAdmin(this: Mocha.Context) {
-  if (!Cypress.env("admin_user") || !Cypress.env("admin_password")) {
+  if (!Cypress.expose("hasAdminCredentials")) {
     this.skip();
   }
 }
@@ -82,7 +82,7 @@ const watchListMovieFixture = {
 };
 
 function visitSignedInHome() {
-  cy.login(Cypress.env("admin_user"), Cypress.env("admin_password"));
+  cy.loginAsAdmin();
   cy.viewport(1280, 800);
   cy.visit("/");
 }

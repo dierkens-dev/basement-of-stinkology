@@ -35,7 +35,7 @@ const user = data.value?.user;
       <h1 class="text-3xl font-bold">
         {{ activeEvent?.data?.name || "Current Event" }} Watch List
       </h1>
-      <p class="text-base-content/70 mb-4" v-if="activeEvent?.data">
+      <p v-if="activeEvent?.data" class="text-base-content/70 mb-4">
         Movies you want to watch for {{ activeEvent.data.name }}
         <span v-if="activeEvent.data.year">({{ activeEvent.data.year }})</span>
       </p>

@@ -1,4 +1,4 @@
-import { buildActiveEventResponse } from "~/features/events/active-event-response";
+import { buildActiveEventResponse } from "~/features/events";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async () => {

@@ -1,19 +1,19 @@
 <script setup lang="ts">
-definePageMeta({
-  auth: {
-    unauthenticatedOnly: true,
-  },
-});
-
 import { toTypedSchema } from "@vee-validate/zod";
 import { useForm } from "vee-validate";
 import * as z from "zod";
+import { useInstalledMode } from "~/composables/useInstalledMode";
 import {
   componentBindsConfig,
   emailSchema,
   passwordSchema,
 } from "~/features/forms";
-import { useInstalledMode } from "~/composables/useInstalledMode";
+
+definePageMeta({
+  auth: {
+    unauthenticatedOnly: true,
+  },
+});
 
 const { installed } = useInstalledMode();
 

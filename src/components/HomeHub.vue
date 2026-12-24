@@ -1,10 +1,10 @@
 <script lang="ts" setup>
+import { useActiveEvent } from "~/composables/useActiveEvent";
 import {
   buildHomePreview,
   type HomePreviewApiResponse,
   type HomePreviewItem,
-} from "~/features/movies/home-preview";
-import { useActiveEvent } from "~/composables/useActiveEvent";
+} from "~/features/movies";
 import { isEditor } from "~/services/prisma.client";
 
 const activeRequest = useActiveEvent();
@@ -249,8 +249,8 @@ function movieYear(releaseDate?: string | null) {
                 <span
                   v-if="movieYear(item.releaseDate)"
                   data-cy="home-preview-year"
-                  >{{ movieYear(item.releaseDate) }}</span
-                >{{ movieYear(item.releaseDate) ? " " : ""
+                  >{{ movieYear(item.releaseDate) }}</span>{{
+                  movieYear(item.releaseDate) ? " " : ""
                 }}<span data-cy="home-preview-contributors"
                   >{{ item.interestedCount }} interested</span
                 >

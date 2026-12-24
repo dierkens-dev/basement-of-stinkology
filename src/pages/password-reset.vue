@@ -1,17 +1,19 @@
 <script setup lang="ts">
+import { toTypedSchema } from "@vee-validate/zod";
+import { FetchError } from "ofetch";
+import { useForm } from "vee-validate";
+import {
+  passwordResetPostSchema,
+  type PasswordResetPostErrors,
+} from "~/features/auth";
+import { componentBindsConfig } from "~/features/forms";
+import { readFetchError } from "~/utils/read-fetch-error.util";
+
 definePageMeta({
   auth: {
     unauthenticatedOnly: true,
   },
 });
-
-import { componentBindsConfig } from "~/features/forms";
-import { FetchError } from "ofetch";
-import type { PasswordResetPostErrors } from "~/features/auth/password-reset.post.schema";
-import { passwordResetPostSchema } from "~/features/auth/password-reset.post.schema";
-import { toTypedSchema } from "@vee-validate/zod";
-import { useForm } from "vee-validate";
-import { readFetchError } from "~/utils/read-fetch-error.util";
 
 useHead({
   title: () => "Password Reset - Basement of Stinkology",

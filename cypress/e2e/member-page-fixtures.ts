@@ -169,7 +169,7 @@ export const unverifiedEditorSession = {
 };
 
 export function requireSessionToken(this: Mocha.Context) {
-  if (!Cypress.env("BOS_TEST_SESSION_TOKEN")) {
+  if (!Cypress.expose("hasSessionToken")) {
     this.skip();
   }
 }

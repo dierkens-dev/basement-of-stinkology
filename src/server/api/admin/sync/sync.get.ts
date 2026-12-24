@@ -38,7 +38,7 @@ export default defineEventHandler(async () => {
       });
 
       updated.push(result);
-    } catch (e) {
+    } catch {
       //ignore
     }
   }
