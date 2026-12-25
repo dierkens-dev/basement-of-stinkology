@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-24-access-hardening-phase-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #309 via read-only gh (OPEN, stage:plan, one planning comment). Selected phase 1 scope covers PATCH/DELETE role and email verification with ownership rules where appropriate, GET verification review without changing the access-path policy, watch-list/member PII minimization with What to Watch fallback, keeping admin invite tooling and existing members working, and authorization tests for verified/unverified viewer, editor, and admin accounts. The revised plan's Problem, Intended outcome, Done criteria, Scope and non-goals, Decisions D1-D5, and Risk/stop points match that scope: verified GET except /api/users/me and resend exception, verified editor/admin mutations with own-profile/avatar exceptions, verified admin admin routes and /api/users/[id], role-based movie-viewing mutations because MovieViewing has no owner column (dependency ticket constraint satisfied via recorded decision), locked 403/missing 404, watch-list fields id/avatar/nickname/name and label nickname || name || \"Member\", admin lookup fields id/email/name/role, admin invite and modal coverage restored, open sign-up and phase 2 deferred. Discovery report partial/proceed, discovery round 3 fail/escalate cap at confidence 82, and recorded human scope exception match the source."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach (lines 96-107) centralizes method/path/role/verification decisions in a pure helper called by src/server/middleware/auth.ts, keeps data-dependent locked-event and missing-viewing checks in handlers, and narrows PII at Prisma select/type boundaries. Grounded in current code: centralized middleware src/server/middleware/auth.ts:4-56; broad user select src/server/api/watch-lists/movies.get.ts:12-35; full user row src/server/api/users/[id].get.ts:3-9; locked event check src/server/api/movies/log.post.ts:26-31; role helpers src/services/prisma.client.ts:5-21; event UI gating src/pages/events/[slug].vue:111,240. Tradeoffs and rejected alternatives cover role-based viewing mutations without schema migration, keeping 403/400 codes, unverified GET error states with narrowed visibility refresh recovery, retaining /api/users/[id], keeping avatars/names, hiding/guarding unverified profile controls, and deferring lock/unlock/set-active tightening."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All round 1 citation defects remain fixed (cypress/e2e/watch-list-response.cy.ts is 93 lines, cited 1-93; src/features/watch-lists/watch-list-response.ts is 108 lines, cited 1-108). Checked all cited ranges against current files: middleware auth.ts:4-56; RoleLevel/isAdmin/isEditor prisma.client.ts:1-21; auth session load src/server/api/auth/[...].ts:20-32 and next-auth.d.ts:1-7; movie-viewing PATCH/DELETE, users/me.patch, watch-list delete, admin user handlers; profile.vue:1-71 with links at 14-19 and 38-43; edit.vue:45-71 and upload-avatar.vue:35-65; readFetchError util:3-9; avatar.post.ts:15-70; me.patch.schema.ts:3-7; layout banner 179-202 and useActiveEvent at 47; legacy watch-list spinner sources 10-12,88-90 and 9-11,50-52; auth-visibility-refresh.client.ts:1-8 only refreshes when !data.value; movies/log.post.ts lock 403; what-to-watch email usage 261-283; watch-list select/type/UI; admin modals call /api/users/[id] at edit:15, delete:8, send-verification-email:8; schema ranges 19-29,31-44,82-94; validated-handler.server.ts:13-38; resend-verification.spec.ts:38-65 stub pattern; vitest.config.ts has no #auth alias today; planning lens and tests citations resolve. Verified this round with local pnpm test (2 files, 21/21) and pnpm typecheck (exit 0); release report records lint clean, typecheck 0 errors, unit 21/21, build exit 0, full Cypress 107/107. No middlewares tests exist today. The narrowed visibility refresh claim and reactive role-check list match actual non-reactive snapshots in events/index.vue:9-10, events/[slug].vue:58-59, what-to-watch.vue:15-16, while HomeHub.vue:47-49 and default.vue:13 are already computed, and all four error/retry surfaces exist (HomeHub home-error/home-preview-error, events-index error retry, events/[slug] event/movies/watch-list retry, what-to-watch error retry)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "D1-D5 remain recorded human decisions dated 2026-12-24 with reasons matching the settled phase 1 policy; D10 (extend visibility plugin for unverified/no session plus reactive auth role checks and Cypress session/banner/Retry coverage) and D12 (hide profile edit/upload controls and guard direct routes) are recorded as routine agent decisions consistent with D1/D2 and the ticket done criteria. Routine D6-D9 remain visible: keep 403/400 codes, helper path, no glossary/ADR, exported watchListUserSelect. D11 scopes legacy watch-list error states and non-viewing missing-record behavior out with reasons. No decision contradicts a settled answer or accepted decision; the existing /api/users/[id] path retention is recorded in tradeoffs and rejected alternatives."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All five grilling decisions D1-D5 are recorded as human decisions on 2026-12-24 with reasons (lines 111-115). Issue #309's planning comment and the discovery Selection section record the discovery round 3 escalation, human scope exception, phase 1 selection ('Phase one makes sense' 2026-12-24), and five open audits. Phase 2 access-path decisions remain explicitly deferred and unselected (lines 34-43, 139, 207, 213). D10 and D12 are routine technical/UI implementations within the recorded policy, not new product/scope decisions; no open behavior branch is silently assumed (Open questions: None)."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Authorization matrix covers all request classes: /api/auth/** exempt, non-API/non-admin unchanged, unauthenticated 403, verified ADMIN for /api/admin/** and /admin/** and GET /api/users/[id], GET /api/users/me and POST resend exceptions, verified VIEWER+ for avatar POST and own PATCH, verified EDITOR+ for other POST/PATCH/DELETE and other methods, plus middleware exception context assignment and path normalization. Frontend behavior now matches code: unverified members render signed-in layout and profile/resend work; home/events/What to Watch show existing error/retry states; visibility refresh refreshes session for unverified sessions so banner and role-sensitive UI update from reactive auth state, while mounted page data recovers via existing Retry or navigation/reload and verified sessions do not refetch; legacy watch-list direct visits are explicitly out of scope with their spinner fallback recorded as follow-up (matches src/pages/users/me/watch-list.vue:23-86 and default-watch-list.vue:21-48). Profile edit/upload controls hidden for unverified members and direct edit/upload-avatar routes guarded with verify-email message per D12/line 122, matching middleware error behavior from readFetchError. Movie-viewing PATCH/DELETE covers 400 malformed UUID, 404 missing, 403 locked matching log.post.ts, unlocked success, and role-based no-owner model. PII projection covers watch-list explicit select and WatchListUser email removal, What to Watch nickname || name || \"Member\" label/tooltip/initial, users/[id] id/email/name/role, self /api/users/me unchanged, and admin modal field consumers (edit email/name/role, delete/send-verification email). Failure/recovery and rollback paths are explicit; missing-record behavior outside movie-viewing is explicitly scoped out."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three composite vertical slices each deliver observable value with Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Dependencies, and Rollback/stop points. Slice 1 delivers the central authorization matrix, warning copy, profile control hiding/direct-route guards, visibility refresh, reactive role checks, middleware/admin handler tests, Cypress coverage, and signed-in admin/unverified QA. Slice 2 delivers locked/missing movie-viewing mutation handling with handler tests and existing event Cypress specs. Slice 3 delivers watch-list PII projection, What to Watch fallback, admin lookup projection, focused admin-user-get handler test, fixtures/tests, and post-projection signed-in modal manual QA. Ordering is coherent: Slice 1 independent; Slice 2 depends on Slice 1 role gate; Slice 3 depends on Slice 1 verified-admin gate and otherwise lands after Slice 2 without schema/middleware changes. No horizontal-only slice or impossible ordering remains."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Every slice lists pnpm test, pnpm typecheck, pnpm lint, pnpm build, targeted Cypress specs that exist in cypress/e2e (public-shell.cy.ts, install.cy.ts, auth.cy.ts, events.cy.ts, events-states.cy.ts, remove-movie-modal.cy.ts, watch-list-response.cy.ts, what-to-watch.cy.ts, home.cy.ts, home-preview.cy.ts, add-movie.cy.ts), and full Cypress before release. Slice 1 adds test/unit/authorization.spec.ts covering every policy matrix row, test/unit/auth-middleware.spec.ts with #auth stub/alias covering query strings, trailing slashes, /api/auth/**, /api/users/me, /api/users/me/*, /api/users/[id], /admin/**, 403/400, and event.context.user on exceptions, test/unit/admin-users.spec.ts covering invite success/rollback and edit/delete/send-verification handlers with stubbed Prisma/admin auth/email helpers, Cypress coverage for visibility-refresh session update, Retry recovery, and unverified profile controls, plus signed-in manual QA for admin list/invite/edit/delete/send-verification and unverified recovery. Slice 2 adds 400/403/404/unlocked handler coverage plus event Cypress. Slice 3 adds select-key unit coverage, test/unit/admin-user-get.spec.ts asserting projected keys and admin scoping, What to Watch fallback/tooltip/avatar coverage, targeted Cypress list, and signed-in manual QA for admin edit/delete/send-verification modals after projection. R2-F1/F2/F3 verification gaps are resolved; credential-dependent specs are honestly marked if env/credentials are unavailable and full Cypress before release."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points (lines 200-209) honestly record: unverified UX change with narrowed visibility-refresh session/banner/role UI recovery and Retry/navigation for mounted data, explicit stop if stale unverified sessions persist, role controls stay hidden after refresh, or verified sessions refetch on focus, plus profile control hiding/direct-route guards; privilege leak/regression checks for viewer self-service exceptions, admin gates, and /api/users/me/* classification; admin modal/invite dependency with required regression coverage and stop if projected fields break flows; locked-event 403 stop-and-ask; PII contract stop point keeping avatars and avoiding a second endpoint; discovery gate and all five inherited open audits named with signed-in authorization/PII check required for phase 1 release validation; #300 stale branch coordination; per-slice rollback with owner-awareness warning that reverting Slice 1 reopens authorization/PII gaps. R2-F1/R2-F2/R2-F3 risk omissions are resolved."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR is required: GLOSSARY.md defines only Installed mode, D8 records why the policy follows existing #197 rules and makes no hard-to-reverse architecture/schema choice, and no schema change, migration, backfill, or generated-file update is needed because User, UserWatchListMovie, and MovieViewing already exist (prisma/schema.prisma:19-44,82-94). No contradiction with docs/agents/issue-tracker.md ticket rules or docs/agents/release.md release contract was found. Docs updates are limited to plan/report/ticket gate records in every slice."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan includes ## Planning lenses with API, UI, and data lenses and trigger paths/reasons (line 156). Reused pieces cite existing paths/behavior that resolve: middleware gate src/server/middleware/auth.ts; RoleLevel in src/services/prisma.client.ts; defineValidatedEventHandler; watch-list response builder; Prisma models and src/services/prisma.server.ts; What to Watch avatar/tooltip markup, home/events/What to Watch error/retry states, profile cards/forms, isEditor/isAdmin helpers, layout alert, existing visibility plugin, Cypress triggerVisibilityRefresh pattern; admin route handlers and session shape. New shared piece src/server/utils/authorization.server.ts and missing #auth Vitest alias/stub plus middleware test harness are mapped to Slice 1 with unit tests and verification (line 163). New watchListUserSelect constant is justified in D9 and mapped to Slice 3 scope/acceptance (lines 119, 192-194). No new shared component, schema, store, migration, or handler is proposed without inventory citation or justification."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pending plan: title 'Harden API authorization and member PII for #309 phase 1', status 'draft' (correct before human approval), date 2026-12-24, matching docs/plans/2026-12-24-access-hardening-phase-1.md. No earlier plan for #309 exists and no dated record was rewritten; git status shows clean tracked tree with only untracked 2026-12-24 discovery/plan/report docs. Issue #309 remains OPEN with stage:plan and the write-plan comment. Round 3 report is written to a new path without overwriting rounds 1 or 2."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "D1-D5 reflect the five grilling recommendations Chris approved on 2026-12-24; D10 and D12 are routine agent decisions consistent with them. Issue #309's planning comment and discovery Selection record the escalation, phase 1 selection, and human scope exception but do not enumerate D1-D5.",
+      "impact": "low",
+      "validation": "Confirm D1-D5 at the plan approval gate and record the approved decisions on #309."
+    },
+    {
+      "text": "Profile edit/upload control visibility and direct-route guards use reactive auth session state per D12 and line 70, so the controls update when the visibility refresh updates the session; Slice 1 scope's reactive list names the three existing auth-user role checks while profile.vue gets the new session-verified control visibility.",
+      "impact": "low",
+      "validation": "In the Slice 1 spec/implementation, derive profile control visibility from reactive useAuth session state (and direct route guards from session/profile state), and include control reappearance or direct-route behavior in Slice 1 Cypress/manual QA."
+    },
+    {
+      "text": "Local baseline verified this round with pnpm test (2 files, 21/21 tests) and pnpm typecheck (exit 0); pnpm lint, pnpm build, and full Cypress 107/107 were not rerun in this challenge and come from docs/reports/release-change-2026-12-24-modernize-dependencies-and-toolchain.report.json.",
+      "impact": "low",
+      "validation": "Run pnpm lint, pnpm build, and the full Cypress suite before release after implementing slices; record any skipped credentialed specs."
+    },
+    {
+      "text": "The five inherited discovery audits remain open under the recorded 2026-12-24 human scope exception for phase 1 planning; they are not plan-approval blockers, but the signed-in production/staging authorization and PII audit is directly relevant to phase 1 release validation.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII check before phase 1 release; keep the production account/role inventory and phase 2 policy, IAM runtime roles, independent Letterboxd fetch, and Pulumi state migration dry-run tracked under their own discovery/tickets."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checks in a fresh context against the revised plan; read-only gh issue #309 body/comments/labels; discovery, discovery report, and round 3 challenge; #309 planning comment; release report; AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md; prior plans/reports; git status/history; and all cited source handlers, middleware, auth library behavior, schema, pages/components, composables, plugin, Cypress specs/fixtures, and unit test harness. Round 1 findings F1-F6 remain fixed: plugin refresh condition plus Cypress case, missing-record claim scoped to movie-viewing PATCH/DELETE, admin invite/existing-member done criterion and admin handler/manual QA restored, middleware wiring tests with #auth stub/alias, legacy watch-list spinner explicitly out of scope/follow-up, and citation ranges corrected. Round 2 findings are resolved: R2-F1 narrowed visibility refresh to session/banner/role UI with reactive auth role checks on events/index, events/[slug], and what-to-watch, mounted data recovery via existing Retry/navigation, no global auto-refetch, and Cypress session/banner plus Retry recovery; R2-F2 added test/unit/admin-user-get.spec.ts for projected keys/admin scoping and signed-in manual QA for admin edit/delete/send-verification modals after projection in Slice 3; R2-F3 added D12/rejected alternative, hidden profile edit/upload controls for unverified members, direct edit/upload-avatar route verify-email guards, and Cypress/manual QA coverage. Local pnpm test (21/21) and pnpm typecheck (exit 0) rerun clean. Risks left open: unverified recovery behavior and reactive profile/session UI only verified after implementation; admin invite/modal and middleware wiring covered by stubs plus signed-in manual QA rather than automated E2E; locked-event 403 and role-based movie-viewing mutation could block an unlisted workflow; #300 stale branch overlap; and the five inherited missing audits recorded by discovery and accepted for planning under the human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation. What would raise confidence: confirm D1-D5 at approval, implement Slice 1-3 verification including Cypress visibility/Retry/profile and admin manual QA, complete the signed-in authorization/PII audit before phase 1 release, and rerun lint/build/full Cypress. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is the required human gate before write-spec; round 3 returns pass with no findings and confidence 85 (at or above the 80 automatic-progression threshold), and the prior two-round revise streak ends without hitting the three-round cap.",
+      "Five inherited discovery missing audits remain open under Chris's recorded 2026-12-24 scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation; the signed-in authorization/PII check should be part of phase 1 release validation.",
+      "Residual implementation verification (Slice 1-3 Cypress visibility/Retry/profile and signed-in admin manual QA, plus lint/build/full Cypress) remains to run after implementation before release."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 85,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

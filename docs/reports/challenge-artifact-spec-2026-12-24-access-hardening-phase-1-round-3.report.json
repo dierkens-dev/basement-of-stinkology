@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revised spec in full, the active approved plan docs/plans/2026-12-24-access-hardening-phase-1.md (including corrected D10 at line 120), plan challenge round 3 (pass/proceed, confidence 85, five inherited discovery audits under the recorded human scope exception), issue #309 body/comments/labels via read-only gh (OPEN, stage:spec, plan approval comment 8055352053), discovery report and discovery challenge round 3, AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md, current code/tests, git branch/status/history, and local pnpm test (2 files, 21/21) and pnpm typecheck (exit 0). The spec traces all three approved slices and D1-D12: verified GET except /api/users/me and resend POST; verified viewer own-profile PATCH and avatar POST; verified editor/admin other mutations; verified admin /api/admin/**, /admin/**, GET /api/users/[id]; kept 403/400 codes; locked-event 403, malformed 400, missing 404 for movie-viewing PATCH/DELETE; watch-list select id/avatar/nickname/name with nickname || name || \"Member\"; what-to-watch tooltip/title/initial fallback; admin lookup id/email/name/role; warning copy; existing @sidebase/nuxt-auth visibility refresh for session/banner/role UI with existing Retry/navigation for mounted data; reactive role checks on events/index, events/[slug], what-to-watch; hidden/guarded unverified profile controls; admin handler/middleware/Cypress coverage; manual QA; per-slice rollback and stop points; no sign-up, schema, migration, generated client, infrastructure, glossary, or ADR changes. The five inherited discovery audits are disclosed in Source/Open gaps under the recorded human scope exception. Remaining findings are test mechanics and coverage, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior decision beyond the approved plan. Policy ordering and route exceptions match plan D1/D2/D6/D7; locked/missing movie-viewing behavior matches D3; PII fields and contributor label match D4; no new POST event-control tightening matches D5; 403/400 kept matches D6; helper path matches D7; no glossary/ADR matches D8; exported watchListUserSelect matches D9; visibility refresh now relies on @sidebase/nuxt-auth 1.5.0 DefaultRefreshHandler, makes auth role checks reactive, and uses Retry/navigation for page data per corrected D10; unchanged legacy watch-list error and non-viewing missing-record behavior match D11; hidden profile edit/upload controls and direct-route verify messages match D12. Exact banner copy matches plan line 69; profile verify-note copy and additive data-cy markers are mechanical UI details implementing D12. No planning-routed decision gap remains."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files and ranges resolve against current code: src/server/middleware/auth.ts:5-12 early returns and :21-56 old inline logic; src/plugins/auth-visibility-refresh.client.ts:1-9 (!data.value only) is left unchanged per R2-F1; node_modules/@sidebase/nuxt-auth/dist/runtime/utils/refreshHandler.js:50-53 and module.mjs:35-38 match the library refresh claim; generated .nuxt/refreshHandler.ts constructs DefaultRefreshHandler with enableOnWindowFocus true; src/layouts/default.vue:179-202 has the banner and resend button at :185-187/:192; events/index.vue:9-10, events/[slug].vue:58-59, what-to-watch.vue:15-16 are the three non-reactive snapshots; profile.vue:14-19/:38-43 links, edit.vue:81-116, upload-avatar.vue:75-99; movie-viewings/[id].patch.ts and .delete.ts current bodies; watch-list-response.ts:21-27 WatchListUser and builder; movies.get.ts:33 user: true with relative import path; what-to-watch.vue:263,265,281 email uses; users/[id].get.ts:6 findFirst; vitest.config.ts alias block; resend-verification.spec.ts:50-56 stub pattern; events-states.cy.ts pushClientRoute/install pattern; member-page-fixtures.ts session fixtures; 107 Cypress it() blocks. Callers checked: /api/users/[id] is consumed only by admin edit/delete/send-verification modals reading id/email/name/role; what-to-watch is the only WatchListUser consumer using email. Test-harness defects are recorded under spec-tests."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and consistent with current code: AuthorizationUser role VIEWER/EDITOR/ADMIN and emailVerified boolean; AuthorizationDecision allowed or denied with statusCode 400/403 and statusMessage Unauthenticated/Unauthorized; normalizeAuthorizationPath strips query/hash/trailing slashes and maps empty to /; middleware sets event.context.user only on allowed protected requests, matching handlers that read it (users/me.get.ts:5, me.patch.ts:11, avatar.post.ts:19, resend-verification.post.ts:29, users/me/watch-list.get.ts:6, admin delete/send handlers); watchListUserSelect has exact keys id/avatar/nickname/name with true values; WatchListUser drops email and preserves nullable avatar/nickname/name; buildWatchListResponse return/sorting unchanged; GET /api/users/[id] returns { id, email, name, role } | null and GET /api/users/me keeps its full self row; movie-viewing PATCH/DELETE keep success responses and map malformed UUID 400 Bad Request, missing 404 Not Found, locked 403 Forbidden, with middleware 400 Unauthorized for role/unverified failures; profile marker and message shapes match existing NuxtLink/modal-box markup; Prisma schema confirms MovieViewing.event relation and Event.isLocked exist with no schema change needed."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 1 findings F1-F6 remain fixed and round 2 findings are resolved in the text: R2-F1 T18 uses the existing library refresh with new banner copy/reactive link/Retry red-before-green rather than a plugin change; R2-F2 T12 now mocks ~/services/firebase-admin.server (getUserByEmail resolving { uid: \"uid-1\" } and deleteUser spy); R2-F3 T19 waits for install mount ([data-cy=\"install-device-desktop\"][data-matched=\"true\"]) before intercept/visibility refresh in both unverified and verified cases; R2-F4 line 192 qualifies T8 and T11/T12 as regression coverage and limits red-before-green to T1-T7, T9-T10, T13-T19. Positive coverage: T1-T7 pin every policy matrix row and normalization edge; T8-T10 cover middleware early skips, denials, allowed exceptions, and context with global stubs; T13 asserts exact admin select; T14/T15 cover malformed/missing/locked/unlocked; T16 tests select keys, builder, and movies.get.ts select.user; T17 adds avatar-present contributor plus fallback labels/initials/no email; T18/T19 cover visibility refresh/Retry and profile controls; T20 and 107 Cypress blocks match repo counts. Remaining findings: S3-F1 T12 omits the getRouterParam global stub needed by the admin PATCH/DELETE/send-verification handlers; S3-F2 no test exercises the reactive role-check changes on events/index.vue or events/[slug].vue; S3-F3 T18 does not name its spec file or state the /install mount-wait/session-stub/client-navigation bootstrap for its unverified starting session."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts and repo patterns: pnpm test, pnpm typecheck, pnpm lint, pnpm build; built server .output/server/index.mjs with AUTH_ORIGIN/PORT/NODE_ENV on port 3001 matching prior local built-server specs; CYPRESS_BOS_TEST_SESSION_TOKEN maps to cypress.config.ts config.env.BOS_TEST_SESSION_TOKEN and cy.setSessionTokenCookie in cypress/support/commands.ts; targeted cypress run overrides baseUrl; full suite command; manual signed-in QA checklist. Expected baseline counts match: local pnpm test rerun exits 0 with 2 files/21 tests, pnpm typecheck rerun exits 0, and repo has 107 Cypress it() blocks. Worktree has no .env or token; spec explicitly directs recording affected credential/token-gated specs unrun and completing manual QA instead of claiming pass. New tests and Cypress are unrun until implementation; lint/build/full Cypress are from the v1.5.20 release report. T12's missing stub is a spec-tests defect rather than a verification-command defect."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec records all docs/generated-update expectations: update #309 with spec link, challenge verdict/confidence, decision overview, approval record, and report link; write the spec and write-spec report; no glossary, ADR, Prisma schema, migration, generated client, infrastructure, release-contract, or unrelated docs updates, matching plan D8 and slice docs updates. GLOSSARY.md contains only Installed mode; docs/adr does not exist; no schema change is needed because User, MovieViewing, UserWatchListMovie, Event, and ActiveEvent already have the required models and Prisma defaults uuid ids (prisma/schema.prisma:19-44,82-94). Rollback and stop points are present: revert each slice's source/test files with no schema/data rollback, owner-awareness warning that reverting Slice 1 reopens authorization/PII gaps, and explicit stop-and-return-to-planning conditions. No plugin change is needed or specified."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every file in Code touchpoints is within the approved plan's slice scope: new authorization helper, middleware, unchanged visibility plugin, layout banner text, three reactive role pages, profile pages and guard, two movie-viewing handlers, watch-list response/type, watch-list movies API, what-to-watch page, users/[id] GET, vitest config/stub, and named unit/Cypress tests. The spec explicitly excludes sign-up/access-path work, schema/migration/generated client, infrastructure, phase 2, status-code normalization, legacy watch-list page error states, admin-only POST event-control tightening, ownership column, and missing-record behavior for other routes. No hidden product or unrelated cleanup work is smuggled in; remaining findings are test mechanics and coverage, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and explicitly records the five inherited discovery audits (signed-in production/staging authorization and PII audit, production account/role inventory and phase 2 access policy, IAM runtime roles, independent Letterboxd fetch, Pulumi state migration dry-run/backup) under the recorded 2026-12-24 human scope exception, with the signed-in authorization/PII check as a phase 1 release validation item. R2-F1's plan/runtime contradiction is resolved: corrected plan D10 and spec touchpoint 3 match installed @sidebase/nuxt-auth 1.5.0 behavior and leave the no-session plugin unchanged. Remaining S3 findings are spec test defects fixable in the spec, not hidden planning or product gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a draft spec before human approval: title matches the H1, status: draft, date: 2026-12-24, path docs/specs/2026-12-24-access-hardening-phase-1.md. No earlier spec for this key exists under docs/specs; only round 1 and round 2 challenge reports exist for this spec key, and this round 3 report is written to a new path without overwriting them. Issue #309 is OPEN with stage:spec label and comments recording plan approval (Chris: \"Approve\") on 2026-12-24; branch is feat/309-access-hardening-phase-1 at 1c452c8 with only untracked docs artifacts and no source changes. Challenge actions were read-only except writing this report; no source, spec, plan, doc, issue, label, or commit was modified. The write-spec report named in the spec's docs section is not present yet, consistent with it being produced by write-spec; this is not a spec defect."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S3-F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:204-205 (T11/T12). Trigger: implement T12's admin PATCH/DELETE/send-verification handler tests with \"plus the T11 mocks\" as specified. Consequence: each handler calls bare getRouterParam(event, \"id\") (Nuxt/Nitro auto-import, undefined under Vitest node), but T11's global stub list covers only defineEventHandler, defineValidatedEventHandler, readBody, createError, and getRequestHost; T12 never adds getRouterParam or its target-id return value. Importing/invoking those handlers throws ReferenceError before behavior assertions run, forcing rework even though T13/T14/T15 explicitly list the same stub. Fix direction: add getRouterParam to the T11/T12 global stub list (returning the target user id) and state the event.context.user fixture used for the self-delete versus other-user cases.",
+      "evidence": "src/server/api/admin/users/[id].patch.ts:7, [id].delete.ts:5, and [id]/send-verification-email.post.ts:5 call getRouterParam(event, \"id\"); Vitest config (vitest.config.ts) has no Nuxt auto-import transform and test/unit/resend-verification.spec.ts:50-56 stubs Nuxt server globals explicitly; spec T11 line 204 omits getRouterParam, T12 line 205 says \"plus the T11 mocks\" without adding it, while T13 line 206, T14 line 207, and T15 line 208 all list getRouterParam.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:204-205"
+    },
+    {
+      "id": "S3-F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:105-111 (touchpoint 5) and :211 (T18). Trigger: implement the spec's tests as written while leaving events/index.vue and events/[slug].vue on the non-reactive authData.value?.user snapshot. Consequence: all specified unit tests, typecheck, T18, and existing event Cypress specs still pass because those event specs start with a verified SSR session and no visibility-refresh assertion touches the events routes; two of the three reactive role-check touchpoints required by plan Slice 1 remain unverified, so an unverified editor/admin who verifies in another tab could keep the Add Event link and event editor/admin controls hidden until reload. Fix direction: add a token-gated visibility-refresh Cypress case for /events and /events/[slug] starting with an unverified editor/admin session, refreshing to a verified session, and asserting the Add Event link and event controls appear without reload; or route a narrowed reactive scope back to planning.",
+      "evidence": "Plan lines 171 and 173 require reactive auth-user role checks on src/pages/events/index.vue, src/pages/events/[slug].vue, and src/pages/movies/what-to-watch.vue plus Cypress coverage of the visibility-refresh role UI update. Current snapshots are src/pages/events/index.vue:9-10 with isEditor(user) at :17 and src/pages/events/[slug].vue:58-59 with isEditor/isAdmin(user) at :111,:115,:124,:150,:240,:283. Spec T18 line 211 asserts only What to Watch's floating Add Movie link; grep shows triggerVisibilityRefresh only in install, public-shell, what-to-watch, and home specs, and events-states.cy.ts:19-26 visits with a verified session token rather than switching sessions.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:105-111,211"
+    },
+    {
+      "id": "S3-F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:211 (T18). Trigger: implement T18's instruction to \"add a token-gated test starting with unverified editor session\" without the explicit bootstrap T19 now has. Consequence: T18 does not name its spec file or state how an unverified session is established before What to Watch loads; a direct cy.visit(\"/movies/what-to-watch\") with the verified token cookie gets a verified SSR session from @sidebase/nuxt-auth, so the expected banner, 400 error state, and stale role UI would not appear and the test needs rework. Fix direction: name cypress/e2e/what-to-watch.cy.ts and spell out the bootstrap: visit /install, wait for [data-cy=\"install-device-desktop\"][data-matched=\"true\"], intercept GET **/api/auth/session* with unverifiedEditorSession, call triggerVisibilityRefresh and wait for @session, intercept GET /api/watch-lists/movies with 400, then client-navigate to /movies/what-to-watch before switching the session stub to verified editor and refreshing again.",
+      "evidence": "Existing what-to-watch.cy.ts:206-246 uses visit /install + install-device-desktop mount wait + session intercept + triggerVisibilityRefresh + wait @session before page navigation for unverified sessions; spec T19 line 212 pins that exact sequence after R2-F3, while T18 line 211 omits file and setup details. node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:28-31 fetches the session during SSR from the cookie, so direct visit cannot start unverified from the verified editor/admin token required by verification command 2.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:211"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "D1-D5 are the settled human decisions and D6-D12 routine decisions; the plan was approved on 2026-12-24. Plan D10 was corrected after spec check round 2 to rely on @sidebase/nuxt-auth 1.5.0; the cited plan challenge round 3 report predates that correction and its plan-decisions evidence still describes the old plugin-extension D10, while the active plan and the spec agree on the corrected text.",
+      "impact": "low",
+      "validation": "Confirm the disclosed D10 correction at the spec gate; the plan and spec text match installed library behavior."
+    },
+    {
+      "text": "Local pnpm test (2 files, 21 tests) and pnpm typecheck (exit 0) rerun clean in this challenge; pnpm lint, pnpm build, and full Cypress 107/107 were not rerun and come from docs/reports/release-change-2026-12-24-modernize-dependencies-and-toolchain.report.json.",
+      "impact": "low",
+      "validation": "Run pnpm lint, pnpm build, and the full Cypress suite (recording unrun token-gated specs) during implementation and validation."
+    },
+    {
+      "text": "This worktree has no .env file and no CYPRESS_BOS_TEST_SESSION_TOKEN available; new unit tests, T17-T19 Cypress specs, and signed-in manual QA remain unexecuted until implementation with local environment and a verified editor/admin token.",
+      "impact": "medium",
+      "validation": "Supply local .env/database and a verified editor/admin session token without printing it, then run verification command 2 and manual QA."
+    },
+    {
+      "text": "@sidebase/nuxt-auth 1.5.0 visibility refresh behavior was verified from installed package source, generated .nuxt/refreshHandler.ts, and existing Cypress patterns, not by running a signed-in browser in this challenge.",
+      "impact": "medium",
+      "validation": "Confirm in a running build with a signed-in unverified session and network capture that a single /api/auth/session refresh occurs on visibilitychange after implementation."
+    },
+    {
+      "text": "Five inherited discovery audits remain open under Chris's recorded 2026-12-24 human scope exception and are not spec-approval blockers, but the signed-in production/staging authorization and PII audit should be part of phase 1 release validation.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII check before phase 1 release; keep production account/role inventory and phase 2 policy, IAM runtime roles, independent Letterboxd fetch, and Pulumi state migration dry-run/backup tracked separately."
+    }
+  ],
+  "openQuestions": [
+    "Should the spec add visibility-refresh Cypress assertions for events/index.vue and events/[slug].vue, or route a narrower reactive-role scope back to planning?",
+    "Will a local .env, verified editor/admin session token, and admin credentials be available for verification command 2 and manual QA, or should token-gated specs be recorded unrun?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against the revised spec, approved plan (with corrected D10), plan challenge round 3, issue #309 body/comments/labels, discovery report and challenge round 3, AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md, git branch/status/history, all cited source files, installed @sidebase/nuxt-auth 1.5.0 runtime source and generated .nuxt/refreshHandler.ts, Cypress specs/fixtures, vitest harness, and local pnpm test (21/21) and pnpm typecheck (exit 0). Round 1 F1-F6 remain fixed and round 2 R2-F1-R2-F4 are resolved in the text. Three findings remain: S3-F1 T12 omits the getRouterParam global stub required by admin PATCH/DELETE/send-verification handlers; S3-F2 reactive role-check changes on events/index.vue and events/[slug].vue are not exercised by any test; S3-F3 T18 omits its spec file and the /install mount-wait/session-stub/client-navigation bootstrap for the unverified starting session. Risks left open: new unit/Cypress verification and lint/build/full Cypress are unrun until implementation; admin middleware/handlers rely on stubs plus manual QA rather than automated E2E; locked-event 403 and role-based movie-viewing mutations could block an unlisted workflow; #300 stale 81-file branch overlaps auth routes; five inherited missing audits remain under the human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation. What would raise confidence: fix S3-F1-S3-F3 and re-check in a fresh context, implement with token/.env and run all verification commands plus signed-in admin/unverified recovery manual QA, and complete the signed-in authorization/PII audit before phase 1 release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: spec challenge rounds 1, 2, and 3 are three consecutive revise results; round 3 has supported findings S3-F1-S3-F3, so the result maps to fail/escalate and a human must decide whether to fix the spec test details, accept the remaining risk, or stop before spec approval.",
+      "Spec approval is the required human gate before implement-ticket; nothing should enter implementation until the findings are addressed or explicitly accepted.",
+      "Five inherited discovery missing audits remain open under the recorded 2026-12-24 human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation; the signed-in authorization/PII check should be part of phase 1 release validation.",
+      "New unit/Cypress verification, pnpm lint/build, and full Cypress remain unrun in this challenge (no .env or session token available); baseline pnpm test 21/21 and pnpm typecheck exit 0 reran clean."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 82,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

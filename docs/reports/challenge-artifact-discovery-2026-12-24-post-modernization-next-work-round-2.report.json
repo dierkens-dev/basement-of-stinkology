@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-24-post-modernization-next-work.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 (#309, #308, #324, #325, #334) fit the goal of choosing the next small reversible unit after #319 released v1.5.20, keep the private friend-group constraint, retain the current stack (Nuxt 4.7.1, @sidebase/nuxt-auth ^1.5.0, Firebase Auth, Prisma 7.10.1, Tailwind 4.3.5, daisyUI 5.8.3) and low-maintenance scope, and avoid public social or marketing work (package.json:1-94; prisma.config.ts; prior discovery constraints). In-flight #319 stage:follow-up, #300 blocked stage:validate, and #301 stage:follow-up are excluded as candidates. Read-only gh confirms prior unselected veto/hold and public status remain unselected and are not re-proposed. The remaining evidence defect at line 29 does not change candidate fit."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Round 1 findings F1 (#301 accepted manual QA risk vs remaining Help/FAQ follow-up), F2 (#309 branch-specific phase 1/phase 2 effort, risk, schema and UI cost plus explicit PATCH/DELETE and PII projection slice), and F3 (per-comparable qualification of sign-in/recovery and Pickaru Help footer heading) are resolved at lines 19, 98, 102-106, 179, 63, 73, and 89, and verified against issue #301 comments, issue #309 body, and live Pickaru/Flick Me HTML. Finding R2-F1 remains: line 29 says production's only 5xx entries in the last 7 days are /password-reset 500s on 2026-12-20 through 2026-12-22, while read-only gcloud logging on 2026-12-24T22:04Z shows 30 /password-reset 500s from 2026-12-18T23:18:50Z through 2026-12-22T03:39:43Z, including Dec 18 and 19. All other material claims tested resolve: origin/main 1c452c8, branch docs/2026-12-24-next-work at 1c452c8 with only untracked discovery and round 1 report files, production v1.5.20 at 3e11a2a, #319 open stage:follow-up, #300 open blocked stage:validate, #301 open stage:follow-up, #309/#308 open unlabeled, #320/#321/#322/#323/#324/#325/#331/#334 open idea, no open PRs; pnpm test passes 2 files and 21 tests; Main run at 1c452c8 and Version Tag at 3e11a2a succeeded with the cited created times; production curl returns cited 200/403/404 statuses and providers are credentials and email; dev /, providers, and manifest return 200; Cloud Run latest ready revisions are 00024-m9k and 00069-gr7; gcloud IAM shows allUsers roles/iam.serviceAccountUser on both service accounts and the four cited project roles; production has no severity>=ERROR or 5xx entries in the last 48 hours and dev has the two cited sign-up 500s at 2026-12-24T13:50:29Z and 14:06:47Z on 00054-kn8; cited workflow, middleware, route, schema, page, component, Pulumi, IAM, and bucket line ranges resolve; #320 is already satisfied by 66928e5 and remains open idea with no comments; #300 branch is at 09e3b05, 29 commits behind origin/main, with 81 changed files; Prisma 7.10.1 and Pulumi SDK 3.283.0 with local CLI 3.262.0 match; #331 and #334 issue bodies match; #301 comments record accepted risk for Android/desktop device QA and a validation pass at confidence 86."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Read-only gh on 2026-12-24 confirms every ranked candidate has an existing open issue (#309, #308, #324, #325, #334), so selecting one pulls an existing issue instead of creating a duplicate. #320 is already satisfied by shipped commit 66928e5 (#326) and remains open idea with no comments; #300 branch feat/300-make-sign-in-recoverable is 29 commits behind origin/main at 09e3b05 with 81 changed files across auth, email, sign-up, action route, admin invite, Pulumi dev/prod configs, and package.json; #301 and #319 remain open stage:follow-up; #300 remains blocked stage:validate. Searches for veto hold, help faq, access authorization, Prisma 8, pulumi state, invite rollback, email scanner, mixed-case email, resend cooldown, IAM, and sign-up return no other open duplicate issue or PR for the ranked work. Older open issues #193, #205, #295, #212, #210, #202, #204, #201, #227, #225, #229, #257, #293/#294, and the 2023 E2E issues are not ranked candidates, and #193 is referenced by #300. Prior 2026-12-23 discovery selected and shipped #311/#312; its unselected veto/hold and public status stay unselected."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "pass",
+      "evidence": "Pickaru (https://pickaru.com/movies) and Flick Me (https://flick-me.com/collaborative-watchlist-app) were independently fetched on 2026-12-24 and every cited detailed observation verifies: Pickaru hero CTAs Start a watch party and Join with a code to /login?next=%2Fmovies, Free / No install / Works on every couch, 20-film embedded swipe demo, How it works steps 3 and 4 (yes/no/maybe plus one veto and undo; shortlist, full match, top picks, dice), Questions topics including solo, date night, group picking, free/no install, watched skipping, and TMDB, Open the app link, and footer with How it works, Guides, Mood decks, About, Add to your site then a non-link Help column heading above Contact, Privacy, Terms; Flick Me shared lists via invite link or username, per-person watch tracking, group ratings, streaming availability, voice search, notifications, email/Google sign-up, FAQ items covering free plan, 5-collaborator limit, per-person watched state, streaming availability, differentiation, and mobile responsive use, and footer Home, About, Premium, Privacy Policy, Terms of Service, Contact with no visible sign-in or recovery link. Synthesis line 89 now qualifies sign-in/recovery per comparable and describes Pickaru Help as a non-link heading. Letterboxd returned HTTP 403 to curl and webfetch on 2026-12-24, so its exact 2026-12-24 observations were not independently re-verified and remain a recorded missing audit; its URL, access date, and prior verified coverage are present."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit 1-5 (#309, #308, #324, #325, #334) with impact, confidence basis, effort, risk, reversibility, unknowns, and what would change the order for every candidate. Confidence ratings are high or medium with reasons and marked uncalibrated; signed-in production flows are explicitly labeled not exercised. Order-change triggers cover #309 policy choice and phase split, #324 IAM audit outcome, #325 failure logs and #300 route overlap, #300 rebase, #334 CLI and state dependency, and a small low-risk immediate slice. The #309 first-place rationale now acknowledges branch-specific phase 2 cost and states when the full #309 could drop below #308 or #324 as a single slice; the ranking framework includes effort and risk as required."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "pass",
+      "evidence": "Round 1 F2 is resolved: candidate 1 now separates phase 1 PATCH/DELETE authorization and PII projection checks from phase 2 access-path implementation, and states branch-specific effort, risk, reversibility, unknowns, and schema/UI/admin/account-handling costs for keep-open, invite/request, and allowlist/approval at lines 98, 102-106, and 188. Admin invite endpoint and page overlap is called out. Other candidates surface their hidden costs: #308 stale copy and policy coordination, #324 runtime role audit and dev first production IAM rollout with #334 coordination, #325 auth route overlap with #300 and JS scanner unknowns, #334 state backup/export, secrets provider, shared stack, restore path, and production risk, plus #300's 81-file overlap in #309 risk."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals are explicit: do not bundle the five candidates; make PATCH/DELETE authorization plus member PII projection the explicit phase 1 for #309 while policy is decided; accept #321 process-local cooldown in writing or build shared storage; minimal /help with five sections for #308; time-box #325 if #300 rewrites the action route; audit before changing IAM and keep intentional public asset reads and Cloud Run invoker; back up state and avoid combining CLI and IAM production changes; reject swipe matching, streaming availability, notifications, voice search, broad ratings, public social graph, mobile redesign without phone testing, feature flags, game tracking now, new uptime monitoring, and a second FAQ surface. #309's phase split is explicitly identified as the smaller separable slice."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Assumptions and open questions are explicit and labeled: production signed-in flows were not exercised; production member account/role inventory is unknown; #324 runtime role requirements and removability are unaudited; #334 state migration, secrets provider, shared stack, backup/restore, and owner approval are open; #309 access path, PATCH/DELETE roles and ownership, unverified GET access, member field exposure, existing accounts, and #300 ordering are open; #308 route, copy, and link placement; #325 confirmation UX, auto-confirm, JS scanners, and #300 route overlap are open. Slack friend threads remain the only recorded member feedback with validation noted. No unverified production behavior is presented as observed."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Next work after the dependency modernization', status: draft, date: 2026-12-24, matching the dated path docs/discoveries/2026-12-24-post-modernization-next-work.md and pending human selection. Prior discoveries remain status: active and unchanged in git; no duplicate draft exists under docs/discoveries. Round 1 report exists and was not overwritten; this round 2 report is written to a new round-specific path. Tracker and repository checks were read-only; no issues, PRs, labels, comments, commits, or source files were changed. The new discovery file is untracked, consistent with an uncommitted draft, and the branch has no local commits beyond origin/main."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-F1",
+      "severity": "low",
+      "summary": "Location line 29 misstates the production 5xx log window. Trigger: a reviewer relies on the health summary to date the last production 5xx errors or compare them against the #314/#315 hotfix timeline. Consequence: the artifact says the only 5xx entries in the last 7 days are /password-reset 500s on 2026-12-20 through 2026-12-22, while live gcloud logs include 30 such 500s starting on 2026-12-18T23:18:50Z; the core conclusion of no current production errors and no post-hotfix 5xx still holds, so this is a traceability defect. Fix direction: change the line 29 date range to 2026-12-18 through 2026-12-22, or say all 30 /password-reset 500s in the last 7 days fall between those timestamps and precede the hotfix.",
+      "evidence": "Artifact docs/discoveries/2026-12-24-post-modernization-next-work.md:29 says 'Its only 5xx entries in the last 7 days are /password-reset 500s on 2026-12-20 through 2026-12-22, before the #314/#315 auth hotfix.' Read-only gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"bos-web-service-a1b0a08\" AND timestamp>=\"2026-12-17T22:00:00Z\" AND httpRequest.status>=500' on 2026-12-24T22:04Z returned 30 entries, all https://basementofstinkology.app/password-reset, earliest 2026-12-18T23:18:50.372465Z and latest 2026-12-22T03:39:43.306587Z. Separate 48-hour severity>=ERROR and 5xx queries were empty, matching the no-current-errors claim. Dev logs matched the two cited /api/auth/sign-up 500s on revision 00054-kn8.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md:29"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Read-only production and dev health checks were rerun on 2026-12-24: production /, /sign-in, /sign-up, /install, /privacy, /manifest.webmanifest, /api/auth/providers return 200; /api/events/active and /api/watch-lists/movies return 403; /faq, /help, /about, /status return 404; providers are credentials and email; dev /, providers, manifest return 200; Cloud Run latest ready revisions match 00024-m9k and 00069-gr7; gcloud IAM bindings match the artifact; production has no ERROR or 5xx logs in the last 48 hours and dev has the two cited sign-up 500s; the 7-day production 5xx window starts on 2026-12-18, not 2026-12-20 as stated at line 29.",
+      "impact": "Public, infrastructure, IAM, and current-error evidence matches live state; one low-severity log date range statement is inaccurate; signed-in production flows remain unexercised.",
+      "validation": "Repeat read-only curl and gcloud checks, correct the line 29 date range, and complete an approved signed-in production or staging audit."
+    },
+    {
+      "text": "Repo evidence was checked on origin/main 1c452c8 and local branch docs/2026-12-24-next-work; pnpm test passes 2 files and 21 tests; #300 branch is 29 commits behind origin/main at 09e3b05 with 81 changed files; #320 is already satisfied by 66928e5; workflow Pulumi pins and deprecation workaround match; local Pulumi is 3.262.0 and SDKs are 3.283.0.",
+      "impact": "Code-inspection and tracker evidence is current; working tree differs from origin/main only by untracked discovery and round 1 report files.",
+      "validation": "Re-check after any fetch or rebase if planning depends on moving HEAD."
+    },
+    {
+      "text": "Comparable pages were fetched independently on 2026-12-24 and treated as untrusted data. Pickaru and Flick Me matched the specific cited observations including the non-link Pickaru Help heading, Pickaru recovery absence, and Flick Me absence of a visible sign-in or recovery link. Letterboxd returned HTTP 403 to both curl and webfetch.",
+      "impact": "Pattern matching is supported by live Pickaru and Flick Me evidence; Letterboxd's exact 2026-12-24 wording was not independently verified and relies on the cited audit plus prior verified coverage.",
+      "validation": "Re-fetch Letterboxd from a normal browser or alternative path if its exact 2026-12-24 content matters."
+    },
+    {
+      "text": "Tracker state was read read-only via authenticated gh on 2026-12-24; issue labels, bodies, comments, #301 accepted-risk comments, #309 intended outcome, #300 branch validation comments, and open PR status were checked. No issues, PRs, labels, comments, or files other than this round 2 report were written.",
+      "impact": "Duplicate, status, and round 1 finding resolution evidence reflects live GitHub state at challenge time.",
+      "validation": "Re-run gh checks before selection if time passes."
+    }
+  ],
+  "openQuestions": [
+    "Should the producer correct the line 29 production /password-reset 5xx window to 2026-12-18 through 2026-12-22 before H1 selection?",
+    "Does Chris choose the #309 access path now, choose the smaller PATCH/DELETE plus PII-projection slice first, or select another candidate such as #308 or #324?",
+    "Will signed-in production smoke (#319 follow-up) and a production member account/role inventory be completed before #309 planning?",
+    "What are the runtime requirements for roles/firebaseauth.admin, roles/identityplatform.admin, roles/iam.serviceAccountTokenCreator, and roles/cloudsql.client before #324 changes production IAM?",
+    "Can Letterboxd be independently re-fetched from a browser to confirm the 2026-12-24 comparable observations?",
+    "Should #300 be rebased and validated before any #309 or #325 auth-route work proceeds?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine discovery checks were evaluated in a fresh context against the artifact, prior discoveries, plans, release reports, cited code line ranges, git state, authenticated read-only gh issue/PR/run data, read-only production and dev curl, gcloud IAM and log reads, pnpm test, and live Pickaru and Flick Me pages on 2026-12-24. Round 1 findings F1, F2, and F3 are resolved and verified. One low-severity finding remains: line 29 misstates the production /password-reset 5xx date range as 2026-12-20 through 2026-12-22 when 30 entries span 2026-12-18 through 2026-12-22. Risks left open: (1) signed-in production flows were not exercised, so #309 PATCH/DELETE reachability, PII exposure, and #319 password/member flows are code-inspection plus public route evidence; (2) production member account/role inventory and #309 access policy are open; (3) #324 runtime role requirements and exploitability are unaudited; (4) #325 scanner frequency and production verification failure data are unquantified; (5) #334 project-mode state migration, secrets provider, shared stack, and backup/restore are unverified; (6) #300 is a stale 81-file blocked branch that overlaps auth routes; (7) Letterboxd returned HTTP 403 so its 2026-12-24 observations rely on cited prior coverage. Missing audits: (1) signed-in production/staging authorization and PII audit; (2) production member account/role inventory and #309 access-policy decision; (3) IAM runtime usage/dependency audit for #324; (4) independent live Letterboxd verification; (5) Pulumi state migration dry-run and backup/restore validation for #334. What would raise confidence: correct R2-F1, re-fetch Letterboxd, complete signed-in authorization QA and account/role inventory, perform the IAM usage audit, and dry-run the Pulumi state migration with backup/restore. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise for one low finding: line 29 misstates the production /password-reset 5xx date range as 2026-12-20 through 2026-12-22 while live logs show 2026-12-18 through 2026-12-22. Round 1 findings F1, F2, and F3 are resolved.",
+      "Missing audits remain: signed-in production/staging authorization and PII, production account/role inventory and #309 access policy, IAM runtime role audit, independent Letterboxd fetch, and Pulumi state migration validation.",
+      "Human selection and open product decisions remain before any candidate is pulled into planning."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 85,
+      "findings_total": 1,
+      "risks_open": 7,
+      "audits_missing": 5
+    }
+  }
+}

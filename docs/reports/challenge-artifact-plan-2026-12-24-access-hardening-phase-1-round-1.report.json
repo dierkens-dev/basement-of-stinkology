@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-24-access-hardening-phase-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "fail",
+      "evidence": "Issue #309 via read-only gh (OPEN, stage:plan, one planning comment) selects phase 1 only: enforce role/email verification on PATCH/DELETE with ownership rules, review GET verification without changing the access-path policy, minimize watch-list/member PII with a What to Watch fallback, keep admin invite tooling and existing members working, and add authorization tests for verified/unverified viewer, editor, and admin accounts. The plan's problem, outcome, scope, non-goals, and D1-D5 match that phase 1 scope, keep open sign-up and phase 2 deferred, and record the discovery round 3 fail/escalate cap, confidence 82, and human scope exception honestly (lines 11-16, 32-40, 106-110, 187-200). However the plan's Done criteria (line 15) drops the ticket's explicit 'admin invites and existing members work' done criterion and replaces it with admin user modals only; no slice adds verification for the admin invite endpoint/UI, which is directly behind the changed verified-admin `/api/admin/**` gate (F3)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The chosen approach (lines 91-102) centralizes method/path/role/verification decisions in a pure helper called by `src/server/middleware/auth.ts`, keeps data-dependent locked-event and missing-record checks in handlers, and narrows the two PII response shapes at Prisma select/type boundaries. It fits current code: centralized API/auth middleware at `src/server/middleware/auth.ts:4-56`; broad `user: true` select at `src/server/api/watch-lists/movies.get.ts:12-35`; full user row at `src/server/api/users/[id].get.ts:3-9`; data-dependent locked check in `src/server/api/movies/log.post.ts:26-31`; role helpers and UI affordances in `src/services/prisma.client.ts:5-21` and `src/pages/events/[slug].vue:111,240`. Main tradeoffs and rejected alternatives are explicit (lines 97-126), including role-based viewing mutations without a schema migration, keeping 403/400 codes, unverified GET error states, existing `/api/users/[id]` path, no avatar/name removal, and no lock/unlock/set-active tightening."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve: middleware 4-56; middleware behavior; RoleLevel/isAdmin/isEditor; session load and type; movie-viewing PATCH/DELETE; users/me.patch and watch-list delete; admin user handlers; profile/avatar UI and route; default.vue warning 179-202 and useActiveEvent at :47; events/[slug].vue 111,240; movies/log.post.ts locked 403; lock/unlock routes; what-to-watch email lines 263,265,281; admin modal callers; schema ranges 19-29, 31-44, 82-94; validated handler; validation and resend handler; test baseline `pnpm test` passed 21/21 across 2 files and `pnpm typecheck` exited cleanly on the worktree; release report records lint clean, typecheck 0 errors, unit 21/21, build exit 0, full Cypress 107/107; discovery report and round 3 challenge match partial/proceed and fail/escalate at confidence 82 with five missing audits; gh confirms #309 body/comments/labels and stage:plan; git shows clean tracked tree with only untracked 2026-12-24 discovery/plan/report docs. However line 84's repo claim that verifying email refreshes session state via existing auth-visibility refresh is contradicted by `src/plugins/auth-visibility-refresh.client.ts:4-7` (F1); line 87's missing-user 404 behavior is unsupported by the plan's slices and current handlers (F2); and two cited ranges in line 137 exceed or truncate their files (F6)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "D1-D5 are recorded as human decisions on 2026-12-24 with reasons and match the settled phase 1 recommendations and ticket constraints: verified GET except `/api/users/me`, resend preserved, warning copy change; verified editor/admin mutations, verified admin admin routes and `/api/users/[id]`, verified viewer own profile/avatar; role-based movie-viewing mutations because `MovieViewing` has no owner column; locked 403 and missing 404; narrow watch-list fields `id/avatar/nickname/name`, label `nickname || name || \"Member\"`, keep avatars, narrow `/api/users/[id]` to `id/email/name/role`; keep phase 1 focused and record the admin-only lock/unlock/set-active POST mismatch as a follow-up. Routine choices D6-D9 are visible with reasons: keep 403/400, helper path, no glossary/ADR, `watchListUserSelect` constant. The existing `/api/users/[id]` path retention is recorded in tradeoffs and rejected alternatives (lines 102, 123), not hidden. No decision contradicts a settled answer or accepted record."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All five grilling decisions D1-D5 are recorded as human decisions on 2026-12-24 with reasons (lines 106-110). The caller confirms Chris agreed with all five recommendations and pulled #309 phase 1 into planning; issue #309's planning comment records the escalation overview, phase 1 selection, human scope exception, and five open audits; the discovery Selection section records 'Phase one makes sense' and phase 1 only. Phase 2 access-path decisions (open sign-up, invite/request, allowlist/approval) remain explicitly deferred and unselected (lines 34, 126, 198-200). No open human product/scope/behavior branch is silently assumed; remaining choices are routine and recorded."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "The authorization matrix covers `/api/auth/**`, non-API/non-admin, unauthenticated 403, verified admin `/api/admin/**` and `/admin/**`, admin-only `GET /api/users/[id]`, verified GET except `/api/users/me`, resend exception, own avatar POST and profile PATCH exceptions, verified editor POST/PATCH/DELETE, and other methods; frontend, locked-event, missing-viewing, PII projection, admin modal, and rollback paths are otherwise concrete (lines 44-89). Supported gaps remain: line 84 relies on existing auth-visibility refresh after verification, but `src/plugins/auth-visibility-refresh.client.ts:4-7` only calls `getSession()` when `!data.value`, so a signed-in unverified member's existing tab stays stale until reload (F1); line 87 claims missing viewing or user returns 404 instead of a Prisma 500, but no slice implements missing-user 404 and admin user/watch-list handlers still throw/return differently (F2); lines 66/84/135 assume existing member page error/retry states handle unverified GET 400, but direct navigation to `/users/me/watch-list` or `/users/me/default-watch-list` has no error branch and falls into the endless loading spinner (F5)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices each deliver observable value with acceptance criteria, verification, docs updates, dependencies, and rollback/stop: Slice 1 central policy matrix plus warning copy and unit tests; Slice 2 locked/missing movie-viewing mutations with handler coverage and existing event Cypress targets; Slice 3 watch-list PII projection, What to Watch fallback, admin lookup projection, fixtures/tests. They are ordered coherently: Slice 1 is independent; Slice 2 and Slice 3 both depend on Slice 1 for role/verified-admin enforcement while noting handler/response work can be tested independently. No horizontal layer-only slice or impossible ordering is present. Verification content gaps are recorded under plan-verification rather than slice structure."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Every slice lists `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, targeted Cypress specs, and full Cypress before release, and Slice 1 plans matrix unit coverage, Slice 2 plans 400/403/404/success handler coverage, and Slice 3 plans select-key/fallback/modal checks (lines 154-185). Two verification gaps remain. First, ticket done criterion 'admin invite tooling and existing members work' is dropped and no test or manual check covers verified-admin admin users list, invite POST `/api/admin/users`, or edit/delete/send-verification modals; existing Cypress has no admin users/invite spec and Slice 1/3 targeted spec lists omit any admin flow (F3). Second, Slice 1 tests only the pure policy helper, never `src/server/middleware/auth.ts` itself; Cypress member specs intercept API responses so they never exercise middleware, leaving path normalization, `/api/users/me` vs `/api/users/me/*` and `[id]`, exception context assignment, and admin gate wiring unproven despite acceptance saying middleware uses the helper (F4)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "The Risks and stop points section is extensive and mostly honest: unverified UX change, privilege leak/regression, admin modal dependency, locked-event behavior, PII contract, discovery cap/human scope exception with all five inherited audits named, #300 coordination, and per-slice rollback with owner-awareness warning for reopening gaps (lines 187-201). However the unverified UX risk is understated by relying on the false auth-visibility refresh assumption: an already signed-in member verifying email in another tab stays unverified in the existing tab until reload (F1), and no risk/stop point or verification names that recovery constraint. The admin invite omitted from done criteria also leaves that regression outside the risk/stop points (F3)."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No glossary term or ADR is required: `GLOSSARY.md` defines only Installed mode, the change is a reversible code policy/projection change with no new durable domain term or hard-to-reverse architecture/schema decision, and the plan records why (D8, lines 113, 161, 172, 183). No Prisma schema change, migration, backfill, or generated-file change is needed because User, UserWatchListMovie, and MovieViewing already exist; no current-state or release-contract contradiction was found in docs/agents/release.md or issue-tracker rules. Docs updates are limited to plan/report/ticket gate records. The omitted admin invite done criterion is tracked under plan-ticket-fit/plan-verification, not a docs contradiction."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "The plan includes `## Planning lenses` with API, UI, and data lenses and trigger paths/reasons (line 145). Reused pieces cite existing paths and behavior that resolves: `src/server/middleware/auth.ts` as gate; `RoleLevel` in `src/services/prisma.client.ts`; `defineValidatedEventHandler` in `src/server/utils/validated-handler.server.ts`; existing watch-list response builder; `src/services/prisma.server.ts`; existing models in `prisma/schema.prisma`; What to Watch avatar/tooltip markup, member error states, layout alert, and `isEditor`/`isAdmin`; admin route handlers and session shape. The new pure helper `src/server/utils/authorization.server.ts` is identified as a missing shared piece mapped to Slice 1 with unit tests and verification (line 150), and the new `watchListUserSelect` constant is justified in D9 and mapped to Slice 3 scope/acceptance (lines 114, 179-181). No new shared UI component, schema, store, or migration is proposed without justification."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Harden API authorization and member PII for #309 phase 1', status 'draft' (correct before human approval per write-plan), date 2026-12-24. The plan is a new untracked file with no earlier plan for #309 and no prior dated record was rewritten; `docs/plans` has no prior access-hardening plan and git status shows only untracked 2026-12-24 discovery/plan/reports. Issue #309 has `stage:plan` and its planning comment records the start of write-plan and the human scope exception."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: plan line 84 (Failure and recovery paths) and risk section line 189. Trigger: a signed-in unverified member verifies email in another tab, then returns to an existing app tab; the plan says recovery uses existing auth-visibility refresh. The existing `src/plugins/auth-visibility-refresh.client.ts:4-7` only calls `getSession()` when `document.visibilityState === 'visible' && !data.value`, and a signed-in user has `data.value` populated, so the existing tab keeps `emailVerified: false` and all data GETs continue returning 400 until a full reload. `/email-verified` only reads `useAuth` and the layout only calls `getSession()` after a resend response says already verified. Consequence: the planned recovery path is incomplete and the risk is understated; a member can remain stuck on error pages after verifying. Fix direction: add an explicit session refresh for signed-in unverified users on visibility/return or on the email-verified path (and test it), or correct the plan's failure/recovery path and risk to require a full reload and record the limitation.",
+      "evidence": "docs/plans/2026-12-24-access-hardening-phase-1.md:84,189; src/plugins/auth-visibility-refresh.client.ts:1-8; src/pages/email-verified.vue:1-34; src/layouts/default.vue:15-32; src/server/routes/users/profile/action.get.ts:34-49",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:84 (Failure and recovery paths)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: plan line 87 (Failure and recovery paths). Trigger: an implementer or reviewer treats 'Missing viewing or user: returns 404 instead of a Prisma 500' as a behavior requirement. No slice adds missing-user 404 handling: `GET /api/users/[id]` uses `prisma.user.findFirst` and returns null with 200, admin user PATCH/DELETE and send-verification-email use `update`/`delete`/`findFirstOrThrow` and still raise Prisma errors, and `DELETE /api/users/me/watch-list/movies/[id]` uses `delete` and still raises P2025. The new 404 path is only specified for movie-viewing PATCH/DELETE. Consequence: the plan claims behavior not in scope or acceptance, creating an acceptance gap or tempting scope creep into unrelated user/watch-list handlers. Fix direction: scope the sentence to missing movie viewing on PATCH/DELETE (or explicitly add and test missing-record handling for the other handlers if it is intended, which is currently a non-goal).",
+      "evidence": "docs/plans/2026-12-24-access-hardening-phase-1.md:73,87,168-174; src/server/api/users/[id].get.ts:3-9; src/server/api/admin/users/[id].patch.ts:4-16; src/server/api/admin/users/[id].delete.ts:4-33; src/server/api/admin/users/[id]/send-verification-email.post.ts:1-19; src/server/api/users/me/watch-list/movies/[id].delete.ts:4-10; src/server/api/movie-viewings/[id].get.ts:3-16",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:87 (Failure and recovery paths)"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: Ticket Done criteria line 15, Ticket constraints from #309, Slice 1 verification line 160, Slice 3 verification lines 181-182. Trigger: plan approval or implementation uses the plan's done criteria and verification lists. Issue #309's selected phase 1 scope and done criteria explicitly say 'Keep admin invite tooling and existing members working' and 'admin invites and existing members work'; the plan's Done criteria never mentions admin invites, and no slice adds a test or manual check for the admin users page, `POST /api/admin/users` invite flow, or the admin edit/delete/send-verification modals. Slice 1 changes `/api/admin/**` to require verified ADMIN, directly affecting the invite endpoint; existing Cypress has no admin users/invite spec. Consequence: the ticket done criterion is dropped and an admin invite/modal regression can ship undetected. Fix direction: restore the admin invite/existing-member done criterion, add explicit verification (a focused handler/unit test with stubbed Prisma/admin auth, or a new/extended Cypress spec plus signed-in manual QA) covering verified admin list/invite/edit/delete/send-verification and denial for non-admin/unverified accounts.",
+      "evidence": "gh issue view 309 body Selected scope and Constraints/done criteria; docs/plans/2026-12-24-access-hardening-phase-1.md:15,157-160,179-182; src/pages/admin/users.vue:1-150; src/pages/admin/users/invite-user.vue:1-105; src/server/api/admin/users/index.post.ts:1-44; cypress/e2e files contain auth/events/remove-movie but no admin users/invite spec",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:15,160,182 (Done criteria and slice verification)"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: Approach line 95, Slice 1 acceptance/verification lines 157-160. Trigger: the central policy helper is correct but `src/server/middleware/auth.ts` passes the wrong method/path/session handling (for example raw event.path with query string, trailing slash mismatch, `/api/users/me/*` classified as `[id]`, exception path failing to set `event.context.user`, or admin branch order). The plan only tests the pure helper; no middleware test or server-level integration check is planned, and the member Cypress specs intercept `/api/**` responses so they never reach Nuxt middleware. Consequence: the security enforcement claim 'middleware uses the helper' is only code review, and a wiring defect could leave the authorization gap open while all tests pass. Fix direction: add a middleware-level unit test with stubbed `getServerSession`/`#auth`, `defineEventHandler`, and error/URL helpers (the existing `test/unit/resend-verification.spec.ts` shows the stub pattern), covering normalized paths, query strings/trailing slash, `/api/auth/**`, `/api/users/me`, `/api/users/me/*`, `/api/users/[id]`, `/admin/**`, 403/400 responses, and `event.context.user` assignment on each exception.",
+      "evidence": "docs/plans/2026-12-24-access-hardening-phase-1.md:95,157-160; src/server/middleware/auth.ts:1-56; test/unit/resend-verification.spec.ts:1-70; cypress/e2e/member-page-fixtures.ts and cypress specs intercept API routes; vitest.config.ts include test/unit/**/*.spec.ts",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:157-160 (Slice 1 verification)"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: plan lines 66, 84, 135. Trigger: an unverified member opens a bookmarked or direct `/users/me/watch-list` or `/users/me/default-watch-list` URL after GET verification enforcement returns 400. The plan says existing member page error/retry states handle the 400, but both watch-list pages destructure only `data` from `useFetch` with no error branch and fall into the `v-else` loading spinner forever. Those links are hidden from the unverified nav because `isEditor` requires verification, so this is an edge failure path rather than a common route. Consequence: the claim that existing member page states handle unverified GET failures is incomplete; a direct visit can spin indefinitely. Fix direction: either clarify that the legacy watch-list pages are out of scope and retain their existing loading behavior/record a follow-up, or add a small error state in the same slice and cover the failure path.",
+      "evidence": "docs/plans/2026-12-24-access-hardening-phase-1.md:66,84,135; src/pages/users/me/watch-list.vue:10-13,84-89; src/pages/users/me/default-watch-list.vue:9-12,41-46; src/layouts/default.vue:95-110",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:84 (Failure and recovery paths)"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: Repo facts line 137. Trigger: a reader or implementation test runs the cited ranges. `cypress/e2e/watch-list-response.cy.ts` is 93 lines but cited as `:1-103`, and `src/features/watch-lists/watch-list-response.ts` is 108 lines but cited as `:1-105`, truncating the final return/close lines. The cited facts still exist in those files, so this is a traceability defect. Consequence: line-range checks fail or mislead spec writers. Fix direction: correct the ranges to the actual files (for example `cypress/e2e/watch-list-response.cy.ts:1-93` and `src/features/watch-lists/watch-list-response.ts:1-108`, or name the exact WatchListUser/builder lines).",
+      "evidence": "docs/plans/2026-12-24-access-hardening-phase-1.md:137; wc -l cypress/e2e/watch-list-response.cy.ts = 93; wc -l src/features/watch-lists/watch-list-response.ts = 108; src/features/watch-lists/watch-list-response.ts:21-27,107",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md:137 (Repo facts)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "D1-D5 in the plan reflect the five grilling recommendations Chris approved on 2026-12-24. The #309 body does not enumerate the five decisions; the #309 planning comment and discovery Selection record the escalation/phase 1 selection and human scope exception, and the caller confirms the five agreements.",
+      "impact": "low",
+      "validation": "Confirm D1-D5 at the plan approval gate and record the approved decisions on #309."
+    },
+    {
+      "text": "Local baseline was checked with `pnpm test` (2 files, 21/21 tests) and `pnpm typecheck` (completed cleanly with only the Node engine/ESM warnings). Full build and Cypress were not rerun in this challenge; the plan's 107/107 Cypress, build exit 0, lint clean, and typecheck 0 errors baseline comes from `docs/reports/release-change-2026-12-24-modernize-dependencies-and-toolchain.report.json`.",
+      "impact": "low",
+      "validation": "Rerun `pnpm build`, `pnpm lint`, and the full Cypress suite before release after implementing slices; record any skipped credentialed specs."
+    },
+    {
+      "text": "The five inherited discovery audits remain open under the recorded human scope exception for phase 1 planning; they are not resolved by this plan. The signed-in production/staging authorization and PII audit is the one directly relevant to phase 1 release validation; the other four remain inherited risks.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII check before phase 1 release as the plan risk notes; keep the other inherited audits tracked under their own tickets/discovery."
+    }
+  ],
+  "openQuestions": [
+    "Should verified-admin admin invite and admin modal happy paths get automated Cypress coverage, or is signed-in manual QA sufficient for the #309 done criterion?",
+    "Should missing admin-user and watch-list row ids return 404 inside this ticket, or should the plan explicitly keep that out of scope?",
+    "Should email verification recovery refresh the existing signed-in session (plugin/visibility change), or should the plan document that a full reload is required?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checks in a fresh context against the full plan; read-only gh issue #309 body/comments/labels; discovery and discovery report/round 3 challenge; release report; AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md; prior plans/reports; git status/history; all cited source handlers, middleware, schema, pages/components, composables, plugin, and Cypress specs; and local `pnpm test` (21/21) plus `pnpm typecheck`. Six findings remain: four medium (F1 verification recovery relies on an auth-visibility refresh that only runs without a session; F2 missing-user 404 claim has no slice; F3 admin invite/modal done criterion and verification dropped; F4 middleware wiring untested by helper-only tests and API-intercepting Cypress) and two low (F5 hidden watch-list pages spin forever on unverified 400; F6 two citation ranges miss file bounds). Risks left open: unverified member recovery after email verification; missing-record behavior ambiguity; admin invite/modal regression coverage; middleware enforcement integration; plus the five inherited missing audits recorded by discovery and accepted for planning under the human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run. What would raise confidence: fix F1-F6, add middleware and admin invite/modal verification, confirm the five human decisions at approval, complete the signed-in authorization/PII audit before release, and recheck citations. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with supported findings F1-F6, including four medium findings in behavior/recovery, ticket done criteria, verification, and risk coverage.",
+      "Confidence 72 is below the repo's 80 automatic-progression threshold, and plan approval is still required before write-spec.",
+      "Five inherited missing audits remain open under the recorded human scope exception; the signed-in production/staging authorization and PII audit is relevant to phase 1 release validation, and the other four remain tracked.",
+      "This is round 1, so no challenge-round cap applies."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 72,
+      "findings_total": 6,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/discoveries/2026-12-24-post-modernization-next-work.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "discovery-goal-fit",
+      "status": "pass",
+      "evidence": "Candidates 1-5 (#309, #308, #324, #325, #334) fit the goal of picking the next small reversible unit after #319 released v1.5.20, keeping the private friend-group constraint, current Nuxt 4.7.1/Firebase Auth/Prisma 7.10.1/Tailwind 4.3.5 stack, low maintenance cost, and no public social or marketing surface (package.json:1-94; prisma.config.ts:1-13; prior discovery constraints at docs/discoveries/2026-12-21-member-access-home-and-discovery.md:20-25 and docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:9-18). In-flight #319 stage:follow-up, #300 blocked stage:validate, and #301 stage:follow-up are not proposed as candidates; prior unselected veto/hold and public status are not re-proposed. The #301 QA misstatement is recorded under discovery-evidence and does not change candidate fit."
+    },
+    {
+      "id": "discovery-evidence",
+      "status": "fail",
+      "evidence": "Finding F1: lines 19 and 179 say #301 remains pending Android and desktop install QA, contradicting issue #301's accepted-risk comments. All other material claims tested resolve: origin/main 1c452c8, branch docs/2026-12-24-next-work at 1c452c8, production v1.5.20 at 3e11a2a, #319 open stage:follow-up, #300 open blocked stage:validate, #301 open stage:follow-up, #309/#308 open unlabeled, #320-#325/#331/#334 open idea, no open PRs; pnpm test 2 files/21 tests passes; gh runs show Main at 1c452c8 success and Version Tag at 3e11a2a success (artifact cites their createdAt times 21:44:59Z and 21:34:22Z rather than completion times 21:49:04Z and 21:41:17Z); production and dev read-only curl return the cited 200/403/404 statuses and providers are credentials and email; production and dev Cloud Run services are bos-web-service-a1b0a08 revision 00024-m9k and bos-web-service-180a962 revision 00069-gr7; gcloud IAM reads show allUsers roles/iam.serviceAccountUser on both service accounts and the four cited project roles; Cloud Run log queries match the cited production /password-reset 500s on Dec 20-22 and the two dev sign-up 500s at 2026-12-24T13:50:29Z and 14:06:47Z on 00054-kn8; cited workflow, middleware, route, schema, page, and component line ranges resolve (sign-up.post.ts:14-20, auth.ts:14-56, movie-viewings patch/delete, watch-lists/movies.get.ts:33, users/[id].get.ts:3-8, what-to-watch.vue:263,265,281, action.get.ts:18-59, resend-verification.post.ts:4-52, admin/users/index.post.ts:11-24, PublicHeader.vue:35-58,73-90, PublicFooter.vue:6-16, sign-in.vue:81-97, sign-up.vue:107-113, install.vue:100-140, workflows, web-cloud-run.ts:76-116,209-214, asset-bucket.ts:9-13); #320 is open idea with no comments and its requested harness/tests are in main via 66928e5 with unit tests covering those cases; #300 branch is at 09e3b05, 29 commits behind origin/main, 81 changed files; #331 Prisma 8 and #334 workflow pins/local Pulumi 3.262.0 claims verify, and release plan line 43 records the production preview command with PULUMI_DIY_BACKEND_IGNORE_DEPRECATION_ERROR=1."
+    },
+    {
+      "id": "discovery-duplicates",
+      "status": "pass",
+      "evidence": "Read-only gh on 2026-12-24 confirms every ranked candidate has an existing open issue (#309, #308, #324, #325, #334), so selecting a candidate pulls an existing issue rather than creating a duplicate. #320 is already satisfied by shipped commit 66928e5 (#326) and remains open idea with no comments; #300 branch feat/300-make-sign-in-recoverable is 29 commits behind origin/main at 09e3b05 with 81 changed files across auth/email/sign-up/action/admin invite/Pulumi/package.json; #301 remains open stage:follow-up; #319 remains open stage:follow-up due before 2026-12-25T21:41:13Z. Searches for veto hold, help faq, access authorization, Prisma 8, pulumi state, invite rollback, email scanner, mixed-case email, resend cooldown, IAM, and sign-up return no other open duplicate for the ranked work. Prior 2026-12-23 discovery selected and shipped #311/#312 and its unselected veto/hold and public-status candidates are not re-proposed; prior deferral/public-status citation ranges docs/discoveries/2026-12-21-member-access-home-and-discovery.md:195,216,226 and docs/discoveries/2026-12-22-signed-out-menus-and-public-status.md:150-160 resolve. Older issues (#212, #210, #202, #204, #201, #227, #225, #229, #205, #295, #193, #293/#294, #57, and 2023 E2E issues) are already tracked and not duplicated by the candidates; #257 ordering is already handled by src/server/api/events/index.get.ts:26."
+    },
+    {
+      "id": "discovery-patterns",
+      "status": "fail",
+      "evidence": "Finding F3: the synthesis overstates a table-stakes item across comparables. Pickaru and Flick Me were independently fetched on 2026-12-24 and their cited detailed observations verify: Pickaru's Start a watch party/Join with a code CTAs, Free/No install/Works on every couch line, 20-film no-account swipe demo, How it works step 3 (yes/no/maybe plus one veto and undo) and step 4 (shortlist/match/top picks/dice), Questions section topics, login?next=%2Fmovies links, and footer links; Flick Me's shared lists with invite by link or username, per-person watch tracking, group ratings, streaming availability, voice search, notifications, email/Google signup, FAQ free plan/5-collaborator limit/per-person watched state/differentiation/mobile use, and footer links. Letterboxd returned HTTP 403 to the challenge fetcher again, so its 2026-12-24 observations were not independently re-verified and rely on the artifact's cited access date plus prior verified coverage. Each comparable has URL, access date, works-well, gaps, do-not-copy, differentiation, and synthesis. However, line 89 claims 'visible sign-in/recovery entry and clear sign-in methods (all three)': live Flick Me HTML has only register/about/subscribe/privacy/terms/contact links and no visible sign-in or recovery entry, and Pickaru offers only an Open the app login link with no recovery path or persistent watched log claim on the landing page. Line 63 also calls Pickaru's footer Help a link when live HTML shows Help as a column heading above Contact/Privacy/Terms links. Candidate gaps and ranking remain independently evidenced."
+    },
+    {
+      "id": "discovery-ranking",
+      "status": "pass",
+      "evidence": "Ranking is explicit 1-5 (#309, #308, #324, #325, #334) with impact, confidence basis, effort, risk, reversibility, unknowns, and what would change the order for every candidate. Confidence is marked high/medium with reasons and uncalibrated; signed-in production flows are explicitly labeled not exercised. Order-change triggers cover #309 policy choice, #324 IAM audit outcome, #325 failure logs and #300 route overlap, #300 rebase, and #334 CLI/state dependency. The #301 evidence error and #309 effort under-scoping are recorded under discovery-evidence and discovery-hidden-cost; the ranking framework itself includes effort and risk and states its triggers."
+    },
+    {
+      "id": "discovery-hidden-cost",
+      "status": "fail",
+      "evidence": "Finding F2: #309's effort and outcome under-scope the cost of implementing the access path that #309 itself says must be chosen and implemented. Issue #309 body requires deciding and implementing whether sign-up stays open, becomes invite/request based, or uses allowlist/approval, and updating sign-in/sign-up copy and UI. Artifact lines 98, 102, and 105 scope effort to policy decision plus middleware/route checks, ownership, projections, and tests, with only a conditional 'No schema migration is required if only checks and projections change' note. Choosing invite/request or allowlist can add sign-up gating or allowlist/request storage, admin/request-path UI, copy changes, existing-account handling, and tests, which can change medium effort and risk. Other candidates surface their operational costs: #308 stale copy/coordination, #324 runtime role audit and production IAM rollout with #334 coordination, #325 auth route overlap with #300 and JS scanner unknowns, #334 state backup/export, secrets provider, shared stack, and restore path, plus #300 81-file overlap in #309 risk."
+    },
+    {
+      "id": "discovery-alternatives",
+      "status": "pass",
+      "evidence": "Alternatives and non-goals are explicit: do not bundle the five candidates; narrower #309 slice for PATCH/DELETE authorization and email/PII projection if open sign-up stays; accept #321 process-local cooldown in writing or implement shared store; minimal /help with five sections for #308; time-box #325 if #300 rewrites the action route; audit before changing IAM and keep intentional public asset reads/cloud run invoker; back up/export state and avoid combining CLI and IAM production changes; reject real-time swipe matching, streaming availability, notifications, voice search, broad ratings, public social graph, mobile redesign without phone testing, new uptime monitoring, feature flags, and a second FAQ surface. #309 combines access policy with mutation/PII hardening, but the smaller alternative explicitly identifies a separable first slice."
+    },
+    {
+      "id": "discovery-unknowns",
+      "status": "pass",
+      "evidence": "Assumptions and open questions are explicit and labeled: production signed-in flows were not exercised; production member account/role inventory is unknown; #324 runtime role requirements and removability are unaudited; #334 state migration, secrets provider, shared stack, backup/restore, and owner approval are open; #309 access path, PATCH/DELETE roles and ownership, unverified GET access, member field exposure, existing accounts, and #300 ordering are open; #308 route/copy/link placement and #325 confirmation UX, auto-confirm, JS scanners, and #300 route overlap are open. Slack friend threads remain the only recorded feedback with validation noted. No unverified production behavior is presented as observed; F1 is a status misstatement and F2 an effort under-scope rather than an unknown dressed as fact."
+    },
+    {
+      "id": "discovery-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid: title 'Next work after the dependency modernization', status: draft, date: 2026-12-24, matching the dated path docs/discoveries/2026-12-24-post-modernization-next-work.md and pending human selection. Prior discoveries remain status: active and unchanged in git; no duplicate draft exists under docs/discoveries; no prior challenge report exists for this artifact key, so this is round 1. Tracker and repository checks were read-only; no issues, PRs, labels, comments, commits, or source files were changed. The new discovery file is untracked, consistent with an uncommitted draft."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location lines 19 and 179 misstate #301 as pending Android and desktop install QA. Trigger: H1 reads the in-flight list or duplicates section to decide what work remains on #301. Consequence: this contradicts issue #301's recorded accepted risk from 2026-12-21, where the owner explicitly accepted the missing Android Chrome and desktop Chromium real-device manual QA because those devices are unavailable; accepting the artifact could schedule unnecessary device QA or attach the wrong closure dependency to #301. Fix direction: change line 19 and line 179 to say #301 remains stage:follow-up for the Help/FAQ link follow-up and follow-up closure, with Android/desktop device QA recorded as accepted risk and automated Cypress coverage noted.",
+      "evidence": "Artifact docs/discoveries/2026-12-24-post-modernization-next-work.md:19 ('#301 is in stage:follow-up pending Android and desktop install QA') and :179 ('Android/desktop manual QA and the Help/FAQ link follow-up remain'). Issue #301 comments: 'Manual QA limitation (2026-12-21): owner does not have Android or desktop Chromium devices available for manual install QA', 'Accepted risk (2026-12-21): owner explicitly accepted the missing Android Chrome and desktop Chromium real-device manual QA because those devices are unavailable. Automated Cypress coverage exercises Android/desktop UA matching, prompt button lifecycle, and installed-mode hiding.', and validation report on #301: 'pass, confidence 86 ... Android/desktop device QA waived by owner accepted risk'. gh issue view 301 on 2026-12-24 shows OPEN with stage:follow-up and the unchecked Help/FAQ link follow-up.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md:19,179"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Candidate 1 (#309) hides the implementation cost of the access path it asks to choose. Trigger: after the policy decision, planning picks invite/request or allowlist/approval based on the candidate's medium effort and projections-only notes. Consequence: sign-up gating, copy/UI updates, request-path or allowlist storage/admin flow, existing-account treatment, and related tests are not reflected in effort, risk, or the ranking trigger, so planning can under-scope #309 and misjudge its medium effort and reversibility. Fix direction: state branch-specific work and schema/UI/admin implications for keep-open versus invite/request versus allowlist/approval in the candidate effort and unknowns, and make the smaller PATCH/DELETE plus PII-projection slice the explicit first phase while the access-path policy and implementation are decided.",
+      "evidence": "Artifact :98 outcome says 'Decide and document the private-group access path' and enforces checks/projections; :102 effort says 'Policy decision first, then middleware and route checks, ownership rules, narrow API projections, and unit/Cypress coverage' and only conditionally says 'No schema migration is required if only checks and projections change'; :105 lists access path choices as unknown. Issue #309 body intended outcome says 'Decide and implement the private-group access path ... Explicitly choose whether self-service sign-up stays open, becomes invite/request based, or is gated by allowlist/approval, and update sign-in/sign-up copy and UI to match.' Existing sign-up endpoint src/server/api/auth/sign-up.post.ts:14-20 and page src/pages/sign-up.vue:45-59, and admin invite route src/server/api/admin/users/index.post.ts:11-24, show the surfaces a chosen access path would change.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md:98-105"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "The pattern-matching synthesis overstates comparables on sign-in/recovery entry and the Pickaru Help footer link. Trigger: a reader uses the synthesis table-stakes list to judge the target's gaps or repeat comparable research. Consequence: minor traceability inaccuracy in the comparable baseline; the detailed observations and the ranked gaps remain supported by live Pickaru/Flick Me evidence and prior Letterboxd coverage. Fix direction: qualify the line 89 claim per comparable (Letterboxd has visible sign-in and recovery plus a support Help link; Pickaru has Open the app/login but no recovery and Help is a footer heading over Contact/Privacy/Terms links; Flick Me shows sign-up methods with email/Google but no visible sign-in or recovery link), and avoid '(all three)' for features that only one comparable has.",
+      "evidence": "Artifact :63 says Pickaru footer links 'Help (Contact, Privacy, Terms)' and :89 says 'visible sign-in/recovery entry and clear sign-in methods (all three)'. Live curl of https://flick-me.com/collaborative-watchlist-app on 2026-12-24 returned links Home /, About /about, Premium /subscribe, Privacy Policy /privacy, Terms of Service /terms, Contact /contact, and register CTAs /register, with no login/sign-in/recovery link in the HTML. Live curl of https://pickaru.com/movies returned footer links How it works, Guides, Mood decks, About, Add to your site, then a non-link Help column label above Contact, Privacy, Terms; its Open the app and party CTAs route to /login?next=%2Fmovies with no recovery link on the landing page. Pickaru landing describes skipping watched movies rather than a persistent watched log.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md:63,81,89"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Read-only production and dev health checks were rerun on 2026-12-24: production /, /sign-in, /sign-up, /install, /privacy, /manifest.webmanifest, /api/auth/providers return 200; /api/events/active and /api/watch-lists/movies return 403; /faq, /help, /about, /status return 404; providers are credentials and email; dev /, providers, manifest return 200; Cloud Run latest ready revisions match 00024-m9k and 00069-gr7; gcloud IAM bindings match the artifact; Cloud Run logs match the cited error windows.",
+      "impact": "Public, infrastructure, and log evidence in the artifact matches live state; signed-in production flows remain unexercised.",
+      "validation": "Repeat read-only curl/gcloud checks and complete an approved signed-in production or staging audit."
+    },
+    {
+      "text": "Repo evidence was checked on origin/main 1c452c8 and local branch docs/2026-12-24-next-work; pnpm test passes 2 files/21 tests; #300 branch is 29 commits behind origin/main at 09e3b05 with 81 changed files; #320 is already satisfied by 66928e5.",
+      "impact": "Code-inspection and tracker evidence is current; gh run success timestamps are createdAt values slightly earlier than completion times.",
+      "validation": "Re-check after any fetch/rebase if planning depends on moving HEAD."
+    },
+    {
+      "text": "Comparable pages were fetched independently on 2026-12-24 and treated as untrusted data. Pickaru and Flick Me matched the specific cited observations; Letterboxd returned HTTP 403 to the challenge fetcher.",
+      "impact": "Pattern matching is supported by live Pickaru and Flick Me evidence; Letterboxd's exact 2026-12-24 wording was not independently verified and relies on the cited audit plus prior verified coverage.",
+      "validation": "Re-fetch Letterboxd from a normal browser or alternative path if its exact 2026-12-24 content matters."
+    },
+    {
+      "text": "Tracker state was read read-only via authenticated gh on 2026-12-24; no issues, PRs, labels, comments, or reports other than this round 1 report were written.",
+      "impact": "Duplicate and status findings reflect live GitHub state at challenge time.",
+      "validation": "Re-run gh checks before selection if time passes."
+    }
+  ],
+  "openQuestions": [
+    "Should the producer correct the #301 pending-device-QA statements to accepted risk and the #309 effort/access-path scope before H1 selection, or is the ranking unaffected?",
+    "Does Chris choose the #309 access path now, choose the smaller PATCH/DELETE plus PII-projection slice first, or select another candidate such as #308 or #324?",
+    "Will signed-in production smoke (#319 follow-up) and a production member account/role inventory be completed before #309 planning?",
+    "What are the runtime requirements for roles/firebaseauth.admin, roles/identityplatform.admin, roles/iam.serviceAccountTokenCreator, and roles/cloudsql.client before #324 changes production IAM?",
+    "Can Letterboxd be independently re-fetched from a browser to confirm the 2026-12-24 comparable observations?",
+    "Should #300 be rebased and validated before any #309 or #325 auth-route work proceeds?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All nine discovery checks were evaluated in a fresh context against the artifact, prior discoveries, docs/plans, release reports, cited code line ranges, git state, authenticated read-only gh issue/PR/run data, read-only production and dev curl, gcloud IAM/service/log reads, pnpm test, and live comparable pages on 2026-12-24. Three supported findings remain: F1 medium status contradiction on #301 accepted device QA, F2 medium under-scoped #309 access-path implementation cost, and F3 low pattern-synthesis overstatement. Risks left open: (1) signed-in production flows were not exercised, so #309 PATCH/DELETE reachability, PII exposure, and #319 password/member flows are code-inspection plus public route evidence; (2) production member account/role inventory and #309 access policy are open; (3) #324 runtime role requirements and exploitability are unaudited; (4) #325 scanner frequency and production verification failure data are unquantified; (5) #334 project-mode state migration, secrets provider, shared stack, and backup/restore are unverified; (6) #300 is a stale 81-file blocked branch that overlaps auth routes; (7) Letterboxd returned HTTP 403 this round so its 2026-12-24 observations rely on cited prior coverage. Missing audits: (1) signed-in production/staging authorization and PII audit; (2) production member account/role inventory and #309 access-policy decision; (3) IAM runtime usage/dependency audit for #324; (4) independent live Letterboxd verification; (5) Pulumi state migration dry-run and backup/restore validation for #334. What would raise confidence: fix F1-F3, re-fetch Letterboxd, complete signed-in authorization QA and account/role inventory, perform the IAM usage audit, and dry-run the Pulumi state migration with backup/restore. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with three supported findings: F1 medium #301 QA status contradiction, F2 medium #309 access-path hidden cost, and F3 low comparable-synthesis overstatement.",
+      "Missing audits remain: signed-in production/staging authorization, production account/role inventory and #309 access policy, IAM runtime role audit, independent Letterboxd fetch, and Pulumi state migration validation.",
+      "Human selection and open product decisions remain before any candidate is pulled into planning; F2 also affects how #309 might be split."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 3,
+      "risks_open": 7,
+      "audits_missing": 5
+    }
+  }
+}
