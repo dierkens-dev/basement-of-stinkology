@@ -46,6 +46,10 @@ function applyEmailOrigin(link: string, requestHost?: string) {
   url.protocol = origin.protocol;
   url.host = origin.host;
 
+  if (url.pathname === "/__/auth/action") {
+    url.pathname = "/users/profile/action";
+  }
+
   return { url, isLocal: origin.isLocal };
 }
 

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/releases/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md, the revised release plan, and all three workflows. .github/workflows/main.yml triggers on push to main and runs Test then Deploy Development (needs: test, Pulumi up stack-name dev). .github/workflows/pull_request.yml runs Test and Preview Development (Pulumi preview stack-name dev). .github/workflows/version_tag.yml matches tags v[12].[0-9]+.[0-9]+ (v1.5.22 matches), runs Migrate Production via mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy before Deploy Production (needs: migrate, Pulumi up stack-name production). Contract line 12 matches CI Test jobs, line 13 states no feature flag system, line 14 states revert plus next patch tag or Cloud Run revision routing after owner confirmation, line 15 states no in-repo dashboards/alerts, and line 21 sets the 24h post-production-deploy follow-up window. The plan matches environments, commands, no feature flags, rollout, rollback, observability, and the 24h follow-up window. No contradiction with the contract."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #340 is OPEN with label stage:release, all six Manual QA boxes checked with Chris's 2026-12-25 confirmation. Plan docs/plans/2026-12-25-private-group-access-phase-2.md and spec docs/specs/2026-12-25-private-group-access-phase-2.md are status active with recorded 2026-12-25 approvals. Plan challenge round 3 is pass/proceed confidence 88 and spec round 3 is pass/proceed confidence 87 (both metrics verified). Review round 1 is pass/proceed confidence 88, five lenses, seven low advisories, no block/escalate. Verification report is pass/proceed confidence 92, verify.audits_missing 0, manual QA pass, approval recorded. Review report review.audits_missing 2 and humanReview.required true referred to two pre-release stop-point validations (production Firebase vs Prisma case-sensitive parity audit and production action-route check), and verify-change records both completed: parity prismaTotal 8, firebaseTotal 7, exactMatches 7, missingInPrisma 0, caseMismatch 0, prismaNotInFirebase 1; production GET /users/profile/action?mode=signIn&oobCode=test returned 302 to https://basementofstinkology.app/sign-in-with-email?mode=signIn&oobCode=test, rechecked live read-only on 2026-12-25. pnpm test rerun on current HEAD passed 13 files / 65 tests. No prerequisite or required audit remains unresolved."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- prisma returns 0 files, and git diff --name-status v1.5.21..HEAD shows no prisma, schema, migration, seed, or data changes. prisma/migrations has 33 entries including migration_lock.toml (32 migrations), latest 20251025232448_add_event_to_watchlist_unique. v1.5.21 is the latest local and remote tag, and Version Tag run 51840727759 (head 0a503382bb90f512e7c681d0fffc416d794efe74) succeeded on 2026-12-25, so production schema already matches and Migrate Production for v1.5.22 is a safe no-op. No migration or data dry run is required because no migration or data change exists; rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No .github/workflows, infrastructure, nuxt.config.ts, package.json, pnpm-lock.yaml, env, or secret changes appear in origin/main...HEAD or v1.5.21..HEAD; no feature flags or canary configuration introduced. infrastructure/app/Pulumi.dev.yaml:18 sets BOS_TENANT_ID development-41vl2 and infrastructure/app/Pulumi.production.yaml:18 sets production-i8tyq, both under gcp:project basement-of-stinkology; infrastructure/app/compute/web-cloud-run.ts selects shared production versus development database by stack and sets AUTH_ORIGIN to the contract URLs. Existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets are reused by version_tag.yml. Plan defines read-only dev and production preflights confirming tenant development-41vl2 plus dev database or tenant production-i8tyq plus production database before any temp write, with no secrets printed and stop on mismatch."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Rollout is the contract's normal full Pulumi deploy: squash merge to main triggers Main Test and Deploy Development (stack dev); after dev verification passes, an annotated tag v1.5.22 on verified main triggers Version Tag Migrate Production (expected no-op) then Deploy Production (stack production). No feature flag or traffic-splitting system exists in the repo; the plan records no feature flag and rollback via revert or Cloud Run revision routing after owner confirmation. The dev-failure stop prevents production tagging. Matches docs/agents/release.md."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md:14: dev reverts the squash merge commit on main and lets Main redeploy dev; production reverts the release commit on main and pushes the next patch tag, or routes Cloud Run traffic to the previous production revision after owner confirmation. No migrations or data changes exist, so rollback loses no data. Stop points forbid force push, branch-protection bypass, and blind retries."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan lists Main and Version Tag job conclusions; dev and production public readbacks on / 200 with a working Sign in link that navigates to /sign-in, /sign-in 200 with invite-only note and no Sign Up link, /sign-up 200 Invite Only card with Sign In link, /api/auth/providers 200 with credentials+email, /users/profile/action?mode=signIn&oobCode=test 302 /sign-in-with-email, POST /api/auth/sign-up 403; existing signed-in member reaches the home hub; Cloud Run dev/production logs for errors; temporary signed-in smoke checks for invited/existing/uninvited/pending-delete/verify flows with zero cleanup readback; no in-repo dashboards or alerts exist. Live read-only checks on 2026-12-25 confirmed production / 200, /sign-in 200, /sign-up 200, /api/auth/providers 200 credentials+email, action route 302 to /sign-in-with-email?mode=signIn&oobCode=test; dev / 200, /sign-in 200, /sign-up 200, /api/auth/providers 200, action route 302 to /sign-in-with-email?mode=signIn&oobCode=test. Round 1 F2 is fixed by explicit landing Sign in link and signed-in home hub checks for dev and production and in the follow-up checklist."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Plan records readiness, approval, release results, and the 24h follow-up checklist on #340, writes docs/reports/release-change-2026-12-25-private-group-access-phase-2.report.json, and updates #309 without closing it before its own 24h window (verified #309 is OPEN with stage:follow-up and a comment recording the phase 1 follow-up window open until 2026-12-26T20:07:39Z). No release-notes file is required by docs/agents/release.md; repo precedent records release evidence in the ticket and docs/reports (release-change-309 report)."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Verified state: branch feat/340-access-hardening-phase-2 at HEAD 7c37847613a75aadee42c1402b289831807e0357 (docs-only diff bfc374a..HEAD adding review and verify reports), origin/main 9e92240f79a1e03c86db9d1cc2bbca6268d6fd6d, no open or prior PR for the branch, v1.5.22 absent locally (git tag -l v1.5.22 empty; v1.5.20 and v1.5.21 present) and remotely (gh api ref returned 404; tags API latest v1.5.21), production Version Tag run 51840727759 succeeded, and diff origin/main...HEAD is 19 source/test/cypress files plus docs only with no prisma/config. Push, PR with Refs #340 and no closing keyword, PR Test and Preview Development watch, squash merge with --match-head-commit <branch-head-sha> and no force/admin bypass, Main Test and Deploy Development watch, production preflight, annotated tag v1.5.22 on verified main SHA, rev-list tag verification, and workflow watch are sound. Dev and production temp smoke steps now define environment preflight (development-41vl2 plus dev DB for dev; production-i8tyq plus production DB for production, read-only and no secret printing), temp verified ADMIN creation, uninvited/invite/pending-delete/verify flows, try/finally or shell trap cleanup with zero-readback assertion, and stop/escalate on preflight or cleanup mismatch. Round 2 R2-F1 is fixed: step 6 states --merged-head is the full 40-character post-docs branch HEAD SHA captured in preflight after the docs commit with git -C <worktree> rev-parse HEAD and recorded in the release report, explicitly not bfc374a, the short 7c37847, or the main squash merge SHA; it gives the node CLI --remove <branch> --merged-head \"$BRANCH_HEAD\" command (or repo-local equivalent if available), requires setting Worktree Reviewed head to full bfc374a047592a656324e1bc6df15740b0f07daf and Updated when recording release, requires Status removed, Cleanup removed, fresh Updated, and release-report cleanup evidence on success, requires Status cleanup-pending, Cleanup 'pending: <one-line evidence>', fresh Updated, and release-report evidence without rollback on failure or skip, and limits manual git worktree remove to an owner-aware fallback followed by the same record and report updates and never touching unrelated untracked files. Verified CLI requires a full 40-character merged-head equal to worktree HEAD and --remove <branch> --merged-head <sha>; current worktree --check reports outside-root plus main-checkout dirt, which the plan's failure/cleanup-pending path covers. Round 1 F1, F3, and F4 are also resolved."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan starts the 24h follow-up window at production deploy completion recorded in step 4, matching docs/agents/release.md:21, and lists follow-up checks for production public/signed-in smoke, uninvited/sign-up denial, invite flow, and Cloud Run logs/error signals, with #340 moved to stage:follow-up and closed only after follow-up passes or risk is accepted. Round 1 F3 is fixed: step 6 schedules the reminder at deploy completion +23h before the window closes while recording the +24h due timestamp, and immediate checks run in step 5. Window length and start are suitable."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Reviewed code head bfc374a047592a656324e1bc6df15740b0f07daf remains valid; current HEAD 7c37847 adds only review and verification reports, and the planned pre-push docs commit will add the release plan, challenge reports, and placeholder docs. The recomputed full post-docs branch head SHA is used for gh pr merge --match-head-commit and worktree --merged-head, while the ticket Worktree Reviewed head stays full bfc374a.",
+      "impact": "medium",
+      "validation": "Before push, inspect git diff --name-status bfc374a..HEAD and confirm only docs/reports files change; recompute the full branch head SHA after the docs commit and use it for --match-head-commit and --merged-head."
+    },
+    {
+      "text": "Review round 1 pre-release production validations were completed by verify-change and recorded with manual QA confirmed, so no required prerequisite audit is missing.",
+      "impact": "low",
+      "validation": "Verify report records production parity 8 Prisma vs 7 Firebase with 7 exact matches, 0 missing, 0 case mismatch, 1 Prisma-only; production action route 302 to /sign-in-with-email?mode=signIn&oobCode=test; #340 Manual QA boxes checked with Chris confirmation."
+    },
+    {
+      "text": "No migrations, schema, config, secrets, permissions, or feature-flag changes exist in the release range; production already runs v1.5.21 with the same schema at Version Tag run 51840727759, so v1.5.22 Migrate Production is a safe no-op and rollback loses no data.",
+      "impact": "low",
+      "validation": "Confirm Migrate Production exits 0 with no pending migrations before Deploy Production starts; do not bypass the migrate job."
+    },
+    {
+      "text": "Manual git worktree remove after CLI failure is an owner-aware fallback; when it succeeds it counts as cleanup success and receives the same ticket record (Status removed, Cleanup removed, fresh Updated) and release-report evidence updates, and it must not touch unrelated untracked files.",
+      "impact": "low",
+      "validation": "Record the actual CLI failure evidence and any owner-approved manual cleanup result in the ticket Worktree fields and release report; if manual removal is not done, keep Status cleanup-pending with pending evidence."
+    },
+    {
+      "text": "Production and dev smoke require production or dev config secrets plus tenant-specific Firebase and database access. The plan defines tenant/database preflight, trap/finally cleanup, zero readback, and stop/escalate, but does not specify exact credential sourcing or script implementation; the operator must select the verified environment explicitly and never print secrets.",
+      "impact": "medium",
+      "validation": "Run read-only preflight confirming development-41vl2 plus dev database for dev or production-i8tyq plus production database for production before any temp write; record only aggregate cleanup zero readback and stop/escalate on mismatch."
+    },
+    {
+      "text": "In this challenge environment git ls-remote over the SSH origin failed with SSH agent refusal, so remote v1.5.22 absence and latest v1.5.21 tag were verified via gh api instead. The release operator must have a working push/SSH path for the plan's git ls-remote, push, and tag commands.",
+      "impact": "low",
+      "validation": "At preflight, confirm git ls-remote --tags origin refs/tags/v1.5.22 succeeds and reports no tag before relying on absence; if SSH fails, use gh api matching-refs/tags/v1.5.22 and fix push authentication before any branch or tag push."
+    },
+    {
+      "text": "The global worktree CLI at /Users/chris/Code/Personal/skills/dist/cli.mjs exists and supports --remove <branch> --merged-head <sha>; repo package.json has no worktree script, and this worktree lies outside the configured .worktrees root with main checkout dirt, so the CLI attempt will likely fail and end in cleanup-pending or an owner-approved manual removal.",
+      "impact": "low",
+      "validation": "Run the cleanup attempt from the main checkout, preserve exact command and error evidence, and update ticket Worktree fields and release report on either success or blocked cleanup."
+    },
+    {
+      "text": "No feature flag or canary path exists in the repo, so a full Pulumi deploy to dev and production is the contract rollout, with the contract revert or Cloud Run revision routing rollback as the only disable path.",
+      "impact": "low",
+      "validation": "Keep rollout as planned; if rollback is needed, follow docs/agents/release.md:14 after owner confirmation and do not force push or bypass protections."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence on 2026-12-25: read the full revised release plan, docs/agents/release.md, all three workflows, ticket #340 body/comments/labels/Manual QA, ticket #309 state/label/comment, active approved plan and spec, plan and spec challenge round 3 reports, review round 1 report, verify-change report, implementation report, prior release challenge reports, Pulumi dev/production config, web-cloud-run.ts tenant/database selection, repo scripts, release-change skill, and worktree CLI remove path and read-only worktree --check. Verified branch feat/340-access-hardening-phase-2 at HEAD 7c37847613a75aadee42c1402b289831807e0357 with reviewed head bfc374a047592a656324e1bc6df15740b0f07daf and docs-only diff after review, origin/main 9e92240f79a1e03c86db9d1cc2bbca6268d6fd6d, no PR for branch, v1.5.22 absent locally and via gh api, v1.5.21 latest tag and Version Tag run 51840727759 success, production and dev /, /sign-in, /sign-up 200, prod /api/auth/providers 200 credentials+email, production and dev action route 302 to /sign-in-with-email?mode=signIn&oobCode=test, no prisma/schema/migration/infrastructure/workflow/config/secret changes, 33 prisma/migrations entries unchanged, and pnpm test rerun 65/65 on current HEAD. Round 2 R2-F1 is fixed and round 1 F1-F4 remain fixed; all ten release checks pass with no supported finding. Risks left open: release actions and dev/production temp smoke flows are unexecuted until approval and must pass preflight with zero cleanup readback; production temp writes depend on production DB/Firebase access with exact credential sourcing left to the operator; worktree CLI cleanup will likely fail outside the configured .worktrees root and dirty main checkout, requiring cleanup-pending or owner-aware manual removal; SSH git ls-remote/push failed in this challenge environment, so the operator needs working push auth; #309 own 24h production follow-up window remains open until 2026-12-26T20:07:39Z and #300 broader sign-in work remains open out of scope. Named missing audits: 0; no required audit is missing. What would raise confidence: execute the approved preflight, dev and production readbacks and temp smoke with zero cleanup, record workflow run IDs and timestamps, resolve worktree cleanup with recorded evidence, and complete the before-close production follow-up by 2026-12-26T20:07:39Z. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "All ten release checks pass with no findings, no not_run checks, confidence 88 at or above the default repo threshold of 80, and no required audit missing.",
+      "Operational risks remain documented in assumptions and uncertainty: unexecuted dev/production temp smoke and cleanup, production credential sourcing, likely cleanup-pending or owner-aware worktree cleanup, SSH push auth in this environment, and #309's open follow-up window.",
+      "release-change still requires explicit human release approval before any branch push, PR merge, tag push, or production action; this pass only clears the readiness check."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

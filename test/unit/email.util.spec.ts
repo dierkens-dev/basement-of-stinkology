@@ -82,7 +82,7 @@ describe("sendEmailVerification", () => {
         to: "person@example.com",
         subject: "Verify your email for the Basement of Stinkology",
         text: expect.stringContaining(
-          "https://app.example.com/__/auth/action?mode=verifyEmail&token=abc",
+          "https://app.example.com/users/profile/action?mode=verifyEmail&token=abc",
         ),
       }),
     );
@@ -96,7 +96,7 @@ describe("sendEmailVerification", () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         text: expect.stringContaining(
-          "https://app.example.com/__/auth/action?mode=verifyEmail&token=abc",
+          "https://app.example.com/users/profile/action?mode=verifyEmail&token=abc",
         ),
       }),
     );
@@ -110,7 +110,9 @@ describe("sendEmailVerification", () => {
 
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        text: expect.stringContaining("https://app.example.com/__/auth/action"),
+        text: expect.stringContaining(
+          "https://app.example.com/users/profile/action",
+        ),
       }),
     );
   });
@@ -121,7 +123,7 @@ describe("sendEmailVerification", () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         text: expect.stringContaining(
-          "http://localhost:3001/__/auth/action?mode=verifyEmail&token=abc",
+          "http://localhost:3001/users/profile/action?mode=verifyEmail&token=abc",
         ),
       }),
     );
@@ -139,12 +141,31 @@ describe("sendEmailVerification", () => {
       expect(sendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           text: expect.stringContaining(
-            `http://${host}/__/auth/action?mode=verifyEmail&token=abc`,
+            `http://${host}/users/profile/action?mode=verifyEmail&token=abc`,
           ),
         }),
       );
     },
   );
+
+  it("preserves non-Firebase action paths", async () => {
+    generateEmailVerificationLink.mockResolvedValue(
+      "https://firebase.example/custom/action?mode=verifyEmail&oobCode=abc",
+    );
+
+    await sendEmailVerification("person@example.com", "localhost:3001");
+
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "http://localhost:3001/custom/action?mode=verifyEmail&oobCode=abc",
+        ),
+      }),
+    );
+    expect(sendMail.mock.calls[0][0].text).not.toContain(
+      "/users/profile/action",
+    );
+  });
 
   it("rejects a non-local request host when AUTH_ORIGIN is unset", async () => {
     await expect(
@@ -185,7 +206,7 @@ describe("sendEmailVerification", () => {
     expect(info).toHaveBeenCalledWith(
       "[email] SMTP not configured; logging email instead of sending",
       expect.objectContaining({
-        link: "http://localhost:3000/__/auth/action?mode=verifyEmail&token=abc",
+        link: "http://localhost:3000/users/profile/action?mode=verifyEmail&token=abc",
       }),
     );
   });
@@ -243,7 +264,7 @@ describe("sendEmailInvitation", () => {
         to: "invitee@example.com",
         subject: "You've been invited to the Basement of Stinkology",
         text: expect.stringContaining(
-          "https://app.example.com/__/auth/action?mode=signIn&oobCode=xyz&email=invitee%40example.com",
+          "https://app.example.com/users/profile/action?mode=signIn&oobCode=xyz&email=invitee%40example.com",
         ),
       }),
     );
@@ -259,7 +280,7 @@ describe("sendEmailInvitation", () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         text: expect.stringContaining(
-          "http://localhost:3001/__/auth/action?mode=signIn&oobCode=xyz&email=invitee%40example.com",
+          "http://localhost:3001/users/profile/action?mode=signIn&oobCode=xyz&email=invitee%40example.com",
         ),
       }),
     );

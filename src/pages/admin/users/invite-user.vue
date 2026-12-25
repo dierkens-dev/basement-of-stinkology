@@ -64,6 +64,13 @@ const { path } = useRoute();
     <div class="modal-box prose">
       <h2>Invite User</h2>
 
+      <p
+        class="text-sm text-base-content/70"
+        data-cy="invite-user-sign-in-note"
+      >
+        They'll receive a sign-in link by email.
+      </p>
+
       <form autocomplete="off" novalidate @submit="onSubmit">
         <TextField
           v-bind="email"

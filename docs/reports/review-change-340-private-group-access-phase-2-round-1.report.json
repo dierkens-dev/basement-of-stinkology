@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "9e19e2f3b78a0a193843ba55e242c776684a6bbe30639b11e27b0e7c133cd26d",
+  "subject": "feat/340-access-hardening-phase-2 (bfc374a047592a656324e1bc6df15740b0f07daf) round 1",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree HEAD is bfc374a047592a656324e1bc6df15740b0f07daf on branch feat/340-access-hardening-phase-2, matching the reviewed head; git status clean. Reviewed diff origin/main...bfc374a047592a656324e1bc6df15740b0f07daf covers 19 source/test/cypress files plus plan/spec/reports."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran and returned reports: behavior-and-plan-conformance (no findings), auth-and-public-auth-endpoints (no findings), security-and-data-safety (no findings), architecture-and-maintainability (A1-A3), tests-and-edge-cases (T1-T5; pnpm test 65/65). A2 and T1 duplicate one finding."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge read issue #340, approved plan/spec, plan/spec challenge round 3 reports, implementation report, full diff and changed files, eslint config, and reran pnpm test 65/65. Judge merged one duplicate, rejected none, accepted seven low-severity advisory findings with no block or escalate, verdict pass/proceed confidence 88."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected. A2 and T1 were merged as one finding. The direct leaf-import fix suggested for A1 was rejected as lint-incompatible because eslint.config.mjs no-restricted-imports blocks ~/features/*/*; underlying schema-duplication concern retained as advisory with alternative client-safe export refactor."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens found no defects; judge confirmed implementation matches plan D1-D10 and spec acceptance: /users/profile/action rewrite with origin/query preservation, sign-up 403 with no side effects, existing-user helper, provider existing-only gating, verify-email lookup before applyActionCode with no create, admin delete auth/user-not-found guard, invite-only copy/link removal, and no schema/migration/phase 1 authorization/PII changes."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "A1 local password-reset schema duplication is low advisory following existing password-update.vue precedent and required because deeper feature imports are lint-restricted and auth barrel re-exports firebase lib. A2/T1 password-reset Sign In assertion scope, A3 unawaited helper return bypassing provider catch logging. All low advisory; no structural blocker."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Judge reran pnpm test 65/65. T1 password-reset Sign In assertion masked by header, T2 provider missing-user call arguments not pinned, T3 emailVerified=false coverage absent, T4 admin-delete transaction invocation/order unasserted, T5 hydration/console loop misses changed auth pages. All low test-only advisories; full Cypress 120/120 and built-server real-account checks recorded in implementation report."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Lens found no defects. Invite-only enforcement covers sign-up endpoint, both sign-in providers, and verify-email action; admin invite remains the only Prisma user creation path; action link rewrite preserves query/origin; admin delete swallows only auth/user-not-found; no secrets or real emails in repo; phase 1 auth/PII protections unchanged."
+    },
+    {
+      "id": "auth-and-public-auth-endpoints",
+      "status": "pass",
+      "evidence": "Auth risk lens found no defects. Provider errors remain generic/mapped without enumeration; role preservation via emailVerified-only update; existing rows preserved; residual pre-release production parity/action-route checks, #323 exact-case handling, and password-reset email link routing outside this ticket."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "low",
+      "summary": "Advisory: src/pages/password-reset.vue duplicates the server password-reset schema as local z.object({ email: emailSchema }). Trigger: changing the server schema or importing another value from the ~/features/auth barrel in a client page. Consequence: validation can drift and the barrel remains a client hazard because it re-exports firebase.lib with process.env invariants. Fix note: direct leaf import is lint-incompatible under ~/features/*/*; keep documented local schema matching password-update.vue precedent or later expose a client-safe schema export separately.",
+      "evidence": "src/pages/password-reset.vue:5-7,20-23; src/features/auth/password-reset.post.schema.ts:4-6; src/features/auth/index.ts:1; eslint.config.mjs:40-45 no-restricted-imports; src/pages/password-update.vue:27-32; implementation report F2.",
+      "location": "src/pages/password-reset.vue"
+    },
+    {
+      "id": "A2/T1",
+      "severity": "low",
+      "summary": "Advisory: password-reset Sign In assertions cy.get('a[href=\"/sign-in\"]').should('exist') match the shared PublicHeader Sign in link and pass even if the page-level Sign In link is removed. Trigger: removing or breaking the auth-card Sign In link. Consequence: requirement lacks effective regression coverage. Fix: add data-cy markers to page Sign In links or scope selector to auth content and assert visible/href in both states.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:149,343 global queries; src/components/PublicHeader.vue:53,85 render /sign-in links; implementation keeps both page links.",
+      "location": "cypress/e2e/public-shell.cy.ts"
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "summary": "Advisory: both auth providers return findExistingUserForSignIn(...) without await inside the try block. Trigger: helper rejects on Prisma connection/update error. Consequence: rejection bypasses provider catch logging at :76/:122 though it still propagates and denial behavior is unchanged. Fix: return await or await into a local before returning; optionally add rejection test.",
+      "evidence": "src/server/api/auth/[...].ts:64-67,110-113 and catch logging :76,:122; previous code awaited prisma.user.upsert inside try.",
+      "location": "src/server/api/auth/[...].ts"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "summary": "Advisory: provider tests make two authorize calls while Firebase mock returns same resolved user for both; single toHaveBeenCalledWith assertions do not pin missing-user branch's second Firebase call or helper arguments. Trigger: provider passes credentials.email instead of canonical user email or alters missing lookup. Fix: distinct mockResolvedValueOnce users per call or split tests; assert nthCalledWith/call counts for both mocks.",
+      "evidence": "test/unit/auth-providers.spec.ts:63-97,107-142.",
+      "location": "test/unit/auth-providers.spec.ts"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "summary": "Advisory: helper and provider tests only exercise emailVerified=true. Trigger: helper or provider hardcodes true or drops the boolean. Consequence: false path uncovered; unverified member could be marked verified and gain permissions while tests stay green. Fix: add false helper update assertion and provider Firebase emailVerified=false case.",
+      "evidence": "test/unit/existing-user.spec.ts:36-49; test/unit/auth-providers.spec.ts:63-90,107-135; src/services/prisma.client.ts:20-27.",
+      "location": "test/unit/existing-user.spec.ts"
+    },
+    {
+      "id": "T4",
+      "severity": "low",
+      "summary": "Advisory: admin-delete tests do not assert prisma.$transaction was called with delete operations or ran before getUserByEmail. Trigger: removing/moving transaction or early return skipping it before Prisma executes. Consequence: mocks record promise construction, so tests could pass while rows remain undeleted. Fix: assert $transaction invocation and invocationCallOrder before Firebase, or reject transaction in separate case.",
+      "evidence": "test/unit/admin-users.spec.ts:199-250; src/server/api/admin/users/[id].delete.ts:18-34.",
+      "location": "test/unit/admin-users.spec.ts"
+    },
+    {
+      "id": "T5",
+      "severity": "low",
+      "summary": "Advisory: hydration/console error capture covers only /, /sign-in, /install, /privacy, not changed /password-reset, /sign-up, /sign-in-with-email; new password-reset test waits hydration without console capture. Trigger: hydration warning/console error on changed auth routes. Fix: add changed routes to capture loop or wrap new test with capture/assert.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:330-345,598-612; implementation report F2 hydration history.",
+      "location": "cypress/e2e/public-shell.cy.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge reran only pnpm test (65/65); typecheck, lint, build, full Cypress 120/120, targeted public-shell 18/18, and built-server real-account checks are taken from the implementation report and lens evidence, to be rerun in verify-change.",
+      "impact": "low",
+      "validation": "verify-change reruns repo checks and targeted verification."
+    },
+    {
+      "text": "All seven accepted findings are low-severity advisories and require no code change for this review pass; pre-release production parity audit and production action-route 302 check remain scheduled stop points.",
+      "impact": "medium",
+      "validation": "Run authorized pre-release production checks and record counts/status before cutover."
+    },
+    {
+      "text": "Password-reset local schema duplication follows existing password-update.vue precedent and avoids the client hydration crash caused by the auth barrel re-exporting firebase.lib; direct leaf imports are blocked by lint.",
+      "impact": "low",
+      "validation": "Keep documented in implementation report; optional separate client-safe schema export refactor."
+    }
+  ],
+  "openQuestions": [
+    "Complete production case-sensitive Firebase vs Prisma parity audit and production /users/profile/action?mode=signIn&oobCode=test 302 check before release cutover."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed full plan/spec/challenge/implementation context, source/test/cypress diff at bfc374a047592a656324e1bc6df15740b0f07daf, five fresh lens reports, and judge adjudication; judge reran pnpm test 65/65. Behavior, auth, security, and data-safety lenses found no defects; seven low advisories remain. Not independently rerun in review judge: typecheck, lint, build, full Cypress, built-server checks, production parity audit, production action-route check. What would raise confidence: rerun repo checks in verify-change and complete the two pre-release stop-point validations before cutover. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Two pre-release stop-point validations remain unrun and require an authorized operator before cutover: production Firebase vs Prisma case-sensitive parity audit and production /users/profile/action 302 check.",
+      "Seven accepted findings are low-severity advisories; no code change is required for this review pass."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 5,
+    "review.findings_reported": 8,
+    "review.findings_accepted": 7,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 1,
+    "review.confidence": 88,
+    "review.audits_missing": 2,
+    "review.escalations": 0
+  }
+}

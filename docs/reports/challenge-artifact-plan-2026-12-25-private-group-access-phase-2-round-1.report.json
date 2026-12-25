@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #340 body, labels, and both comments via gh. The plan's Problem, Intended outcome, Done criteria, Scope and non-goals, D1, and behavior table match the recorded 2026-12-25 human policy decision (invite-only via existing admin invite tooling, existing/admin-created Prisma users remain allowed, no schema migration, copy states invite-only). Pending requests are not applicable because the chosen path uses admin-created rows and the plan explicitly excludes a request form, approval queue, and separate allowlist. Ticket done criteria for release validation and 24h follow-up belong to later release stages; the plan includes the pre-release parity stop and rollback. No ticket problem, outcome, or done criterion is dropped, contradicted, or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach (lines 78-90) treats the existing admin-created Prisma User row as the allowlist, replaces provider upserts with an existing-row lookup/update helper, removes verify-email's create branch, and replaces the sign-up endpoint with 403. Grounded in current code: admin invite creates Prisma row then sends sign-in link (src/server/api/admin/users/index.post.ts:7-45, src/utils/email.util.ts:115-135); providers upsert on any Firebase email (src/server/api/auth/[...].ts:63-72,117-126); verify action creates missing rows (src/server/routes/users/profile/action.get.ts:37-51); sign-up creates Firebase accounts (src/server/api/auth/sign-up.post.ts:20-29). Tradeoffs (invited rows visible, no password for invites, no request capture, informational /sign-up, lookup case semantics) and rejected alternatives (request queue, static allowlist, keep open signup, hide UI only, invitedAt column, permanent redirect) are explicit. Main gap left open is the invite link routing dependency recorded under plan-risk F1."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Finding F5: line 123 cites docs/audits/2026-25-access-hardening-audits.md, which does not exist; the actual file is docs/audits/2026-12-25-access-hardening-audits.md. It records production 8 users (2 ADMIN, 5 EDITOR, 1 VIEWER; 6 verified, 2 unverified; 0 mixed-case/blank) and development 17 users, matching the claim once the path is corrected. Multiple cited ranges are also stale: sign-in.vue is 103 lines (cited 1-111), sign-in-with-email.vue 76 (cited 1-108), password-reset.vue 107 (cited 1-140), sign-up.vue 119 (cited 1-120), sign-up.post.ts 46 (cited 1-47). Other claims verified: verify-email create at action.get.ts:48; admin delete at [id].delete.ts:1-33; schema User at prisma/schema.prisma:19-29; public-shell route list at cypress/e2e/public-shell.cy.ts:111-187 and landing invite guard at :513-523; test/unit/stubs/auth.ts is the #auth alias from vitest.config.ts but currently exports only getServerSession, which the plan acknowledges extending in Slice 1; release-change-309 report exists and records the v1.5.21 release."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "D1 records the 2026-12-25 human decision matching ticket #340 comment 2 and the option 2 recommendation in comment 1. D2-D7 are routine choices with stated reasons and do not contradict a settled answer: keeping /sign-up informational was explicitly allowed in the human option ('invite-only message or redirect'); preserving existing Prisma users matches the ticket constraint and comment; no schema/glossary/ADR change is justified by the existing User row; leaving PublicLanding unchanged respects cypress/e2e/public-shell.cy.ts:513-523 and the existing private-club landing. No contradiction with accepted phase 1 decisions; #300 coordination is missing under plan-risk rather than a decision conflict."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The one product/policy decision (invite-only via existing admin invite tooling) is recorded as human D1 with date and reason, and matches gh issue #340 comments (policy accepted by Chris 2026-12-25). Existing-account handling (preserve all Prisma rows, audit Firebase-only accounts before cutover) follows the ticket constraint 'Do not silently merge, overwrite, or lock out existing accounts' and the human comment 'existing/admin-created Prisma users remain allowed'. Copy changes, route choice for /sign-up, error copy, and keeping landing copy unchanged are routine implementation choices with recorded reasons and are not hard-to-reverse product branches. Open questions are explicitly None."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Finding F2: the verify-email path does not specify whether the existing-row check happens before or after applyActionCode, and current code calls checkActionCode then applyActionCode at src/server/routes/users/profile/action.get.ts:30-31 before the Prisma lookup at :37-51. The plan's intended outcome says every server path that can verify an email only accepts existing or admin-created Prisma users, and Slice 1 says update existing row only and redirect missing-user verification, but does not address the Firebase apply side effect or ordering. Finding F6: the behavior table (line 58) says admin delete continues to remove the Prisma row and Firebase account, but src/server/api/admin/users/[id].delete.ts:23-32 commits the Prisma delete then calls adminAuth.getUserByEmail, which throws auth/user-not-found for an invited member who has never signed in and has no Firebase account, returning 500 for revoking a pending invite. The plan's non-goal excludes admin delete changes and does not record this edge. Other paths (sign-up denial, provider existing/missing rows, generic credentials failure, email link, existing unverified member verify, invite rollback, rollback) are covered."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Finding F4: Slice 1 replaces src/server/api/auth/sign-up.post.ts and requires pnpm typecheck to pass, while src/pages/sign-up.vue:7 still imports type SignUpErrors from that endpoint (used at :41 and :64) and the page is only replaced in Slice 2 (line 153). A mechanical replacement of the endpoint per Slice 1 that drops the schema/SignUpErrors export breaks Slice 1 typecheck. Slice ordering is otherwise vertical and sensible: Slice 1 delivers server enforcement with observable value and tests, Slice 2 delivers user-facing copy and link removal with Cypress coverage, and Slice 2 depends on Slice 1 so UI link removal does not leave open provisioning."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Both slices list concrete commands (pnpm test, typecheck, lint, build; targeted Cypress public-shell; full Cypress before release; built-server focused checks if env available; signed-in manual QA). Slice 1 adds test/unit/existing-user.spec.ts, auth-sign-up.spec.ts, auth-providers.spec.ts, verify-email-action.spec.ts covering existing-row update, missing-row no create/upsert, sign-up no Firebase/email side effects, verify existing/missing/invalid code, and admin invite regression, with NuxtAuthHandler stub extension. Slice 2 covers /sign-up content, auth page link absence, invite-only note, InviteRequired alert, exact shell links, landing guard, hydration/console checks. Minor gap: verification-email ordering from F2 needs an explicit assertion; invite modal copy and password-reset sent state rely on manual QA/broad assertion rather than named automated checks, which is acceptable with full Cypress and manual QA recorded."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Finding F1: the plan makes the existing admin invite email link the only onboarding path (lines 50-52, 75, 165) but never records open blocked ticket #300 or the recorded production evidence that the generated link path /__/auth/action returns 404. Confirmed in source: src/utils/email.util.ts:115-125 with applyEmailOrigin retains /__/auth/action, test/unit/email.util.spec.ts:230-275 asserts https://<host>/__/auth/action?mode=signIn..., and docs/discoveries/2026-12-21-member-access-home-and-discovery.md:110 records production /__/auth/action 404 while /users/profile/action redirects to /sign-in-with-email and Firebase console action URL settings are unverified. Issue #300 is OPEN, labels blocked and stage:validate, titled around invite routing check; the phase 1 plan recorded coordination with #300's stale branch. Stop point only checks an invited new email in dev, not production action URL. Finding F3: line 75 and risk line 163 specify a pre-release Firebase vs Prisma parity audit using counts and domain-only diagnostics with no PII logging, yet require inviting any legitimate existing Firebase user without a Prisma row, which requires knowing the email address. Rollback warning and other risks (gating gap, copy conflict, phase 1 regression, mixed-case #323) are otherwise present."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "GLOSSARY.md defines only Installed mode; no new glossary term or ADR is required for an access policy that reuses the existing User row and makes no architecture/schema change, and D6 records that reason. No Prisma schema or migration change is proposed, matching prisma/schema.prisma:19-29 and the ticket. No accepted doc is contradicted; dated discovery/audit/plan records remain historical and are not rewritten. No current-state README or release doc contradicts invite-only copy (grep found no open-sign-up claims in README.md or docs/releases). Slice docs updates are explicit (plan/report/ticket gate records only)."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan includes ## Planning lenses (lines 125-135) with API, UI, and data lenses, trigger paths that exist, and reasons (triggers plus intent). Reused pieces resolve: prisma service, admin invite handler src/server/api/admin/users/index.post.ts, sendEmailInvitation src/utils/email.util.ts, middleware src/server/middleware/auth.ts, #auth alias in vitest.config.ts, test/unit/stubs/auth.ts, admin-users.spec.ts and resend-verification.spec.ts patterns, AuthCard/CardBody/CardTitle/CardActions/CardLinks components under src/components/auth, P/TextField/Select/SubmitButton/readFetchError usage, Cypress public-shell patterns, existing User fields and Registered display (src/server/api/admin/users.get.ts, src/pages/admin/users.vue:38,85). Missing shared pieces are mapped to Slice 1 with acceptance and verification: new src/server/utils/existing-user.server.ts helper (justified in Approach: single rule tested once, no drift) and NuxtAuthHandler export in test/unit/stubs/auth.ts. No new UI component, schema, store, or migration is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the filename/date 2026-12-25, status draft (accepted pre-approval plan state as in prior plan round reports), date 2026-12-25. New file is untracked in the worktree; no earlier dated record was rewritten (git status only shows the new plan file; phase 1 plan and audits remain unchanged). No earlier challenge report exists for plan key 2026-12-25-private-group-access-phase-2, so round 1 is a new path and does not overwrite prior rounds."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Trigger: an admin invites a new member after self-signup is disabled, and the invited member clicks the generated sign-in link. The plan relies on the existing admin invite email link as the sole onboarding path for new members, but the generated link keeps Firebase's /__/auth/action path (src/utils/email.util.ts:115-125 with applyEmailOrigin; asserted in test/unit/email.util.spec.ts:230-275) and the parent discovery records production /__/auth/action returning 404 while /users/profile/action redirects to /sign-in-with-email; open blocked ticket #300 tracks verifying/fixing invite routing and the unused /users/profile/action mode=signIn route exists only as evidence. Consequence: if accepted, the plan can close self-signup while every new invite link lands on a 404, locking out all new members; the plan's only stop check is in dev and it never records #300 or production action URL routing as a dependency. Fix direction: add #300 and the invite-link routing evidence to Risks/Approach, verify a real generated invite link completes sign-in on the built server and production host before cutover, and either include the minimal action URL route/hosting rewrite/email link fix in scope or make release conditional on #300 resolution with explicit stop/escalation.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:50-52,75,165; src/utils/email.util.ts:14-50,115-125; test/unit/email.util.spec.ts:216-275; docs/discoveries/2026-12-21-member-access-home-and-discovery.md:110; gh issue view 300 (OPEN, labels blocked and stage:validate, invite routing check); docs/plans/2026-12-24-access-hardening-phase-1.md:209 (#300 coordination note).",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Behavior and systems model, Failure and recovery paths, Risks and stop points)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Trigger: an outsider creates a Firebase account directly and opens a verification link. Today src/server/routes/users/profile/action.get.ts:30-31 calls checkActionCode and applyActionCode before looking up the Prisma row at :37-51, so Firebase marks the uninvited account's email verified even when no Prisma row exists. The plan says every path that can verify an email only accepts existing/admin-created Prisma users and that verify-email updates existing rows only, but it does not specify whether the Prisma lookup and early redirect happen before applyActionCode or whether the Firebase apply side effect is intentionally allowed. Consequence: accepting the plan leaves the ordering unspecified; an implementation that follows the current order contradicts the stated guarantee and no test will catch it. Fix direction: specify checkActionCode -> Prisma existing-row lookup -> if missing, redirect to /sign-in?error=InviteRequired without calling applyActionCode; only call applyActionCode and update emailVerified for existing rows, and assert both in test/unit/verify-email-action.spec.ts.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:14,26,53,56,142-143; src/server/routes/users/profile/action.get.ts:28-59.",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Behavior and systems model, Slice 1 Scope and Behavior and failure paths)"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Trigger: the pre-release production Firebase vs Prisma account parity audit runs. The plan says it compares counts and domain-only diagnostics with no PII logging, but also says any legitimate existing Firebase user without a Prisma row is invited by an admin before release. Counts and domains cannot identify which email address is missing, so under the no-PII rule the operator can detect a mismatch but cannot produce the invite target. Consequence: the release stop point has no actionable recovery path, forcing either a release block or an undocumented PII read, and risking lockout of a legitimate member. Fix direction: define the audit execution explicitly (for example a read-only local comparison run by an authorized operator that records only counts/domains in docs and communicates any missing addresses privately to the admin through the existing invite flow), name where the procedure or script lives, and keep the stop/escalation path for accounts deliberately not invited.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:75,97,163; docs/audits/2026-12-25-access-hardening-audits.md:16-22 (Prisma inventory only, no Firebase parity).",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Failure and recovery paths, D4, Risks and stop points)"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Trigger: implementing Slice 1 as scoped, replacing src/server/api/auth/sign-up.post.ts with a 403 response and running the Slice 1 verification command pnpm typecheck before Slice 2 changes src/pages/sign-up.vue. The page still imports type SignUpErrors from the endpoint at sign-up.vue:7 (used at :41 and :64); if the endpoint replacement drops the zod schema/type export, typecheck fails. Consequence: Slice 1 cannot be independently verified as specified, causing either a cross-slice edit or keeping dead validation code without a plan note. Fix direction: state in Slice 1 that the exported error/response type stays until Slice 2 (or update the page import in Slice 1), and add this to Slice 1 acceptance or note the dependency.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:142,144-145,153; src/pages/sign-up.vue:7,41,64; src/server/api/auth/sign-up.post.ts:1-17.",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Slice 1 Scope and Acceptance criteria, Slice 2 Scope)"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Trigger: following Repo facts citations during spec or implementation. Line 123 cites docs/audits/2026-25-access-hardening-audits.md, which does not exist; the file is docs/audits/2026-12-25-access-hardening-audits.md. The auth page line ranges are also stale (sign-in.vue cited 1-111 but is 103 lines; sign-in-with-email.vue cited 1-108 but is 76; password-reset.vue cited 1-140 but is 107; sign-up.vue cited 1-120 but is 119; sign-up.post.ts cited 1-47 but is 46). Consequence: a cited source does not resolve and range checks mislead spec/implementation. Fix direction: correct the audit path to 2026-12-25 and update the line ranges.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:113-118,123; ls docs/audits shows only 2026-12-25-access-hardening-audits.md; wc -l on the cited pages and handlers.",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Repo facts)"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Trigger: an admin deletes an invited member row that was created by admin invite but never used to sign in, so no Firebase account exists. src/server/api/admin/users/[id].delete.ts:23-32 commits the Prisma row deletion and then calls adminAuth.getUserByEmail, which throws auth/user-not-found, returning 500 even though the Prisma row is already removed. The plan's behavior table says admin delete continues to remove the Prisma row and Firebase account, and the non-goal excludes admin delete changes without recording this edge. Consequence: admin delete tooling errors on revoking a pending invite; access is still revoked but UI behavior contradicts 'admin user tooling keep working'. Fix direction: record the revoke-before-first-sign-in edge in Behavior and failure paths and either accept/document the existing 500-after-row-deletion behavior or add a small user-not-found guard in scope with a unit test.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:37,58,121; src/server/api/admin/users/[id].delete.ts:23-32; test/unit/admin-users.spec.ts:165-197 (delete test only covers an existing Firebase user).",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Behavior and systems model, Scope and non-goals, Repo facts)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 human policy comment on issue #340 is the valid approval for D1 (invite-only via existing admin invite tooling); the plan approval gate remains pending.",
+      "impact": "low",
+      "validation": "Confirm D1 and the plan at the human plan approval gate before write-spec."
+    },
+    {
+      "text": "The v1.5.21 phase 1 baseline (unit 53/53, Cypress 118/118, typecheck/lint/build exit 0) was read from docs/audits/2026-12-25-access-hardening-audits.md and docs/reports/release-change-309-access-hardening-phase-1.report.json rather than rerun in this challenge.",
+      "impact": "low",
+      "validation": "Rerun pnpm test, typecheck, lint, and build during implementation and full Cypress before release."
+    },
+    {
+      "text": "No earlier challenge report exists for plan key 2026-12-25-private-group-access-phase-2, so this is round 1 and no round cap applies.",
+      "impact": "low",
+      "validation": "Check docs/reports before the next challenge round."
+    }
+  ],
+  "openQuestions": [
+    "Does the production Firebase console custom action URL or hosting route invite links to /users/profile/action, or must #300's invite routing fix land before invite-only cutover?",
+    "Should verify-email reject uninvited accounts before applyActionCode so an uninvited Firebase account's email is not verified in Firebase, or is Firebase-side verification acceptable with only Prisma access gated?",
+    "How will the pre-release Firebase vs Prisma parity audit identify a missing account email to an admin without writing member PII to docs or logs?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Evaluated all twelve plan checklist ids in a fresh context against the plan, gh issue #340 body/comments/labels, gh issue #300, source handlers/middleware/auth pages/pages/tests/schema, GLOSSARY.md, docs/agents issue-tracker and release contracts, the phase 1 audit/release/plan records, and parent discovery evidence. Findings left open: high F1 missing #300/invite link routing dependency with production /__/auth/action 404 evidence; medium F2 verify-email applyActionCode ordering; medium F3 pre-release parity audit cannot identify missing email; medium F4 Slice 1 sign-up.vue SignUpErrors typecheck coupling; low F5 broken audit citation and stale ranges; low F6 admin delete edge for never-signed-in invited rows. Missing audits: production Firebase vs Prisma account parity is explicitly not recorded and required pre-release; real-host/built-server invite link routing and end-to-end invited member sign-in is unverified and tied to open blocked #300. What would raise confidence: resolve or explicitly gate F1/#300, specify verify-email ordering with tests, define the parity audit privately actionable procedure, fix Slice 1 type coupling and citations, and run built-server/dev verification of invite and existing-member flows plus full unit/Cypress. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "At least one high finding (F1 invite link routing dependency on open blocked #300 with production 404 evidence) and three medium findings require revising the plan before its human approval gate.",
+      "Missing audits remain: production Firebase vs Prisma account parity is not yet run, and real-host invite link routing/end-to-end invited sign-in is unverified.",
+      "Plan approval itself is the required human gate after revise round 1; the challenge verdict is revise/partial, not an approval."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 6,
+      "risks_open": 4,
+      "audits_missing": 2
+    }
+  }
+}

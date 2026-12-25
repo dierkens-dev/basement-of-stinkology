@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "d0aa6379711fd9e77a3a34e2ddf2d164b22b5b994f1755dac13fcbab218da5a5",
+  "subject": "docs/plans/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #340 OPEN with stage:plan and all comments; policy decision accepted by Chris on 2026-12-25 (invite-only via existing admin invite tooling). Direct ticket with discovery: none; parent context is docs/discoveries/2026-12-24-post-modernization-next-work.md candidate 1 phase 2 deferred. No existing plan for #340. #309 reopened for its 24h production follow-up until 2026-12-26T20:07:39Z and linked to #340. Fresh worktree baseline on 2026-12-25: pnpm test 53/53 across 9 files, pnpm typecheck exit 0, pnpm lint exit 0, pnpm build exit 0; v1.5.21 audit records full Cypress 118/118."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified sign-up endpoint and page, both auth provider upserts, verify-email action ordering and create branch, admin invite handler/page and admin delete missing-Firebase edge, email link generation and tests, action route mode redirects, public-shell Cypress route and landing guard, Prisma User model and creation sites, phase 1 authorization/PII guards, audit inventory, open #300 invite-routing evidence, and #322/#323 boundaries. Plan citations resolve after round 1 corrections; challenge round 3 verified all cited paths and line ranges against source."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "One human policy round asked and received 'I agree with this recommendation' on 2026-12-25, settling invite-only via existing admin invite tooling (D1). Routine choices D2-D10 are recorded with reasons, including sign-up 403 and informational page, existing Prisma row as allowlist, exact-case parity audit with #323 routing, action-link path rewrite, verify-email ordering before applyActionCode, admin delete user-not-found guard, no schema migration, and unchanged landing copy. Open questions: None."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan at docs/plans/2026-12-25-private-group-access-phase-2.md has draft frontmatter date 2026-12-25 and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, three vertical Slices, Risks and stop points, and Open questions (None)."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Approach rewrites generated Firebase action links to /users/profile/action, uses existing admin-created Prisma User rows as invites/allowlist, replaces provider upserts with an existing-user helper, gates verify-email before applyActionCode with no create, and adds the admin delete guard. Tradeoffs and rejected alternatives cover request flow, static allowlist, keep-open, UI-only hiding, invitedAt column, permanent redirect, gating on #300 instead of link rewrite, applyActionCode ordering, and leaving admin delete 500. Fresh-context challenge round 3 passed all 12 plan checks at confidence 88 with no findings after fixing round 1 F1-F6 and round 2 R2-F1."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written. GLOSSARY.md retains Installed mode only; docs/adr is absent; D6 records why the access policy reuses the existing User row with no schema, migration, or hard-to-reverse architecture change. No unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The policy choice D1 is settled by the 2026-12-25 human acceptance; plan approval remains the required human gate before write-spec.",
+      "impact": "low",
+      "validation": "Approve the plan on #340 before starting write-spec."
+    },
+    {
+      "text": "Production Firebase vs Prisma account parity and a real dev/built-server invite link end-to-end sign-in are pre-release validations not yet run; both are recorded plan stop points and challenge missing audits.",
+      "impact": "medium",
+      "validation": "Run the case-sensitive parity audit with private handoff and dev invite sign-in before cutover; stop and route case mismatches to #323."
+    },
+    {
+      "text": "Slice 1-3 implementation tests and signed-in manual QA (admin invite modal, pending-invite delete, invited member flow, password-reset sent state) are unexecuted until implementation.",
+      "impact": "medium",
+      "validation": "Run unit tests, typecheck, lint, build, targeted and full Cypress, and signed-in manual QA during implementation and validation."
+    },
+    {
+      "text": "Open #300 remains blocked and separate; this plan fixes generated action link routing but does not implement Google sign-in, email-link entry, neutral responses, or console/hosting work.",
+      "impact": "low",
+      "validation": "Keep #300 open for its remaining scope and verify production host action-route redirect before cutover."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Plan challenge round 3 passed all 12 checks at confidence 88 with no findings after two revise rounds (F1-F6, R2-F1). Risks left open: production Firebase vs Prisma parity audit not run and might find a missing account to invite or a case mismatch requiring a #323 stop; real dev invite-link end-to-end sign-in unverified until implementation; #300 remains open for broader sign-in/console/hosting work; production Firebase email casing unknown; all implementation tests and signed-in manual QA remain to run. Missing audits: production Firebase vs Prisma parity and real dev/built-server invite link end-to-end sign-in, both scheduled pre-release stop points. What would raise confidence: run both pre-release validations, implement all slices with unit/Cypress/typecheck/lint/build, and complete signed-in manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is the required human gate before write-spec; challenge round 3 passed with no findings and confidence 88.",
+      "Pre-release production parity audit and real dev invite-link sign-in remain unrun.",
+      "Implementation verification and signed-in manual QA remain to run."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 1,
+    "plan.rounds": 1,
+    "plan.confidence": 88,
+    "plan.audits_missing": 2,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

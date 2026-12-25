@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/releases/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md and all three workflows. .github/workflows/main.yml triggers on push to main and runs Test then Deploy Development (needs: test, Pulumi up stack dev). .github/workflows/pull_request.yml runs Test and Preview Development (Pulumi preview stack dev). .github/workflows/version_tag.yml triggers on v[12].[0-9]+.[0-9]+ (v1.5.22 matches), runs Migrate Production (mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6, then pnpm prisma migrate deploy) before Deploy Production (needs: migrate, Pulumi up stack production). The plan matches environments, commands, no feature-flag system, rollout, rollback, observability, and the 24h post-deploy follow-up window. Contract line 12 now matches CI Test jobs and line 20 records the live verified dev URL; no stale contract contradiction found."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #340 is OPEN with label stage:release, all six Manual QA boxes checked, and the 2026-12-25 confirmation comment by Chris. Plan docs/plans/2026-12-25-private-group-access-phase-2.md and spec docs/specs/2026-12-25-private-group-access-phase-2.md are active with recorded 2026-12-25 approvals. Plan challenge round 3 is pass/proceed confidence 88 and spec round 3 pass/proceed confidence 87. Review round 1 is pass/proceed confidence 88 with five lenses, seven low advisories, no block/escalate. Verification is pass/proceed confidence 92 with verify.audits_missing 0 and manual QA pass. Review report review.audits_missing 2 and humanReview.required true referred to two pre-release stop-point validations: production Firebase vs Prisma parity audit and production action-route check. Verify-change records both completed (production parity: prismaTotal 8, firebaseTotal 7, exactMatches 7, missingInPrisma 0, caseMismatch 0, prismaNotInFirebase 1; production GET /users/profile/action?mode=signIn&oobCode=test returned 302 to /sign-in-with-email?mode=signIn&oobCode=test, independently rechecked live on 2026-12-25), and manual QA is confirmed. No prerequisite or required audit remains unresolved. Current HEAD pnpm test rerun passed 65/65."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --stat v1.5.21..HEAD and origin/main...HEAD is empty for prisma/, schema, migrations, seed, and data. prisma/migrations has 33 entries including migration_lock.toml (32 migrations), latest 20251025232448_add_event_to_watchlist_unique. Production v1.5.21 at 0a50338 deployed successfully in Version Tag run 51840727759 (Migrate Production succeeded 2026-12-25T20:05:02Z), so production schema already matches and Migrate Production for v1.5.22 is a safe no-op. No migration or data dry run is required because no migration or data change exists; rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No .github/workflows, infrastructure, nuxt.config.ts, package.json, pnpm-lock.yaml, env, or secret changes in origin/main...HEAD or v1.5.21..HEAD; no feature flags or canary configuration introduced. infrastructure/app/compute/web-cloud-run.ts sets AUTH_ORIGIN to https://basementofstinkology.app/api/auth for production and https://dev.basementofstinkology.app/api/auth otherwise, matching docs/agents/release.md:5-6. Existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets are reused by version_tag.yml. Plan matches."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Rollout is the contract's normal full Pulumi deploy: squash merge to main triggers Main Test and Deploy Development stack dev, then after dev checks pass an annotated tag v1.5.22 on verified main triggers Version Tag Migrate Production then Deploy Production stack production. No feature flag or traffic-split system exists in the repo; the plan explicitly records no feature flag and rollback via revert. Dev failure stop prevents production tagging. Matches docs/agents/release.md."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md:14: dev reverts the squash merge commit on main and lets Main redeploy dev; production reverts the release commit on main and pushes the next patch tag, or routes Cloud Run traffic to the previous production revision after owner confirmation. No migrations or data changes exist, so rollback loses no data. Stop points forbid force push and branch-protection bypass."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan lists GitHub Actions Main and Version Tag job conclusions, dev and production readbacks (/ 200, /sign-in 200, /sign-up 200 Invite Only, /api/auth/providers 200 credentials+email, /users/profile/action 302, POST /api/auth/sign-up 403), Cloud Run dev/production logs for errors, and dev/production temporary signed-in smoke checks with zero cleanup readback; no in-repo dashboards/alerts. Live checks on 2026-12-25 confirm production and dev / and /sign-in return 200 and production action route returns 302. F2 remains: docs/agents/release.md:16-17 requires confirming the public landing renders with a working Sign in link and signed-in members still reach the home hub, but the plan records only `/` 200 and sign-in/invite smoke flow success without those explicit deployed checks."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Plan records readiness, approval, release results, and the 24h follow-up checklist on #340, writes docs/reports/release-change-2026-12-25-private-group-access-phase-2.report.json, and updates #309 without closing it before its own 24h window (verified #309 is OPEN with stage:follow-up and its before-close check is due 2026-12-26T20:07:39Z). No release-notes file is required by docs/agents/release.md and repo precedent records release evidence in ticket and docs/reports."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified state: branch feat/340-access-hardening-phase-2 at HEAD 7c37847 (two docs-only commits after reviewed bfc374a), origin/main 9e92240, no open PR for branch, v1.5.22 absent locally and via gh api repo tags, v1.5.21 is latest tag and production Version Tag run 51840727759 succeeded, and diff origin/main...HEAD is 19 source/test/cypress files plus docs only. Push, PR with Refs #340, squash merge with --match-head-commit, fetch/verify main before annotated tag v1.5.22, and rev-list tag verification are sound. F1 remains: production step 5 starts with 'existing temp admin sign-in' but no production temp admin exists and no creation step is given, and production temp account environment preflight and failure-safe trap cleanup are not specified. F4 remains: step 6 omits release-change worktree cleanup and Worktree record update. F3 remains: reminder timing under step 6 is recorded below."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan starts the 24h follow-up window at production deploy completion, matches docs/agents/release.md:21, and lists follow-up checks for production public/signed-in smoke, uninvited/sign-up denial, invite flow, and Cloud Run logs/error signals, with #340 moved to stage:follow-up and closed only after follow-up passes or risk accepted. Window length and start are suitable. The reminder-at-+24h timing defect that places the before-close check at the window boundary is recorded under release-actions F3."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: Release plan Release actions step 5 (line 61). Trigger: operator reaches production verification and follows 'existing temp admin sign-in' when no temporary production admin exists and the plan never defines creating one; dev step 3 explicitly says create a temp verified ADMIN plus Prisma row, but production step 5 does not, and verify-change production checks were read-only parity and action-route checks only. Consequence: production smoke cannot run as written and risks improvised use of a real production admin or creating/removing temporary production Prisma and Firebase records without a verified production tenant/database preflight or failure-safe trap, contaminating the wrong environment or leaving temp records behind. Fix direction: add explicit production temp-admin creation (temp verified ADMIN Firebase user plus Prisma row) or name an approved existing-admin path; require a preflight verifying production BOS_TENANT_ID=production-i8tyq and production database/secrets before any temp write (and dev preflight development-41vl2 with dev database for step 3); require trap/finally cleanup deleting all temp Prisma rows and Firebase users with zero readback even on failure, and stop on preflight or cleanup mismatch.",
+      "evidence": "Release plan line 61 says 'Temporary production-only account smoke with cleanup guard and zero-readback: existing temp admin sign-in...' while line 53 says 'using dev config secrets and Firebase tenant, cleanup trap: ... create temp verified ADMIN + Prisma row -> sign-in succeeds'. Verify-change production checks are read-only parity audit and action-route 302; no production temp accounts are recorded. infrastructure/app/Pulumi.dev.yaml:18 BOS_TENANT_ID development-41vl2 and infrastructure/app/Pulumi.production.yaml:18 BOS_TENANT_ID production-i8tyq share gcp:project basement-of-stinkology; infrastructure/app/compute/web-cloud-run.ts:31-46 selects dev versus production Postgres database by stack on the shared Cloud SQL instance. No smoke/preflight script exists in scripts/ or package.json scripts. Prior #309 release challenge round 1 F1 recorded the same shared-project/tenant/database preflight and trap cleanup requirement.",
+      "location": "docs/releases/2026-12-25-private-group-access-phase-2.md: Release actions and order step 5"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: Release plan Release contract alignment Observability/health and Release actions steps 3-5. Trigger: deployed verification follows the listed readbacks and temp smoke checks; `/` is verified only for HTTP 200 and signed-in smoke records sign-in/invite flow success without asserting the landing Sign in link works or that a signed-in member reaches the home hub. Consequence: docs/agents/release.md:16-17 explicitly requires both post-release checks; a deployed regression in the landing Sign in link or authenticated home hub could pass every planned check, and the checklist omission would carry into follow-up. Fix direction: add explicit dev and production checks that `/` HTML renders a working Sign in link to `/sign-in` and that a signed-in member reaches the home hub, and append them to the immediate and follow-up checklists.",
+      "evidence": "docs/agents/release.md:16-17 requires opening production signed out to confirm the public landing renders with a working Sign in link and confirming signed-in members still reach the home hub. Release plan line 36 lists readbacks on `/` and signed-in smoke flows, line 52 says dev `/` 200, line 60 says production `/` 200, and line 61 lists temp admin/invite/pending-delete sign-in checks but not the landing Sign in link or home hub assertion. Live production and dev `/` already return 200 before this release, so a 200 readback alone does not verify those two contract items.",
+      "location": "docs/releases/2026-12-25-private-group-access-phase-2.md: Observability/health and Release actions steps 3-5"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: Release plan Release actions step 6 (line 65). Trigger: scheduling the production follow-up reminder for deploy completion +24h. Consequence: the 24h window closes at deploy completion +24h, so the second check lands at or after window close instead of before it as docs/agents/release.md:21 requires. Fix direction: schedule the before-close reminder/check before the 24h boundary (for example +23h) and record the explicit before-close due timestamp with the deploy completion time; keep immediate checks after deploy.",
+      "evidence": "docs/agents/release.md:21 sets the follow-up window to 24 hours after production deploy and requires checking immediately after deploy and again before the window closes. Release plan line 65 schedules the 24h reminder for deploy completion +24h and line 58 starts the window at deploy completion. #309's analogous ticket records a before-close check due by 2026-12-26T20:07:39Z for a deploy that completed at 2026-12-25T20:07:38Z.",
+      "location": "docs/releases/2026-12-25-private-group-access-phase-2.md: Release actions and order step 6"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: Release plan Release actions step 6 (lines 63-65). Trigger: operator follows the tracker and follow-up step after release readback. Consequence: step 6 updates #340 stage, release report link, release record, follow-up checklist, and #309 link, but omits release-change worktree cleanup and the ticket Worktree record update; the active worktree and ticket Worktree status can remain stale after release. Fix direction: add a post-release cleanup step from the main checkout that sets the Worktree Reviewed head/Updated fields, runs pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha> when supported, or records cleanup-pending with one-line command evidence, and records the result in the release report without rolling back the release.",
+      "evidence": "Release plan lines 63-65 omit worktree cleanup and Worktree record updates. release-change SKILL.md:30-34 requires release cleanup from the main checkout using pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha> and updating the ticket record or recording cleanup-pending. Issue #340 Worktree section shows Branch feat/340-access-hardening-phase-2, Status active, Cleanup none, Reviewed head bfc374a. Prior #309 release challenge round 1 F3 required a cleanup availability check and cleanup-pending recording when the command is unavailable.",
+      "location": "docs/releases/2026-12-25-private-group-access-phase-2.md: Release actions and order step 6"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 1 metrics review.audits_missing=2 and humanReview.required=true referred to the two pre-release production validations, and verify-change records both completed with ticket manual QA confirmed, so challenge.audits_missing=0 for release readiness.",
+      "impact": "low",
+      "validation": "Verify-change report evidence for production parity 8 Prisma vs 7 Firebase (7 exact, 0 missing, 0 case mismatch, 1 Prisma-only) and production action-route 302, plus live recheck on 2026-12-25 and #340 Manual QA checked confirmation."
+    },
+    {
+      "text": "Current branch HEAD 7c37847 is two docs-only commits after reviewed head bfc374a; the planned pre-push docs commit will add the release plan and readiness challenge report, changing the branch head SHA again. Release plan step 1's 'confirm reviewed head matches bfc374a' must mean the code tree matches reviewed head (docs-only diff allowed), and --match-head-commit must use the recomputed post-docs branch head SHA rather than bfc374a.",
+      "impact": "medium",
+      "validation": "Before push, inspect git diff --name-status bfc374a..HEAD and confirm only docs/reports files change, then recompute branch head SHA and pass it to gh pr merge --match-head-commit."
+    },
+    {
+      "text": "No migrations, schema, config, secrets, permissions, or feature-flag changes exist in the release range; migration count remains 32 and production already deployed the same schema at v1.5.21, so Migrate Production is a safe no-op and rollback loses no data.",
+      "impact": "low",
+      "validation": "Confirm Migrate Production exits 0 with no pending migrations before Deploy Production starts; do not bypass the migrate job."
+    },
+    {
+      "text": "In this challenge environment git ls-remote over the SSH origin failed with SSH agent refusal, so remote v1.5.22 absence and latest v1.5.21 tag were verified via gh api instead (v1.5.22 ref returned HTTP 404; latest tag v1.5.21; Version Tag run 51840727759 succeeded). The release operator must have a working push/SSH path for the plan's git push commands.",
+      "impact": "low",
+      "validation": "At preflight, confirm git ls-remote --tags origin refs/tags/v1.5.22 succeeds and reports no tag before relying on absence; if SSH fails, use gh api matching-refs/tags/v1.5.22 and fix push authentication before any branch or tag push."
+    },
+    {
+      "text": "No feature flag or canary path exists in the repo, so a full Pulumi deploy to dev and production is the contract rollout, with the contract revert or Cloud Run revision routing rollback as the only disable path.",
+      "impact": "low",
+      "validation": "Keep rollout as planned; if rollback is needed, follow docs/agents/release.md:14 after owner confirmation and do not force push or bypass protections."
+    }
+  ],
+  "openQuestions": [
+    "What exact tooling and verified tenant/database preflight will create and remove the temporary production admin, invite, and pending-delete records for production smoke step 5?",
+    "Will the release operator schedule the before-close production follow-up check before the 24h window boundary rather than at +24h?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence on 2026-12-25: read the full release plan, docs/agents/release.md, all three workflows, ticket #340 body/comments/labels and Manual QA boxes, ticket #309 state/labels/follow-up window, approved active plan and spec, plan and spec challenge round 3 reports, review round 1 report, verify-change report, implementation report, prior release challenge reports, Pulumi dev/production tenant config, and repo scripts. Verified branch feat/340-access-hardening-phase-2 at HEAD 7c37847 with reviewed head bfc374a and docs-only diff after review, origin/main 9e92240, no open PR for branch, v1.5.22 absent locally and via gh api, v1.5.21 latest tag and production Version Tag run 51840727759 success, production action route 302 live, dev /, /sign-in, /sign-up 200 live, no prisma/schema/migration/infrastructure/workflow/config/package/secret changes, 32 migrations unchanged, and pnpm test 65/65 on current HEAD. Prerequisites pass because review round 1 audits_missing 2 were the two pre-release production validations and verify-change records both completed with manual QA confirmed. Risks left open: F1 production temp-admin creation/preflight/trap cleanup gap; F2 landing Sign in link and signed-in home hub checks missing from post-release checks; F3 before-close reminder at +24h boundary; F4 worktree cleanup and Worktree ticket record update omitted; open blocked #300 broader sign-in work remains out of scope; #309 own 24h window remains open until 2026-12-26T20:07:39Z; SSH git ls-remote failure in this environment may affect exact push/tag commands. Named missing audits: 0; no required audit is missing. What would raise confidence: revise the release plan with explicit production temp-admin creation, verified tenant/database preflight, trap/finally cleanup with zero readback, explicit landing Sign in link and signed-in home hub checks on dev and production, a before-close reminder before +24h, and the worktree cleanup/Worktree record update step, then run a fresh round 2 challenge and obtain explicit human release approval before any branch push, PR merge, or tag push. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with supported findings F1-F4 and confidence 78 below the default repo threshold of 80.",
+      "F1 requires defining production temp-admin creation, verified production tenant/database preflight, and failure-safe cleanup before production smoke is executable and safe.",
+      "F2-F4 require adding the contract post-release landing Sign in link and signed-in home hub checks, moving the before-close follow-up reminder before the 24h boundary, and adding worktree cleanup/record updates.",
+      "Explicit human release approval is still required before any branch push, PR merge, or production tag push."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
