@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "172ef2a3fadbe0566cb1a8d42138b49f29509f90d3223aa31c981be67911348c",
+  "subject": "docs/specs/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #340 (stage:spec, labels, comments, Worktree record); current checkout is inside recorded worktree /Users/chris/.local/share/opencode/worktree/5180d9/340-access-hardening-phase-2 on branch feat/340-access-hardening-phase-2. Plan docs/plans/2026-12-25-private-group-access-phase-2.md is status active after Chris approved on 2026-12-25. Plan challenge round 3 is pass/proceed confidence 88 with no findings. No blocking plan open questions; only scheduled pre-release validations remain. No existing spec for #340."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge is docs/reports/challenge-artifact-plan-2026-12-25-private-group-access-phase-2-round-3.report.json, outcome pass, recommendation proceed, confidence 88, no findings. Plan round 1 revise F1-F6 addressed in plan; round 2 revise R2-F1 case-sensitive parity audit fixed; round 3 verified all 12 plan checks. Two pre-release validations (production Firebase vs Prisma case-sensitive parity and real dev invite link sign-in) are recorded stop points, not spec-gate blockers."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec citations verified against current worktree: email.util.ts applyEmailOrigin 43-50, verification 97-113, invitation 115-135 and test/unit/email.util.spec.ts 1-267; auth provider upserts at src/server/api/auth/[...].ts:63-72,117-126; sign-up.post.ts 1-46; action.get.ts 1-75 verifyEmail 28-70 with apply before lookup/create; admin delete [id].delete.ts 1-33; auth page line ranges corrected (password-reset sent 64-72, form 94-102); invite-user.vue 1-105; public-shell routes 111-171 and landing guard 517-522; Prisma User 19-29; vitest #auth alias and stub. Fresh local pnpm test rerun 53/53 across 9 files; plan/spec citation errors from prior rounds corrected."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact files, functions, and snippets for all three slices: applyEmailOrigin path rewrite; new src/server/utils/existing-user.server.ts helper; both provider replacements; sign-up.post.ts 403 final handler plus temporary Slice 2 SignUpErrors export until Slice 3 removes it; action.get.ts verifyEmail branch with checkActionCode, existing-row lookup before applyActionCode, no create, and InviteRequired redirect; admin delete auth/user-not-found guard; test stub NuxtAuthHandler export; test files existing-user.spec.ts, auth-providers.spec.ts, auth-sign-up.spec.ts, verify-email-action.spec.ts, admin-users.spec.ts; auth pages sign-up/sign-in/sign-in-with-email/password-reset; invite-user.vue helper note; public-shell Cypress updates. Challenge round 3 passed spec-touchpoints; round 1 F1/F3 corrected."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 16 numbered test cases with exact assertions and failure paths: T1 updated email link expectations plus custom path preservation; T2-T3 helper existing/missing with no create/upsert; T4-T5 credentials/email-link providers existing/missing; T6 sign-up 403 no Firebase/email side effects; T7 existing verify asserts findFirst before applyActionCode before update via invocationCallOrder; T8 missing row no apply/update/create and invite-required redirect; T9 missing email exact no-call assertions; T10 invalid code/signIn regression; T11 pending-invite delete user-not-found guard; T12 other Firebase error propagation regression; T13-T15 public-shell copy/link/alert/sent-state; T16 built-server uninvited credential/email-link denial, admin invite endpoint, real dev invite sign-in, pending invite delete, production action-route redirect. Red-before-green claims qualified for regression cases; challenge rounds 2-3 passed."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists exact commands from worktree: pnpm test, pnpm typecheck, pnpm lint, pnpm build; built-server start on port 3011 with ignored local .env and curl checks for action redirect, missing params 400, sign-up 403; built-server real-account checks for uninvited credentials and email-link denial with no Prisma row, admin invite endpoint/real invite sign-in with role preserved, pending-invite delete success; targeted Cypress public-shell against localhost:3011 and full Cypress with temp dev credentials/session token if available; signed-in manual QA; pre-release production parity audit and production /users/profile/action?mode=signIn&oobCode=test 302 check recorded with counts/status only. Round 2 R2-F1 fixed in verification and stop points."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All behavior traces to approved plan D1-D10 and slices 1-3: action link rewrite, existing-row provider gating, sign-up 403, verify-email ordering before applyActionCode, admin user-not-found guard, invite-only copy/links, no schema/request flow/admin UI expansion. Spec adds only mechanical test harness/implementation details; no new product, scope, or behavior decision. No gaps routed back to planning; open gaps None and scheduled pre-release audits remain stop points."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Spec approval is the remaining human gate before implement-ticket; challenge round 3 pass does not approve the spec.",
+      "impact": "low",
+      "validation": "Approve the spec on #340 before implementation."
+    },
+    {
+      "text": "Production Firebase vs Prisma case-sensitive parity audit and real dev/built-server invite-link sign-in are pre-release stop points and not run yet.",
+      "impact": "medium",
+      "validation": "Run both before cutover; stop and escalate on unresolved missing or case-mismatched accounts (#323)."
+    },
+    {
+      "text": "Built-server verification needs ignored local .env and temporary dev Firebase/Prisma records with cleanup; no secrets/emails/tokens printed.",
+      "impact": "low",
+      "validation": "Follow spec cleanup instructions and record counts only in reports."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec challenge round 3 passed all 10 spec checks at confidence 87 with no findings after fixing round 1 F1-F3 and round 2 R2-F1. Risks left open: production Firebase vs Prisma case-sensitive parity audit unrun and may reveal missing accounts or a #323 case mismatch; real dev/built-server invite-link end-to-end sign-in unverified; production Firebase email casing/account parity unknown; built-server uninvited provider/admin invite checks, unit/Cypress/typecheck/lint/build, and signed-in manual QA remain to run during implementation; #300 remains open for broader sign-in/console/hosting work. Missing audits: production parity audit and real dev invite-link sign-in, both scheduled pre-release stop points. What would raise confidence: run both pre-release checks, implement all spec touchpoints with red-green tests, and complete full verification and signed-in QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implementation; challenge round 3 passed with confidence 87 and no findings.",
+      "Two pre-release validations remain unrun: production Firebase vs Prisma case-sensitive parity audit and real dev invite-link sign-in.",
+      "Implementation tests, built-server checks, Cypress, typecheck/lint/build, and signed-in manual QA remain to run after approval."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 16,
+    "spec.touchpoints": 19,
+    "spec.confidence": 87,
+    "spec.audits_missing": 2,
+    "spec.gaps": 0
+  }
+}

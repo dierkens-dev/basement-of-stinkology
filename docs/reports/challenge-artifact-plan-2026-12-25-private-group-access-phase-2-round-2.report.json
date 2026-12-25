@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #340 body, labels, and all three comments via gh. The plan matches the recorded 2026-12-25 human policy decision (invite-only via existing admin invite tooling, existing/admin-created Prisma users remain allowed, public sign-up disabled, copy states invite-only, no schema migration). The problem, intended outcome, done criteria, scope, non-goals, D1, and behavior table cover every ticket done criterion at this stage: server-side enforcement, existing/unverified member flows, admin invite rollback and pending-invite delete, copy/UI alignment, tests, and no schema change. Release validation and 24h follow-up belong to later release stages; the plan records the pre-release parity stop and rollback. No ticket problem, outcome, or done criterion is dropped, contradicted, or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach (lines 85-99) treats the existing admin-created Prisma User row as invite/allowlist, rewrites generated action links, replaces sign-up with 403, replaces provider upserts with an existing-user lookup/update helper, reorders verify-email before applyActionCode, and adds a narrow admin delete guard. Grounded in current code: email link generation src/utils/email.util.ts:43-50,97-135; providers upsert src/server/api/auth/[...].ts:63-72,117-126; verify action create branch src/server/routes/users/profile/action.get.ts:30-51; sign-up create src/server/api/auth/sign-up.post.ts:14-29; admin delete src/server/api/admin/users/[id].delete.ts:23-32. Tradeoffs and rejected alternatives are explicit, including exact vs case-insensitive lookup, link-path rewrite versus #300, no request storage, and pending invite deletion."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Round 1 F5 is fixed. All cited paths and ranges resolve: audit path is docs/audits/2026-12-25-access-hardening-audits.md (records production 8 users, 2 ADMIN, 5 EDITOR, 1 VIEWER, 6 verified, 2 unverified, 0 mixed-case/blank Prisma emails and development 17 users); sign-in.vue 103 lines, sign-in-with-email.vue 76, password-reset.vue 107, sign-up.vue 119, sign-up.post.ts 46; action.get.ts:30-31,37-51 and create branch :48-50; admin delete :31-32; schema User 19-29; discovery 2026-12-21:110 production /__/auth/action 404 and /users/profile/action 302; public-shell.cy.ts publicShellRoutes 111-171 and landing invite guard 517-522; phase 1 plan #300 coordination; components auth 11 lines each. Local pnpm test rerun passes 53/53 across 9 files. #300 confirmed OPEN with blocked and stage:validate labels."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "D1 records the 2026-12-25 human decision matching ticket #340 comments 2 and 3 and option 2 in comment 1. D2-D10 are routine choices with reasons and do not contradict settled answers: sign-up 403 plus informational page, existing Prisma row as allowlist, preserve existing users plus pre-release parity audit, generic credential errors and InviteRequired verify redirect, no schema/glossary/ADR, unchanged landing copy, action-link path rewrite, verify-email ordering, and admin delete not-found guard. No phase 1 decision is contradicted."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product/policy branch (invite-only via existing admin invite tooling) is recorded as human D1 dated 2026-12-25 with reason and matches gh issue #340. Existing-account handling follows the ticket constraint 'Do not silently merge, overwrite, or lock out existing accounts' and the accepted policy comment. Copy wording, route behavior for /sign-up, error copy, audit execution, and admin delete guard are routine implementation choices with recorded reasons and are reversible. Open questions are explicitly None."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 1 F2 is fixed: D9, behavior table lines 53-58, Slice 2 scope line 169, behavior line 170, acceptance line 171, and risk line 192 specify checkActionCode, existing Prisma lookup, redirect /sign-in?error=InviteRequired without applyActionCode or create for missing rows, and applyActionCode plus update only for existing rows, with tests asserting skipped apply for missing rows. Round 1 F6 is fixed: D10, table line 61, failure line 80, Slice 2 scope/behavior/tests, and risk line 193 cover admin delete of a never-signed-in invite treating auth/user-not-found as already removed while rethrowing other errors. Sign-up denial, provider existing/missing paths with no writes, generic credential failure, email link, invite rollback, invite link redirect, and rollback paths are covered. Mixed-case lookup behavior is specified as exact for providers, but its safeguard gap is recorded under R2-F1 and plan-risk."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Round 1 F4 is fixed: Slice 2 scope keeps the SignUpErrors type/schema export until Slice 3 replaces src/pages/sign-up.vue, risk line 194 records the type coupling, and Slice 3 removes the import and export together. Three slices are vertical outcomes in valid order: Slice 1 routes verification and invitation links to /users/profile/action with unit and built-server checks; Slice 2 enforces server-side provisioning gating, verify ordering, and pending-invite deletion with unit coverage; Slice 3 updates invite-only UI copy and public-shell Cypress coverage. Dependencies are explicit and coherent (Slice 2 depends on Slice 1 for invite onboarding; Slice 3 depends on Slices 1 and 2), and each slice has rollback/stop points."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Every slice lists pnpm test, typecheck, lint, build, targeted checks, and release-level full Cypress/manual QA. Slice 1 updates email.util.spec.ts for configured origin, loopback, IPv4/IPv6, no-protocol, invite email query, and unchanged other pathnames, plus built-server redirect and missing-params checks. Slice 2 adds existing-user.spec.ts, auth-sign-up.spec.ts, auth-providers.spec.ts, verify-email-action.spec.ts and extends admin-users.spec.ts for never-signed-in delete, with NuxtAuthHandler stub capture; tests cover no create/upsert, skipped applyActionCode for missing rows, invalid code 400 mapping, and admin invite regression. Slice 3 covers /sign-up content, auth page link absence, invite-only note, InviteRequired alert, password-reset sent state, landing guard, hydration/console, and invite modal manual QA. Real dev invite sign-in is required before release cutover in Slice 1 and Slice 3 manual QA; the Slice 2 conditional wording is backed by those mandatory checks."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Round 1 F1 and F3 are addressed in scope and risk: Slice 1 rewrites generated links and checks built server and production host before cutover; #300 remains open with broader work excluded; the parity audit procedure now uses an authorized local operator with production read-only credentials, records only counts/domains in docs, and communicates missing addresses privately to the admin. R2-F1 remains: the audit says compare Firebase and Prisma emails lowercased (line 82), while provider lookup stays exact (line 97) and the mixed-case stop reads on production containing mixed-case rows (line 198) with only Prisma mixed-case data recorded (line 139, audit lines 20-21). A case-only mismatch between a mixed-case Firebase email and a lowercase Prisma row looks equal in the planned lowercased audit but fails the exact provider lookup after cutover, locking out an existing member despite the audit passing. Rollback and other stop points are present and explicit."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "GLOSSARY.md defines only Installed mode; no docs/adr directory exists. D6 records why no glossary or ADR change is needed for an access policy that reuses the existing User row with no schema or migration change. No Prisma schema or migration change is proposed, matching prisma/schema.prisma:19-29. No current-state README or release doc contradicts invite-only copy. Slice docs updates are plan/report/ticket gate records only, and historical discovery/audit/plan/release records are not rewritten."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "Plan includes ## Planning lenses (lines 141-151) with API, UI, and data lenses, trigger paths that exist, and reasons. Reused pieces resolve: prisma service, admin invite handler, sendEmailInvitation, action route, middleware, #auth vitest alias and stubs, admin-users/resend-verification test patterns, AuthCard/AuthCardBody/AuthCardTitle/AuthCardActions/AuthCardLinks, P/TextField/Select/SubmitButton/readFetchError, Cypress public-shell checks, User model fields and Registered display (admin users.get.ts:19, admin/users.vue:38,85). Missing shared pieces are mapped to Slice 2 with acceptance/verification: new src/server/utils/existing-user.server.ts helper (justified in Approach for one tested rule) and NuxtAuthHandler stub export. Action path rewrite stays in email.util.ts. No unjustified new shared primitive, schema, store, or migration."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the dated path 2026-12-25-private-group-access-phase-2, status draft (pre-approval plan state), and date 2026-12-25. Git status shows only the untracked plan and round 1 report; no earlier dated record was rewritten and no code or tracker state changed. Round 1 report exists and this round 2 report is written to its new path without overwriting round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-F1",
+      "severity": "medium",
+      "summary": "Location: plan lines 82, 97, 139, 198 (Failure and recovery paths, Tradeoffs, Repo facts, Risks and stop points). Trigger: a legitimate existing member has a mixed-case Firebase email (for example Person@Example.com) and a lowercase Prisma row (person@example.com), which is exactly the legacy mixed-case case #323 tracks. The planned pre-release parity audit instructs the operator to compare Firebase and Prisma emails lowercased, so the pair looks equal and the audit reports parity; after cutover the existing-user helper keeps exact provider lookup (from userCredential.user.email) and returns null for the mixed-case value, locking the existing member out. The production mixed-case count in the audit (0) covers Prisma SQL rows only, not Firebase emails, and the mixed-case stop point refers to mixed-case rows. Consequence: accepting the plan leaves the only lockout safeguard blind to case-only mismatches and can violate the done criterion that existing members keep access even after a passing parity audit. Fix direction: in the pre-release audit, flag case-mismatched Firebase/Prisma pairs (compare exact case or record a separate case-difference/mixed-case Firebase count alongside the lowercased identity comparison) and stop or route to #323 before cutover when any case mismatch exists; alternatively align lookup casing with admin invite lowercasing and record the tradeoff, but do not rely on a lowercased comparison while using an exact lookup.",
+      "evidence": "docs/plans/2026-12-25-private-group-access-phase-2.md:82,97,139,198; docs/audits/2026-12-25-access-hardening-audits.md:20-21 (Prisma-only mixed-case count); src/server/api/auth/[...].ts:63-72,117-126 (providers use userCredential.user.email exact); src/server/api/admin/users/index.post.ts:11 (admin invite lowercases email); discover-2026-12-24-post-modernization-next-work.md:177 (#323 exact provider mismatch evidence).",
+      "location": "docs/plans/2026-12-25-private-group-access-phase-2.md (Failure and recovery paths parity audit, Tradeoffs lookup semantics, Risks and stop points mixed-case guard)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 human policy comment on #340 is the valid approval for D1 (invite-only via existing admin invite tooling); the plan approval gate remains pending and this challenge is not an approval.",
+      "impact": "low",
+      "validation": "Confirm D1 and the revised plan at the human plan approval gate before write-spec."
+    },
+    {
+      "text": "Local baseline pnpm test 53/53 across 9 files was rerun in this challenge; typecheck, lint, build, and the v1.5.21 unit 53/53, Cypress 118/118, typecheck/lint/build baseline were read from the cited audit/release reports rather than rerun.",
+      "impact": "low",
+      "validation": "Run pnpm typecheck, pnpm lint, pnpm build during implementation and targeted plus full Cypress before release."
+    },
+    {
+      "text": "The production Firebase vs Prisma parity audit and a real dev invite link end-to-end sign-in are scheduled pre-release validations in the plan and were not executed in this challenge context, which lacks production read-only credentials and a running dev mail flow.",
+      "impact": "medium",
+      "validation": "Correct the parity audit case comparison per R2-F1, run the controlled production audit with production tenant credentials and private missing-address handoff, and run the real dev invite flow before cutover."
+    },
+    {
+      "text": "Round 1 report exists for plan key 2026-12-25-private-group-access-phase-2; this is round 2 and the prior report is unchanged.",
+      "impact": "low",
+      "validation": "Check docs/reports before any round 3 challenge; round 2 is the second consecutive partial/revise report."
+    }
+  ],
+  "openQuestions": [
+    "Should the pre-release parity audit compare exact case and flag mixed-case Firebase/Prisma pairs separately, or should the existing-user lookup normalize casing to match admin invite lowercasing under #323?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checklist ids in a fresh context against the revised plan, gh issue #340 body/comments/labels, gh issue #300, read-only repo source handlers/middleware/auth pages/admin pages/components/schema/tests/vitest config/Cypress specs, GLOSSARY.md, docs/agents contracts, phase 1 audit/release/plan records, parent discovery evidence, git status, and a local pnpm test run (53/53 across 9 files). Round 1 findings F1-F6 are all addressed in the revised plan: F1 link rewrite Slice 1 plus #300/production checks; F2 verify-email ordering before applyActionCode with tests; F3 parity audit procedure with private missing-address handoff and stop; F4 temporary SignUpErrors export until Slice 3; F5 corrected audit path and line ranges; F6 admin delete not-found guard with tests. One supported medium finding remains: R2-F1, the pre-release parity audit compares emails lowercased while provider lookup is exact, masking case-only Firebase/Prisma mismatches that can lock out an existing member despite the mixed-case stop point. Risks left open: R2-F1 case-mismatch lockout blind spot; production Firebase vs Prisma parity audit not yet run; real dev invite link end-to-end sign-in unverified; open blocked #300 for broader sign-in/console/hosting; separate mixed-case #323 handling; implementation-time verification and credential-dependent Cypress/manual QA. Named missing audits/validations: production Firebase vs Prisma account parity audit is scheduled but not run, and real dev/built-server invite link end-to-end sign-in is not yet verified. What would raise confidence: fix R2-F1 audit comparison or lookup normalization, run the controlled production parity audit and real dev invite flow before cutover, then re-check in a fresh round. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with supported medium finding R2-F1 in the existing-account lockout parity audit and mixed-case stop point.",
+      "Plan approval is the required human gate after revise; this challenge verdict is not an approval.",
+      "Pre-release validations remain unrun: production Firebase vs Prisma parity audit and real dev invite link end-to-end sign-in. The audit must also be corrected per R2-F1 before it can detect case-only mismatches.",
+      "This is the second consecutive partial/revise round for this plan; one more consecutive revise would hit the three-round cap and return fail/escalate."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 83,
+      "findings_total": 1,
+      "risks_open": 5,
+      "audits_missing": 2
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-25-private-group-access-phase-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the full spec, active approved plan docs/plans/2026-12-25-private-group-access-phase-2.md, plan challenge round 3 (pass/proceed, confidence 88), issue #340 body, comments, and labels (stage:spec), AGENTS.md, docs/agents/issue-tracker.md, GLOSSARY.md, and cited repo files. The spec translates all three plan slices: Slice 1 rewrite of src/utils/email.util.ts plus email.util.spec.ts URL expectations and custom-path preservation; Slice 2 new existing-user helper, both auth providers, sign-up 403 with temporary SignUpErrors export, verify-email lookup before applyActionCode, admin delete auth/user-not-found guard, NuxtAuthHandler stub, and the four new plus one extended unit spec files; Slice 3 sign-up card, sign-in note and InviteRequired alert, removed Sign Up links, invite modal helper note, and public-shell Cypress coverage including password-reset sent state. Verification, manual QA, pre-release parity audit, docs, rollback, and stop points match the plan. Test-assertion and citation defects are recorded under spec-tests and spec-touchpoints."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision beyond the approved plan. D1-D10 are implemented as written: invite-only via existing admin-created Prisma User rows, sign-up 403 Invite Only plus informational /sign-up, providers lookup/update only existing rows, verify-email checks row before applyActionCode and redirects /sign-in?error=InviteRequired, generic credential failure plus static copy, admin delete treats auth/user-not-found as removed, no schema/glossary/ADR change, PublicLanding unchanged, action-link rewrite in email.util.ts, and pre-release case-sensitive parity audit. Exact copy strings match plan lines 67-71; zod schema/findUnique query, data-cy markers, alert classes, and API form-error copy reusing the approved invite-only sentence are routine implementation details that implement the plan rather than widen it."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited paths and ranges resolve accurately: src/utils/email.util.ts applyEmailOrigin :43-50, sendEmailVerification :97-113, sendEmailInvitation :115-135 and email append :125; src/server/api/auth/[...].ts credentials authorize :40-86 with upsert :63-72 and email-link authorize :94-140 with upsert :117-126; sign-up.post.ts; action.get.ts verify branch :28-70; admin delete transaction :29 and Firebase calls :31-32; stub auth file, vitest alias, pages sign-in/sign-in-with-email/sign-up/invite-user, public-shell routes and landing guard :517-522. However password-reset.vue references at spec line 256 are stale: :42-52 is the submit catch block and :82-91 is form errors/actions, not the Sign Up links, which sit in the sent state at :64-72 and form state at :94-102. Spec line 266 also tells the implementer to keep 'remove-user behavior unchanged' in invite-user.vue, which contains only the invite modal and no remove-user behavior. See F3."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes and compatibility are concrete: User model unchanged (prisma/schema.prisma:19-29 has unique email, emailVerified default false, role default VIEWER); action link shape host /users/profile/action plus original Firebase query params with invitation email append and loopback/auth-origin rules; findExistingUserForSignIn(email, emailVerified) returns updated User or null and never creates/upserts; provider authorize returns updated existing user or null; POST /api/auth/sign-up throws 403 with statusMessage Invite Only, fieldErrors {}, and exact formErrors copy and no side effects; verify-email existing row calls applyActionCode and updates emailVerified true then 302 /email-verified?email=<encoded>, missing email or row 302 /sign-in?error=InviteRequired without apply/update/create, invalid code 400 mapped, missing params 400; signIn and resetPassword redirects preserved; admin delete resolves undefined on auth/user-not-found after Prisma transaction and rethrows other errors; UI copy and data-cy markers are listed. No storage migration or client compatibility change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1 and F2. T1-T6, T8, T11, T13-T15 are concrete and grounded in existing harness patterns (vitest globals/stubs mirror test/unit/resend-verification.spec.ts and admin-users.spec.ts; Cypress route loop and fixture patterns match cypress/e2e/public-shell.cy.ts). But T7 leaves the findFirst return value unspecified and does not assert that findFirst occurs before applyActionCode; current action.get.ts:30-51 already calls applyActionCode before findFirst and then updates an existing row, so T7 as described can pass pre-implementation and does not pin the D9 ordering. T9 also contains the ambiguous parenthetical '(or only check path before lookup)'. Line 319 claims T4-T13 fail before implementation, but T10 invalid-code/signIn assertions and T12 other-Firebase-error assertions exercise unchanged behavior and pass against current code."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands use repo scripts from package.json: pnpm test, pnpm typecheck, pnpm lint, pnpm build; baseline pnpm test rerun in this challenge passes 53/53 across 9 files; repo has 118 Cypress it() blocks matching the stated pre-existing count. Built-server checks use .output/server/index.mjs with PORT=3011, NODE_ENV=production, AUTH_ORIGIN=http://localhost:3011/api/auth, and the main checkout has an ignored .env with required keys (checked key names only, no values). Expected HTTP outcomes match action.get.ts (302 redirect with query preserved, 400 missing params) and the new sign-up 403 handler. Targeted Cypress command overrides baseUrl for port 3011, and full Cypress/manual QA records skipped credential-gated specs and temp cleanup. Verification 4 covers built-server and signed-in flows plus the pre-release parity audit, though these remain unrun until implementation and release."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec records required docs/generated updates: update #340 with spec, challenge, decision overview, approval, and report links; write the spec and write-spec report plus challenge reports; release report/audit records only parity counts/domains and dev invite verification with no emails or secrets; no glossary, ADR, Prisma schema, migration, generated client, infrastructure, README, or release-contract changes; historical discovery/audit/plan records not rewritten. Repository confirms GLOSSARY.md has only Installed mode and no docs/adr directory. Rollback and stop points cover each slice, temporary SignUpErrors coupling, link rewrite rollback warning, open provisioning rollback warning, and stop-and-return-to-planning conditions including parity case mismatch routing to #323."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "All files and changes in Code touchpoints stay within the approved plan slices: email.util.ts and its unit test; new existing-user helper; auth providers; sign-up endpoint; action route verify branch; admin delete guard; auth test stub and three new unit test files plus admin-users extension; five auth/admin Vue pages; public-shell Cypress spec. No schema, migration, generated client, infrastructure, password-reset backend, landing/header/footer, authorization/PII, #300 or #322/#323 work is smuggled in. The spec repeats plan non-goals and stop points. Findings F1-F3 are mechanical test and citation fixes, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and explicitly keeps pre-release parity audit and real dev invite-link sign-in as scheduled stop-point validations in the approved plan, with #300 open for broader sign-in work. No unresolved product or behavior decision is hidden; all policy choices trace to plan D1 and the 2026-12-25 ticket decision. The defects in F1-F3 do not require returning to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching H1, status draft (pre-approval spec state), and date 2026-12-25 at docs/specs/2026-12-25-private-group-access-phase-2.md. No earlier spec for this key or spec challenge report exists under docs/reports, so this is round 1 and no earlier round is overwritten. Issue #340 is OPEN with label stage:spec, body includes Worktree branch feat/340-access-hardening-phase-2 and the matching path, and comments record plan approval by Chris on 2026-12-25. Git status shows only untracked plan, spec, and report artifacts on the branch; no tracked files or historical dated records were modified, and this challenge made no artifact, code, doc, or ticket edits beyond writing this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-private-group-access-phase-2.md:327-329 (T7 and T9). Trigger: implement T7 as written, leaving the findFirst mock result unspecified and asserting only that checkActionCode/applyActionCode run before update, plus T9's ambiguous '(or only check path before lookup)' parenthetical. Consequence: if findFirst resolves an existing row, current src/server/routes/users/profile/action.get.ts:30-51 already calls checkActionCode, then applyActionCode, then findFirst, then update, so T7 can pass before implementation and does not pin the plan D9 and Slice 2 requirement that the existing-row lookup happen before applyActionCode; this contradicts spec line 319 and leaves the central ordering guard asserted only indirectly by T8. Fix direction: in T7 state that findFirst resolves { id: \"user-1\" }, assert with invocationCallOrder that findFirst is called before applyActionCode and applyActionCode before update, and keep create not called; replace T9's parenthetical with the exact assertion that applyActionCode, findFirst, update, and create are not called and redirect is /sign-in?error=InviteRequired.",
+      "evidence": "src/server/routes/users/profile/action.get.ts:30-51 currently orders checkActionCode (:30), applyActionCode (:31), findFirst (:37-40), update (:43-46), and create (:48-50). Plan D9 (docs/plans/2026-12-25-private-group-access-phase-2.md:110) and Slice 2 scope line 169 require checking for an existing Prisma row before calling applyActionCode. Spec line 319 claims T1, T4-T13 fail before implementation because verify ordering does not exist. Spec T7 line 327 says 'Assert checkActionCode called and applied before update (invocationCallOrder)' and never states findFirst's resolved value or that findFirst precedes applyActionCode. Spec T9 line 329 includes '(or only check path before lookup)'.",
+      "location": "docs/specs/2026-12-25-private-group-access-phase-2.md:327-329"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-private-group-access-phase-2.md:319 (with T10 line 330 and T12 line 332). Trigger: treat line 319's blanket claim that T1, T4-T13 fail before implementation as red-before-green acceptance. Consequence: T10's invalid-code 400 mapping and signIn query redirect and T12's other Firebase delete error propagation test behavior already present in current code; those tests pass before the implementation changes, so the claim is inaccurate and can confuse TDD verification even though the cases are useful regressions. Fix direction: qualify line 319 to mark T10 and T12 (and the custom-path half of T1) as regression/preserved-behavior tests rather than red-before-green, while keeping their assertions; or add new-behavior assertions to those tests if red-before-green is desired for each file.",
+      "evidence": "Current src/server/routes/users/profile/action.get.ts:18-27 already redirects mode=signIn preserving query params, and :60-69 already maps FirebaseError to createError 400 with getErrorMessage(error.code). Current src/server/api/admin/users/[id].delete.ts:31-32 already propagates getUserByEmail errors other than the new auth/user-not-found case without calling deleteUser. Spec T10 line 330 asserts that invalid checkActionCode rejects with 400 and signIn redirects without Firebase/Prisma, and T12 line 332 asserts auth/internal-error rejects and deleteUser is not called.",
+      "location": "docs/specs/2026-12-25-private-group-access-phase-2.md:319"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-private-group-access-phase-2.md:256 and :266. Trigger: follow the password-reset.vue line ranges or look for remove-user behavior in invite-user.vue. Consequence: the cited lines :42-52 are the submit catch block and :82-91 are form errors/actions rather than Sign Up links, while the current Sign Up links are at lines 64-72 in the sent state and 94-102 in the form state; invite-user.vue contains only the invite modal form and no remove-user behavior. These stale/misattributed touchpoints cause avoidable lookup or unintended edits. Fix direction: cite the accurate password-reset.vue sent-state lines 64-72 and form-state lines 94-102 (or drop line numbers and keep the named states), and remove 'remove-user behavior' from the invite-user.vue unchanged list or say keep the admin users list/delete UI unchanged.",
+      "evidence": "src/pages/password-reset.vue:58-74 is the sent-state AuthCard with Sign In and Sign Up links at :65-71; :75-106 is the form AuthCard with Sign In and Sign Up links at :95-101; :42-52 is the onSubmit catch branch and :82-91 contains the form errors P and AuthCardActions opening. src/pages/admin/users/invite-user.vue:58-105 renders only the Invite User modal dialog and form; no remove-user logic or markup exists there.",
+      "location": "docs/specs/2026-12-25-private-group-access-phase-2.md:256"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan approval is valid: issue #340 comments record Chris approving the plan on 2026-12-25 with 'approve', and docs/plans/2026-12-25-private-group-access-phase-2.md is status active.",
+      "impact": "low",
+      "validation": "Confirmed from gh issue #340 comments and plan frontmatter before evaluating the spec."
+    },
+    {
+      "text": "Local pnpm test 53/53 across 9 files was rerun in this challenge; typecheck, lint, build, and the v1.5.21 Cypress 118/118 baseline were read from the cited audit and release reports rather than rerun.",
+      "impact": "low",
+      "validation": "Run pnpm typecheck, pnpm lint, pnpm build, and targeted plus full Cypress during implementation and validation."
+    },
+    {
+      "text": "The production Firebase vs Prisma parity audit and real dev invite-link end-to-end sign-in are scheduled pre-release stop-point validations in the approved plan and spec; they were not executed in this challenge context and are not required to judge spec soundness at the spec gate.",
+      "impact": "medium",
+      "validation": "Run the case-sensitive production parity audit with private missing-address and case-mismatch handoff, and run the real dev invite flow before cutover."
+    },
+    {
+      "text": "No earlier challenge report exists for spec key 2026-12-25-private-group-access-phase-2; this is round 1, so the three-round revise cap does not apply.",
+      "impact": "low",
+      "validation": "Check docs/reports before any later spec challenge round; this report is written only to the round 1 path."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against the spec, active plan, plan challenge round 3 (pass/proceed, confidence 88), #340 body/comments/labels (stage:spec), worktree ticket branch and path, AGENTS.md, docs/agents/issue-tracker.md, GLOSSARY.md, docs/agents/release.md, cited source handlers/pages/components/schema/email utility, test harness, vitest config, admin/users unit tests, public-shell Cypress spec, git status/history, and a local pnpm test rerun (53/53 across 9 files). The spec traces the approved three-slice plan with no new design decision, accurate shapes, repo verification commands, docs/rollback, clean scope, and no hidden planning gap. Three supported findings remain: F1 medium (T7 omits findFirst result and does not assert findFirst before applyActionCode; T9 has an ambiguous assertion parenthetical), F2 low (line 319 claims T10/T12 fail before implementation though they test unchanged behavior), F3 low (stale password-reset.vue line references and nonexistent remove-user behavior attributed to invite-user.vue). Risks left open: production Firebase vs Prisma parity audit is unrun and production Firebase email casing and account parity remain unknown; real dev/built-server invite link end-to-end sign-in is unverified until implementation; new unit tests, Cypress tests, typecheck, lint, build, and signed-in manual QA for admin invite modal, pending-invite delete, and invited member flow remain to run; #300 remains open and blocked for broader sign-in work; #323 mixed-case email work could surface as a parity case-mismatch stop. Named missing audits/validations: production Firebase vs Prisma account parity audit and real dev/built-server invite link end-to-end sign-in, both recorded pre-release stop points rather than spec-gate blockers. What would raise confidence: fix F1-F3 and re-check in a fresh context, run the parity audit and real dev invite flow before cutover, then implement and run pnpm test, typecheck, lint, build, targeted and full Cypress, and signed-in manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 1 returns revise/partial with one medium finding (F1, T7 ordering assertion) and two low findings (F2, pre-implementation failure claim for T10/T12; F3, stale touchpoint references); the producer must fix them and request a fresh-context re-check before spec approval.",
+      "Human spec approval is the required gate before implement-ticket; nothing enters implementation until the human approves.",
+      "Two pre-release validations remain unrun and are missing audits in this context: production Firebase vs Prisma parity audit and real dev/built-server invite link end-to-end sign-in.",
+      "New unit/Cypress tests, pnpm typecheck/lint/build, and signed-in manual QA remain unrun until implementation, and #300 remains open for broader sign-in work."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 82,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 2
+    }
+  }
+}
