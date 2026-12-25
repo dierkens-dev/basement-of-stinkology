@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "0aa76926ae77c33f74e8716b8c9e5517379c7b7e1ba03e567266c00777ed6bb6",
+  "subject": "feat/309-access-hardening-phase-1 (#309 phase 1 dev release)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md: merge to main auto-deploys dev via .github/workflows/main.yml (Pulumi stack dev); pushing tag v[12].[0-9]+.[0-9]+ runs production migrate then deploy via version_tag.yml (not part of this dev-only action); no feature flags; rollback reverts main commit to redeploy dev; production rollback later via revert + patch tag or Cloud Run revision; 24h production follow-up."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Review round 4 pass/proceed confidence 89, 0 findings, 0 missing audits; validation pass/proceed confidence 93, 0 missing audits; local manual QA boxes 1-5 checked after Chris confirmed; plan and review-3 spec active; release readiness challenge round 2 pass 88; all five inherited audits recorded with limits."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Release readiness round 2 pass/proceed confidence 88 across all 10 release checks; round 1 findings fixed: dev-only tenant/database preflight plus trap cleanup/zero readback, expanded dev smoke coverage including movie-viewing/admin/lookup/resend, and worktree cleanup skip recorded as cleanup-pending. No migrations/schema/config/secrets/lockfile/feature-flag changes; 32 migrations and dev schema up to date."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Direct user messages: 'ok, so we need to ship and test on dev' on 2026-12-25 approved dev merge/deploy/test; 'approve!' on 2026-12-25 approved production release after dev verification. Both scopes recorded."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Dev: committed docs-only pending reports at 48c93ebde91381e22e2ab689b327821915bb7afe after reviewed code HEAD e0896a812ffa532aab39040f1ecb7ff9e9d2933d; pushed origin/feat/309-access-hardening-phase-1; opened PR #338 with Refs #309; Pull Request run 51839107806 succeeded (Test + Preview Development); squash-merged with --match-head-commit 48c93eb to main 0a503382bb90f512e7c681d0fffc416d794efe74 at 2026-12-25T19:51:38Z; Main run 51839246458 succeeded (Test 45s, Deploy Development 6m45s); verified origin/main 0a50338. Production: fetched origin/main, verified 0a50338, confirmed v1.5.21 absent, created annotated tag v1.5.21 on exactly 0a50338, verified git rev-list -n 1 v1.5.21 = 0a50338, pushed tag, ls-remote confirmed dereference to 0a50338; Version Tag run 51840727759 succeeded (Migrate Production 37s completed 20:05:02Z, Deploy Production 2m33s completed 20:07:39Z). Worktree cleanup skipped after inspecting the actual skills CLI at /Users/chris/Code/Personal/skills/dist/cli.mjs: running worktree --check from the main checkout reported cleanup blocked by an unrelated untracked discovery file in main, .worktrees/ not ignored, and the #309 worktree outside repo-local .worktrees root (OpenCode worktree path); target repo pnpm dev is nuxt dev. Ticket Worktree Status set cleanup-pending with CLI evidence."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Dev read-backs and deployed smoke 6/6 passed on 2026-12-25 (temp dev accounts; cleanup zero; Cloud Run dev logs 15m no severity>=ERROR, statuses 136x200/10x400/3x403/2x404/1x204). Production read-backs: https://basementofstinkology.app / 200 title Basement of Stinkology, /sign-in 200, /privacy 200, /api/auth/providers 200 credentials+email, /manifest.webmanifest 200. Production deployed smoke 6/6 passed with temporary production-only accounts/data after preflight verified production tenant/database/bucket: no-cookie movie-viewing PATCH 403; admin home hub/API/list/lookup projection/PII-free watch-list; unverified viewer banner below navbar desktop/mobile gap 16, profile guards, denied reads 400, intercepted non-forced resend click toast; unverified admin denied 400; viewer profile edit/avatar upload/read-only/API 400/PII-free watch-list; editor movie-viewing 400/403/404 plus unlocked PATCH/DELETE 200. Production cleanup readback: Prisma/Firebase users 0, events 0, movies 0, viewings 0, GCS temp objects 0. Production Cloud Run logs 15m: no severity>=ERROR; request statuses 128x200, 10x400, 3x403, 2x404, 1x204 consistent with smoke. 24h production follow-up window started after deploy completion 2026-12-25T20:07:39Z and closes 2026-12-26T20:07:39Z."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Dev and production smoke temp accounts/rows/objects were created only in the intended environment and cleaned up with traps; zero readbacks recorded for both. Production resend click was intercepted to avoid sending external mail; dev exercised the real resend endpoint and returned 200 {sent:true}.",
+      "impact": "low",
+      "validation": "Cleanup DB/Firebase/GCS readbacks all 0 for dev and production; environment preflight verified prod tenant/database/bucket and dev tenant/database."
+    },
+    {
+      "text": "Worktree cleanup is blocked by the actual skills CLI check from main checkout: main has an unrelated untracked discovery file, .worktrees/ is not ignored, and the #309 worktree lives outside the repo-local .worktrees root; the skill command pnpm dev worktree exists in the separate dierkens-agent-skills package, not the target app repo (target pnpm dev is nuxt dev). Skip recorded as cleanup-pending; no Nuxt dev command invoked.",
+      "impact": "low",
+      "validation": "node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --check from /Users/chris/Code/Personal/basement-of-stinkology produced the blocking failures; ticket Worktree Status cleanup-pending."
+    },
+    {
+      "text": "24h production follow-up window remains open until 2026-12-26T20:07:39Z; before-close checks and ticket follow-up remain.",
+      "impact": "medium",
+      "validation": "Production smoke immediate checks and Cloud Run logs completed; before-close check tracked in #309 Follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Complete the 24h production follow-up before-close check by 2026-12-26T20:07:39Z (production public/signed-in smoke, Cloud Run logs/error signals).",
+    "Worktree cleanup remains pending: resolve main checkout untracked discovery file, ignore .worktrees/, and worktree outside-root location, then retry skills CLI worktree --remove or handle separately."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Dev and production release actions, CI, migrations, read-backs, deployed smoke, cleanup, and Cloud Run checks all passed; review/validation/readiness pass; production follow-up window opened with before-close check remaining; worktree cleanup pending due missing command; A4 advisory and documented audit limits remain (Letterboxd live 403/archived verified, phase 2 deferred, IAM #324, Pulumi #334). What would raise confidence: complete before-close production follow-up and clean up worktree when supported. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Dev scope approved by Chris: 'ok, so we need to ship and test on dev'; production scope approved by Chris: 'approve!' on 2026-12-25 after dev verification."
+  },
+  "metrics": {
+    "release.confidence": 95,
+    "release.audits_missing": 0,
+    "release.actions": 5,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}
