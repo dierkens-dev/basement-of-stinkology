@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "b95a56d07b53bb8a9cdc2c6b70327439a010cbf5223336dc0b5f02b554536f11",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix revision 3 supersedes review-2 for #309 phase 1; fixes validation finding V1 within approved plan behavior (unverified banner/resend must be accessible). User authorized fix; no new plan or scope decision."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Spec challenge round 2 pass/proceed confidence 90, 0 findings, all 10 spec checks pass; round 1 low R3-F1 fixed by using existing .alert.alert-warning selector so red run fails on geometry."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Cites src/layouts/default.vue:64,179-206; validation measurable geometry (banner top 0, navbar bottom 80 at 1280x800); existing profile-access helpers visitInstallWithSession/unverifiedViewerSession/triggerVisibilityRefresh; resend button and toast copy."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints: src/layouts/default.vue wrapper conditional pt-20/pt-16; cypress/e2e/profile-access.cy.ts new geometry/click test; audit doc counts; review-2 metadata; reports."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Test cases cover desktop/mobile banner top >= navbar bottom, non-forced resend click with toast, profile-access regressions, full Cypress 118/118, and built-server real unverified-account check; pre-fix red expected on geometry."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists red run before layout fix, prettier, pnpm test/typecheck/lint/build, targeted built-server Cypress 6/6, full Cypress 118/118 with temp cleanup, real account check, docs update, local commit; no fabricated pass."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Mechanical layout offset + test only; no API/schema/auth/PII/phase 2 decisions; A4 advisory unchanged. Stop if 80px offset insufficient or verified layout regresses."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Fixed pt-20 (80px) offset assumes measured 80px fixed navbar height at required viewports and verified layout parity; test asserts non-overlap at 1280x800 and 390x844.",
+      "impact": "medium",
+      "validation": "Targeted Cypress geometry test and built-server real unverified-account check."
+    },
+    {
+      "text": "Round 1 challenge finding R3-F1 was fixed by using existing .alert.alert-warning selector and adding no DOM marker; round 2 passed confidence 90.",
+      "impact": "low",
+      "validation": "Fresh challenge report round 2."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-3 spec challenge round 2 passed all checks at confidence 90 with 0 findings and 0 missing audits; V1 geometry and layout fix are concrete. Risks: new wrapper/test unexecuted; fixed 80px offset actual behavior across viewports; human manual QA V2 and post-deploy smoke V3 remain downstream; documented audit limits remain. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 5,
+    "spec.touchpoints": 4,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

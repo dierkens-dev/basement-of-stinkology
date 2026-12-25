@@ -42,6 +42,21 @@ function visitInstallWithSession(session: object) {
   cy.wait("@session");
 }
 
+function expectUnverifiedBannerBelowNavbar() {
+  cy.get(".alert.alert-warning")
+    .should("be.visible")
+    .then(($banner) => {
+      const banner = $banner[0] as HTMLElement;
+      const navbar = banner.ownerDocument.querySelector(".navbar");
+
+      expect(navbar).not.to.equal(null);
+      const bannerTop = banner.getBoundingClientRect().top;
+      const navbarBottom = navbar?.getBoundingClientRect().bottom ?? 0;
+
+      expect(bannerTop).to.be.at.least(navbarBottom);
+    });
+}
+
 const unverifiedProfile = {
   id: "viewer-1",
   email: "viewer@example.com",
@@ -160,6 +175,22 @@ describe("Profile access controls", () => {
 
     cy.get('input[type="file"]').should("exist");
     cy.get('[data-cy="profile-avatar-verify-message"]').should("not.exist");
+  });
+
+  it("keeps the unverified banner and resend button below the fixed navbar and clickable", function () {
+    requireSessionToken.call(this);
+    cy.intercept("POST", "/api/users/me/resend-verification", {
+      body: { sent: true },
+    }).as("resend");
+    visitInstallWithSession(unverifiedViewerSession);
+
+    expectUnverifiedBannerBelowNavbar();
+    cy.get('[data-cy="resend-verification"]').click();
+    cy.wait("@resend");
+    cy.contains("Verification email sent").should("be.visible");
+
+    cy.viewport(390, 844);
+    expectUnverifiedBannerBelowNavbar();
   });
 
   it("keeps profile edit and avatar controls for a verified viewer", function () {

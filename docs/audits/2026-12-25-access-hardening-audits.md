@@ -10,7 +10,7 @@ Ran against the built branch server (`.output/server/index.mjs`, port 3011, `AUT
 - Verified editor: `GET /api/watch-lists/movies` 200 with `email` key count 0; `GET /api/users/[id]` 400; `GET /api/admin/users` 400; `PATCH /api/movie-viewings/[id]` 200 on unlocked event; real DB checks below.
 - Verified admin: `GET /api/users/[id]` 200 with exactly keys `email,id,name,role`; `GET /api/admin/users` 200.
 - Movie-viewing real middleware/DB checks: no-cookie PATCH 403; editor PATCH 200; locked event PATCH 403 and DELETE 403; malformed DELETE 400; unlocked DELETE 200; missing DELETE 404.
-- Full Cypress suite 117/117 passed across all 14 specs (temporary Firebase/Prisma ADMIN + EDITOR cleanup); unit 53/53; typecheck/lint/build exit 0. Review round 2 test gaps closed: upload-avatar mounted transition, malformed/undefined-id no-Prisma assertions, and HomeHub error-clear assertion after layout recovery.
+- Full Cypress suite 118/118 passed across all 14 specs (temporary Firebase/Prisma ADMIN + EDITOR cleanup); unit 53/53; typecheck/lint/build exit 0. Review round 2 test gaps closed: upload-avatar mounted transition, malformed/undefined-id no-Prisma assertions, and HomeHub error-clear assertion after layout recovery. Validation round 3 found and fixed the unverified banner/resend button overlap with the fixed navbar, and added a 1280x800 and 390x844 geometry plus non-forced click Cypress test. Built-server real unverified-account checks confirmed the banner starts at navbar bottom and normal resend click shows the success toast; verification-link refresh and recovery remain green.
 - Production signed-in smoke for the new release remains a post-deploy validation step; production currently serves `v1.5.20`.
 
 ## 2. Member account and role inventory

@@ -1,8 +1,9 @@
 ---
 title: Harden API authorization and member PII for #309 phase 1 (review-fix revision 2)
-status: active
+status: superseded
 date: 2026-12-25
 Supersedes: docs/specs/2026-12-24-access-hardening-phase-1-review-1.md
+Superseded by: docs/specs/2026-12-24-access-hardening-phase-1-review-3.md
 ---
 
 # Harden API authorization and member PII for #309 phase 1 (review-fix revision 2)

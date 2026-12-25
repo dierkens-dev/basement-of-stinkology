@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "34c267b8005100b51e7fea6a52e318a467b66a603219e34d2d57ea96a9d0872f",
+  "subject": "#309 phase 1 review-fix revision 3 (validation V1 banner layout fix)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Worktree matches ticket; review-3 spec active after challenge round 2 pass/proceed confidence 90, 0 findings; review-2 spec marked superseded; ticket stage:implement; user explicitly authorized fix after validation V1."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85; review-3 spec challenge round 2 pass/proceed confidence 90 with 0 findings and 0 missing audits; five inherited audits recorded with documented limits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added token-gated Cypress test using existing .alert.alert-warning and resend-verification selectors before layout fix. Red run on built server: 5 passing / 1 failing, expected geometry assertion `expected 0 to be at least 80` (banner top 0 vs navbar bottom 80), not a missing selector."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After layout fix: targeted profile-access 6/6 passing; full built-server Cypress with temporary Firebase/Prisma ADMIN+EDITOR cleanup 118/118 across all 14 specs; built-server real unverified-account check 2/2 passing with non-forced resend click and layout gap 0 (banner top 80 == navbar bottom 80); verification link cleared banner and recovered home data."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (53/53); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; Prettier clean on touched files. Temp Prisma/Firebase users cleaned up (count 0)."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Code/test changes only src/layouts/default.vue wrapper padding (pt-20 unverified, pt-16 verified) and cypress/e2e/profile-access.cy.ts geometry/click test. Docs updated: review-3 spec active, review-2 superseded, audit counts, reports. No API/schema/auth/PII/phase 2 changes; A4 advisory unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Measured fixed navbar height is 80px at 1280x800; wrapper uses pt-20 (80px) for unverified and pt-16 (64px) unchanged for verified. Cypress asserts non-overlap at 1280x800 and 390x844, and real build check reported gap 0.",
+      "impact": "medium",
+      "validation": "Targeted 6/6 and real-account 2/2 passed; full Cypress 118/118."
+    },
+    {
+      "text": "Temporary accounts/data for red/green/full/real checks were deleted in cleanup traps; no secrets or member PII recorded.",
+      "impact": "low",
+      "validation": "Temp Prisma users 0; cleanup traps ran; reports contain no temp emails/passwords."
+    }
+  ],
+  "openQuestions": [
+    "Fresh review-change round 4 and verify-change rerun remain; human manual QA checklist and post-deploy production signed-in smoke remain downstream validation."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Red test failed on expected geometry, then targeted 6/6, full 118/118, real-account 2/2, unit 53/53, typecheck/lint/build all pass. Layout fix is minimal and verified at desktop/mobile. Risks: fresh review and validation remain; human manual QA V2 and production smoke V3 remain; documented audit limits (Letterboxd live block, phase 2 policy, IAM #324, Pulumi #334) unchanged. What would raise confidence: fresh review round 4 and completed validation. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Fresh review-change and verify-change remain after this fix.",
+      "Human manual QA checklist and post-deploy production signed-in smoke remain downstream validation."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 171,
+    "implement.files_changed": 2,
+    "implement.fix_round": 3,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

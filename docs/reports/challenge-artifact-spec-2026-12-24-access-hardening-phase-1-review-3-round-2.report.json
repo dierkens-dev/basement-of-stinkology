@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read review-3 spec in full, review-2 spec, original spec context, approved plan docs/plans/2026-12-24-access-hardening-phase-1.md, validation report docs/reports/verify-change-309-access-hardening-phase-1.report.json (V1 medium banner occlusion), round-1 report, audit record, src/layouts/default.vue at HEAD ad1a4f9274013437c061676ab8d108cd623076da, and cypress/e2e/profile-access.cy.ts. Revision 3 still makes only the V1 layout fix within plan behavior (unverified members render the signed-in layout, see the warning banner, and can click Resend verification email; plan Frontend behavior and D1) plus one token-gated Cypress regression test and doc/report updates. No plan scope dropped and no API/schema/auth/role/PII/phase 2 work added."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, access-path, status-code, schema, or behavior decision. The 80px pt-20 offset matches the validation-measured fixed navbar bottom 80 and pt-16 keeps verified pages at the existing 64px padding. Removing the standalone pt-16 around slot on unverified pages is the direct consequence of one wrapper containing banner and slot, as described at spec line 33; verified layout parity holds. Rollback and stop points keep navbar repositioning and global padding out of scope without replanning. Revision round 2 changes no behavior text beyond R3-F1's selector/failure wording."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All touchpoints resolve at HEAD ad1a4f9: src/layouts/default.vue fixed .navbar at :64, unverified banner .alert.alert-warning at :179-203 with data-cy=\"resend-verification\" at :193, and <div class=\"pt-16\"><slot /></div> at :204-206; resend handler :15-46 with success toast title \"Verification email sent\" at :35; cypress/e2e/profile-access.cy.ts has pushClientRoute :10-31, visitInstallWithSession :33-43 (1280x800, session refresh wait), and five existing tests; member-page-fixtures.ts has unverifiedViewerSession :182-191 and requireSessionToken :193-197. The existing `.alert.alert-warning` selector is present in the banner at :181, so the spec's claim of no new DOM marker matches code. Audit record docs/audits/2026-12-25-access-hardening-audits.md exists and records unit 53/53 and full Cypress 117/117; review-2 spec is still status: active pending post-pass supersede."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No data or API shape changes. Wrapper class user && !user.emailVerified ? 'pt-20' : 'pt-16' is exact; banner markup, copy, resend button, and data-cy=\"resend-verification\" stay unchanged. Test shapes match current helpers/fixtures: visitInstallWithSession(unverifiedViewerSession) works in existing profile-access tests; POST /api/users/me/resend-verification { sent: true } matches the handler's result.sent branch and exact toast title \"Verification email sent\"; geometry assertion compares banner getBoundingClientRect().top with .navbar getBoundingClientRect().bottom in the same document at 1280x800 and again at 390x844. Counts are consistent: unit 53/53, profile-access 5 existing + 1 new = 6/6, full Cypress 117 + 1 = 118/118."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "R3-F1 is mechanically fixed. Spec lines 26, 36-39, 47, 51, 53, and 61 now use the existing `.alert.alert-warning` selector and explicitly state no DOM marker is added. At HEAD the banner exists at src/layouts/default.vue:181, so a pre-fix test run fails on geometry (banner top 0 vs measured navbar bottom 80) rather than a missing selector; Cypress visibility passes independent of occlusion, and the normal click on [data-cy=\"resend-verification\"] without force is blocked by the fixed z-10 navbar as recorded by validation V1 (button rect top 13/bottom 45 inside navbar 0-80, click rejected as covered by navbar link). Test cases cover desktop geometry, non-forced resend click with success toast, mobile geometry after resize, existing regression/full suite, and built-server real-account recovery with cleanup. Clickability is a secondary assertion after geometry in the same test, as Verification step 1 accurately describes."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match repo/package.json conventions and prior reports: baseline pnpm test 53/53 on reviewed HEAD ad1a4f9; Prettier write on the two touched files; pnpm test/typecheck/lint/build expecting exit 0 and 53/53; built-server targeted Cypress on port 3011 with local .env, generated EDITOR token never printed, profile-access 6/6, full Cypress with temp Firebase/Prisma ADMIN + EDITOR 118/118 and cleanup; real unverified-account browser check with non-forced click and temp cleanup; git status clean except report artifacts, local commit only, no push/PR. Verification step 1 now correctly expects the red run after adding only the test to fail on geometry (top 0 vs navbar bottom 80) with clickability as secondary, using the existing selector."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs/generated updates are complete and restrained: audit record update to unit 53/53, full Cypress 118/118, validation-driven banner fix note; review-2 spec marked superseded after challenge pass; revision, challenge/write-spec/implementation review-3 reports and updated validation/review reports after fresh runs; no glossary/ADR/schema/migration/generated/infrastructure updates. Rollback reverts wrapper and new Cypress test with no data/schema rollback; stop points explicitly keep navbar positioning/global padding changes out of scope without replanning. Review-2 remains active and unmodified before the post-pass supersede step, which is correct."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is clear: one conditional pt-20/pt-16 wrapper around the existing banner and slot in src/layouts/default.vue with no marker or markup change, one token-gated Cypress test in cypress/e2e/profile-access.cy.ts using existing helpers/fixtures/selectors, and audit/report updates. No API, schema, migration, generated client, auth policy, role, PII, sign-up/access-path, phase 2, infrastructure, or unrelated UI work. A4 advisory remains unchanged. Matches approved plan Slice 1 and validation V1's proposed small layout fix and clickability test."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and discloses downstream/external limits: production signed-in smoke is post-deploy release validation; phase 2 policy deferred; documented audit limits Letterboxd live Cloudflare block, IAM #324, Pulumi #334. Validation V1 is addressed by this revision; V2 human signed-in manual QA remains downstream on #309/reports and the spec's built-server real-account check adds automated coverage without claiming human confirmation. R3-F1 is resolved and no hidden planning gap remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval draft: title matches H1, status draft, date 2026-12-25, Supersedes points to docs/specs/2026-12-24-access-hardening-phase-1-review-2.md. Review-2 spec is unchanged with status: active awaiting the post-challenge supersede step; no dated record rewritten. HEAD ad1a4f9 on branch feat/309-access-hardening-phase-1 matches prior reports; git status shows only untracked review-3 spec and validation/review/challenge report artifacts. Round 2 is the next report for artifact key 2026-12-24-access-hardening-phase-1-review-3; round 1 exists and this check wrote only this round-2 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The V1 layout fix and new Cypress test are not yet implemented in this read-only challenge; HEAD ad1a4f9 has the banner without a data-cy marker, unit 53/53, and full Cypress 117/117 per validation/audit records.",
+      "impact": "low",
+      "validation": "After implementation run the spec's Verification steps 1-6 (red geometry run, wrapper fix, pnpm test/typecheck/lint/build, targeted profile-access 6/6, full Cypress 118/118 with temp ADMIN+EDITOR cleanup, real unverified-account check with cleanup) and record fresh counts."
+    },
+    {
+      "text": "The 80px pt-20 offset equals the validation-measured fixed navbar bottom 80 at 1280x800; at 390x844 the mobile navbar is no taller, and the spec's stop point requires replanning if 80px is insufficient at any required viewport. Verified pages keep the existing pt-16 wrapper with no banner.",
+      "impact": "medium",
+      "validation": "Run the built-server geometry assertions at 1280x800 and 390x844 and check verified-page layout parity; stop and replan per spec if either fails."
+    },
+    {
+      "text": "The Cypress test asserts mobile geometry only and performs the non-forced resend click at desktop 1280x800; the real-account check covers desktop clickability and desktop/mobile geometry. Because validation V1 is vertical occlusion by the fixed navbar, mobile geometry plus desktop click covers the reported defect.",
+      "impact": "low",
+      "validation": "Optionally exercise the non-forced resend click at 390x844 in the built-server real-account check."
+    },
+    {
+      "text": "Validation V2 (human signed-in manual QA checklist) and V3 (production signed-in smoke) remain downstream; the spec's built-server real-account check is automated verification and does not claim human confirmation.",
+      "impact": "medium",
+      "validation": "Complete human manual QA and post-deploy signed-in smoke during verification/release; accept or resolve V2/V3 before release."
+    },
+    {
+      "text": "No pnpm/typecheck/lint/build/Cypress commands were rerun in this read-only challenge to avoid repo writes; evidence is inspection of spec, plan, validation report, audit record, review-2 spec, current code/tests/fixtures, branch/HEAD, and prior reports.",
+      "impact": "low",
+      "validation": "Rerun all verification commands after implementing the spec and record fresh results."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 2 challenge verified R3-F1 against HEAD ad1a4f9274013437c061676ab8d108cd623076da: review-3 now uses the existing `.alert.alert-warning` banner selector (src/layouts/default.vue:181), states no new DOM marker is added, and aligns change summary, test cases, and Verification step 1 on a pre-fix geometry failure (banner top 0 vs measured navbar bottom 80). The remaining spec matches the approved plan behavior and scope, validation V1 fix direction, current resend handler/toast title, Cypress helpers/fixtures (unverifiedViewerSession, visitInstallWithSession, requireSessionToken), and expected counts (unit 53/53, profile-access 6/6, full Cypress 118/118). No supported findings remain. Risks left open: the wrapper and new test are unexecuted; the fixed 80px offset assumes the measured navbar height at required viewports and verified layout parity; V2 human manual QA remains uncompleted and V3 production signed-in smoke remains post-deploy; documented audit limits remain (Letterboxd live Cloudflare block, phase 2 policy deferred, IAM #324, Pulumi #334). No missing audits: five inherited audits are recorded in docs/audits/2026-12-25-access-hardening-audits.md with those limits. What would raise confidence: implement the spec, run the red geometry check and post-fix targeted/full Cypress plus unit/typecheck/lint/build and real-account check with cleanup, then complete human manual QA and production smoke. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

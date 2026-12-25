@@ -176,32 +176,32 @@ const refresh = async () => {
         </div>
       </div>
 
-      <div
-        v-if="user && !user.emailVerified"
-        class="alert alert-warning w-full flex justify-center"
-      >
-        <span class="flex items-center justify-start gap-3">
-          <v-icon name="px-alert" scale="1.5" />
-          <span class="text-start">
-            Verify your email to use the site. Check your email for a
-            verification link.
+      <div :class="user && !user.emailVerified ? 'pt-20' : 'pt-16'">
+        <div
+          v-if="user && !user.emailVerified"
+          class="alert alert-warning w-full flex justify-center"
+        >
+          <span class="flex items-center justify-start gap-3">
+            <v-icon name="px-alert" scale="1.5" />
+            <span class="text-start">
+              Verify your email to use the site. Check your email for a
+              verification link.
+            </span>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :disabled="isResendingVerification"
+              data-cy="resend-verification"
+              @click="resendVerificationEmail"
+            >
+              {{
+                isResendingVerification
+                  ? "Sending..."
+                  : "Resend verification email"
+              }}
+            </button>
           </span>
-          <button
-            type="button"
-            class="btn btn-sm"
-            :disabled="isResendingVerification"
-            data-cy="resend-verification"
-            @click="resendVerificationEmail"
-          >
-            {{
-              isResendingVerification
-                ? "Sending..."
-                : "Resend verification email"
-            }}
-          </button>
-        </span>
-      </div>
-      <div class="pt-16">
+        </div>
         <slot />
       </div>
       <footer class="mt-auto border-t border-base-300 py-4 text-center text-sm">

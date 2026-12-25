@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-3.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the review-3 spec in full, review-2 spec, original spec, approved plan docs/plans/2026-12-24-access-hardening-phase-1.md, validation report docs/reports/verify-change-309-access-hardening-phase-1.report.json, audit record, src/layouts/default.vue, cypress/e2e/profile-access.cy.ts, cypress/e2e/member-page-fixtures.ts, HEAD ad1a4f9, and ticket #309 (OPEN, stage:spec). Validation V1 is the medium finding that the unverified warning banner and Resend verification email button sit under the fixed navbar, and the validation report's open question explicitly proposes a small layout fix offsetting the banner/resend control below the fixed navbar with a clickability test. The approved plan requires unverified signed-in members to render the signed-in layout and click Resend verification email (plan Frontend behavior, D1, Slice 1), lists src/layouts/default.vue in Slice 1 rollback, and does not forbid a targeted layout offset. Revision 3 makes only that mechanical layout fix (conditional pt-20/pt-16 wrapper around banner and slot, test-only data-cy marker) plus a Cypress regression test and doc/report updates. It drops no required plan scope and adds no API, schema, auth policy, role, PII, or phase 2 scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, access-path, status-code, schema, or behavior decision is introduced. The 80px offset traces to the measured fixed navbar bottom 80 in the validation report, and pt-20 (5rem/80px) versus pt-16 (4rem/64px) preserves the existing verified layout padding; banner copy, Resend button, resend handler, and verified/signed-out layouts stay unchanged. Rollback and stop points confine the change to the wrapper/marker/test and route insufficiency at a required viewport, verified-page layout regression, or any need to change navbar positioning or global page padding back to planning. The production code touch is a mechanical correction to satisfy existing plan behavior and the validation report's proposed fix, not a new design decision; the draft spec still requires human approval at the gate."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve at HEAD ad1a4f9274013437c061676ab8d108cd623076da: src/layouts/default.vue fixed .navbar at :64, unverified banner at :179-203 (currently no data-cy on the banner), and <div class=\"pt-16\"><slot /></div> at :204-206; resend handler :15-46 and toast title \"Verification email sent\" at :35; cypress/e2e/profile-access.cy.ts has pushClientRoute :10-31, visitInstallWithSession :33-43 (1280x800 viewport, cookie, /install mount wait, session intercept, triggerVisibilityRefresh, wait @session), and five existing tests using requireSessionToken.call(this) and unverifiedViewerSession; cypress/e2e/member-page-fixtures.ts has unverifiedViewerSession :182-191, requireSessionToken :193-197, and triggerVisibilityRefresh :208-216; src/components/Toast.vue renders the toast title in an h3; docs/audits/2026-12-25-access-hardening-audits.md exists and records 53/53 unit and 117/117 full Cypress at :13; review-2 spec is currently active and ready to mark superseded after pass. The new data-cy marker is the intended new touchpoint; the missing pre-fix selector is recorded under R3-F1 rather than as a stale reference."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No data or API shape changes. The new data-cy=\"verify-email-banner\" marker is test-only DOM metadata; the wrapper class user && !user.emailVerified ? 'pt-20' : 'pt-16' is exact and preserves verified pages at pt-16 while moving the unverified banner to 80px below the top; banner markup/copy and data-cy=\"resend-verification\" remain unchanged. Test shapes match current helpers and fixtures: visitInstallWithSession(unverifiedViewerSession) uses existing fixtures and helper; POST /api/users/me/resend-verification returning { sent: true } matches resendVerificationEmail's result.sent branch and raises the exact toast title \"Verification email sent\"; geometry assertion compares banner getBoundingClientRect().top with .navbar getBoundingClientRect().bottom in the same document at 1280x800 and again at 390x844. Expected counts are consistent: unit remains 53/53, targeted profile-access becomes 6/6, full Cypress becomes 118/118."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases cover desktop geometry, normal non-forced resend click with intercepted POST and success toast, mobile geometry after resize, existing profile-access/full-suite regression, and a built-server real-account check with cleanup. The selectors, helper, fixtures, fixture session, and toast title match current code and fixtures, and the test would fail before implementation and pass after. However finding R3-F1 remains: Test cases 1-2 and Verification step 1 claim the pre-fix red run fails on geometry/clickability, but the test asserts [data-cy=\"verify-email-banner\"] and that marker is added only with the new wrapper/layout structure in the same touchpoint (current banner at src/layouts/default.vue:179-203 has no data-cy). Running the test after adding it but before the layout fix therefore fails on missing selector, not on banner top 0 versus navbar bottom 80 or the blocked click. The pre-fix red evidence cannot be observed as ordered without adding the marker first or using an existing selector."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands otherwise match package.json and repo conventions: baseline pnpm test 53/53 on HEAD ad1a4f9 matches validation/implementation reports; Prettier write on touched files; pnpm test/typecheck/lint/build; built-server targeted Cypress on port 3011 expected profile-access 6/6 and full Cypress 118/118 with temporary Firebase/Prisma ADMIN + EDITOR cleanup; real unverified-account built-server browser check with temp cleanup; git status clean except report artifacts, commit locally, no push/PR. No secrets are printed and cleanup is sound. Finding R3-F1 makes Verification step 1's expected outcome unachievable as written: it says to add the test and run before the layout fix expecting failure on geometry/clickability, but the required data-cy marker is added by the layout fix in step 2, so the red run fails on missing selector first. Fix step 1/order or the expected red reason."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are complete and restrained: audit record update to unit 53/53, full Cypress 118/118, and validation-driven banner fix note; review-2 spec frontmatter status superseded plus Superseded by review-3 after challenge pass; this revision, challenge/write-spec/implementation review-3 reports, and updated validation/review reports after fresh runs; no glossary, ADR, schema, migration, generated client, infrastructure, or unrelated docs updates. The audit record exists at docs/audits/2026-12-25-access-hardening-audits.md. Rollback reverts the wrapper/marker and new Cypress test with no data/schema rollback; stop points are explicit and keep navbar positioning/global padding changes out of scope without replanning."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is clear: one targeted conditional padding wrapper and test-only data-cy marker in src/layouts/default.vue, one new token-gated Cypress test in cypress/e2e/profile-access.cy.ts using existing helpers/fixtures, and docs/audit/report updates. No API, schema, migration, generated client, auth policy, role, PII, sign-up/access-path, phase 2, infrastructure, or unrelated UI work. A4 advisory remains unchanged. The stop point forbids changing navbar positioning or global page padding outside the wrapper without replanning. This matches approved plan Slice 1 and the validation report's proposed V1 fix."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and discloses the remaining downstream/external limits rather than hiding them: production signed-in smoke remains post-deploy release validation, phase 2 policy deferred, Letterboxd live Cloudflare block, IAM #324, and Pulumi #334. Validation V1 is explicitly addressed by this revision; V2 human signed-in manual QA remains a downstream validation item tracked on #309/reports, and the spec's built-server real-account check adds automated coverage without claiming human confirmation. R3-F1 is a mechanical test-order/clarity defect, not a hidden product decision or planning gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval draft: title matches the H1, status draft, date 2026-12-25, Supersedes points to docs/specs/2026-12-24-access-hardening-phase-1-review-2.md. Review-2 remains active and unmodified pending the post-challenge supersede step; no dated record was rewritten. Ticket #309 is OPEN with stage:spec, branch feat/309-access-hardening-phase-1 is checked out at full SHA ad1a4f9274013437c061676ab8d108cd623076da, and no earlier round-1 report exists for artifact key 2026-12-24-access-hardening-phase-1-review-3. Before this report git status showed only the untracked review-3 spec and validation/review report artifacts; this challenge wrote only this round-1 report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1-review-3.md:25,33,37,51-52,61 (Change summary 1, Code touchpoints default.vue, Test cases 1-2, Verification step 1). Trigger: follow Verification step 1 literally by adding the new Cypress test and running it before the layout fix. Consequence: the test asserts [data-cy=\"verify-email-banner\"], but that marker is added only with the new wrapper/layout structure in the Code touchpoints and step 2; the current banner at src/layouts/default.vue:179-203 has no data-cy. The pre-fix run therefore fails on missing selector, not on banner top 0 vs navbar bottom 80 or the blocked normal click, so the spec's claimed geometry/clickability red evidence cannot be observed as ordered and Test cases 1-2 overstate the pre-fix failure mode. Fix direction: add data-cy=\"verify-email-banner\" to the existing banner as an explicit first step before running the red test (then the test fails on geometry/clickability), or use an existing selector such as .alert.alert-warning for the red geometry check; update Test cases 1-2 and Verification step 1 to match the actual failure sequence."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The V1 layout fix and new Cypress test are not implemented in this read-only challenge; current HEAD ad1a4f9 has no data-cy on the banner and full Cypress baseline 117/117, unit 53/53 from validation/implementation reports and audit record. Adding the one new test yields the expected profile-access 6/6 and full Cypress 118/118.",
+      "impact": "low",
+      "validation": "Fix R3-F1, add the marker/test, implement the wrapper, and run baseline pnpm test plus Prettier, pnpm test/typecheck/lint/build, targeted built-server Cypress profile-access, full Cypress 118/118 with temp ADMIN+EDITOR cleanup, and the real unverified-account check."
+    },
+    {
+      "text": "The 80px pt-20 offset matches the measured desktop fixed navbar bottom 80 from the validation report; on mobile the navbar is shorter, so bannerTop >= navbarBottom still holds. Verified and signed-out layouts remain unchanged at pt-16/no wrapper change.",
+      "impact": "medium",
+      "validation": "Verify banner/navbar geometry at 1280x800 and 390x844 on the built server, and stop/replan if 80px is insufficient at a required viewport or verified layout regresses as the spec's stop point requires."
+    },
+    {
+      "text": "The new Cypress test covers mobile geometry only; the non-forced resend click is asserted at desktop 1280x800 and listed in the real-account check. Because the reported defect is vertical occlusion from the fixed navbar, the mobile geometry assertion catches the same root cause.",
+      "impact": "low",
+      "validation": "Optionally perform the non-forced resend click at 390x844 in the built-server real-account check to confirm mobile clickability directly."
+    },
+    {
+      "text": "Validation V2 (human signed-in manual QA checklist) remains uncompleted and is a downstream validation item; the spec's built-server real-account check is automated/agent verification and does not claim human confirmation. Validation V3 production signed-in smoke remains post-deploy release validation.",
+      "impact": "medium",
+      "validation": "Complete the human manual QA checklist and post-deploy signed-in smoke during verification/release; accept or resolve V2/V3 before release."
+    },
+    {
+      "text": "No challenge commands (pnpm test/typecheck/lint/build/Cypress) were rerun in this fresh context to avoid repo writes; evidence is inspection of spec, plan, validation report, audit record, current code/tests/fixtures, ticket labels, and prior reports.",
+      "impact": "low",
+      "validation": "Rerun all verification commands after implementing the corrected spec and record fresh results in the audit/validation/review reports."
+    }
+  ],
+  "openQuestions": [
+    "Should the built-server real-account check also perform the non-forced resend click at 390x844, or is the mobile geometry assertion plus desktop non-forced click sufficient to prove the V1 fix at mobile widths?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 challenge evaluated the review-3 spec against the approved plan, review-2 and original specs, validation report V1-V4, audit record, ticket #309 (OPEN, stage:spec), HEAD ad1a4f9, current src/layouts/default.vue, cypress/e2e/profile-access.cy.ts, member-page-fixtures.ts, Toast.vue, resend handler, and prior implementation/challenge reports. The revision mechanically addresses validation V1 within approved plan behavior and scope: pt-20/pt-16 wrapper in default.vue, test-only data-cy marker, token-gated Cypress geometry/click test using existing visitInstallWithSession/unverifiedViewerSession fixtures and the exact toast title, audit/report updates, and sound rollback/stop points. One low finding remains: R3-F1 red-before-green ordering claims geometry/clickability failure before the marker exists, so the test would fail on missing selector unless the marker is added first or an existing selector is used. Risks left open: layout wrapper and new test are unexecuted; fixed 80px offset assumes the measured navbar height at required viewports and verified layout parity; human manual QA checklist (V2) remains uncompleted and production signed-in smoke (V3) remains post-deploy; documented limits remain (Letterboxd live Cloudflare block with archived snapshot verified, phase 2 policy deferred, IAM least privilege #324, Pulumi project-mode migration #334). No missing audits: the five inherited discovery audits are recorded in docs/audits/2026-12-25-access-hardening-audits.md with those documented limits. What would raise confidence: fix R3-F1, run the corrected pre-fix red check and post-fix targeted/full Cypress plus unit/typecheck/lint/build and real-account check with cleanup, then pass a fresh-context re-check and complete human manual QA/production smoke. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Round 1 returns revise/partial with low finding R3-F1; the producer must correct the red-before-green ordering and request a fresh-context check before approval.",
+      "Spec remains draft and requires human spec approval before implement-ticket; this challenge does not approve it.",
+      "Validation V2 human signed-in manual QA checklist and V3 post-deploy production signed-in smoke remain downstream, and the layout fix/Cypress verification are unexecuted in this read-only check."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 84,
+      "findings_total": 1,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
