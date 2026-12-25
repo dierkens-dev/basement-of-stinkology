@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "34c267b8005100b51e7fea6a52e318a467b66a603219e34d2d57ea96a9d0872f",
+  "subject": "#340 invite-only private-group access (phase 2)",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #340 (OPEN, stage:implement), active plan docs/plans/2026-12-25-private-group-access-phase-2.md approved 2026-12-25, active spec docs/specs/2026-12-25-private-group-access-phase-2.md approved 2026-12-25, AGENTS.md, and docs/agents/issue-tracker.md. Worktree record matches current checkout /Users/chris/.local/share/opencode/worktree/5180d9/340-access-hardening-phase-2 on branch feat/340-access-hardening-phase-2. Docs committed at 2a0fcc0; implementation commits 956bd3d, 76aca62, ce29228; no schema/migration required."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 is pass/proceed at confidence 88 with no findings; spec challenge round 3 is pass/proceed at confidence 87 with no findings. Both plan and spec are status active after human approvals recorded on #340. Two pre-release validations remain recorded stop points, not implementation-gate blockers."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Slice 1 added path rewrite expectations and custom path preservation in test/unit/email.util.spec.ts; pre-code run failed as expected 9 tests / 45 passed. Slice 2 added test/unit/existing-user.spec.ts, auth-providers.spec.ts, auth-sign-up.spec.ts, verify-email-action.spec.ts, extended admin-users.spec.ts and auth stub; pre-code run failed as expected 9 tests / 56 passed (missing helper, provider contract, sign-up 403, verify ordering/missing-row behavior, pending-invite delete). Slice 3 updated cypress/e2e/public-shell.cy.ts; pre-code targeted Cypress run failed 3 tests for missing invite-only note, missing InviteRequired alert, and old password-reset UI. Each slice was implemented only after red failures were observed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final `pnpm test`: 13 files / 65 tests passed. Targeted cypress/e2e/public-shell.cy.ts on built server port 3011 passed 18/18 (17 passing plus 1 pre-existing pending token-gated test, no failures). Full Cypress suite with temporary dev ADMIN credentials and EDITOR session token passed 120/120 across 14 specs. Built-server checks: `/users/profile/action?mode=signIn&oobCode=test` 302 to `/sign-in-with-email?mode=signIn&oobCode=test`; missing params 400; `POST /api/auth/sign-up` 403. Real-account temporary checks: uninvited credentials and email-link attempts rejected with generic error and zero Prisma rows; admin invite created normalized EDITOR row, real invite link opened `/sign-in-with-email`, signed in, preserved EDITOR role; pending invite without Firebase user deleted successfully through admin delete; existing unverified member resend produced `/users/profile/action` verification link, opened `/email-verified`, and Prisma/Firebase emailVerified became true. Cleanup removed 3 temp Prisma rows and 4 temp Firebase users, remaining 0."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0 (65/65); `pnpm typecheck` exit 0; `pnpm lint` exit 0; `pnpm build` exit 0; Prettier and lint-staged hooks ran on commits. Built server stopped, temp Cypress specs/screenshots and /private temp accounts/token/log removed, ignored .env not committed. Worktree clean after commits 2a0fcc0, 956bd3d, 76aca62, ce29228."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation touches 19 files matching spec touchpoints: email.util path rewrite, new existing-user helper, both auth providers, sign-up endpoint 403, verify-email ordering and no create, admin delete auth/user-not-found guard, auth stub/tests, sign-up/sign-in/sign-in-with-email/password-reset pages, invite modal helper copy, and public-shell Cypress tests. No schema, migration, generated client, infrastructure, authorization matrix, PII projection, or landing/header/footer changes. One necessary detail inside the touched password-reset page: the validation schema is built locally from z.emailSchema and type-only import from ~/features/auth so the client bundle no longer pulls the server Firebase client module (which lacked client env and crashed hydration); spec T15 required the page to submit client-side. Pre-release production parity audit and production action-route check remain for release validation."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Pre-release production Firebase vs Prisma case-sensitive parity audit and production `/users/profile/action?mode=signIn&oobCode=test` 302 check remain unrun; both are scheduled stop points for release validation.",
+      "evidence": "Spec Verification 4 requires the controlled production parity audit (exact case matches plus lowercase-only mismatch blocker and private handoff) and production action-route redirect check before cutover. Dev/admin/invite/unverified real-account checks and full 120/120 Cypress passed locally; production checks remain for verify/release.",
+      "location": "docs/specs/2026-12-25-private-group-access-phase-2.md Verification 4; issue #340"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Password-reset page validation schema moved locally within the touched page to avoid client hydration crash from barrel-importing Firebase client auth.",
+      "evidence": "src/pages/password-reset.vue previously imported passwordResetPostSchema from ~/features/auth, which re-exports src/features/auth/lib/firebase.lib.ts requiring BOS_FIREBASE_* in the client bundle; built page threw 500 during hydration, blocking T15. Using z.object({ email: emailSchema }) from ~/features/forms and a type-only PasswordResetPostErrors import preserves server schema equivalence and page behavior; client bundle dropped from 747 KB to 640 KB. Review-change should confirm this stays within scope.",
+      "location": "src/pages/password-reset.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Temporary real-account checks used dev database/Firebase rows created and removed with local .env; no emails, links, tokens, or secrets were committed or written to docs.",
+      "impact": "low",
+      "validation": "Cleanup readback 0 remaining temp Prisma rows and Firebase users; temp files/specs removed."
+    },
+    {
+      "text": "Pre-release production parity audit and production action-route check are deferred to release validation by design; #300 remains open for broader sign-in work.",
+      "impact": "medium",
+      "validation": "Run both before production cutover and record counts/status only in release report/audit."
+    },
+    {
+      "text": "The password-reset local schema change was required to pass T15 against the current Nuxt 4 client bundle; it duplicates the existing one-line server schema but keeps behavior identical.",
+      "impact": "low",
+      "validation": "Review-change and verify-change confirm password-reset sent-state Cypress and real behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All spec tests and local checks pass: 65/65 unit, typecheck/lint/build exit 0, public-shell 18/18 with 1 pre-existing pending, full Cypress 120/120, built-server route/API checks, and real dev account flows including uninvited denials, admin invite/role preservation, pending invite delete, and existing unverified verification. Pre-release production parity audit and production action-route redirect check remain unrun as scheduled release stop points; #323 mixed-case mismatch could still trigger a stop; and the password-reset local schema import change needs review confirmation. What would raise confidence: fresh review-change, verify-change, run production parity/action-route checks before cutover, and complete release manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial because pre-release production parity audit and production action-route redirect check remain scheduled for release validation.",
+      "Password-reset page local schema change is a necessary implementation detail beyond the explicit spec touchpoint wording and should be reviewed.",
+      "Local commits are complete and clean; handoff to review-change follows with no push, PR, or ticket close."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 21,
+    "implement.tests_passed": 185,
+    "implement.files_changed": 19,
+    "implement.fix_round": 0,
+    "implement.confidence": 90,
+    "implement.audits_missing": 2
+  }
+}
