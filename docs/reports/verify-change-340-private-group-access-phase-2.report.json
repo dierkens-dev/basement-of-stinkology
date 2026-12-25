@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-25",
+  "subject": "#340 invite-only private-group access (phase 2)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree HEAD is bfc374a047592a656324e1bc6df15740b0f07daf on branch feat/340-access-hardening-phase-2, matching reviewed head; working tree clean except untracked docs/reports/review-change-340-private-group-access-phase-2-round-1.report.json and this validation report."
+    },
+    {
+      "id": "command-pnpm-test",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0: 13 files, 65 tests passed on 2026-12-25."
+    },
+    {
+      "id": "command-pnpm-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm typecheck` exit 0 with no errors on 2026-12-25."
+    },
+    {
+      "id": "command-pnpm-lint",
+      "status": "pass",
+      "evidence": "`pnpm lint` exit 0 on 2026-12-25."
+    },
+    {
+      "id": "command-pnpm-build",
+      "status": "pass",
+      "evidence": "`pnpm build` exit 0; client bundle 640.56 kB, server 735.14 kB, Nitro 33.89 MB on 2026-12-25."
+    },
+    {
+      "id": "command-built-server-route-api",
+      "status": "pass",
+      "evidence": "Built server on port 3011 with dev env: GET /users/profile/action?mode=signIn&oobCode=test -> 302 http://localhost:3011/sign-in-with-email?mode=signIn&oobCode=test; GET /users/profile/action missing params -> 400; POST /api/auth/sign-up -> 403 Invite Only."
+    },
+    {
+      "id": "command-targeted-cypress",
+      "status": "pass",
+      "evidence": "`pnpm exec cypress run --config baseUrl=http://localhost:3011 --spec cypress/e2e/public-shell.cy.ts` -> 18 tests: 17 passed, 1 pre-existing pending, 0 failing."
+    },
+    {
+      "id": "command-full-cypress",
+      "status": "pass",
+      "evidence": "Full Cypress on built server with temporary dev ADMIN credentials and EDITOR session token -> 14 specs, 120/120 passed in 55s. Temp accounts removed afterward (2 Prisma, 2 Firebase, remaining 0); no secrets printed."
+    },
+    {
+      "id": "command-production-action-route",
+      "status": "pass",
+      "evidence": "Read-only production check: https://basementofstinkology.app/users/profile/action?mode=signIn&oobCode=test -> 302 https://basementofstinkology.app/sign-in-with-email?mode=signIn&oobCode=test on 2026-12-25."
+    },
+    {
+      "id": "command-production-parity-audit",
+      "status": "pass",
+      "evidence": "Authorized read-only production audit via Cloud SQL proxy using production config secrets (never printed) and production Firebase tenant: prismaTotal 8, firebaseTotal 7, exactMatches 7, missingInPrisma 0, caseMismatch 0, prismaNotInFirebase 1 (no Firebase account), mixedCasePrisma 0, mixedCaseFirebase 0; no missing/mismatch handoff needed."
+    },
+    {
+      "id": "criterion-1-action-links-invite-flow",
+      "status": "pass",
+      "evidence": "Unit tests assert /__/auth/action -> /users/profile/action for verification/invitation with query/origin preserved; built-server route redirects; implementation real-account check created admin invite, opened real `/users/profile/action?mode=signIn...` link, completed sign-in, and preserved EDITOR role; production host action route returns expected 302."
+    },
+    {
+      "id": "criterion-2-sign-up-denied",
+      "status": "pass",
+      "evidence": "`test/unit/auth-sign-up.spec.ts` passes asserting 403 Invite Only with no Firebase/email calls; built-server POST /api/auth/sign-up returns 403 with invite-only formErrors; no temp Prisma row created."
+    },
+    {
+      "id": "criterion-3-provider-existing-only",
+      "status": "pass",
+      "evidence": "`test/unit/existing-user.spec.ts` and `auth-providers.spec.ts` pass; built-server real-account checks rejected uninvited credentials and email-link attempts with generic error and created zero Prisma rows; existing admin/editor sign-in and production parity exact matches confirm existing accounts allowed."
+    },
+    {
+      "id": "criterion-4-verify-email-ordering",
+      "status": "pass",
+      "evidence": "`test/unit/verify-email-action.spec.ts` passes with findFirst before applyActionCode, no apply on missing email/row, no create, invite-required redirect, and preserved invalid-code/signIn behavior; real dev unverified verification link redirected /email-verified and set Prisma/Firebase emailVerified true."
+    },
+    {
+      "id": "criterion-5-existing-accounts",
+      "status": "pass",
+      "evidence": "Existing temp admin/editor credentials and unverified member flows passed in full Cypress and real-account checks; production parity found 0 missing/case-mismatched Firebase accounts; phase 1 profile/events/watch-list Cypress suites pass."
+    },
+    {
+      "id": "criterion-6-admin-invite-delete-tooling",
+      "status": "pass",
+      "evidence": "Admin invite unit create/rollback and admin edit/delete/send-verification tests pass; real dev admin invite preserved role; pending Prisma invite with no Firebase account deleted successfully without 500; existing Firebase account delete path unchanged."
+    },
+    {
+      "id": "criterion-7-ui-copy",
+      "status": "pass",
+      "evidence": "Targeted and full public-shell Cypress pass invite-only /sign-up card with no form, /sign-in invite-only note and InviteRequired alert, no Sign Up links on sign-in/sign-in-with-email/password-reset, password-reset sent state, unchanged landing/header/footer and hydration checks; invite modal helper copy present in source and manual QA checklist."
+    },
+    {
+      "id": "criterion-8-phase1-preservation",
+      "status": "pass",
+      "evidence": "All existing phase 1 unit tests (authorization, middleware, admin users, PII projection, resend, role helpers, email util) pass; full Cypress 120/120 includes profile-access, events-states, what-to-watch, remove-movie-modal, home, watch-list suites. No middleware/PII/role code changed."
+    },
+    {
+      "id": "criterion-9-no-schema-migration",
+      "status": "pass",
+      "evidence": "`git diff --stat origin/main...bfc374a` shows no prisma/, infrastructure/, package, or config changes; 19 source/test/cypress touchpoints plus plan/spec/reports."
+    },
+    {
+      "id": "criterion-10-production-prechecks",
+      "status": "pass",
+      "evidence": "Production parity audit had 0 missing Firebase accounts and 0 case-mismatched pairs; production action-route check returned 302 to /sign-in-with-email with expected query."
+    },
+    {
+      "id": "criterion-11-manual-qa-confirmation",
+      "status": "pass",
+      "evidence": "Chris confirmed the six Manual QA checklist items on #340 on 2026-12-25 ('Confirmed'). Automated evidence: unit 65/65, full Cypress 120/120, dev invite/denial/pending-delete/verify flows, production parity 0 missing/0 case mismatches, production action-route 302."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Manual QA checklist on #340 confirmed by Chris on 2026-12-25: invite flow, uninvited denial, sign-up/auth copy, existing accounts, admin tooling, and pre-release production checks. Automated browser/real-account evidence also recorded."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Temporary dev verification accounts (ADMIN + EDITOR) were created for full Cypress and removed afterward; cleanup readback 2 Prisma and 2 Firebase deleted, 0 remaining. No secrets/PII printed or written to repo.",
+      "impact": "low",
+      "validation": "Cleanup readback zero; temp files removed."
+    },
+    {
+      "text": "Production parity audit used production config secrets/read-only queries and production Firebase tenant via Cloud SQL proxy; only aggregate counts printed and recorded; no member emails written.",
+      "impact": "low",
+      "validation": "8 Prisma, 7 Firebase, 7 exact, 0 missing, 0 case mismatch, 1 Prisma-only; proxy stopped."
+    },
+    {
+      "text": "Review-round low advisories were not fixed because judge marked all advisory and pass; they remain optional test/refactor improvements.",
+      "impact": "low",
+      "validation": "No code changes after review; reviewed head bfc374a remains current."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All required automated commands, built-server checks, full Cypress 120/120, dev real-account invite/denial/delete/verify flows, production case-sensitive parity audit, production action-route check, and human confirmation of the six-item Manual QA checklist passed on reviewed head bfc374a. No missing audits or unverified criteria remain. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "All automated checks and production prechecks passed with no failures.",
+      "Manual QA checklist confirmed by Chris on 2026-12-25.",
+      "Handoff to release-change follows; nothing released yet."
+    ],
+    "approval": "Chris confirmed #340 Manual QA checklist on 2026-12-25: 'Confirmed'."
+  },
+  "metrics": {
+    "verify.checks_run": 9,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 11,
+    "verify.criteria_verified": 11,
+    "verify.manual_qa_required": false,
+    "verify.confidence": 92,
+    "verify.audits_missing": 0
+  }
+}
