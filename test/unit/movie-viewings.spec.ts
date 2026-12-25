@@ -8,6 +8,8 @@ const VALID_ID = "11111111-1111-4111-8111-111111111111";
 const prisma = vi.hoisted(() => ({
   movieViewing: {
     findFirst: vi.fn(),
+    updateManyAndReturn: vi.fn(),
+    deleteMany: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
   },
@@ -51,115 +53,94 @@ describe("movie-viewing mutation guards", () => {
     vi.restoreAllMocks();
   });
 
-  it("PATCH rejects malformed ids, missing viewings, and locked events", async () => {
-    const handler = await loadHandler("~/server/api/movie-viewings/[id].patch");
-
-    getRouterParam.mockReturnValue("not-a-uuid");
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
-      statusCode: 400,
-      statusMessage: "Bad Request",
-    });
-    expect(prisma.movieViewing.findFirst).not.toHaveBeenCalled();
-
-    getRouterParam.mockReturnValue(VALID_ID);
-    readBody.mockResolvedValue({ viewingTime: "2026-12-24T12:00:00.000Z" });
-    prisma.movieViewing.findFirst.mockResolvedValue(null);
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
-      statusCode: 404,
-      statusMessage: "Not Found",
-    });
-    expect(prisma.movieViewing.update).not.toHaveBeenCalled();
-
-    prisma.movieViewing.findFirst.mockResolvedValue({
-      id: VALID_ID,
-      event: { isLocked: true },
-    });
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
-      statusCode: 403,
-      statusMessage: "Forbidden",
-    });
-    expect(prisma.movieViewing.update).not.toHaveBeenCalled();
-  });
-
-  it("PATCH updates an unlocked viewing", async () => {
+  it("PATCH uses an atomic locked-event conditional update", async () => {
     const handler = await loadHandler("~/server/api/movie-viewings/[id].patch");
     const body = { viewingTime: "2026-12-24T12:00:00.000Z" };
     getRouterParam.mockReturnValue(VALID_ID);
     readBody.mockResolvedValue(body);
-    prisma.movieViewing.findFirst.mockResolvedValue({
-      id: VALID_ID,
-      event: { isLocked: false },
-    });
-    prisma.movieViewing.update.mockResolvedValue({ id: VALID_ID, ...body });
+    const updated = { id: VALID_ID, ...body };
+    prisma.movieViewing.updateManyAndReturn.mockResolvedValue([updated]);
 
     await expect(
       handler({ context: { user: { id: "editor-1" } } }),
-    ).resolves.toEqual({ id: VALID_ID, ...body });
-    expect(prisma.movieViewing.update).toHaveBeenCalledWith({
-      where: { id: VALID_ID },
+    ).resolves.toEqual(updated);
+    expect(prisma.movieViewing.updateManyAndReturn).toHaveBeenCalledWith({
+      where: { id: VALID_ID, event: { isLocked: false } },
       data: body,
     });
+    expect(prisma.movieViewing.update).not.toHaveBeenCalled();
+    expect(prisma.movieViewing.findFirst).not.toHaveBeenCalled();
   });
 
-  it("DELETE rejects malformed ids, missing viewings, and locked events", async () => {
-    const handler = await loadHandler(
-      "~/server/api/movie-viewings/[id].delete",
-    );
+  it("PATCH rejects malformed ids, missing viewings, and locked events", async () => {
+    const handler = await loadHandler("~/server/api/movie-viewings/[id].patch");
+    const event = { context: { user: { id: "editor-1" } } };
 
     getRouterParam.mockReturnValue("not-a-uuid");
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
+    await expect(handler(event)).rejects.toMatchObject({
       statusCode: 400,
       statusMessage: "Bad Request",
     });
-    expect(prisma.movieViewing.findFirst).not.toHaveBeenCalled();
+    expect(prisma.movieViewing.updateManyAndReturn).not.toHaveBeenCalled();
 
     getRouterParam.mockReturnValue(VALID_ID);
+    readBody.mockResolvedValue({ viewingTime: "2026-12-24T12:00:00.000Z" });
+    prisma.movieViewing.updateManyAndReturn.mockResolvedValue([]);
     prisma.movieViewing.findFirst.mockResolvedValue(null);
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
+    await expect(handler(event)).rejects.toMatchObject({
       statusCode: 404,
       statusMessage: "Not Found",
     });
-    expect(prisma.movieViewing.delete).not.toHaveBeenCalled();
 
     prisma.movieViewing.findFirst.mockResolvedValue({
       id: VALID_ID,
       event: { isLocked: true },
     });
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).rejects.toMatchObject({
+    await expect(handler(event)).rejects.toMatchObject({
       statusCode: 403,
       statusMessage: "Forbidden",
     });
-    expect(prisma.movieViewing.delete).not.toHaveBeenCalled();
+    expect(prisma.movieViewing.update).not.toHaveBeenCalled();
   });
 
-  it("DELETE removes an unlocked viewing", async () => {
+  it("DELETE uses a conditional deleteMany and maps missing/locked/concurrent cases", async () => {
     const handler = await loadHandler(
       "~/server/api/movie-viewings/[id].delete",
     );
-    getRouterParam.mockReturnValue(VALID_ID);
-    prisma.movieViewing.findFirst.mockResolvedValue({
-      id: VALID_ID,
-      event: { isLocked: false },
-    });
-    prisma.movieViewing.delete.mockResolvedValue({ id: VALID_ID });
+    const event = { context: { user: { id: "editor-1" } } };
+    const viewing = { id: VALID_ID, eventId: "event-1", movieId: "movie-1" };
 
-    await expect(
-      handler({ context: { user: { id: "editor-1" } } }),
-    ).resolves.toEqual({ id: VALID_ID });
-    expect(prisma.movieViewing.delete).toHaveBeenCalledWith({
-      where: { id: VALID_ID },
+    getRouterParam.mockReturnValue("not-a-uuid");
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 400 });
+
+    getRouterParam.mockReturnValue(VALID_ID);
+    prisma.movieViewing.findFirst.mockResolvedValue(null);
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 404 });
+    expect(prisma.movieViewing.deleteMany).not.toHaveBeenCalled();
+
+    prisma.movieViewing.findFirst
+      .mockResolvedValueOnce(viewing)
+      .mockResolvedValueOnce(null);
+    prisma.movieViewing.deleteMany.mockResolvedValue({ count: 0 });
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 404,
+      statusMessage: "Not Found",
     });
+    expect(prisma.movieViewing.deleteMany).toHaveBeenCalledWith({
+      where: { id: VALID_ID, event: { isLocked: false } },
+    });
+
+    prisma.movieViewing.findFirst
+      .mockResolvedValueOnce(viewing)
+      .mockResolvedValueOnce({ id: VALID_ID, event: { isLocked: true } });
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 403,
+      statusMessage: "Forbidden",
+    });
+
+    prisma.movieViewing.findFirst.mockResolvedValueOnce(viewing);
+    prisma.movieViewing.deleteMany.mockResolvedValue({ count: 1 });
+    await expect(handler(event)).resolves.toEqual(viewing);
+    expect(prisma.movieViewing.delete).not.toHaveBeenCalled();
   });
 });

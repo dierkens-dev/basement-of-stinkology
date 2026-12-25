@@ -66,11 +66,17 @@ const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
           <v-icon class="text-primary" name="px-mail" />
           <a :href="`mailto:${user.email}`">{{ user.email }}</a>
           <v-icon
-            v-if="user.emailVerified"
+            v-if="isVerified"
+            data-cy="profile-verified-icon"
             class="text-success"
             name="px-check"
           />
-          <v-icon v-else class="text-warning" name="px-alert" />
+          <v-icon
+            v-else
+            data-cy="profile-unverified-icon"
+            class="text-warning"
+            name="px-alert"
+          />
         </div>
         <div class="flex items-center gap-1">
           <v-icon class="text-primary" name="px-user" />

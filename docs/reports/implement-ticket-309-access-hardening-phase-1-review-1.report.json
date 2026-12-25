@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "34c267b8005100b51e7fea6a52e318a467b66a603219e34d2d57ea96a9d0872f",
+  "subject": "#309 phase 1 review-fix revision 1 (SEC-1, A1, SEC-2, T2, T3, A2, A3)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Worktree ticket record matches current checkout `/Users/chris/.local/share/opencode/worktree/5180d9/311-member-page-states` branch `feat/309-access-hardening-phase-1`; clean tree before edits. Original spec marked superseded; review-fix spec `docs/specs/2026-12-24-access-hardening-phase-1-review-1.md` active after challenge round 2 pass/proceed confidence 85. Chris agreed with the review recommendation; stage:implement set during fixes."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85 under recorded human scope exception; review-fix spec challenge round 2 pass/proceed confidence 85 with 0 findings after round 1 F1/F2 fixes. Review-change round 1 blocked/escalate 86 accepted findings SEC-1, A1, SEC-2, T2, T3, A2, A3 fixed within approved plan behavior/scope; A4 advisory unchanged; A5 rejected."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated/wrote tests before production fixes: authorization path cases, middleware path cases, role-helpers spec, movie-viewing atomic guard tests, profile transition and layout recovery Cypress tests, same-id transition fixtures. Pre-fix `pnpm test` failed as expected: 6 failed / 45 passed across 51 tests in 4 failing files."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final `pnpm test`: 9 files / 51 tests passed. Full built-server Cypress suite with temporary verified ADMIN (Firebase tenant + Prisma) and temporary verified EDITOR token on port 3011: 116/116 passing across all 14 specs (active-event-response 2, add-movie 9, auth 1, events-states 18, events 2, home-preview 4, home 15, install 19, log-movie 7, profile-access 4, public-shell 16, remove-movie-modal 4, watch-list-response 3, what-to-watch 12). Temp users/rows deleted and server stopped in cleanup traps; secrets never printed or committed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0 (51/51), `pnpm typecheck` exit 0, `pnpm lint` exit 0, `pnpm build` exit 0, Prettier --write clean on touched files. Real built-server/dev-DB movie-viewing checks: no-cookie PATCH 403, editor PATCH 200, locked PATCH 403, locked DELETE 403, malformed DELETE 400, unlocked DELETE 200, missing DELETE 404. Local signed-in authorization/PII audit: unverified viewer /api/users/me 200, watch-list 400, active event 400, user lookup 400; verified editor watch-list 200 with zero email fields, user lookup 400, admin users 400; verified admin user lookup 200 with keys email,id,name,role and admin list 200. Temp data cleaned up."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Diff implements only accepted review fixes: preserve path data/broad admin user lookup + shared verified role predicate (SEC-1/A3), useActiveEvent session key includes emailVerified and clears error (A1), shared atomic updateManyAndReturn/deleteMany movie-viewing helper (SEC-2/A2), profile icon uses reactive isVerified with markers (T3), profile/events transition tests and same-id fixtures (T2/T1), auth middleware tests. No schema/migration/auth-sign-up/phase 2 changes; A4 advisory unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Human manual QA checklist and production/staging signed-in authorization/PII audit remain for validation/release; local built-server/dev-DB audit and full automated Cypress passed.",
+      "evidence": "Local signed-in audit and full 116/116 Cypress passed; #309 manual QA checklist remains unchecked for human validation, and signed-in production/staging authorization/PII audit remains required before release under the recorded scope exception.",
+      "location": "docs/reports/implement-ticket-309-access-hardening-phase-1-review-1.report.json"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Inherited five discovery audits remain open under the recorded 2026-12-24 human scope exception; phase 1 code review is otherwise complete.",
+      "evidence": "Signed-in production/staging authorization/PII audit, production account/role inventory and phase 2 policy, IAM runtime roles, independent Letterboxd fetch, and Pulumi state migration dry-run remain open.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Temporary Firebase tenant ADMIN and Prisma ADMIN/EDITOR rows were created in dev DB for full Cypress/API verification and deleted in cleanup traps; no secrets printed/committed.",
+      "impact": "low",
+      "validation": "Cleanup traps exited; port 3011 free; temp data deleted."
+    },
+    {
+      "text": "A4 advisory select/type coupling was intentionally not changed during this review-fix loop.",
+      "impact": "low",
+      "validation": "Existing select-key unit test and admin projection test cover current contract; revisit if desired."
+    },
+    {
+      "text": "Manual QA checklist and production/staging signed-in audit remain validation/release items.",
+      "impact": "medium",
+      "validation": "Complete before phase 1 release; fresh review-change round 2 follows this implementation."
+    }
+  ],
+  "openQuestions": [
+    "Complete the signed-in production/staging authorization and PII audit and human manual QA checklist before phase 1 release."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All automated checks green: 51/51 unit, typecheck/lint/build 0, full Cypress 116/116 including all 14 specs with temporary admin/editor cleanup, real built-server/dev-DB movie-viewing statuses 403/200/403/403/400/200/404, local signed-in authorization/PII audit statuses and payload keys clean. Review round 1 accepted findings fixed; A4 advisory unchanged; A5 rejected. Remaining risks: human manual QA checklist and signed-in production/staging authorization/PII audit before release; five inherited discovery audits under recorded human scope exception; A4 advisory drift risk. What would raise confidence: complete manual QA/production audit and pass fresh review-change round 2. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Fresh review-change round 2 is required after fixes.",
+      "Human manual QA and signed-in production/staging authorization/PII audit remain before release.",
+      "Five inherited discovery audits remain open under the recorded human scope exception."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 6,
+    "implement.tests_passed": 167,
+    "implement.files_changed": 14,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 5
+  }
+}

@@ -11,11 +11,14 @@ const user = (
 ): AuthorizationUser => ({ role, emailVerified });
 
 describe("normalizeAuthorizationPath", () => {
-  it("strips query strings, hashes, and trailing slashes", () => {
+  it("strips query strings and trailing slashes but preserves path data", () => {
     expect(normalizeAuthorizationPath("/api/users/me/?x=1#h")).toBe(
       "/api/users/me",
     );
     expect(normalizeAuthorizationPath("/api/users/me/")).toBe("/api/users/me");
+    expect(normalizeAuthorizationPath("/api/users/#foo")).toBe(
+      "/api/users/#foo",
+    );
     expect(normalizeAuthorizationPath("/")).toBe("/");
   });
 });
@@ -139,6 +142,67 @@ describe("authorizeApiRequest", () => {
       ).toEqual({ allowed: true });
     }
 
+    expect(
+      authorizeApiRequest({
+        path: "/api/users/me/watch-list",
+        method: "GET",
+        user: user("VIEWER"),
+      }),
+    ).toEqual({ allowed: true });
+    expect(
+      authorizeApiRequest({
+        path: "/api/users/me/watch-list",
+        method: "GET",
+        user: user("VIEWER", false),
+      }),
+    ).toMatchObject({ allowed: false, statusCode: 400 });
+  });
+
+  it("admin-gates decoded hash and double-slash user lookup variants", () => {
+    for (const path of [
+      "/api/users/#foo",
+      "/api/users/me#foo",
+      "/api/users//",
+      "/api/users//foo",
+      "/api/users/abc",
+    ]) {
+      expect(
+        authorizeApiRequest({
+          path,
+          method: "GET",
+          user: user("ADMIN"),
+        }),
+      ).toEqual({ allowed: true });
+      expect(
+        authorizeApiRequest({
+          path,
+          method: "GET",
+          user: user("VIEWER"),
+        }),
+      ).toMatchObject({ allowed: false, statusCode: 400 });
+      expect(
+        authorizeApiRequest({
+          path,
+          method: "GET",
+          user: user("EDITOR"),
+        }),
+      ).toMatchObject({ allowed: false, statusCode: 400 });
+    }
+
+    expect(
+      authorizeApiRequest({
+        path: "/api/users/me",
+        method: "GET",
+        user: user("VIEWER", false),
+      }),
+    ).toEqual({ allowed: true });
+    expect(
+      authorizeApiRequest({
+        path: "/api/users/me/",
+        method: "GET",
+        user: user("VIEWER", false),
+      }),
+    ).toEqual({ allowed: true });
     expect(
       authorizeApiRequest({
         path: "/api/users/me/watch-list",

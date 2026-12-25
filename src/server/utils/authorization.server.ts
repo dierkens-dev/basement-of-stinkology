@@ -1,4 +1,4 @@
-import { RoleLevel, type Role } from "~/services/prisma.client";
+import { isVerifiedRole, type Role } from "~/services/prisma.client";
 
 export type AuthorizationUser = {
   role: Role;
@@ -15,8 +15,7 @@ export type AuthorizationDecision =
 
 export function normalizeAuthorizationPath(path: string): string {
   const withoutQuery = path.split("?")[0] ?? "";
-  const withoutHash = withoutQuery.split("#")[0] ?? "";
-  const normalized = withoutHash.replace(/\/+$/, "");
+  const normalized = withoutQuery.replace(/\/+$/, "");
 
   return normalized || "/";
 }
@@ -60,14 +59,18 @@ export function authorizeApiRequest(input: {
     pathname.startsWith("/api/admin/");
 
   if (isAdminPath) {
-    return allowIf(user.role === "ADMIN" && user.emailVerified);
+    return allowIf(isVerifiedRole(user, "ADMIN"));
   }
 
-  const isGetUserById =
-    method === "GET" && /^\/api\/users\/(?!me(?:\/|$))[^/]+$/.test(pathname);
+  const isSelfUsersPath =
+    pathname === "/api/users/me" || pathname.startsWith("/api/users/me/");
+  const isAdminUserLookup =
+    method === "GET" &&
+    (pathname === "/api/users" ||
+      (pathname.startsWith("/api/users/") && !isSelfUsersPath));
 
-  if (isGetUserById) {
-    return allowIf(user.role === "ADMIN" && user.emailVerified);
+  if (isAdminUserLookup) {
+    return allowIf(isVerifiedRole(user, "ADMIN"));
   }
 
   const isMe = pathname === "/api/users/me";
@@ -77,9 +80,7 @@ export function authorizeApiRequest(input: {
       return { allowed: true };
     }
 
-    return allowIf(
-      RoleLevel[user.role] >= RoleLevel["VIEWER"] && user.emailVerified,
-    );
+    return allowIf(isVerifiedRole(user, "VIEWER"));
   }
 
   if (method === "POST") {
@@ -88,23 +89,15 @@ export function authorizeApiRequest(input: {
     }
 
     if (pathname === "/api/users/me/avatar") {
-      return allowIf(
-        RoleLevel[user.role] >= RoleLevel["VIEWER"] && user.emailVerified,
-      );
+      return allowIf(isVerifiedRole(user, "VIEWER"));
     }
 
-    return allowIf(
-      RoleLevel[user.role] >= RoleLevel["EDITOR"] && user.emailVerified,
-    );
+    return allowIf(isVerifiedRole(user, "EDITOR"));
   }
 
   if (method === "PATCH" && isMe) {
-    return allowIf(
-      RoleLevel[user.role] >= RoleLevel["VIEWER"] && user.emailVerified,
-    );
+    return allowIf(isVerifiedRole(user, "VIEWER"));
   }
 
-  return allowIf(
-    RoleLevel[user.role] >= RoleLevel["EDITOR"] && user.emailVerified,
-  );
+  return allowIf(isVerifiedRole(user, "EDITOR"));
 }

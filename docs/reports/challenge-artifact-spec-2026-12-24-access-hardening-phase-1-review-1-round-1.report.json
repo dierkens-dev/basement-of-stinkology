@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revision in full, approved plan docs/plans/2026-12-24-access-hardening-phase-1.md (D1-D12 with corrected D10), docs/reports/review-change-309-access-hardening-phase-1-round-1.report.json, docs/reports/implement-ticket-309-access-hardening-phase-1.report.json, issue #309 via read-only gh (OPEN, stage:review), AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, and current code at HEAD e5a6a36. The revision traces and addresses every accepted review fix within approved plan behavior and scope: SEC-1 path normalization and broad admin lookup classification, A1 session key including emailVerified plus error clearing, SEC-2/A2 shared atomic movie-viewing helpers, T2/T3 reactive profile icon and mounted transition tests, A3 shared isVerifiedRole predicate used by UI and server, and T1 verification with conditional credential-dependent specs and signed-in manual QA without claiming a pass. A4 is disclosed as advisory and unchanged; A5 is disclosed as rejected. The five inherited discovery audits remain disclosed under the recorded human scope exception with the signed-in authorization/PII audit kept as a release validation requirement. No required plan scope is dropped; the two supported findings are mechanical spec defect fixable in this revision."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, access-path, status-code, schema, or dependency decision is introduced. SEC-1 broad admin classification covers only the existing GET /api/users/[id] boundary and its decoded/double-slash variants while preserving /api/users/me and /api/users/me/*; A1 keying and pre-request error clearing implement the accepted fix under plan D10 recovery promise; SEC-2/A2 shared helper preserves plan D3 400/403/404 behavior and existing success response shapes; A3 delegates isAdmin/isEditor to a shared verified-role predicate without changing isViewer; T2/T3 data-cy markers and transition tests implement the accepted findings; T1 verification keeps credentialed runs and manual QA conditional and the signed-in audit as a release gate. A4 remains advisory and A5 rejected. No hidden gap requires routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files and ranges resolve against HEAD e5a6a36: src/server/utils/authorization.server.ts:16-22 and :66-71 hold the current normalization and exact-id regex; src/services/prisma.client.ts:11-24 holds RoleLevel, isRoleLevel, isAdmin, isEditor, and isViewer; src/composables/useActiveEvent.ts:12-15, :20-38, and :51-67 hold requestedUserId, handler, and id-only watch; src/server/api/movie-viewings/[id].patch.ts:7-37 and [id].delete.ts:6-30 hold the duplicated guards and unconditional update/delete; src/pages/users/me/profile.vue:10-11 and :68-74 hold isVerified and the icon using fetched user.emailVerified while links/note are already present at :17-60; edit.vue and upload-avatar.vue guards are already present; test/unit/authorization.spec.ts, auth-middleware.spec.ts, and movie-viewings.spec.ts exist, while role-helpers.spec.ts is absent as expected. cypress/e2e/events-states.cy.ts has visitInstallWithSession at :69-79 and existing T20 reveal tests at :491+, and member-page-fixtures.ts already defines unverifiedEditorSession (:160), verifiedEditorSession (:171), and unverifiedViewerSession (:182). Installed h3 1.15.11 createAppEventHandler _decodePath decodes %23 to # through ufo decodePath before middleware, and radix3 1.1.2 lookup matches /api/users/:id for /api/users/#foo (id #foo), /api/users/me#foo (id me#foo), and /api/users// (empty id). Installed Prisma 7.10.1 generated client exposes MovieViewing.updateManyAndReturn (src/generated/prisma/models/MovieViewing.ts:892,1397-1422, internal class strings line 37) and MovieViewingWhereInput.event supports the relation filter (line 193; EventWhereInput isLocked line 233; EventScalarRelationFilter lines 422-425). The helper's TypeScript signature defect is recorded under spec-shapes."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding F2. Most shapes are explicit and consistent: AuthorizationUser/Decision unchanged, normalizeAuthorizationPath keeps query stripping/trailing slash removal and retains #, session key is null or `${userId}:${verified}` under active-event-requested-session, movie-viewing helper returns updated row for PATCH and prefetched deleted row for DELETE with conditional where { id, event: { isLocked: false } }, and the profile marker names match the template. However, the touchpoint 4 helper snippet declares updateMutableMovieViewing(event: H3Event, data: unknown) and passes data to prisma.movieViewing.updateManyAndReturn, whose generated data field requires MovieViewingUpdateManyMutationInput | MovieViewingUncheckedUpdateManyInput, not unknown; this fails the required pnpm typecheck. tsconfig.json has noUncheckedIndexedAccess true (.nuxt/tsconfig.json:140), so returning updated[0] after a length check also has type MovieViewing | undefined and leaves the success return shape ambiguous."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F1. Most new test cases are exact and red-before-green: T1/T2 cover decoded #, me#foo, double slash, //foo, /api/users/abc, self/self-slash/self-subtree, middleware 400 and context; T3 covers role levels and verified/unverified admin/editor; T4/T5 mock updateManyAndReturn, deleteMany, and findFirst, assert conditional where, malformed 400 without Prisma, missing 404, locked/concurrent 403, success row, and no unconditional update/delete; T7/T8 follow touchpoint 5 /install visibility-refresh client push and existing profile-access mount-wait helper, and the fetched /api/users/me fixture stays emailVerified false to prove reactive session icon; T20 existing event reveal tests remain. Finding F1: T6 layout recovery switches from unverifiedEditorSession (id unverified-1) to verifiedEditorSession (id editor-1). Because the user id also changes, current useActiveEvent's watch on user.value?.id already refreshes; T6 passes before the A1 fix and does not prove sessionKey includes emailVerified or that the stale error clears on same-id verification. Line 221's claim that new tests fail before fixes for A1 is therefore unsupported. Fix direction: use a verified editor session with the same id unverified-1 (for example an override fixture), or add a same-id verified fixture, and assert first 400 request/no Watch Lists menu then second request and dropdown Stinkfest 25 after visibility refresh."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts and repo patterns: pnpm test, pnpm typecheck, pnpm lint, pnpm build; Prettier check/write on touched files; built server on a free port such as 3011 with AUTH_ORIGIN and sourced local .env and temporary verified EDITOR session token for the nine token/uncredentialed specs; credential-dependent specs auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, and remove-movie-modal.cy.ts are conditional on creating temporary verified ADMIN Firebase+Prisma credentials deleted in a cleanup trap; real middleware/DB movie-viewing PATCH/DELETE exercise with cleanup; signed-in manual QA checklist from #309; unrun specs and manual QA recorded explicitly and signed-in authorization/PII audit kept as a release requirement. The spec does not claim the unrun credential specs or manual QA passed. Baseline counts match the implementation report (8 unit files/48 tests; 82/82 across 9 token specs). No secrets are requested or printed. Finding F2 is a helper shape defect rather than a command defect, but it means literal helper code will fail the pnpm typecheck step until fixed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are complete and restrained: create this review-fix revision, set the original spec frontmatter status to superseded and link the revision on #309 only after challenge pass, update spec/implement/review reports and ticket comments, and make no glossary, ADR, Prisma schema, migration, generated client, infrastructure, or unrelated docs updates; commit locally only after fixes and do not push or create a PR. GLOSSARY.md has only Installed mode; no schema change is needed. Rollback and stop points are concrete: revert touched files/tests per fix with no schema/data rollback and owner-awareness warning that reverting SEC-1/A1/SEC-2 reopens review findings; stop and route back if active-event request behavior breaks existing session-switch/sign-out tests, Prisma conditional updateManyAndReturn/relation filter is unsupported, self subtree classification blocks a legitimate route, reactive profile transition requires new product behavior, or any fix exceeds approved plan/spec."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "All review-fix work stays inside the approved plan and accepted findings: authorization.server.ts normalization/classification and isVerifiedRole usage, prisma.client.ts shared predicate, useActiveEvent.ts session key/error handling, new movie-viewing.server.ts plus thin patch/delete handlers, profile.vue icon markers, and updates to authorization/middleware/movie-viewings/role-helper/profile-access/events-states tests plus verification/manual QA. A4 advisory is explicitly left unchanged and A5 rejected. No schema, migration, generated client, access-path/sign-up, phase 2, status-code normalization, ownership column, legacy watch-list error-state, admin POST control, or unrelated UI work is smuggled in."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None, A4 remains advisory and out of this loop, and the five inherited discovery audits are disclosed under the recorded 2026-12-24 human scope exception with the signed-in authorization/PII audit required before release. No product or planning decision is hidden. Findings F1 and F2 are mechanical test-coverage and helper-type defects fixable in this revision; they do not require returning to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval draft: title matches the H1, status draft, date 2026-12-24, and Supersedes points to docs/specs/2026-12-24-access-hardening-phase-1.md. The original spec remains active and is not rewritten until this revision passes and is approved, matching repo precedent. Issue #309 is OPEN with stage:review. No earlier challenge report exists for artifact key 2026-12-24-access-hardening-phase-1-review-1, so this report is round 1 at the new path and does not overwrite an earlier round. Before this report, git status showed only the untracked review spec and review report; HEAD remains e5a6a36 and this challenge wrote only this report."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1-review-1.md:202,221,228 (T6 layout active-event recovery). Trigger: implement T6 exactly as specified by switching from unverifiedEditorSession (id unverified-1) to verifiedEditorSession (id editor-1). Consequence: because the user id changes too, the current useActiveEvent watcher on user.value?.id already refreshes, so T6 passes before the A1 fix and never proves the new session key reacts to emailVerified or that stale error clears on same-id verification. Line 221's claim that new tests fail before fixes for A1 is then false and the core A1 regression stays uncovered. Fix direction: make the observed transition use the same user id in both sessions (for example an override of unverifiedEditorSession with emailVerified true, or a new same-id verified editor fixture), keep the first active-event 400 and second activeEventFixture expectations, assert no Watch Lists menu before the refresh, and assert the second request plus Stinkfest 25 dropdown after the visibility refresh with no navigation.",
+      "evidence": "cypress/e2e/member-page-fixtures.ts:160-180 defines unverifiedEditorSession with user.id \"unverified-1\" and verifiedEditorSession with user.id \"editor-1\"; src/composables/useActiveEvent.ts:51-67 watches only () => user.value?.id and compares requestedUserId, which changes when the ids differ. Spec lines 202 and 228 name verifiedEditorSession; line 221 asserts new/updated tests fail before fixes for A1. Existing events-states T20 tests already switch unverifiedEditorSession to verifiedEditorSession at :491-537 for role reveal, not for same-id active-event recovery.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1-review-1.md:202,221,228"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1-review-1.md:151-161 (touchpoint 4 movie-viewing helper snippet). Trigger: implement the helper code as shown with updateMutableMovieViewing(event: H3Event, data: unknown) and pass data to prisma.movieViewing.updateManyAndReturn. Consequence: the installed Prisma 7.10.1 generated args require data to be MovieViewingUpdateManyMutationInput | MovieViewingUncheckedUpdateManyInput, so passing unknown fails TypeScript and breaks the required pnpm typecheck exit 0. In addition, tsconfig noUncheckedIndexedAccess makes updated[0] type MovieViewing | undefined even after the length check, leaving the helper success return shape unclear. Fix direction: type the data parameter with the validated body or Prisma input type (for example z.infer<typeof eventMoviePatchBodySchema> or Prisma.MovieViewingUpdateManyMutationInput imported from ~/services/prisma.server), narrow the first returned row explicitly (for example destructure and guard or use an explicit non-null fallback after the length check), and keep the conditional where { id, event: { isLocked: false } } unchanged.",
+      "evidence": "Spec lines 151-161 declare data: unknown and return updated[0]; src/generated/prisma/models/MovieViewing.ts:1397-1422 defines MovieViewingUpdateManyAndReturnArgs.data as Prisma.XOR<MovieViewingUpdateManyMutationInput, MovieViewingUncheckedUpdateManyInput>; .nuxt/tsconfig.json:139-140 enables strict and noUncheckedIndexedAccess; package.json typecheck script is nuxi typecheck and spec verification requires exit 0. The Prisma method, relation filter event: { isLocked: false }, and deleteMany conditional plus prefetch semantics themselves match the generated client and current schema.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1-review-1.md:151-161"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This review-fix spec is a draft against HEAD e5a6a36; the accepted fixes are not implemented yet. Evaluation was read-only against current source, tests, generated Prisma client, and installed h3/radix3/ufo sources; no pnpm test, typecheck, lint, build, or Cypress command was rerun in this challenge to avoid changes beyond this report.",
+      "impact": "low",
+      "validation": "Implement the fixed spec, then run pnpm test, pnpm typecheck, pnpm lint, pnpm build, Prettier, and the built-server Cypress checks and record results."
+    },
+    {
+      "text": "Prisma 7.10.1 support for updateManyAndReturn and the relation filter event: { isLocked: false } was verified from the generated client types and model methods, not by executing a query against a live database.",
+      "impact": "low",
+      "validation": "Exercise real middleware/DB movie-viewing PATCH/DELETE during implementation verification as the spec requires."
+    },
+    {
+      "text": "Implementation and review reports record 48/48 unit tests and 82/82 token/uncredentialed Cypress tests across 9 specs, with auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts (31 tests) and signed-in manual QA unrun.",
+      "impact": "medium",
+      "validation": "Run the credential-dependent specs with temporary verified admin credentials if available, complete signed-in manual QA, and record any unrun items explicitly."
+    },
+    {
+      "text": "Five inherited discovery audits remain open under the recorded 2026-12-24 human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII audit before phase 1 release and keep the remaining audits tracked separately."
+    },
+    {
+      "text": "The spec revision and the round 1 review report were untracked docs artifacts when this challenge started; the code, plan, original spec, and tracker state were not modified.",
+      "impact": "low",
+      "validation": "Confirm git status shows only docs artifacts untracked and HEAD remains e5a6a36 after this report is written."
+    }
+  ],
+  "openQuestions": [
+    "Can T6 use a same-id unverified-to-verified editor session fixture so it fails before the A1 fix and proves the emailVerified session key?",
+    "Will temporary admin credentials be available to run the five credential-dependent Cypress specs during implementation, or will those specs and parts of manual QA be recorded unrun?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 challenge evaluated the review-fix spec against the approved plan, review-change round 1 report, implementation report, issue #309, AGENTS.md, GLOSSARY.md, tracker rules, HEAD e5a6a36 code and tests, installed Prisma 7.10.1 generated client, h3 1.15.11 and radix3 1.1.2 behavior, and Cypress fixtures/specs. Accepted findings SEC-1, A1, SEC-2, T2, T3, A2, A3, and T1 verification are substantively addressed in the text within plan scope; SEC-1 decoded # and broad admin classification handle %23-derived #, me#foo, double slash, //foo, and self subtree; Prisma 7.10.1 exposes updateManyAndReturn and relation filters and delete prefetch plus conditional deleteMany maps missing/locked/concurrent cases correctly; profile transitions use touchpoint 5 /install visibility-refresh client push with existing mount wait; verification keeps credential specs and manual QA conditional without fabricating a pass. Two medium findings remain: F1 T6 uses different fixture ids and therefore passes before the A1 fix without testing same-id emailVerified refresh; F2 the helper snippet types data as unknown and returns updated[0] under noUncheckedIndexedAccess, which fails the required typecheck. Risks left open: fixes and new tests unexecuted; credential-dependent Cypress specs (31 tests) and signed-in manual QA unrun; real DB relation-filter/updateManyAndReturn execution unverified in this read-only check; five inherited missing audits remain under the human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup. What would raise confidence: fix F1 and F2, re-check in a fresh context, run pnpm test/typecheck/lint/build and Prettier plus token and credential Cypress specs with temporary admin cleanup, exercise real middleware/DB movie-viewing PATCH/DELETE, complete signed-in manual QA, and complete the signed-in authorization/PII audit before release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 1 returns revise/partial with two medium findings (F1 T6 same-id coverage gap, F2 helper TypeScript shape) that need correction and a fresh-context re-check before spec approval; this is round 1, not the round cap.",
+      "Spec remains draft and human spec approval is the required gate before implement-ticket; nothing should enter implementation until the findings are fixed.",
+      "Five inherited discovery missing audits remain open under the recorded 2026-12-24 human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup; the signed-in authorization/PII check should be part of phase 1 release validation.",
+      "Credential-dependent Cypress specs (auth, add-movie, events, home, remove-movie-modal) and signed-in manual QA remain unrun from implementation/review and are correctly left conditional in this spec."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 2,
+      "risks_open": 4,
+      "audits_missing": 5
+    }
+  }
+}

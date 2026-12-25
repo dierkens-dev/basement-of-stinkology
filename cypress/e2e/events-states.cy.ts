@@ -486,6 +486,36 @@ describe("Events archive and detail states", () => {
     cy.get('[data-cy="log-movie-idle"]').should("be.visible");
   });
 
+  it("refreshes layout active event after an unverified editor verifies in place", function () {
+    requireSessionToken.call(this);
+    let activeRequests = 0;
+    cy.intercept("GET", "/api/events/active*", (req) => {
+      activeRequests += 1;
+      if (activeRequests === 1) {
+        req.reply({
+          statusCode: 400,
+          body: { statusCode: 400, statusMessage: "Unauthorized" },
+        });
+      } else {
+        req.reply({ body: activeEventFixture });
+      }
+    }).as("activeEvent");
+    visitInstallWithSession(unverifiedEditorSession);
+    cy.wait("@activeEvent");
+    cy.contains("summary", "Watch Lists").should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: verifiedEditorSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+    cy.wait("@activeEvent");
+
+    cy.get("@activeEvent.all").should("have.length", 2);
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Stinkfest 25").should("be.visible");
+  });
+
   it("reveals Add Event after an unverified editor refreshes to verified", function () {
     requireSessionToken.call(this);
     visitInstallWithSession(unverifiedEditorSession);

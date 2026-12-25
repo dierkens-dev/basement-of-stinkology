@@ -9,20 +9,26 @@ export function useActiveEvent() {
   const nuxtApp = useNuxtApp();
   const requestFetch = useRequestFetch();
   const error = useState<string | null>("active-event-error", () => null);
-  const requestedUserId = useState<string | null>(
-    "active-event-requested-user",
+  const requestedSessionKey = useState<string | null>(
+    "active-event-requested-session",
     () => null,
   );
+
+  function sessionKey() {
+    const id = user.value?.id ?? null;
+    return id ? `${id}:${Boolean(user.value?.emailVerified)}` : null;
+  }
 
   const asyncData = useAsyncData<{ data: ActiveEventResponseData | null }>(
     ACTIVE_EVENT_KEY,
     async () => {
-      const requestedId = user.value?.id ?? null;
-      requestedUserId.value = requestedId;
-      if (!requestedId) {
+      const key = sessionKey();
+      requestedSessionKey.value = key;
+      if (!key) {
         error.value = null;
         return { data: null };
       }
+      error.value = null;
       try {
         const result = await requestFetch<{
           data: ActiveEventResponseData | null;
@@ -49,9 +55,9 @@ export function useActiveEvent() {
   );
 
   watch(
-    () => user.value?.id,
-    async (newId) => {
-      const targetId = newId ?? null;
+    () => sessionKey(),
+    async (newKey) => {
+      const targetKey = newKey;
       const promises = (
         nuxtApp as unknown as {
           _asyncDataPromises?: Record<string, Promise<unknown>>;
@@ -61,8 +67,8 @@ export function useActiveEvent() {
       if (inFlight) {
         await inFlight.catch(() => {});
       }
-      if ((user.value?.id ?? null) !== targetId) return;
-      if (requestedUserId.value === targetId) return;
+      if (sessionKey() !== targetKey) return;
+      if (requestedSessionKey.value === targetKey) return;
       await asyncData.refresh();
     },
   );

@@ -43,8 +43,8 @@ function visitInstallWithSession(session: object) {
 }
 
 const unverifiedProfile = {
-  id: "viewer-unverified",
-  email: "viewer-unverified@example.com",
+  id: "viewer-1",
+  email: "viewer@example.com",
   emailVerified: false,
   role: "VIEWER",
   name: "Viewer",
@@ -96,6 +96,51 @@ describe("Profile access controls", () => {
         "Verify your email to edit your profile or upload an avatar.",
       );
     cy.get('input[type="file"]').should("not.exist");
+  });
+
+  it("updates profile controls and card icon when an unverified viewer verifies in place", function () {
+    requireSessionToken.call(this);
+    cy.intercept("GET", "/api/users/me", { body: unverifiedProfile }).as("me");
+    visitInstallWithSession(unverifiedViewerSession);
+
+    pushClientRoute("/users/me/profile");
+    cy.wait("@me");
+    cy.get('[data-cy="profile-verify-email-note"]').should("be.visible");
+    cy.get('[data-cy="profile-unverified-icon"]').should("exist");
+    cy.get('[data-cy="profile-verified-icon"]').should("not.exist");
+    cy.get('[data-cy="profile-edit-link"]').should("not.exist");
+    cy.get('[data-cy="profile-upload-avatar-link"]').should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: viewerSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.get('[data-cy="profile-edit-link"]').should("be.visible");
+    cy.get('[data-cy="profile-upload-avatar-link"]').should("be.visible");
+    cy.get('[data-cy="profile-verify-email-note"]').should("not.exist");
+    cy.get('[data-cy="profile-unverified-icon"]').should("not.exist");
+    cy.get('[data-cy="profile-verified-icon"]').should("be.visible");
+  });
+
+  it("updates a mounted guarded profile route when an unverified viewer verifies in place", function () {
+    requireSessionToken.call(this);
+    cy.intercept("GET", "/api/users/me", { body: unverifiedProfile }).as("me");
+    visitInstallWithSession(unverifiedViewerSession);
+
+    pushClientRoute("/users/me/profile/edit");
+    cy.get('[data-cy="profile-edit-verify-message"]').should("be.visible");
+    cy.get('input[name="name"]').should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: viewerSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.get('input[name="name"]').should("exist");
+    cy.get('[data-cy="profile-edit-verify-message"]').should("not.exist");
   });
 
   it("keeps profile edit and avatar controls for a verified viewer", function () {
