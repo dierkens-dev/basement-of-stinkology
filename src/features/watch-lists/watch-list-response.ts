@@ -1,3 +1,10 @@
+export const watchListUserSelect = {
+  id: true,
+  avatar: true,
+  nickname: true,
+  name: true,
+} as const;
+
 export type WatchListMovieRow = {
   movieId: string;
   user: unknown;
@@ -20,7 +27,6 @@ export type WatchListResponse<T extends WatchListMovieRow> =
 
 export type WatchListUser = {
   id: string;
-  email: string;
   avatar?: string | null;
   nickname?: string | null;
   name?: string | null;

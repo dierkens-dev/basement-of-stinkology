@@ -11,6 +11,8 @@ useHead({
 });
 
 const { data: user } = await useFetch(`/api/users/me`);
+const { data: authData } = useAuth();
+const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
 
 const validationSchema = toTypedSchema(usersMePatchBodySchema);
 
@@ -78,7 +80,14 @@ const { path } = useRoute();
     open
     @keydown.esc="escapeDialog(path)"
   >
-    <div v-if="user" class="modal-box prose">
+    <div
+      v-if="!isVerified"
+      class="modal-box prose"
+      data-cy="profile-edit-verify-message"
+    >
+      Verify your email to edit your profile or upload an avatar.
+    </div>
+    <div v-else-if="user" class="modal-box prose">
       <h2>Edit {{ user?.email }}</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">

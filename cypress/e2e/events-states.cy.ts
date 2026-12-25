@@ -8,6 +8,9 @@ import {
   makeGate,
   moviesFixture,
   requireSessionToken,
+  triggerVisibilityRefresh,
+  unverifiedEditorSession,
+  verifiedEditorSession,
   watchListFixture,
   type InterceptHandler,
 } from "./member-page-fixtures";
@@ -61,6 +64,18 @@ function visitInstallForChildRoute() {
     expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to
       .exist;
   });
+}
+
+function visitInstallWithSession(session: object) {
+  cy.viewport(1280, 800);
+  cy.setSessionTokenCookie();
+  cy.visit("/install");
+  cy.get('[data-cy="install-device-desktop"][data-matched="true"]').should(
+    "exist",
+  );
+  cy.intercept("GET", "**/api/auth/session*", { body: session }).as("session");
+  triggerVisibilityRefresh();
+  cy.wait("@session");
 }
 
 describe("Events archive and detail states", () => {
@@ -469,6 +484,62 @@ describe("Events archive and detail states", () => {
     cy.get('[data-cy="event-not-found"]').should("be.visible");
     cy.get("dialog").should("exist");
     cy.get('[data-cy="log-movie-idle"]').should("be.visible");
+  });
+
+  it("reveals Add Event after an unverified editor refreshes to verified", function () {
+    requireSessionToken.call(this);
+    visitInstallWithSession(unverifiedEditorSession);
+    cy.intercept("GET", "/api/events/active*", {
+      body: activeEventFixture,
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/events", { body: archiveEventsFixture }).as(
+      "events",
+    );
+    pushClientRoute("/events");
+    cy.wait("@events");
+
+    cy.get('a[href="/events/add-event"]:visible').should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: verifiedEditorSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.get('a[href="/events/add-event"]:visible').should("be.visible");
+  });
+
+  it("reveals event editor controls after an unverified editor refreshes to verified", function () {
+    requireSessionToken.call(this);
+    visitInstallWithSession(unverifiedEditorSession);
+    cy.intercept("GET", "/api/events/active*", {
+      body: activeEventFixture,
+    }).as("activeEvent");
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      body: eventDetailFixture,
+    }).as("eventDetail");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: emptyMoviesFixture,
+    }).as("eventMovies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: watchListFixture,
+    }).as("eventWatchList");
+    pushClientRoute("/events/stinkfest-25");
+    cy.wait("@eventDetail");
+
+    cy.get('a[href="/events/stinkfest-25/log-movie"]:visible').should(
+      "not.exist",
+    );
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: verifiedEditorSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.get('a[href="/events/stinkfest-25/log-movie"]:visible').should(
+      "be.visible",
+    );
   });
 
   it("renders populated Movies Watched and Your Watch List cards", function () {

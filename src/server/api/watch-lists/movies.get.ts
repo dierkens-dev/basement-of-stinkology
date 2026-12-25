@@ -1,5 +1,8 @@
 import { prisma } from "~/services/prisma.server";
-import { loadWatchListMovies } from "../../../features/watch-lists/watch-list-response";
+import {
+  loadWatchListMovies,
+  watchListUserSelect,
+} from "../../../features/watch-lists/watch-list-response";
 
 export default defineEventHandler(async () => {
   return loadWatchListMovies(
@@ -30,7 +33,7 @@ export default defineEventHandler(async () => {
               voteAverage: true,
             },
           },
-          user: true,
+          user: { select: watchListUserSelect },
           movieId: true,
         },
         orderBy: {

@@ -9,6 +9,7 @@ export default defineConfig({
     alias: {
       "~": path.resolve(__dirname, "src"),
       "@": path.resolve(__dirname, "src"),
+      "#auth": path.resolve(__dirname, "test/unit/stubs/auth.ts"),
     },
   },
   test: {

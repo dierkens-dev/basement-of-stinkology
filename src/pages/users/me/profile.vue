@@ -6,14 +6,19 @@ useHead({
 const { data: user } = await useFetch("/api/users/me", {
   key: "users/me",
 });
+
+const { data: authData } = useAuth();
+const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
 </script>
 
 <template>
   <div class="flex h-full justify-center items-center">
     <div v-if="user" class="card w-96 bg-base-100 bordered shadow-xl">
       <NuxtLink
+        v-if="isVerified"
         to="/users/me/profile/edit"
         class="btn btn-circle btn-primary absolute top-3 right-3"
+        data-cy="profile-edit-link"
       >
         <v-icon name="px-edit" />
       </NuxtLink>
@@ -36,14 +41,23 @@ const { data: user } = await useFetch("/api/users/me", {
           </div>
 
           <NuxtLink
+            v-if="isVerified"
             to="/users/me/profile/upload-avatar"
             class="btn btn-circle btn-primary btn-sm absolute bottom-0 right-0"
+            data-cy="profile-upload-avatar-link"
           >
             <v-icon name="px-upload" />
           </NuxtLink>
         </div>
       </figure>
       <div class="card-body items-center text-center prose">
+        <p
+          v-if="!isVerified"
+          data-cy="profile-verify-email-note"
+          class="text-sm"
+        >
+          Verify your email to edit your profile or upload an avatar.
+        </p>
         <h2 class="m-0">{{ user.name }}</h2>
         <h3 v-if="user.nickname" class="m-0">
           {{ user.nickname }}

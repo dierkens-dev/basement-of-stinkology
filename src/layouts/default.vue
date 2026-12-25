@@ -183,7 +183,8 @@ const refresh = async () => {
         <span class="flex items-center justify-start gap-3">
           <v-icon name="px-alert" scale="1.5" />
           <span class="text-start">
-            Site is in readonly mode. Check your email for a verification link.
+            Verify your email to use the site. Check your email for a
+            verification link.
           </span>
           <button
             type="button"

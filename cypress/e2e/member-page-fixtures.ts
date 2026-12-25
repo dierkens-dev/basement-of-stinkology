@@ -168,6 +168,28 @@ export const unverifiedEditorSession = {
   expires: "2099-01-01T00:00:00.000Z",
 };
 
+export const verifiedEditorSession = {
+  user: {
+    id: "editor-1",
+    email: "editor@example.com",
+    emailVerified: true,
+    role: "EDITOR",
+    name: "Editor",
+  },
+  expires: "2099-01-01T00:00:00.000Z",
+};
+
+export const unverifiedViewerSession = {
+  user: {
+    id: "viewer-unverified",
+    email: "viewer-unverified@example.com",
+    emailVerified: false,
+    role: "VIEWER",
+    name: "Viewer",
+  },
+  expires: "2099-01-01T00:00:00.000Z",
+};
+
 export function requireSessionToken(this: Mocha.Context) {
   if (!Cypress.expose("hasSessionToken")) {
     this.skip();
