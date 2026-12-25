@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "Ticket #309 phase 1 dev-only release plan: commit pending reports, push branch/PR, squash merge to main for dev deploy, run dev public and signed-in smoke checks, keep production undeployed pending separate approval",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md at origin/main 1c452c88a40fa3db8eb4b6300d721710b8309f33 and both workflows. .github/workflows/main.yml runs Test then Deploy Development (Pulumi stack dev, needs: test) on push to main. .github/workflows/version_tag.yml matches tags v[12].[0-9]+.[0-9]+ and runs Migrate Production (pnpm prisma migrate deploy through Cloud SQL proxy) before Deploy Production (needs: migrate, Pulumi stack production). Pull requests run Test and Preview Development (Pulumi preview against dev). Contract rollback reverts main for dev and reverts main plus next patch tag or Cloud Run revision routing after owner confirmation for production; follow-up is 24h after production deploy; no feature flag system exists. The plan's dev-only scope, no-tag rule, rollback, and deferred production follow-up match the contract."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #309 is OPEN with label stage:release and Manual QA boxes 1-5 checked on reviewed head e0896a812ffa532aab39040f1ecb7ff9e9d2933d, with phase 2 deferred and production signed-in smoke under Follow-up. Plan docs/plans/2026-12-24-access-hardening-phase-1.md and spec docs/specs/2026-12-24-access-hardening-phase-1-review-3.md are active. review-change round 4 report (pending commit) is pass/proceed, confidence 89, 0 findings; verify-change report (pending modification to pass) is pass/proceed, confidence 93, 0 missing audits, manual QA confirmed by Chris on 2026-12-25. Pending docs are exactly docs/reports/review-change-309-access-hardening-phase-1-round-4.report.json (untracked) and docs/reports/verify-change-309-access-hardening-phase-1.report.json (modified from fail/revise to pass/proceed), and the plan commits them docs-only before push. Chris's 2026-12-25 instruction 'ok, so we need to ship and test on dev' covers dev release only; no production tag or deploy is planned."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status origin/main...HEAD lists only docs, cypress tests, test/unit files, src app/server files, and vitest.config.ts; no prisma/schema.prisma, prisma/migrations, seed, backfill, or data changes. Validation records pnpm prisma migrate status on the dev DB: 32 migrations found, schema up to date, no new migration in this change. Main workflow deploys dev without a migration job; production migration is deferred with the production deploy. Rollback reverts a commit with no data changes and loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No infrastructure/, .github/workflows/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, or secret files changed in origin/main...HEAD (vitest.config.ts only adds the #auth unit-test alias). infrastructure/app/compute/web-cloud-run.ts:145-150 already sets AUTH_ORIGIN to https://dev.basementofstinkology.app/api/auth for the dev stack and https://basementofstinkology.app/api/auth for production; web-cloud-run.ts:31-46 selects the shared development database for non-production stacks and the production database for the production stack. Existing workflows reuse GCP_CREDENTIAL; no new secret or feature flag is required. Temporary-account environment scoping for the smoke step is recorded under release-actions F1."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flags are introduced or configured, and no canary or traffic-splitting configuration exists in the repo. Rollout is the normal full Pulumi dev stack deploy triggered by the squash merge to main via .github/workflows/main.yml. The disable path is the contract rollback: revert the squash merge commit on main to auto-redeploy dev. Production rollout is explicitly out of scope until separate approval and a version tag."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md: revert the squash merge commit on main to auto-redeploy dev, no database migrations or data changes so no data loss, and production rollback remains contract revert plus next patch tag or Cloud Run revision routing after owner confirmation. Dev rollback is a normal main push and Main workflow run; production is not deployed by this plan."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "F2: Plan checks public dev read-backs (/, /sign-in, /privacy, /api/auth/providers with credentials and email), signed-in unverified viewer banner/navbar geometry and profile guards, /api/users/me 200, watch-list and active-event 400, verified admin/editor home hub, admin users API 200, watch-list payload without member email, cleanup, and Cloud Run logs where accessible. That covers the main authorization/PII and banner flows, but docs/agents/release.md:19 requires exercising the changed flow in the deployed environment. The plan omits deployed dev checks for the movie-viewing PATCH/DELETE guards (viewer/unverified 400, locked event 403, malformed id 400, missing viewing 404, unlocked editor path), the admin-only GET /api/users/[id] projection to id/email/name/role, and an actual non-forced Resend verification email click on the deployed dev unverified account. Local validation already exercised these on a built server against the dev DB, so the gap is deployed-environment smoke coverage rather than proof of a broken change."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md requires no release-notes file, and repo precedent (#307, #312, #319) records release evidence in ticket comments and docs/reports rather than docs/releases. This change has no user-facing copy or communication beyond the in-app unverified banner already covered by the plan/spec/reports. The plan records a release report with outcome/evidence and keeps production undeployed; the ticket record/report-link update is noted in assumptions."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "F1 and F3. Verified current state: branch feat/309-access-hardening-phase-1 at e0896a812ffa532aab39040f1ecb7ff9e9d2933d; git ls-remote origin refs/heads/main and git rev-parse origin/main both 1c452c88a40fa3db8eb4b6300d721710b8309f33 (local main branch is stale at 9d40945 but not used); gh pr list --state open is empty; git ls-remote --heads origin 'feat/309*' is empty; latest local tag v1.5.20 and no v1.5.21; v1.5.20 exists on origin at db561de951a0be294ec8cf3d1e2a5fea3643cb64 pointing to the prior release; git status shows only the two pending docs report files. Action order (docs-only commit, push branch, PR with Refs #309 and no closing keywords, wait for Pull Request Test and Preview Development, squash merge with --match-head-commit and no force/admin bypass, watch Main Test and Deploy Development, dev read-backs/smoke, report and cleanup) matches the contract. However, action 6 does not specify guards for using dev's Firebase tenant and dev Postgres database when creating temporary accounts in a GCP project/Cloud SQL instance shared with production, nor failure-safe cleanup (F1), and action 7 says to attempt worktree cleanup per release-change skill even though origin/main package.json has no worktree subcommand under pnpm dev (F3). The branch-head SHA for --match-head-commit must be recomputed after the pending docs commit."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:21 sets the 24-hour follow-up window after the production deploy. The plan correctly states that production is undeployed by this dev-only action, so the 24-hour production follow-up window has not started and the ticket stays stage:release pending separate production approval; dev checks run immediately after Main deploy and results are recorded before pausing. This is suitable for a dev-only release and avoids handing off to production-follow-up before production exists."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: release plan action 6 (signed-in dev smoke temporary accounts and cleanup). Trigger: creating temporary Firebase/Prisma accounts for dev smoke using an environment that is not explicitly verified as dev, or a smoke run that fails before cleanup. Consequence: infrastructure/app/Pulumi.dev.yaml and Pulumi.production.yaml share gcp:project basement-of-stinkology and the shared Cloud SQL instance, but use different Firebase tenants (development-41vl2 vs production-i8tyq) and different Postgres databases selected by stack in web-cloud-run.ts:31-46; creating or deleting users under the default/production tenant or using the production database URL could mutate production auth/data or leave temporary accounts behind. Fix direction: require preflight verification that BOS_TENANT_ID is development-41vl2 and BOS_DATABASE_URL targets the dev database before creating any temp user; explicitly forbid default-tenant and production-tenant/account operations; use a trap/finally cleanup for both Firebase tenant users and Prisma rows even on failure; read back zero temp Firebase and Prisma users before recording success.",
+      "evidence": "infrastructure/app/Pulumi.dev.yaml:18 BOS_TENANT_ID development-41vl2; infrastructure/app/Pulumi.production.yaml:18 BOS_TENANT_ID production-i8tyq; both files set gcp:project basement-of-stinkology and BOS_FIREBASE_* secrets; infrastructure/app/compute/web-cloud-run.ts:31-46 uses shared bosPostgresDevelopmentDatabaseName for non-production vs bosPostgresDatabaseName for production on the same Cloud SQL instance; release plan says 'temporary Firebase/Prisma accounts matching dev's shared database/secrets' and 'cleanup temporary accounts' without tenant/database guards or failure-safe cleanup.",
+      "location": "Release plan: action 6 signed-in dev smoke"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: release plan observability and action 6 dev smoke checks. Trigger: running only the listed deployed dev signed-in checks after Main deploy. Consequence: the smoke can pass while the movie-viewing PATCH/DELETE guards (a core phase 1 slice), viewer/unverified mutation denial, admin GET /api/users/[id] projection, or the deployed Resend verification email click are broken, because those changed behaviors are not listed among the deployed dev checks; docs/agents/release.md:19 asks to exercise the changed flow in the deployed environment. Local validation on the built server/dev DB reduces the risk, so this is a post-deploy coverage gap. Fix direction: add explicit dev smoke checks using disposable temp records/accounts for viewer/unverified PATCH/DELETE 400, locked event 403, malformed id 400, missing viewing 404, unlocked editor 200 or reversible temp creation/delete, admin GET /api/users/[id] keys exactly id/email/name/role with non-admin 400, and a non-forced Resend verification email click showing the success toast; clean up temp records and record results or an explicit access gap.",
+      "evidence": "Release plan action 6 lists only unverified banner/no overlap, profile guards, /api/users/me 200, watch-list/active-event 400, verified admin/editor home hub, admin users API 200, watch-list payload no member email, cleanup, and Cloud Run logs where accessible; docs/agents/release.md:16-19; ticket #309 phase 1 scope and plan Slice 2 plus D4; validation report records local built-server/dev-DB movie-viewing and admin lookup checks but the plan does not carry them to deployed dev smoke.",
+      "location": "Release plan: release-observability and action 6"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: release plan action 7 worktree cleanup. Trigger: release operator follows release-change skill's cleanup command pnpm dev worktree --remove <branch> --merged-head <reviewed-full-sha> from the main checkout. Consequence: origin/main package.json defines dev as 'nuxt dev' and has no worktree subcommand, so pnpm dev worktree ... starts the Nuxt dev script/predev codegen instead of removing the worktree or recording cleanup-pending. Fix direction: check whether a worktree CLI/subcommand exists in the main checkout before invoking it; if absent, do not run pnpm dev worktree, record the ticket Worktree fields Status cleanup-pending and Cleanup pending: <one-line evidence> (or remove via a supported verified command if available), and record the result in the release report without blocking the dev release.",
+      "evidence": "origin/main package.json scripts.dev is 'nuxt dev'; grep for worktree in package.json, scripts, docs/agents, and AGENTS.md finds no cleanup CLI; release-change SKILL.md:34 instructs pnpm dev worktree --remove; release plan action 7 says 'attempt worktree cleanup per skill and record result' without a command-availability check.",
+      "location": "Release plan: action 7 worktree cleanup"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The pending docs commit adds only docs/reports/*.report.json files (round 4 review report, updated validation report, this challenge report, and any release report) on top of e0896a8, with no source, spec, workflow, or config change, so review and validation evidence remains valid for the code.",
+      "impact": "low",
+      "validation": "Before push, inspect git diff --name-only e0896a8..HEAD and confirm only docs/reports/*.report.json changed; recompute the branch head SHA after that commit and pass it to --match-head-commit rather than using e0896a8."
+    },
+    {
+      "text": "Chris's 2026-12-25 instruction 'ok, so we need to ship and test on dev' is approval for dev-only commit/push/PR/merge/deploy/smoke and does not approve a version tag or production deploy.",
+      "impact": "medium",
+      "validation": "Keep the plan's no-tag and no-production-deploy rule; stop for separate explicit approval before any production tag or deploy."
+    },
+    {
+      "text": "After dev deploy, release-change records the readiness/approval/dev release evidence and report link on ticket #309 while keeping stage:release, and updates the Worktree Reviewed head/Updated/Cleanup fields; production-follow-up is not started until production deploys.",
+      "impact": "medium",
+      "validation": "Record the dev Main run IDs, timestamps, merge commit, smoke results, production-undeployed status, and cleanup result in the release report and ticket."
+    },
+    {
+      "text": "Cloud Run log access may be limited in the release environment; conditional 'where accessible' is acceptable only if the release report records an explicit gap rather than claiming log review passed.",
+      "impact": "medium",
+      "validation": "If gcloud logs are unavailable, record the gap and carry log review into the later production/dev follow-up instead of reporting success."
+    },
+    {
+      "text": "No app config, secret, migration, or feature flag changes are in origin/main...HEAD; vitest.config.ts only adds the #auth test alias, so existing dev and production stack configuration remains unchanged.",
+      "impact": "low",
+      "validation": "Confirm git diff --name-only origin/main...HEAD before release and keep production deploy deferred."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: release contract and main/PR/version-tag workflows match the dev-only plan; branch HEAD e0896a8, origin/main 1c452c8 (ls-remote and local ref agree), local main stale at 9d40945, no open PR, no remote feat/309 branch, latest tag v1.5.20 with no v1.5.21; pending changes are only the two docs report files; diff origin/main...HEAD touches docs, tests, and src with no prisma/migrations/infrastructure/workflows/nuxt.config/package/lock/env changes; review round 4 pass 89 and validation pass 93 with manual QA confirmed; ticket #309 stage:release with manual QA boxes 1-5 checked. Risks open: F1 unguarded temporary-account scoping/cleanup against shared GCP project and Cloud SQL instance; F2 deployed dev smoke omits movie-viewing guards, admin user lookup projection, and resend click; F3 worktree cleanup CLI missing from package.json; production deploy and its 24h follow-up remain deferred; Cloud Run logs may be inaccessible. Missing required audits: 0. What would raise confidence: revise the plan with dev tenant/database preflight and trap cleanup, expanded dev smoke checks, and an accurate cleanup fallback command/record, then run a fresh release challenge before any outward action. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with medium findings F1 (temporary-account scoping and cleanup against a shared GCP project/Cloud SQL instance) and F2 (deployed dev smoke omits core changed flows), plus low F3 (worktree cleanup command mismatch).",
+      "Confidence 78 is below the default repo threshold of 80 until the findings are fixed.",
+      "Explicit human release approval for the production tag/deploy remains separate after dev testing; no production action is authorized by this check."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
