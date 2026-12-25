@@ -7,7 +7,7 @@ useHead({
 
 const { data: events, error, pending, refresh } = useFetch(`/api/events`);
 const { data: authData } = useAuth();
-const user = authData.value?.user;
+const user = computed(() => authData.value?.user);
 </script>
 
 <template>

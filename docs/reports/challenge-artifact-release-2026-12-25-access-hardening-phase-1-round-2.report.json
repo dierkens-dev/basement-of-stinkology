@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "Ticket #309 phase 1 dev-only release plan: commit pending reports, push branch/PR, squash merge to main for dev deploy via Main workflow, run comprehensive dev public/signed-in/mutation/PII/admin/resend checks with dev-only preflight and cleanup, write release report, keep production undeployed pending separate approval",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md at origin/main 1c452c88a40fa3db8eb4b6300d721710b8309f33 and all three workflows. .github/workflows/main.yml runs Test then Deploy Development (needs: test, Pulumi up stack-name dev) on push to main. .github/workflows/pull_request.yml runs Test and Preview Development (Pulumi preview stack-name dev). .github/workflows/version_tag.yml matches tags v[12].[0-9]+.[0-9]+ and runs Migrate Production (Google Cloud SQL proxy plus pnpm prisma migrate deploy) before Deploy Production (needs: migrate, Pulumi up stack-name production). Contract rollback is revert on main for dev, and revert plus next patch tag or Cloud Run revision routing after owner confirmation for production. Contract follow-up window is 24h after the production deploy; live dev URL https://dev.basementofstinkology.app returns 200 for / and /api/auth/providers with credentials and email. The plan's dev-only scope, no-tag rule, squash merge path, rollback, immediate dev checks, and deferred production follow-up match the contract."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #309 is OPEN with label stage:release and Manual QA boxes 1-5 checked on reviewed head e0896a812ffa532aab39040f1ecb7ff9e9d2933d, with phase 2 and post-deploy production signed-in smoke under Follow-up. Approved plan docs/plans/2026-12-24-access-hardening-phase-1.md and active spec docs/specs/2026-12-24-access-hardening-phase-1-review-3.md are present. review-change round 4 is pass/proceed confidence 89 with 0 findings; verify-change report is pass/proceed confidence 93 with 0 audits_missing and records Chris's 2026-12-25 manual QA confirmation and dev test instruction. Only docs report files are pending in the worktree (review round 4, modified validation report, round 1 challenge report, plus this round 2 report), and the plan commits pending reports docs-only before push. The dev-only scope does not include a production tag or deploy."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status origin/main...HEAD lists docs, Cypress specs, unit tests, src app/server files, and vitest.config.ts only; no prisma/schema.prisma, prisma/migrations, seed, backfill, infrastructure, or data changes. prisma/migrations contains 32 migration directories; validation records pnpm prisma migrate status on the dev DB with 32 migrations found and schema up to date. Main workflow deploys dev without a migration job; production migration is deferred with the production deploy. Rollback reverts a commit with no migration or data change and loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No infrastructure/, .github/workflows/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, or secret files changed in origin/main...HEAD (vitest.config.ts only adds the #auth unit-test alias). infrastructure/app/Pulumi.dev.yaml sets BOS_TENANT_ID development-41vl2 and infrastructure/app/Pulumi.production.yaml sets production-i8tyq, both under gcp:project basement-of-stinkology. infrastructure/app/compute/web-cloud-run.ts:31-46 selects shared bosPostgresDevelopmentDatabaseName for non-production and bosPostgresDatabaseName for production; lines 145-150 set AUTH_ORIGIN to dev/production URLs. Main checkout .env has BOS_TENANT_ID development-41vl2 and a dev database URL whose database name is bos-postgres-development-database-0710bd3, so the plan's dev-only preflight is feasible; no new secret or feature flag is required."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "No feature flags are introduced or configured, and no canary or traffic-splitting configuration exists in the repo. Rollout is the normal full Pulumi dev stack deploy triggered by the squash merge to main via Main workflow. The disable path is the contract rollback: revert the squash merge commit on main to auto-redeploy dev. Production rollout is explicitly deferred pending separate approval and a version tag."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md: revert the squash merge commit on main to auto-redeploy dev. No database migrations or data changes are in the release range, so rollback loses no data. Production rollback remains the contract path (revert on main plus next patch tag, or Cloud Run revision routing after owner confirmation) and is not part of this dev-only action."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Round 1 F2 is resolved. The revised plan runs deployed dev checks against https://dev.basementofstinkology.app and the dev database covering all changed flows: public readbacks /, /sign-in, /privacy, and /api/auth/providers (credentials, email) 200; temporary admin/verified editor/verified viewer/unverified viewer accounts; unverified viewer banner top >= fixed navbar bottom after the V1 fix, profile verify note, hidden edit/avatar links, direct guard messages, /api/users/me 200, watch-list/active-event/user-lookup 400, actual non-forced Resend verification click with expected toast or mapped email-send error plus Cloud Run log evidence; verified viewer profile edit/avatar, read-only UI, watch-list 200 with no email field, POST watch-list and PATCH movie-viewing 400; verified admin /admin/users API 200, GET /api/users/<id> keys email,id,name,role, non-admin/unverified 400; verified editor movie-viewing guards no-cookie PATCH 403, viewer PATCH 400, malformed DELETE/PATCH 400, locked PATCH/DELETE 403, missing 404, unlocked editor PATCH 200 and DELETE 200 using disposable dev Event/Movie/MovieViewing rows; Cloud Run dev logs checked for recent errors where accessible. Temp users and rows are cleaned up with trap/finally and zero-readback. The plan covers changed flows and PII/authorization behavior beyond public readbacks that already pass."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md does not require a release-notes file, and repo precedent records release evidence in ticket comments and docs/reports rather than docs/releases. This change has no new user-facing copy, marketing communication, or docs release note beyond the in-app unverified banner already covered by the plan/spec/reports. The plan writes a release report with outcome and evidence and keeps production undeployed."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Verified current state: branch feat/309-access-hardening-phase-1 at HEAD e0896a812ffa532aab39040f1ecb7ff9e9d2933d; origin/main and git ls-remote origin refs/heads/main both 1c452c88a40fa3db8eb4b6300d721710b8309f33; gh pr list --state open is empty; git ls-remote --heads origin 'feat/309*' is empty; origin tags include v1.5.20 (peeled 3e11a2a) and no v1.5.21; git status shows only pending docs reports. Plan order is commit pending reports docs-only, push branch, open PR with Refs #309 and no closing keywords, wait for PR Test and Preview Development success, squash merge with gh pr merge <n> --squash --delete-branch --match-head-commit <branch-head-sha> (no force or admin bypass), watch Main Test and Deploy Development success, run dev readbacks/smoke, write release report, leave ticket stage:release, and do not push a version tag or deploy production. Round 1 F1 and F3 are resolved: before any temp account the plan verifies local BOS_TENANT_ID equals development-41vl2 and not production-i8tyq and BOS_DATABASE_URL database name equals shared bosPostgresDevelopmentDatabaseName, uses only dev tenant/database, runs all temp Firebase/Prisma creation and cleanup in one trap/finally script, and reads back Prisma count and Firebase dev tenant qa309- prefix users as 0; package.json scripts.dev is 'nuxt dev' with no worktree subcommand, so the plan checks availability, skips pnpm dev worktree --remove, sets ticket Worktree Status cleanup-pending and Cleanup 'pending: pnpm dev worktree --remove not available; dev script is nuxt dev' with Updated, records it in release-action evidence, and does not roll back the release. Recompute the branch head SHA after the docs-only commit for --match-head-commit."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md sets the 24-hour follow-up window after the production deploy. The plan correctly states that production is not deployed by this dev-only action, so the 24h production window has not started; dev checks run immediately after Main Deploy Development and results are recorded before pausing. Ticket #309 stays stage:release pending separate production approval, and production-follow-up is not started until production deploys. This is suitable for a dev-only release."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The pre-push docs-only commit includes all pending report files (review round 4, modified validation report, round 1 and round 2 challenge reports, and release report) on top of e0896a8 with no source, spec, workflow, or config change, so review and validation evidence remains valid for the reviewed code.",
+      "impact": "low",
+      "validation": "Before push, inspect git diff --name-only e0896a8..HEAD and confirm only docs/reports/*.report.json changed; recompute the branch head SHA after the commit and pass it to --match-head-commit instead of using e0896a8."
+    },
+    {
+      "text": "The worktree has no .env; the local BOS_TENANT_ID and BOS_DATABASE_URL used for the dev preflight come from the main checkout .env (development-41vl2 and dev database name bos-postgres-development-database-0710bd3). The script must load or export those values explicitly so the preflight fails closed if they are unset or mismatched.",
+      "impact": "medium",
+      "validation": "Run the preflight before creating any temp account and abort on unset/mismatch or production tenant/database; do not fall back to default or production credentials."
+    },
+    {
+      "text": "Cloud Run dev log access may be limited; the plan's 'where accessible' check is acceptable only if the release report records an explicit log-access gap rather than claiming log review passed.",
+      "impact": "medium",
+      "validation": "During release execution, record the actual gcloud log query/window and result or the explicit inability to access logs in the release report."
+    },
+    {
+      "text": "A Resend verification click to a reserved @example.com dev account may return the success toast or a mapped 502 email-send error depending on SMTP handling; either is acceptable only when the release report records the actual response and log evidence proving the endpoint was reached.",
+      "impact": "low",
+      "validation": "Record the non-forced click's network response, toast or error text, and matching Cloud Run log entry; do not treat a skipped click as passed."
+    },
+    {
+      "text": "Production deploy and its 24-hour follow-up remain deferred pending separate explicit human approval; no version tag, production migration, or production Pulumi deploy is authorized by this plan.",
+      "impact": "medium",
+      "validation": "After dev smoke, record production-undeployed status and keep the ticket at stage:release; stop for explicit production approval before any tag or production action."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: release contract and all three workflows match the dev-only plan; branch HEAD e0896a8, origin/main 1c452c8 via rev-parse and ls-remote, no open PR, no remote feat/309 branch, only v1.5.20 remote tag with no v1.5.21; pending changes are docs reports only; diff origin/main...HEAD has no prisma/migrations/schema/data/infrastructure/workflows/nuxt.config/package/lock/env changes; 32 migration directories; Pulumi dev/production tenant IDs and shared database selection match the F1 preflight; main checkout .env holds dev tenant and dev database URL; review round 4 pass 89 and validation pass 93 with manual QA confirmed; ticket #309 stage:release with Manual QA boxes 1-5 checked; live dev / and providers return 200 with credentials and email. Round 1 findings F1, F2, F3 are fixed in the revised plan: dev tenant/database preflight with trap cleanup and zero readback, comprehensive deployed dev smoke covering public, unverified/verified viewer, admin projection, movie-viewing guards, resend click and logs, and worktree cleanup skip with cleanup-pending recording. Risks left open: the temp-account/cleanup script and dev smoke are still unexecuted until release; PR/Main workflows and dev deploy must succeed; Cloud Run log access may be limited; resend provider response to @example.com may be success or mapped error; the pending docs commit must remain docs-only and change the branch head SHA; production deploy and its 24h follow-up remain deferred. Missing required audits: 0. What would raise confidence: execute the preflight, dev smoke, cleanup zero-readback, and log check with recorded results during release, and complete the deferred production approval and follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "All ten release checks pass with 0 findings and 0 missing required audits; round 1 findings F1, F2, and F3 are resolved.",
+      "Confidence 88 is above the default repo threshold of 80.",
+      "Residual operational risks remain documented (unexecuted dev smoke/cleanup, conditional Cloud Run log access, resend provider response, docs-only head change, deferred production), and release-change still requires explicit human release approval before branch push, PR merge, dev deploy, or any production action."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

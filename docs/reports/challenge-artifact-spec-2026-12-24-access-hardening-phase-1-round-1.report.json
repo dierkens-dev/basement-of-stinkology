@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the full spec, active approved plan docs/plans/2026-12-24-access-hardening-phase-1.md, plan challenge round 3 (pass/proceed, confidence 85, five inherited audits under the recorded human scope exception), issue #309 body/comments/labels, discovery report and discovery challenge round 3, AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md, and current code/tests. The spec's Source, Change summary, touchpoints 1-10, Test cases T1-T20, Verification, Docs, Rollback/stop points, and Open gaps trace the plan's three slices and D1-D12: verified GET except /api/users/me and resend POST; verified viewer own-profile PATCH and avatar POST; verified editor/admin other mutations; verified admin /api/admin/**, /admin/**, GET /api/users/[id]; 403/400 kept; locked 403, malformed 400, missing 404 for movie-viewing PATCH/DELETE; watch-list select id/avatar/nickname/name with nickname || name || \"Member\"; what-to-watch tooltip/title/initial fallback; admin lookup id/email/name/role; warning copy; visibility refresh narrowed to session/banner/role UI with existing Retry/navigation for data; reactive role checks on events/index, events/[slug], what-to-watch; hidden/guarded unverified profile controls; admin handler/middleware/Cypress coverage; manual QA; per-slice rollback and stop points; no sign-up, schema, migration, generated client, infrastructure, glossary, or ADR changes. Test/coverage omissions in the spec are recorded under spec-tests. The five inherited discovery audits are disclosed in Source/Open gaps under the recorded human scope exception, matching the plan challenge and #309 approval comment."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec makes no new product, scope, or behavior choice beyond the approved plan. Policy ordering and route exceptions match plan D1/D2/D6/D7; locked/missing movie-viewing behavior matches D3; PII fields and contributor label match D4; no new POST event-control tightening matches D5; 403/400 kept matches D6; helper path matches D7; no glossary/ADR matches D8; exported watchListUserSelect matches D9; visibility refresh condition, reactive role checks, and Retry recovery match D10; unchanged legacy watch-list error and non-viewing missing-record behavior match D11; hidden profile edit/upload controls and direct-route verify message match D12. Exact banner copy matches plan line 69. The profile verify-note copy and additive data-cy markers are mechanical UI details implementing D12, not new scope. Open gaps routes inherited audits to the recorded scope exception and records the signed-in authorization/PII check as phase 1 release validation."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified cited files and ranges against the worktree: src/server/middleware/auth.ts:5-12 early returns and :21-56 old admin/resend/POST/GET/context logic (new steps replace after early returns including old session lookup at :14-19); src/plugins/auth-visibility-refresh.client.ts:5 condition; src/layouts/default.vue:185-187 banner text and :192 resend button; src/pages/events/index.vue:9-10, src/pages/events/[slug].vue:58-59, src/pages/movies/what-to-watch.vue:15-16 non-reactive auth snapshots; src/pages/users/me/profile.vue:14-19 and :38-43 links; edit.vue :81-116 form/loading branches; upload-avatar.vue :75-99 form; src/features/watch-lists/watch-list-response.ts:21-27 WatchListUser; src/server/api/watch-lists/movies.get.ts:33 user:true and import path ../../../features/watch-lists/watch-list-response; what-to-watch.vue:263,265,281 email uses; src/server/api/users/[id].get.ts:6-8 findFirst; movie-viewings/[id].patch.ts and .delete.ts; vitest.config.ts alias location; existing test/unit/resend-verification.spec.ts stub pattern; Cypress fixtures and token pattern in cypress/e2e/member-page-fixtures.ts and what-to-watch.cy.ts. New helper path and contract import only RoleLevel/Role. No missing caller found: grep shows GET /api/users/[id] is called only by admin edit/delete/send-verification modals, which read id/email/name/role, and what-to-watch is the only consumer of WatchListUser email. Middleware test global-stub omissions are recorded under spec-tests."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and consistent with current code: AuthorizationUser role VIEWER/EDITOR/ADMIN and emailVerified boolean; AuthorizationDecision allowed or denied with statusCode 400/403 and statusMessage Unauthenticated/Unauthorized; normalizeAuthorizationPath strips query, hash, and trailing slashes and maps empty to /; middleware event.context.user set only on allowed protected requests, matching current handlers that read event.context.user (users/me.patch.ts:11, avatar.post.ts:19, resend-verification.post.ts:29, admin delete/send handlers). watchListUserSelect has exact keys id/avatar/nickname/name with true values; WatchListUser drops email and preserves nullable avatar/nickname/name; buildWatchListResponse return/sorting unchanged. GET /api/users/[id] returns { id, email, name, role } | null and GET /api/users/me stays full self row. Movie-viewing PATCH/DELETE preserve success responses and map malformed UUID 400 Bad Request, missing 404 Not Found, locked 403 Forbidden, with middleware 400 Unauthorized for role/unverified failures. Profile marker and message shapes match existing NuxtLink/modal-box markup. Test-assertion defects are recorded under spec-tests."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F6: T18 expects [data-cy=\"what-to-watch-add\"] to render in the error state before retry, but that marker exists only on the per-card SubmitButton inside the success card list (src/pages/movies/what-to-watch.vue:286-299), which is behind the v-else-if error branch (:115-129); the reactive floating Add Movie link uses a[href=\"/movies/what-to-watch/add-movie\"] with no data-cy (:69-76). T19 does not specify client-side navigation for mocked-session profile routes; cy.visit on protected routes fetches the real SSR session from the cookie via @sidebase/nuxt-auth runtime/plugin.js before client intercepts, so the mocked unverified viewer session would not apply (existing member-page specs use /install + session stub + triggerVisibilityRefresh + client navigation). T8-T10 list only the #auth stub and never stub the auto-imported server globals defineEventHandler and createError needed to import src/server/middleware/auth.ts and assert denials, unlike test/unit/resend-verification.spec.ts:50-56. T16/T17 do not verify that src/server/api/watch-lists/movies.get.ts passes user: { select: watchListUserSelect } to Prisma, so leaving user:true would pass the tests while still exposing email. T17 uses avatar:null for every fixture user and omits the plan Slice 3 avatar-present case. Line 202 claims all numbered assertions fail before implementation, but T11/T12 exercise existing unchanged admin handlers and would pass pre-change. Positive evidence: T1-T10 pins cover every policy matrix row and representative middleware wiring paths/exceptions/context; T13 asserts the exact admin select; T14/T15 cover malformed/missing/locked/unlocked; T16-T19 cover select keys, builder, fallback label/initials/no-email markup, visibility refresh/Retry, profile control hiding/messages; T20 and 107 pre-existing Cypress tests match repo counts."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts and repo patterns: pnpm test, pnpm typecheck, pnpm lint, pnpm build; built server .output/server/index.mjs with AUTH_ORIGIN/PORT/NODE_ENV on port 3001; CYPRESS_BOS_TEST_SESSION_TOKEN maps to cypress.config.ts config.env.BOS_TEST_SESSION_TOKEN and cy.setSessionTokenCookie/requireSessionToken in cypress/support/commands.ts and cypress/e2e/member-page-fixtures.ts; targeted cypress run overrides baseUrl; full suite command; manual signed-in QA checklist. Expected baseline counts match: local pnpm test rerun passes 2 files/21 tests, pnpm typecheck rerun exits 0, and repo has 107 Cypress it() blocks. Worktree has no .env or token; spec explicitly says record affected credential/token-gated specs unrun and complete manual QA rather than claiming pass. No exact command block is given for sourcing .env/token generation, but the prose prerequisites and unrun branch are adequate for implementation. New tests and Cypress are unrun until implementation; lint/build/full Cypress are from the v1.5.20 release report."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec records all docs/generated-update expectations: update #309 with spec/challenge/approval records, write the spec and write-spec report, and make no glossary, ADR, Prisma schema, migration, generated client, infrastructure, release-contract, or unrelated docs changes, matching plan D8 and slice docs updates. GLOSSARY.md contains only Installed mode; docs/adr does not exist; no schema change is needed because User, MovieViewing, UserWatchListMovie already have the required models and Prisma defaults uuid ids (prisma/schema.prisma:19-44,82-94). Rollback and stop points are present: revert each slice's files with no schema/data rollback, owner-awareness warning that reverting Slice 1 reopens authorization/PII gaps, and explicit stop-and-return-to-planning conditions (policy path conflict, admin flow/response change, locked-event workflow, PII consumer, plan contradiction, phase 2/scope widening)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Every file in Code touchpoints is within the approved plan's slice scope: new authorization helper, middleware, visibility plugin, layout banner text, three reactive role pages, two profile pages and profile page guard, two movie-viewing handlers, watch-list response/type, watch-list movies API, what-to-watch page, users/[id] GET, vitest config/stub, and named unit/Cypress tests. The spec explicitly excludes sign-up/access-path work, schema/migration/generated client, infrastructure, phase 2, status-code normalization, legacy watch-list page error states, admin-only POST event-control tightening, ownership column, and missing-record behavior for other routes. No hidden product or unrelated cleanup work is smuggled in; test defects in F1-F6 are mechanical spec fixes, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and explicitly records the five inherited discovery audits (signed-in production/staging authorization and PII audit, production account/role inventory and phase 2 access policy, IAM runtime roles, independent Letterboxd fetch, Pulumi state migration dry-run/backup) under the recorded 2026-12-24 human scope exception, with signed-in authorization/PII check as a phase 1 release validation item. No unresolved product decision is hidden; the spec's remaining defects are in test/verification mechanics (F1-F6) and do not require returning to planning. Phase 2 remains deferred and unselected as in the approved plan and #309."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a draft spec before human approval: title matches the H1, status: draft, date: 2026-12-24, path docs/specs/2026-12-24-access-hardening-phase-1.md. No earlier spec for this key exists under docs/specs and no earlier challenge report for this spec key exists under docs/reports, so this is round 1 and does not overwrite an earlier round. Issue #309 is OPEN with stage:spec label and comments recording plan approval (Chris: \"Approve\") on 2026-12-24; branch is feat/309-access-hardening-phase-1 at 1c452c8 with only untracked docs artifacts and no source changes. Challenge actions were read-only except writing this report; no source, spec, plan, doc, issue, label, or commit was modified. The write-spec report named in the spec's docs section is not present yet, consistent with it being produced by write-spec; this is not a spec defect."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:221 (T18). Trigger: implement T18 as written and assert [data-cy=\"what-to-watch-add\"] appears after visibility refresh while the page is still in the 400 error state and before clicking Retry. Consequence: no correct implementation renders that marker there; src/pages/movies/what-to-watch.vue:286-299 puts data-cy=\"what-to-watch-add\" only on the per-card SubmitButton inside the success card v-else block after the v-else-if=\"error\" branch (:115-129), while the reactive floating Add Movie link at :69-76 has no data-cy. The new Cypress recovery test therefore fails before Retry, or invites an unplanned marker/UI change to make it pass. Fix direction: assert the existing floating link selector a[href=\"/movies/what-to-watch/add-movie\"]:visible for the reactive role UI in the error state (as existing what-to-watch.cy.ts tests do at :53,81,129,161,230,258), keep [data-cy=\"what-to-watch-add\"] only for the success-card assertion after Retry, and update the initial \"no add button\" assertion to check the same floating link plus card button.",
+      "evidence": "src/pages/movies/what-to-watch.vue:69-76 renders the floating NuxtLink with v-if=\"isEditor(currentUser)\" and no data-cy; :115-129 renders the error branch; :169-303 renders the success card v-else branch containing SubmitButton :286-299 with data-cy=\"what-to-watch-add\". grep across src shows only :294 defines that marker. Existing cypress/e2e/what-to-watch.cy.ts uses a[href=\"/movies/what-to-watch/add-movie\"]:visible for Add Movie visibility and only clicks [data-cy=\"what-to-watch-add\"] when a success card is rendered (:191,200).",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:221"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:222 (T19). Trigger: follow T19's \"Visit/navigate to /users/me/profile/edit\" with Cypress cy.visit after stubbing /api/auth/session to an unverified viewer. Consequence: Cypress intercepts browser fetches only; the @sidebase/nuxt-auth Nuxt plugin fetches the session during SSR using the real next-auth.session-token cookie (a verified editor/admin token per Verification line 240), so authData is the real verified session, isVerified is true, and the unverified hidden-link/verify-message assertions fail. The hidden profile links also cannot be clicked to client-navigate, so T19 needs an explicit client-side route navigation mechanism. Fix direction: state that profile-access.cy.ts follows the existing client-navigation pattern: visit /install, set cookie, intercept GET **/api/auth/session* with the unverified viewer fixture, call triggerVisibilityRefresh(), wait for @session, intercept GET /api/users/me with the fixture before navigating, then client-navigate to /users/me/profile and the child edit/upload routes (for example via the Nuxt router or a link where visible) rather than cy.visit on protected routes; do the same client-side pattern for the verified viewer case and assert input[name=\"name\"]/input[type=\"file\"] presence/absence.",
+      "evidence": "node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:18-33 calls getSession() during SSR whenever data is undefined; useAuth getSession fetches /api/auth/session with forwarded cookie headers server-side. cypress/e2e/member-page-fixtures.ts:186-194 triggerVisibilityRefresh is used after cy.visit(\"/install\") in cypress/e2e/what-to-watch.cy.ts:206-260 to apply stubbed sessions before client link clicks. docs/specs/2026-12-24-member-page-states.md:20,334-340 and its plan docs/plans/2026-12-23-member-page-states.md:105 record the repo pattern as token-gated client-navigation specs visiting /install and not relying on SSR intercepts. spec T19 only says \"using /install + session stub/visibility refresh pattern\" and then \"Visit/navigate\" without excluding cy.visit or naming how to reach hidden child routes.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:222"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:211-213 (T8-T10). Trigger: implement test/unit/auth-middleware.spec.ts with only the new #auth alias/stub as described. Consequence: importing src/server/middleware/auth.ts calls Nuxt auto-imported defineEventHandler at module scope, which is undefined under Vitest node, so loading the handler throws ReferenceError before any test runs; denial assertions also require createError to be stubbed and test events need a context object for event.context.user checks. The spec lists required globals explicitly for T11 and T14 but omits them for middleware tests. Fix direction: add the harness requirement that auth-middleware.spec.ts stubs global defineEventHandler as a pass-through and createError as an Error factory with statusCode/statusMessage (mirroring test/unit/resend-verification.spec.ts:50-56), resets/restores globals and modules per test, configures the #auth getServerSession stub per test, and constructs event objects with context: {} and path/method fields; mention the middleware also imports ~/server/utils/authorization.server and ~/services/prisma.client through the existing ~ alias.",
+      "evidence": "src/server/middleware/auth.ts:4 calls defineEventHandler(...) at module evaluation and :18,:26,:46,:53 call createError(...). test/unit/resend-verification.spec.ts:50-56 stubs defineEventHandler, createError, and getRequestHost globally because Nuxt server auto-imports are not available in Vitest; vitest.config.ts currently defines only ~ and @ aliases and node environment. Spec section 10 (lines 184-185) adds only the #auth alias and stub file.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:211-213"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:219 (T16) and :220 (T17). Trigger: implementer leaves user: true (or otherwise wrong select) in src/server/api/watch-lists/movies.get.ts while adding the exported constant and updating types/UI. Consequence: T16 only asserts the constant's keys and the pure builder; T17 and existing watch-list-response.cy.ts use fixtures/pure helpers. All specified tests still pass even though /api/watch-lists/movies still returns full user rows including email, leaving the core phase 1 PII goal unverified. Fix direction: add a focused handler test (or extend T16) mocking ~/services/prisma.server and defineEventHandler, importing src/server/api/watch-lists/movies.get.ts, and asserting prisma.userWatchListMovie.findMany was called with select.user equal to { select: watchListUserSelect } (and that no user: true/full-user select is passed), or add an API-level payload test that asserts user objects contain only id/avatar/nickname/name.",
+      "evidence": "src/server/api/watch-lists/movies.get.ts:12-41 calls prisma.userWatchListMovie.findMany with select.user at :33 currently user:true; src/features/watch-lists/watch-list-response.ts:66-108 only groups whatever user values rows contain; spec T16 only imports/asserts watchListUserSelect and buildWatchListResponse(true, rows), and T17 serves users from a Cypress fixture. Plan Slice 3 acceptance requires \"WatchListUser and API select exclude email\" and \"add/extend unit and Cypress checks for payload fields\"; T13 demonstrates the direct handler-select assertion pattern for /api/users/[id].",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:219-220"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:220 (T17). Trigger: accept T17 as the only what-to-watch contributor coverage. Consequence: all three fixture users have avatar:null, so the plan Slice 3 behavior/acceptance \"contributor with avatar renders avatar\" and \"What to Watch fallback/tooltip/avatar cases covered\" have no test case; a regression in the existing avatar img branch would pass. Fix direction: add a fourth contributor fixture with a non-null avatar URL and assert the img[src] renders with the expected src while the fallback users still render initial placeholders M/N/A and Member/Nick/Alice tooltips without @ email text.",
+      "evidence": "Spec T17 fixture users at line 220 all set avatar: null. Plan lines 73,193-194 require contributor with avatar renders avatar and fallback/tooltip/avatar cases covered. src/pages/movies/what-to-watch.vue:267-283 keeps the avatar img branch and uses fallback initials only when avatar is falsy; existing what-to-watch.cy.ts fixtures pass users: [] (member-page-fixtures.ts:120-132).",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:220"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-24-access-hardening-phase-1.md:202. Trigger: use the blanket statement \"exact assertions below fail before implementation\" to judge T11/T12 red-before-green. Consequence: T11 and T12 test current admin invite/mutation/send-verification handler behavior that already exists in src/server/api/admin/users/index.post.ts, [id].patch.ts, [id].delete.ts, and [id]/send-verification-email.post.ts, so those assertions would pass before implementation; the claim is inaccurate and could confuse implementation verification. Fix direction: qualify line 202 to note T11/T12 are regression tests for existing admin handler behavior (new coverage, not red-before-green), while T1-T10 and T13-T19 fail before implementation because the helper, middleware wiring, guards, projection, markers, and visibility refresh change do not exist or current behavior differs.",
+      "evidence": "src/server/api/admin/users/index.post.ts:7-45 already normalizes email, creates user, sends invitation, rolls back on error, maps AdminFirebaseError to 400 and generic errors to 502; [id].patch.ts:4-16 already updates by id/body; [id].delete.ts:4-33 already rejects self-delete, deletes watch-list rows and user in a transaction, then deletes Firebase user; [id]/send-verification-email.post.ts:4-18 already rejects self and sends verification email. Spec T11/T12 assert exactly these existing behaviors with mocks.",
+      "location": "docs/specs/2026-12-24-access-hardening-phase-1.md:202"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "D1-D5 are the settled human decisions and D6-D12 are recorded routine plan decisions; the plan was approved on 2026-12-24 and plan challenge round 3 passed at confidence 85 under the recorded five-audit human scope exception.",
+      "impact": "low",
+      "validation": "Confirmed from plan Decisions, plan challenge round 3, and #309 comments (Chris: \"Approve\")."
+    },
+    {
+      "text": "Local pnpm test (2 files, 21 tests) and pnpm typecheck (exit 0) rerun clean in this challenge; pnpm lint, pnpm build, and full Cypress 107/107 were not rerun and come from docs/reports/release-change-2026-12-24-modernize-dependencies-and-toolchain.report.json and prior #311/#307 reports.",
+      "impact": "low",
+      "validation": "Run pnpm lint, pnpm build, and full Cypress (with unrun recording for credential/token-gated specs) during implementation/validation."
+    },
+    {
+      "text": "This worktree has no .env file and no BOS_TEST_SESSION_TOKEN/CYPRESS_BOS_TEST_SESSION_TOKEN available to this challenge; the spec's verification commands and new Cypress specs remain unexecuted until implementation with local environment and a verified editor/admin token.",
+      "impact": "medium",
+      "validation": "Supply local .env/database and generate a verified editor/admin session token without printing it, then run verification command 2 and manual QA; record unrun specs explicitly."
+    },
+    {
+      "text": "Five inherited discovery audits remain open under Chris's recorded 2026-12-24 human scope exception and are not spec-approval blockers, but the signed-in production/staging authorization and PII audit should be part of phase 1 release validation.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII check before phase 1 release; keep production account/role inventory and phase 2 policy, IAM runtime roles, independent Letterboxd fetch, and Pulumi state migration dry-run/backup tracked separately."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against the spec, approved plan, plan challenge round 3, issue #309 body/comments/labels, discovery report and challenge round 3, AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/agents/release.md, git branch/status/history, all cited source files, middleware/auth runtime, pages, fixtures, Cypress specs, vitest harness, and local pnpm test (21/21) and pnpm typecheck (exit 0). The spec traces the plan and keeps D1-D12 and all three slices, with accurate touchpoints, shapes, verification commands, docs/rollback, and scope. Six findings remain: F1 T18 asserts a success-card marker in the error state; F2 T19 does not pin client-side navigation for mocked-session profile routes and would fail with cy.visit due to SSR real-token session fetch; F3 middleware tests omit required defineEventHandler/createError global stubs; F4 no test verifies /api/watch-lists/movies actually uses the narrowed select instead of user:true; F5 T17 omits the avatar-present contributor case; F6 line 202 is wrong about T11/T12 failing pre-change. Risks left open: new unit/Cypress verification and lint/build/full Cypress are unrun until implementation; admin middleware/handlers are covered by stubs plus manual QA rather than automated E2E; locked-event 403 and role-based movie-viewing mutations could block an unlisted workflow; #300 stale 81-file branch overlaps auth routes; five inherited missing audits remain under the human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation. What would raise confidence: fix F1-F6 and re-check in a fresh context, then implement with token/.env and run all verification commands plus signed-in admin/unverified recovery manual QA; complete the signed-in authorization/PII audit before phase 1 release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 1 returns revise/partial with four medium findings (F1-F4) and two low findings (F5-F6); the producer must fix them and request a fresh-context re-check before spec approval.",
+      "Human spec approval is the required gate before implement-ticket; nothing enters implementation until the human approves.",
+      "Five inherited discovery missing audits remain open under the recorded 2026-12-24 human scope exception: signed-in production/staging authorization and PII audit, production member account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation; the signed-in authorization/PII check should be part of phase 1 release validation.",
+      "New unit/Cypress verification, pnpm lint/build, and full Cypress remain unrun in this challenge context (no .env or session token available); baseline pnpm test 21/21 and pnpm typecheck exit 0 were rerun clean."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 6,
+      "risks_open": 5,
+      "audits_missing": 5
+    }
+  }
+}

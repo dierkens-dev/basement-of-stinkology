@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "b95a56d07b53bb8a9cdc2c6b70327439a010cbf5223336dc0b5f02b554536f11",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix spec revision 2 supersedes review-1 for #309 phase 1; scope is test-only closure of review round 2 low findings L1/L3/L2 plus audit record, within approved plan behavior/scope; no new human approval required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Challenge round 1 pass/proceed confidence 88, 0 findings, all 10 spec checks pass; L1/L3/L2 tests and audit record verified against HEAD 7238117 and current fixtures/helpers."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Uses existing visitInstallWithSession/pushClientRoute helpers, same-id viewer fixtures, profile-avatar/verify markers, HomeHub home-hub/home-error markers, and existing Prisma mocks; no production code changes."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints: profile-access.cy.ts upload transition test, movie-viewings.spec.ts malformed/undefined-id all-Prisma assertions, events-states.cy.ts HomeHub error-clear assertion, audit record doc."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Test cases cover L1 upload transition, L3 PATCH/DELETE malformed+undefined id no Prisma methods, L2 HomeHub error-clear assertion, and regression suites."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test/typecheck/lint/build, Prettier, targeted built-server token Cypress specs with temp EDITOR cleanup, optional full suite; no fabricated pass."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Test-only mechanical changes and audit record; no new product/scope/behavior decision; A4 advisory unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Audit record marks five inherited audits addressed; live Letterboxd blocked by Cloudflare (archived snapshot verified), production signed-in smoke remains post-deploy release validation, phase 2 policy deferred, Pulumi backup/restore validated while migration remains #334.",
+      "impact": "medium",
+      "validation": "Review round 3 and validation/release should accept documented limits or complete remaining downstream checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 1 passed all checks at confidence 88 with 0 findings; changes are test-only plus audit record. Risks: test edits and Cypress rerun unexecuted until implementation; documented audit limits. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review-fix implementation and fresh review round 3 remain; no new human spec approval required in review-fix mode."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 5,
+    "spec.touchpoints": 4,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "34c267b8005100b51e7fea6a52e318a467b66a603219e34d2d57ea96a9d0872f",
+  "subject": "#309 phase 1 Harden API authorization and member PII",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #309 (OPEN, stage:implement), active approved plan docs/plans/2026-12-24-access-hardening-phase-1.md, active approved spec docs/specs/2026-12-24-access-hardening-phase-1.md, AGENTS.md, and docs/agents/issue-tracker.md. Worktree record matches current checkout `/Users/chris/.local/share/opencode/worktree/5180d9/311-member-page-states` on branch `feat/309-access-hardening-phase-1`; docs committed at 36c36b4; clean tree before implementation; no schema/migration required."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 is pass/proceed at confidence 85 with 0 findings; five inherited discovery audits remain under the recorded 2026-12-24 human scope exception, and D10 was corrected after spec round 2 to rely on the existing @sidebase/nuxt-auth 1.5.0 DefaultRefreshHandler (no plugin change). Spec challenge round 3 is fail/escalate at confidence 82 due the three-round cap with S3-F1-F3 test-harness findings; S3-F1-F3 were fixed after the report and Chris reviewed the escalation overview and approved the corrected spec on 2026-12-24. Implementation proceeds under that recorded human scope exception; no fresh spec pass is claimed."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added Vitest auth stub/alias and wrote unit tests test/unit/authorization.spec.ts, auth-middleware.spec.ts, admin-users.spec.ts, admin-user-get.spec.ts, movie-viewings.spec.ts, watch-list-projection.spec.ts plus Cypress tests/fixtures in what-to-watch.cy.ts, profile-access.cy.ts, events-states.cy.ts, and member-page-fixtures.ts before production edits. Pre-implementation `pnpm test` failed as expected: 8 failed / 32 passed across 40 tests, 5 failing files (missing authorization.server module, missing projection, old select, missing guards). Cypress specs were authored before production code and executed after the built server/token setup; first Cypress run exposed 2 test-only failures (visitWhatToWatch hydration race and T18 failRequest queueing), both fixed test-only before final green run."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final `pnpm test`: 8 files / 48 tests passed. Final built-server Cypress run with a temporary verified EDITOR session token (created/deleted in dev DB; token never printed or committed) on port 3011 passed 82/82 across active-event-response 2, events-states 17, home-preview 4, install 19, log-movie 7, profile-access 2, public-shell 16, watch-list-response 3, and what-to-watch 12. Five credential-dependent specs remain unrun because CYPRESS_admin_user/password are unavailable: auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts. Signed-in manual QA remains for validation."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0 (48/48); `pnpm typecheck` exit 0 (no errors); `pnpm lint` exit 0; `pnpm build` exit 0; Prettier --write run on all touched source/test files. Existing 21 unit tests still pass. Temp Cypress user deleted and test server stopped; port 3001 occupied by another worktree server was left untouched; worktree clean after commits 36c36b4, 67bd92e, 8c692d1."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Diff touches the approved spec files: new src/server/utils/authorization.server.ts, middleware auth.ts, layout banner copy, reactive auth-user changes in events index/detail and what-to-watch, profile control/route guards, movie-viewing patch/delete 400/403/404 guards, watch-list narrow user select/type/UI fallback, users/[id] projection, plus unit/Cypress tests and vitest #auth stub. No changes to auth-visibility plugin, schema/migrations, sign-up/access path, phase 2 policy, infrastructure, or unrelated pages. Test-only changes: standardize Cypress hydration wait in visitWhatToWatch helper and defer failRequest flip with cy.then; no production behavior change."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Five credential-dependent Cypress specs and signed-in manual QA remain unrun in this implementation pass.",
+      "evidence": "Cypress run with token passed 82/82 across 9 specs. No CYPRESS_admin_user/CYPRESS_admin_password values are available in the worktree env; auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, and remove-movie-modal.cy.ts were not run. Manual QA for verified admin, unverified member, viewer, and editor flows is listed in the spec and remains pending validation.",
+      "location": "cypress/e2e/auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Plan D10 was corrected after spec check round 2 to remove a redundant visibility listener; no plugin code changed.",
+      "evidence": "Installed @sidebase/nuxt-auth 1.5.0 DefaultRefreshHandler already refreshes signed-in sessions on visibilitychange when data.value is truthy. Spec touchpoint 3 records no plugin change and T18/T20 rely on existing library refresh plus new banner/reactive-role/Retry assertions. Chris approved the corrected spec after the escalation overview. Review-change should confirm the plan amendment and spec alignment.",
+      "location": "docs/plans/2026-12-24-access-hardening-phase-1.md, docs/specs/2026-12-24-access-hardening-phase-1.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Token-gated Cypress verification used a temporary verified EDITOR row inserted into the dev Postgres database with the local .env, signed a NextAuth JWT with BOS_SESSION_STORAGE_SECRET, ran a built server on port 3011, and deleted the temp user in a cleanup trap.",
+      "impact": "low",
+      "validation": "Worktree/DB temp user removed; port 3001 from another worktree untouched; no secrets printed or committed."
+    },
+    {
+      "text": "Inherited discovery audits remain open under the human scope exception: signed-in production/staging authorization and PII audit, production account/role inventory and phase 2 access policy, IAM runtime role usage, independent Letterboxd fetch, and Pulumi state migration dry-run/backup.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII check before phase 1 release; keep other audits under their own tickets/discovery."
+    },
+    {
+      "text": "Manual QA (verified admin admin-users list/invite/edit/delete/send-verification; unverified recovery/profile; viewer; editor locked/malformed/missing viewings; What to Watch contributor fallback) has not been performed yet.",
+      "impact": "medium",
+      "validation": "Run the spec manual QA checklist and credential-dependent specs during validation/release preparation."
+    },
+    {
+      "text": "The spec challenge round cap and plan's inherited audits were escalated and explicitly accepted by Chris before implementation; no fresh challenge pass is claimed for the corrected spec.",
+      "impact": "medium",
+      "validation": "Review-change should review the committed diff and spec/plan alignment."
+    }
+  ],
+  "openQuestions": [
+    "Run the five credential-dependent Cypress specs when admin credentials are available.",
+    "Complete the signed-in manual QA checklist and signed-in authorization/PII audit before phase 1 release."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Implementation matches the approved spec with 48/48 unit tests, typecheck/lint/build green, Prettier clean, and 82/82 token/uncredentialed Cypress tests passing on a built server. Remaining risks: five credentialed Cypress specs and signed-in manual QA are unrun; five inherited discovery audits remain open under the recorded human scope exception; plan D10 was corrected after spec round 2 to rely on existing library visibility refresh and should be reviewed; plan/spec challenges have capped-fail history accepted by the human; no schema/migration risk. What would raise confidence: review-change fresh lenses, credentialed Cypress specs, manual QA, and the signed-in authorization/PII audit before release. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial because five credential-dependent Cypress specs and signed-in manual QA remain unrun.",
+      "Five inherited discovery audits remain open under the recorded human scope exception; signed-in authorization/PII audit is required before phase 1 release.",
+      "Plan D10 correction and capped spec challenge history should be confirmed by fresh review-change.",
+      "Local commits are made and handoff to review-change follows; no push/PR/close performed."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 130,
+    "implement.files_changed": 26,
+    "implement.fix_round": 0,
+    "implement.confidence": 86,
+    "implement.audits_missing": 5
+  }
+}

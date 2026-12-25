@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import { isEditor } from "~/services/prisma.client";
 import { trackEvent } from "~/utils/analytics";
-import type { WatchListMoviesResponse } from "../../features/watch-lists/watch-list-response";
+import type {
+  WatchListMoviesResponse,
+  WatchListUser,
+} from "../../features/watch-lists/watch-list-response";
 
 useHead({
   title: () => "What to Watch - Movies - Basement of Stinkology",
@@ -13,7 +16,11 @@ const { data, error, pending, refresh } = useFetch<WatchListMoviesResponse>(
 const { query } = useRoute();
 const { push } = useRouter();
 const auth = useAuth();
-const currentUser = auth.data.value?.user;
+const currentUser = computed(() => auth.data.value?.user);
+
+function userLabel(user: WatchListUser) {
+  return user.nickname || user.name || "Member";
+}
 
 const showWatched = ref(
   typeof query.showWatched === "string" && query.showWatched === "true",
@@ -260,9 +267,9 @@ async function handleAddMovieClick(moviedbId: number) {
                 <div
                   v-for="user in users"
                   :key="user.id"
-                  :title="user.email"
+                  :title="userLabel(user)"
                   class="relative tooltip"
-                  :data-tip="user.nickname || user.name || user.email"
+                  :data-tip="userLabel(user)"
                 >
                   <div v-if="user.avatar">
                     <div
@@ -278,7 +285,9 @@ async function handleAddMovieClick(moviedbId: number) {
                     <div
                       class="bg-neutral text-neutral-content rounded-full w-10 h-10 ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                     >
-                      <span class="text-xl uppercase">{{ user.email[0] }}</span>
+                      <span class="text-xl uppercase">{{
+                        userLabel(user).charAt(0)
+                      }}</span>
                     </div>
                   </div>
                 </div>

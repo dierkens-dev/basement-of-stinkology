@@ -56,7 +56,7 @@ async function retryEvent() {
 }
 
 const { data: authData } = useAuth();
-const user = authData.value?.user;
+const user = computed(() => authData.value?.user);
 </script>
 
 <template>

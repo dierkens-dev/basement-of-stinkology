@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "46765fe3ea95f5c157d6395ca11adf0493f1a2b76b82350c5919749c251e3431",
+  "subject": "feat/309-access-hardening-phase-1 (#309 phase 1, review round 2)",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/309-access-hardening-phase-1 at full SHA 723811716ea20da1111f930b5a46cd0b98b25f56, base 1c452c8; clean tree ignoring report files; focused diff e5a6a36..7238117 reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses evaluated: behavior-plan-conformance [], architecture-maintainability [], security-auth-data-safety [], tests-edge-cases with L1/L2/L3."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge accepted 3 low findings (L1/L3 fix, L2 advisory), rejected 0, closed prior SEC-1/A1/SEC-2/T2/T3/A2/A3 fix findings and T1 automated verification; verdict blocked/escalate at confidence 88 due five inherited missing audits and uncompleted human manual QA/ production-staging audit."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected; no duplicates merged."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Prior accepted findings closed with no behavior/plan drift: path normalization preserves # and admin-gates /api/users/non-self; useActiveEvent keys id+emailVerified and clears error; shared atomic movie-viewing guarded updateManyAndReturn/deleteMany maps 400/403/404; shared isVerifiedRole used by UI/server; profile icon reactive; no schema/migration/phase2/sign-up/status/plugin changes."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "New movie-viewing.server.ts and isVerifiedRole centralize duplication; handlers thin; A4 advisory unchanged."
+    },
+    {
+      "id": "security-auth-data-safety",
+      "status": "pass",
+      "evidence": "SEC-1/SEC-2/A3/A1 closed; admin boundary covers decoded #, me#foo, double slashes, non-self users paths; self/subtree retained; atomic lock guards prevent races/P2025; no new auth/PII/data-safety issues."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Core suites green (unit 51/51; full Cypress 116/116; real middleware/DB checks; local signed-in audit), but L1 upload-avatar mounted transition coverage and L3 malformed-id no-Prisma/undefined-id assertions are small regression-protection gaps; L2 advisory assertion gap."
+    },
+    {
+      "id": "verification",
+      "status": "pass",
+      "evidence": "T1 automated verification completed: 51/51 unit, typecheck/lint/build green, full Cypress 116/116 across all 14 specs with temp Firebase/Prisma ADMIN + EDITOR cleanup, real built-server/dev-DB movie-viewing statuses 403/200/403/403/400/200/404, local signed-in authorization/PII audit clean, temp data cleaned. Human manual QA checklist and signed-in production/staging audit remain open."
+    },
+    {
+      "id": "missing-audits",
+      "status": "fail",
+      "evidence": "Five inherited discovery audits remain open under recorded 2026-12-24 human scope exception: signed-in production/staging authorization and PII audit (local done), production account/role inventory and phase 2 policy, IAM runtime roles, independent Letterboxd fetch, Pulumi state migration dry-run/backup. Pass requires no missing audits."
+    }
+  ],
+  "findings": [
+    {
+      "id": "L1",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: Mounted guarded-route transition coverage exists only for /users/me/profile/edit; upload-avatar has static separate-session tests only, so a regression to setup-time boolean isVerified in upload-avatar.vue would still pass.",
+      "evidence": "cypress/e2e/profile-access.cy.ts:127-144 tests only edit; static upload checks lines 91-98,161-163; upload-avatar.vue:18-19 computed isVerified has no same-mount transition. Spec T8 marks upload transition optional.",
+      "location": "cypress/e2e/profile-access.cy.ts:127-144; src/pages/users/me/profile/upload-avatar.vue:18-19"
+    },
+    {
+      "id": "L2",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "advisory: Layout active-event recovery test proves second active-event request and dropdown data but does not directly assert active-event-error cleared; existing credentialed home retry test covers error reset regression, so advisory only.",
+      "evidence": "cypress/e2e/events-states.cy.ts:489-517 stays on /install where HomeHub is not mounted; home.cy.ts:417-442 retries active-event error to home-hub and would fail if shared handler error reset removed.",
+      "location": "cypress/e2e/events-states.cy.ts:489-517; src/composables/useActiveEvent.ts:31,36; src/components/HomeHub.vue:67-73"
+    },
+    {
+      "id": "L3",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: Malformed-id movie-viewing tests do not fully assert all Prisma calls untouched for PATCH/DELETE and do not test undefined/missing getRouterParam id.",
+      "evidence": "test/unit/movie-viewings.spec.ts:75-84 asserts only 400/updateManyAndReturn not called for PATCH; 106-115 only 400 for DELETE; no undefined id case. Production helper parses before Prisma.",
+      "location": "test/unit/movie-viewings.spec.ts:75-84,106-115; src/server/utils/movie-viewing.server.ts:8-14"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 1 accepted fix findings SEC-1/A1/T1/SEC-2/T2/T3/A2/A3 are closed; A4 advisory unchanged; A5 rejected unchanged.",
+      "impact": "low",
+      "validation": "Fresh review round 2 lenses confirmed no remaining code defects; only low test assertion gaps L1/L3 and advisory L2 remain."
+    },
+    {
+      "text": "Automated verification is complete locally (unit/typecheck/lint/build, 116/116 Cypress, real middleware/DB mutation checks, local signed-in authorization/PII audit) with temporary users/data cleaned up.",
+      "impact": "low",
+      "validation": "Human manual QA checklist and signed-in production/staging audit remain before release."
+    },
+    {
+      "text": "Five inherited discovery audits remain open under the recorded human scope exception; phase 2 remains deferred.",
+      "impact": "medium",
+      "validation": "Human decision needed: complete/accept audits or refresh scope exception before validation/release."
+    }
+  ],
+  "openQuestions": [
+    "Apply low test-only fixes L1 and L3 (and optionally L2) through review-fix spec or accept as advisory residual?",
+    "Complete human manual QA and signed-in production/staging authorization/PII audit before release, or explicitly accept remaining risk?",
+    "How should the five inherited discovery audits be accepted/refreshed for phase 1 release?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Review round 2 fresh lenses found no behavior/architecture/security defects; all round 1 code fixes closed; automated checks complete locally. Findings L1/L3 are low regression-protection gaps, L2 advisory. Judge verdict blocked/escalate at confidence 88 solely due five inherited missing audits and uncompleted human manual QA/production-staging audit (plus low fix findings would route to revise if audits waived). Missing audits: signed-in production/staging authorization/PII (local audit done), production account/role inventory + phase 2 policy, IAM runtime roles, independent Letterboxd fetch, Pulumi state migration dry-run/backup. What would raise confidence: close L1/L3 and optionally L2, complete human manual QA and production/staging audit or explicitly refresh scope exception. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Blocked/escalate due five inherited missing audits under recorded human scope exception and uncompleted human manual QA/production-staging audit.",
+      "Low-severity fix findings L1 and L3 plus advisory L2 remain if missing audits are waived.",
+      "Human decision needed on verification/audit path before validation or release."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 5,
+    "review.escalations": 1
+  }
+}

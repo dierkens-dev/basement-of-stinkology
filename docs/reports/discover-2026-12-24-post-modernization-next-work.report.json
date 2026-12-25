@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "discover",
+  "skillVersion": "b559431c35a700fcf7c6b9643242688e805992a226ce33826d9b84ef8f2f917f",
+  "subject": "docs/discoveries/2026-12-24-post-modernization-next-work.md",
+  "outcome": "partial",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "repo-context",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, prior discoveries, release report/plan, current package.json, prisma.config.ts, src/server middleware/APIs, member pages/components, infrastructure IAM, workflows, git history, and Cypress/unit tests on 2026-12-24. origin/main is 1c452c8; production v1.5.20 is at 3e11a2a; local branch docs/2026-12-24-next-work tracks origin/main; pnpm test passes 2 files/21 tests; no open PRs. Production curl checks show public routes 200, signed-out APIs 403, /faq /help /about /status 404, providers credentials/email. gcloud reads confirm Cloud Run revisions, IAM grants, and log windows. Signed-in production flows were not exercised."
+    },
+    {
+      "id": "issue-scan",
+      "status": "pass",
+      "evidence": "Authenticated read-only gh issue/PR scans on 2026-12-24 mapped all open issues and labels: #309 and #308 open unlabeled; #300 blocked+stage:validate; #301 and #319 stage:follow-up; #320-#325, #331, #334 idea. No open PRs. Targeted searches for veto hold, help faq, access authorization, Prisma 8, pulumi state, invite rollback, email scanner, mixed-case email, resend cooldown, IAM, and sign-up found no duplicate for ranked candidates. #320 is already satisfied by shipped #326 (66928e5; test/unit/email.util.spec.ts; test/unit/resend-verification.spec.ts) but remains open. #300 branch feat/300-make-sign-in-recoverable is 29 commits behind origin/main at 09e3b05 with 81 changed files."
+    },
+    {
+      "id": "pattern-matching",
+      "status": "pass",
+      "evidence": "Audited three live comparables on 2026-12-24: Pickaru (https://pickaru.com/movies), Flick Me (https://flick-me.com/collaborative-watchlist-app), and Letterboxd (https://letterboxd.com/). Recorded URLs, access date, observed features, works-well, gaps-here, do-not-copy, differentiation, and qualified synthesis for watchlist/watched history, Questions/FAQ/Help surface, footer privacy/contact/terms, account entry/recovery, mobile/no-install expectations, and gated/invite group paths. Letterboxd returned HTTP 403 to the challenge fetcher on rounds 1-3; its observations rely on the discovery fetch on 2026-12-24 plus prior coverage, recorded as an open uncertainty."
+    },
+    {
+      "id": "evidence",
+      "status": "pass",
+      "evidence": "Artifact evidence resolves against current code, git, gh, production/dev curl, gcloud IAM/logs, pnpm test, and comparables. Challenge round 1 findings F1 (#301 accepted device QA risk), F2 (#309 phase 1/phase 2 access-path cost), and F3 (per-comparable sign-in/recovery and Pickaru Help heading) were corrected and verified fixed in round 2. Round 2 finding R2-F1 (production /password-reset 5xx date range 2026-12-18T23:18:50Z through 2026-12-22T03:39:43Z) and round 3 finding R3-F1 (dev historical duplicate-init and /password-reset error range 2026-12-19 through 2026-12-22) were corrected in the artifact after the round 3 report. No fresh challenge round ran after R3-F1 because three consecutive revise rounds hit the challenge-round-cap; human escalation is required."
+    },
+    {
+      "id": "ranking",
+      "status": "pass",
+      "evidence": "Explicitly ranked 1-5 with outcome, evidence, impact, uncalibrated confidence, effort, risk, reversibility, unknowns, and order-change triggers: 1) #309 access hardening with phase 1 PATCH/DELETE plus PII projection split from phase 2 access-path policy, 2) #308 Help/FAQ page, 3) #324 IAM least privilege, 4) #325 email scanner verification tokens, 5) #334 Pulumi state/CLI migration. #321/#322/#323/#331 are open ideas considered but not ranked; #320 is solved; #300/#301/#319 are in-flight or blocked. Ranking explains #324 moving ahead of #308 if IAM audit confirms removals, #325 moving up with failure evidence or waiting on #300, and #334 waiting for CLI need."
+    },
+    {
+      "id": "artifact",
+      "status": "pass",
+      "evidence": "Discovery exists at docs/discoveries/2026-12-24-post-modernization-next-work.md with valid frontmatter title, status active, date 2026-12-24; no prior discovery of this focus was rewritten; newer than 2026-12-23 discovery and notes prior paths. Challenge reports exist for rounds 1-3; round 3 outcome is fail/escalate due challenge-round-cap at confidence 82 after two low/medium date and status fixes, with only R3-F1 low finding corrected afterward. Human responded 'Phase one makes sense' on 2026-12-24 after the escalation overview; selection recorded as ranked candidate 1 (#309) phase 1 only, existing issue #309 body updated with phase 1 scope and phase 2 deferred, no duplicate ticket created. Candidates 2-5 remain unselected. Discovery report is partial/proceed with humanReview true because the challenge cap and five open audits remain."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "#309 access and authorization gaps remain live: open self-service sign-up, no verification check on GET, no PATCH/DELETE authorization branch, and member email/PII in API payloads.",
+      "evidence": "src/server/api/auth/sign-up.post.ts:14-20 creates any Firebase account; production /sign-up 200 on 2026-12-24; prisma/schema.prisma:26 defaults VIEWER; src/server/middleware/auth.ts:14-56 checks only VIEWER on GET and has no PATCH/DELETE role branch; movie-viewings/[id].patch.ts:4-16 and .delete.ts:3-11 mutate by id without ownership checks; watch-lists/movies.get.ts:33 selects user: true; what-to-watch.vue:263,265,281 uses user.email; users/[id].get.ts:3-8 returns full user rows.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "#308 Help/FAQ page is absent and unlinked from public and auth surfaces; production /faq /help /about return 404.",
+      "evidence": "curl 2026-12-24 on https://basementofstinkology.app/faq, /help, /about returns 404; no FAQ/help/about page under src/pages; PublicHeader.vue:35-58,73-90 and PublicFooter.vue:6-16 link only /, /install, /privacy, /sign-in; sign-in.vue:81-97 and sign-up.vue:107-113 omit Help; #301 follow-up links install instructions from Help/FAQ. Pickaru Questions, Flick Me FAQ, Letterboxd Help show the pattern.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "summary": "#324 broad IAM grants are live on both Dev and production service accounts.",
+      "evidence": "gcloud iam service-accounts get-iam-policy on 2026-12-24 shows roles/iam.serviceAccountUser for allUsers on web-service-account-production and web-service-account-dev; project policy shows roles/cloudsql.client, roles/firebaseauth.admin, roles/iam.serviceAccountTokenCreator, roles/identityplatform.admin for both; declared in infrastructure/app/compute/web-cloud-run.ts:76-116.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "#325 verification email links consume single-use Firebase tokens on GET, exposing verification to email scanner prefetch.",
+      "evidence": "src/server/routes/users/profile/action.get.ts:28-59 calls checkActionCode and applyActionCode in the GET verifyEmail path before redirecting to /email-verified; resetPassword and signIn only redirect at :18-27.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "#334 Pulumi DIY state and old CLI pin remain active across all workflows despite upgraded Pulumi SDKs.",
+      "evidence": ".github/workflows/main.yml:41-46, .github/workflows/version_tag.yml:45-50, .github/workflows/pull_request.yml:36-41 set PULUMI_DIY_BACKEND_IGNORE_DEPRECATION_ERROR=1, pulumi-version 3.274.1, and gs://bos-pulumi-state-bucket; package.json:28-30 pins @pulumi/pulumi 3.283.0; local CLI 3.262.0 needed the workaround for production preview on 2026-12-24.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "#320 is already satisfied by shipped #326 but remains open with the idea label.",
+      "evidence": "Commit 66928e5 added vitest.config.ts, CI pnpm test, test/unit/email.util.spec.ts, and test/unit/resend-verification.spec.ts; local pnpm test passes 21 tests on 2026-12-24; gh issue view 320 shows open idea with no comments.",
+      "location": "docs/discoveries/2026-12-24-post-modernization-next-work.md"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Chris selected #309 phase 1 after the round 3 challenge-round-cap escalation; phase 1 covers PATCH/DELETE authorization plus PII projection, while phase 2 access-path policy remains undecided and unselected.",
+      "impact": "Selection and ticket capture are complete for phase 1 without a new duplicate issue; open audits remain non-gating for selection but should be handled during planning/validation.",
+      "validation": "Human message 2026-12-24: 'Phase one makes sense'; issue #309 body and discovery Selection section updated."
+    },
+    {
+      "text": "Existing Slack friend threads remain the only recorded member feedback; no new message was supplied for 2026-12-24.",
+      "impact": "Veto/hold and member asks stay based on prior thread evidence; priority could change if newer messages exist.",
+      "validation": "Confirm with Chris whether newer friend messages arrived."
+    },
+    {
+      "text": "Production signed-in flows were not exercised in this discovery; #309, #325, and PII findings are code inspection plus public route checks.",
+      "impact": "Frequency and production account/role distribution remain unquantified; code paths are concrete.",
+      "validation": "Complete #319 signed-in production smoke and run an approved signed-in authorization/PII audit."
+    },
+    {
+      "text": "Production member account/role inventory and the #309 access path (keep open, invite/request, or allowlist/approval) remain open human decisions.",
+      "impact": "#309 phase 2 effort, schema, admin UI, and risk depend on the chosen path; phase 1 PATCH/DELETE plus PII can ship independently.",
+      "validation": "Run a read-only account/role inventory and have Chris decide the access policy."
+    },
+    {
+      "text": "#324 runtime role requirements are unaudited; live IAM state is confirmed but removability and exploitability need a dependency/usage audit.",
+      "impact": "IAM change could break Firebase Admin, Cloud SQL, or storage operations if scoped wrong; dev preview and health checks are required.",
+      "validation": "Audit firebase-admin, Cloud SQL, and Cloud Storage call sites and runtime usage before changing bindings."
+    },
+    {
+      "text": "#334 state migration can be tested on dev and rolled back from backups; owner approval is needed for production state writes.",
+      "impact": "State migration risk stays medium-high until a dev dry-run and backup/restore validation pass.",
+      "validation": "Export/backup dev, production, and shared state and run a dev migration preview with restore verification."
+    },
+    {
+      "text": "Letterboxd could not be independently re-fetched by the challenge fetcher (HTTP 403) on 2026-12-24; its observations rely on the discovery fetch and prior 2026-12-22 coverage.",
+      "impact": "Pattern-matching synthesis is supported by live Pickaru and Flick Me; Letterboxd detail is an open verification gap.",
+      "validation": "Re-fetch Letterboxd from a normal browser or alternative path if its exact wording matters."
+    }
+  ],
+  "openQuestions": [
+    "Should #309 phase 1 now be pulled into planning (write-plan), and if so how should it coordinate with the stale #300 branch?",
+    "For #309 phase 1, who may PATCH/DELETE movie viewings and other resources with what ownership rules, and what may unverified users read?",
+    "For #309 phase 2 (deferred), which access path should be chosen (keep open, invite/request, or allowlist/approval), and when should it be planned?",
+    "For #308, choose /faq vs /help, copy sections, whether to wait for #309/#300, and link placement in public and signed-in navigation.",
+    "For #324, which Firebase/Cloud SQL/token roles are actually used at runtime and can roles/iam.serviceAccountUser for allUsers be removed immediately?",
+    "For #325, what confirmation UX is acceptable, should direct clicks auto-confirm, and how does it coordinate with #300?",
+    "For #334, what is the project-mode state layout, secrets provider migration, shared stack timing, backup/restore validation, and approval for state writes?",
+    "Should stale #320 (solved by #326) and other already-solved open tickets be closed as tracker cleanup?",
+    "Is #300 desired next after its branch is rebased, or should #309/#308/#324 lead?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Discovery evidence is supported by fresh code inspection, git/gh checks, production/dev curl, gcloud IAM/logs, pnpm test, and live Pickaru/Flick Me pages. Challenge rounds 1-2 raised three findings that were fixed; round 3 verified R2-F1 fixed and rounds 1 findings fixed, then hit the three-round revise cap with one low finding R3-F1 (historical dev log date range) that was corrected after the report. No fresh pass could run after the correction because the cap requires human escalation. Challenge confidence was 82 and five missing audits remain: signed-in production/staging authorization and PII audit; production member account/role inventory and #309 access-policy decision; IAM runtime usage audit; independent live Letterboxd verification; Pulumi state migration dry-run and backup/restore validation. After the escalation overview, Chris selected #309 phase 1 ('Phase one makes sense') on 2026-12-24; the discovery Selection section and #309 body were updated, no new ticket was created, and phase 2 access-policy work remains deferred. Risks left open: signed-in flows unexercised, #309 phase 2 policy/account state, #324 runtime roles, #325 scanner frequency, #334 migration mechanics, #300 stale 81-file branch overlap, Letterboxd 403. What would raise confidence: complete the five audits, re-fetch Letterboxd, and if desired run a fourth challenge with human approval after the R3-F1 correction. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Challenge round 3 returned fail/escalate due challenge-round-cap after three consecutive revise rounds; the remaining low finding R3-F1 was corrected afterward, but no fresh pass can proceed without human direction.",
+      "Human selected #309 phase 1 on 2026-12-24 after the escalation overview; issue #309 body and discovery Selection record were updated, no duplicate ticket was created, and phase 2 access-policy work plus candidates 2-5 remain unselected.",
+      "Five open audits and product decisions remain: signed-in authorization/PII audit, production account/role inventory and #309 access policy, IAM runtime role audit, independent Letterboxd fetch, and Pulumi state migration dry-run/backup validation."
+    ],
+    "approval": "Chris selected #309 phase 1 on 2026-12-24 after the round 3 escalation overview: 'Phase one makes sense'."
+  },
+  "metrics": {
+    "discovery.candidates": 5,
+    "discovery.comparables": 3,
+    "discovery.tickets_created": 0,
+    "discovery.confidence": 82,
+    "discovery.audits_missing": 5
+  }
+}

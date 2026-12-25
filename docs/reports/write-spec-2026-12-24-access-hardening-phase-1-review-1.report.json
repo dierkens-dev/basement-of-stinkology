@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "b95a56d07b53bb8a9cdc2c6b70327439a010cbf5223336dc0b5f02b554536f11",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix revision 1 for #309 phase 1 supersedes original active spec after review-change round 1 blocked/escalate confidence 86. Accepted fix findings SEC-1, A1, SEC-2, T2, T3, A2, A3 stay within approved plan behavior/scope; A4 remains advisory; A5 rejected. No new human approval required in review-fix mode; Chris explicitly agreed with the recommendation to fix, verify, and rerun fresh review."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85; spec review-fix revision challenge round 2 pass/proceed confidence 85 with 0 findings. Round 1 findings F1 (same-id transition fixtures) and F2 (typed Prisma mutation input/first-row narrowing) fixed."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Revision grounded in current HEAD e5a6a36 code/tests, installed Prisma 7.10.1 generated client (updateManyAndReturn and MovieViewingWhereInput.event relation filter), h3 1.15.11/radix3 1.1.2 decoded path behavior, @sidebase/nuxt-auth usage, existing Cypress mount/navigation patterns, and review/implementation reports."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision specifies exact touchpoints: authorization.server.ts hash-preserving normalization and broad admin user-lookup classification + shared isVerifiedRole; prisma.client.ts verified-role predicate; useActiveEvent session key with emailVerified and refresh; new movie-viewing.server.ts shared conditional updateManyAndReturn/deleteMany helpers and thin PATCH/DELETE handlers; profile.vue reactive icon markers; fixture same-id alignment; profile transition and layout recovery Cypress tests; unit tests for paths, role helper, and atomic mutation guards."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "9 numbered tests cover path normalization/admin boundary %23, double slash, self subtree, middleware wiring, role helper, atomic PATCH/DELETE guards including concurrent delete and locked/missing, same-id layout active-event recovery, profile mounted transition and guarded-route transition, plus regression suites and credential-dependent/manual verification explicitly recorded if unrun."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test/typecheck/lint/build, Prettier, token/uncredentialed Cypress list, credential-dependent Cypress list with temporary admin cleanup, real middleware/DB movie-viewing exercise, and signed-in manual QA/checklist with explicit recording of any unrun item."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "No new product/scope decisions; all changes mechanically implement accepted fix findings within approved plan/spec behavior. A4 advisory unchanged. Review-fix spec challenge round 2 passed all spec checklist ids with 0 findings."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Five inherited discovery audits remain open under the recorded 2026-12-24 human scope exception; credential-dependent Cypress specs and signed-in manual QA remain to run after fixes.",
+      "impact": "medium",
+      "validation": "Run fixes/tests, credential-dependent specs with temporary admin credentials, real middleware/DB mutation exercise, manual QA, and complete signed-in authorization/PII audit before release."
+    },
+    {
+      "text": "Review-fix spec revision passed challenge round 2 at confidence 85; original spec marked superseded and revision active; no new human approval required within approved plan scope.",
+      "impact": "low",
+      "validation": "Implement fixes via implement-ticket and rerun fresh review."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec revision challenge round 2 passed all spec checklist ids at confidence 85 with 0 findings; round 1 F1/F2 fixed. Missing audits: five inherited discovery audits under human scope exception. Risks: fixes not yet implemented, live DB execution of conditional relation filter unverified until tests run, credential-dependent specs/manual QA unrun. What would raise confidence: implement and run all verification including credential-dependent specs/manual QA and signed-in audit. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Five inherited discovery audits remain open under the recorded human scope exception.",
+      "Review-fix implementation and credential-dependent verification/manual QA remain to run before fresh review and release.",
+      "No new human spec approval required for review-fix revision within approved plan scope."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 9,
+    "spec.touchpoints": 12,
+    "spec.confidence": 85,
+    "spec.audits_missing": 5,
+    "spec.gaps": 0
+  }
+}

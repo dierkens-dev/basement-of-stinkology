@@ -1,11 +1,5 @@
-import { prisma } from "~/services/prisma.server";
+import { deleteMutableMovieViewing } from "~/server/utils/movie-viewing.server";
 
 export default defineEventHandler(async (event) => {
-  const id = getRouterParam(event, "id");
-
-  return prisma.movieViewing.delete({
-    where: {
-      id,
-    },
-  });
+  return deleteMutableMovieViewing(event);
 });

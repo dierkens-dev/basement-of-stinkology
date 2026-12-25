@@ -2,14 +2,17 @@
 
 import {
   activeEventFixture,
+  baseMovie,
   makeGate,
   requireSessionToken,
   triggerVisibilityRefresh,
   unverifiedEditorSession,
+  verifiedEditorSession,
   viewerSession,
   whatToWatchAllWatchedFixture,
   whatToWatchEmptyFixture,
   whatToWatchNoActiveEventFixture,
+  whatToWatchResult,
   whatToWatchSuccessFixture,
   type InterceptHandler,
 } from "./member-page-fixtures";
@@ -18,6 +21,10 @@ function visitWhatToWatch(watchListHandler: object | InterceptHandler) {
   cy.viewport(1280, 800);
   cy.setSessionTokenCookie();
   cy.visit("/install");
+  cy.get("#__nuxt").should(($el) => {
+    expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to
+      .exist;
+  });
   cy.intercept("GET", "/api/events/active*", {
     body: activeEventFixture,
   }).as("activeEvent");
@@ -257,6 +264,120 @@ describe("What to Watch states", () => {
     cy.get('[data-cy="what-to-watch-add"]').should("not.exist");
     cy.get('a[href="/movies/what-to-watch/add-movie"]').should("not.exist");
     cy.get('[data-cy="what-to-watch-card"]').should("exist");
+  });
+
+  it("renders contributor labels and avatars without email", function () {
+    requireSessionToken.call(this);
+    visitWhatToWatch({
+      body: {
+        results: {
+          "movie-1": whatToWatchResult(baseMovie, [
+            { id: "u1", avatar: null, nickname: null, name: null },
+            { id: "u2", avatar: null, nickname: "Nick", name: null },
+            { id: "u3", avatar: null, nickname: null, name: "Alice" },
+            {
+              id: "u4",
+              avatar: "https://example.com/avatar.png",
+              nickname: "Ava",
+              name: null,
+            },
+          ]),
+        },
+        hasActiveEvent: true,
+      },
+    });
+
+    cy.get('[data-cy="what-to-watch-card"] .tooltip').should("have.length", 4);
+    cy.get('[data-cy="what-to-watch-card"] .tooltip')
+      .eq(0)
+      .should("have.attr", "title", "Member")
+      .and("have.attr", "data-tip", "Member");
+    cy.get('[data-cy="what-to-watch-card"] .tooltip')
+      .eq(1)
+      .should("have.attr", "title", "Nick")
+      .and("have.attr", "data-tip", "Nick");
+    cy.get('[data-cy="what-to-watch-card"] .tooltip')
+      .eq(2)
+      .should("have.attr", "title", "Alice")
+      .and("have.attr", "data-tip", "Alice");
+    cy.get('[data-cy="what-to-watch-card"] .tooltip')
+      .eq(3)
+      .should("have.attr", "title", "Ava")
+      .and("have.attr", "data-tip", "Ava");
+    cy.get('[data-cy="what-to-watch-card"] .avatar-placeholder span')
+      .should("have.length", 3)
+      .then(($initials) => {
+        expect($initials.eq(0).text().trim()).to.equal("M");
+        expect($initials.eq(1).text().trim()).to.equal("N");
+        expect($initials.eq(2).text().trim()).to.equal("A");
+      });
+    cy.get(
+      '[data-cy="what-to-watch-card"] img[src="https://example.com/avatar.png"]',
+    ).should("be.visible");
+    cy.get('[data-cy="what-to-watch-card"]').then(($card) => {
+      expect($card.text()).not.to.contain("@");
+    });
+  });
+
+  it("refreshes unverified session on visibility and recovers What to Watch on retry", function () {
+    requireSessionToken.call(this);
+    cy.viewport(1280, 800);
+    cy.setSessionTokenCookie();
+    cy.visit("/install");
+    cy.get('[data-cy="install-device-desktop"][data-matched="true"]').should(
+      "exist",
+    );
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: unverifiedEditorSession,
+    }).as("session");
+    triggerVisibilityRefresh();
+    cy.wait("@session");
+    cy.intercept("GET", "/api/events/active*", {
+      body: activeEventFixture,
+    }).as("activeEvent");
+    let failRequest = true;
+    cy.intercept("GET", "/api/watch-lists/movies", (req) => {
+      if (failRequest) {
+        req.reply({
+          statusCode: 400,
+          body: { statusCode: 400, statusMessage: "Unauthorized" },
+        });
+      } else {
+        req.reply({ body: whatToWatchSuccessFixture });
+      }
+    }).as("watchList");
+    cy.get('a[href="/movies/what-to-watch"]:visible').first().click();
+
+    cy.contains(
+      "Verify your email to use the site. Check your email for a verification link.",
+    ).should("be.visible");
+    cy.get('[data-cy="what-to-watch-error"]').should("be.visible");
+    cy.get('a[href="/movies/what-to-watch/add-movie"]:visible').should(
+      "not.exist",
+    );
+    cy.get('[data-cy="what-to-watch-add"]').should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: verifiedEditorSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.contains(
+      "Verify your email to use the site. Check your email for a verification link.",
+    ).should("not.exist");
+    cy.get('[data-cy="what-to-watch-error"]').should("be.visible");
+    cy.get('a[href="/movies/what-to-watch/add-movie"]:visible').should(
+      "be.visible",
+    );
+
+    cy.then(() => {
+      failRequest = false;
+    });
+    cy.get('[data-cy="what-to-watch-retry"]').click();
+    cy.get('[data-cy="what-to-watch-card"]').should("be.visible");
+    cy.get('[data-cy="what-to-watch-add"]').should("be.visible");
+    cy.get('[data-cy="what-to-watch-error"]').should("not.exist");
   });
 
   it("matches the live API contract to active-event state", function () {

@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "46765fe3ea95f5c157d6395ca11adf0493f1a2b76b82350c5919749c251e3431",
+  "subject": "feat/309-access-hardening-phase-1 (#309 phase 1)",
+  "outcome": "blocked",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/309-access-hardening-phase-1 at full SHA e5a6a368bf7d4a371c3dddb2e288709d7b1ed65a in the recorded worktree, base 1c452c8. Working tree clean (only untracked report files ignored). Diff 1c452c8..e5a6a36 reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior-plan-conformance, architecture-maintainability, tests-edge-cases, and security-auth-data-safety (risk-specific auth lens covering authorization matrix, path normalization, PII projection, mutation guards)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge adjudicated all four lens reports, accepted 9 findings (SEC-1, A1, T1, SEC-2, T2, T3, A2, A3, A4), rejected 1 (A5), assigned severity/disposition, and returned verdict blocked/escalate at confidence 86. No high/critical block finding; escalation driven by missing inherited audits and unrun verification plus fix dispositions."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected A5 (architecture low): claimed middleware/helper prefix mismatch is not present; both middleware and helper early checks use raw startsWith('/api') and startsWith('/admin'); segment-boundary admin gating is intentional and no current route is affected. Hypothetical future-path cleanup only."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens returned no supported defects. Verified authorization matrix, path normalization, middleware wiring, movie-viewing 400/403/404 guards, admin user projection, watch-list PII select/UI fallback, profile guards, reactive role state; noted unrun credential/manual validation only."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Accepted A1 medium (useActiveEvent stays stale after verification because it only watches user.id, leaving layout Watch Lists blank/Current Event until reload), A2 low (duplicated movie-viewing guards), A3 low (verified role predicates duplicated between server policy and UI helpers), A4 low/advisory (watch-list select/type not tied to Prisma.UserSelect)."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted T1 medium (5 credential-dependent Cypress specs/31 tests and signed-in manual QA unrun; real middleware/DB movie-viewing wiring unexercised), T2 low (profile mounted verification transition untested), T3 low (profile card icon reads stale fetched emailVerified after visibility refresh)."
+    },
+    {
+      "id": "security-auth-data-safety",
+      "status": "fail",
+      "evidence": "Accepted SEC-1 medium (normalizeAuthorizationPath strips decoded # and all trailing slashes, so /api/users/%23foo, /api/users//, and /api/users/me%23foo route to admin-only GET /api/users/[id] while policy sees viewer-allowed /api/users or self /api/users/me; currently invalid ids return null/500, admin boundary bypassed) and SEC-2 low (findFirst lock check then unconditional update/delete race; concurrent delete yields P2025 500 instead of 404)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 85, five inherited discovery audits under recorded human scope exception; spec challenge round 3 capped fail/escalate confidence 82 with S3-F1-F3 fixed after report and Chris-approved corrected spec; D10 corrected to rely on existing @sidebase/nuxt-auth 1.5.0 refresh with no plugin change. No fresh checkers pass claimed for spec."
+    },
+    {
+      "id": "verification",
+      "status": "fail",
+      "evidence": "Implementation checks green: unit 48/48, typecheck exit 0, lint exit 0, build exit 0, Cypress 82/82 token/uncredentialed across 9 specs. Unrun: auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts (31 tests) because admin credentials unavailable; signed-in manual QA checklist; signed-in authorization/PII audit before release."
+    }
+  ],
+  "findings": [
+    {
+      "id": "SEC-1",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "fix: Authorization path normalization strips decoded '#' and all trailing slashes while Nitro/radix3 routes the decoded path, allowing a verified viewer or unverified member to reach admin-only GET /api/users/[id] via /api/users//, /api/users/%23foo, or /api/users/me%23foo; policy sees /api/users or /api/users/me. Invalid ids currently prevent data leak (null/500), but the admin boundary is bypassed.",
+      "evidence": "h3 1.15.11 _decodePath decodes %23 to #; radix3 matches /api/users/:id for /api/users//, /api/users/#foo, /api/users/me#foo. authorization.server.ts:16-21 strips # onward and all trailing slashes; :66-73 admin-gates /api/users/[id]. No policy/middleware tests cover %23 or repeated slashes.",
+      "location": "src/server/utils/authorization.server.ts:16-21,66-73; src/server/middleware/auth.ts:14-19; src/server/api/users/[id].get.ts:3-9"
+    },
+    {
+      "id": "A1",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "fix: useActiveEvent watches only user.id and keys requested state by id. An unverified editor/admin tab gets 400 from GET /api/events/active, verifies in another tab, and sees controls/error refresh but activeEvent stays null because emailVerified changed without id change; layout Watch Lists label blanks or shows Current Event until reload.",
+      "evidence": "src/composables/useActiveEvent.ts:51-67 watches only user.value?.id/requestedUserId; src/layouts/default.vue:47,101,251 consumes activeEvent with no Retry; plan D10 recovery promise undercut for layout data.",
+      "location": "src/composables/useActiveEvent.ts:51-67; src/layouts/default.vue:47,101,251; src/server/utils/authorization.server.ts:80-82"
+    },
+    {
+      "id": "T1",
+      "severity": "medium",
+      "disposition": "fix",
+      "summary": "fix: Five credential-dependent Cypress specs (31 tests) and signed-in manual QA are unrun; movie-viewing PATCH/DELETE are only unit-tested with stubs, not through real middleware/DB. Ticket done criteria for existing Cypress/admin tooling and signed-in authorization/PII behavior remain unverified.",
+      "evidence": "Implementation report records 82/82 across 9 specs but auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts unrun; #309 manual QA unchecked; movie-viewing tests stub Prisma/getRouterParam.",
+      "location": "docs/reports/implement-ticket-309-access-hardening-phase-1.report.json; cypress/e2e/auth.cy.ts, add-movie.cy.ts, events.cy.ts, home.cy.ts, remove-movie-modal.cy.ts"
+    },
+    {
+      "id": "SEC-2",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: Movie-viewing PATCH/DELETE do a findFirst lock check then unconditional update/delete. A lock landing between queries permits mutation; concurrent delete yields Prisma P2025 500 instead of 404.",
+      "evidence": "src/server/api/movie-viewings/[id].patch.ts:16-36 and [id].delete.ts:13-30 have no transaction/conditional operation or P2025 catch.",
+      "location": "src/server/api/movie-viewings/[id].patch.ts:16-36; src/server/api/movie-viewings/[id].delete.ts:13-30"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: profile-access.cy.ts mounts fixed unverified and verified sessions separately; no mounted transition after visibility refresh. A regression from computed isVerified to setup-time boolean would still pass.",
+      "evidence": "cypress/e2e/profile-access.cy.ts:65-119; no session switch on /users/me/profile or guarded routes.",
+      "location": "cypress/e2e/profile-access.cy.ts:65-119; src/pages/users/me/profile.vue:10-11; profile/edit.vue:14-15; profile/upload-avatar.vue:18-19"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: profile.vue verification icon reads fetched user.emailVerified while isVerified reads session; after visibility refresh banner/note/links update but icon stays warning until reload/navigation.",
+      "evidence": "src/pages/users/me/profile.vue:6-11,68-74; user from useFetch('/api/users/me'), isVerified from useAuth.",
+      "location": "src/pages/users/me/profile.vue:6-11,68-74"
+    },
+    {
+      "id": "A2",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: Movie-viewing PATCH/DELETE duplicate UUID schema, findFirst, locked, and missing guards; future divergence risk.",
+      "evidence": "src/server/api/movie-viewings/[id].patch.ts:5-27 and [id].delete.ts:4-24 mirror the same checks.",
+      "location": "src/server/api/movie-viewings/[id].patch.ts:5-27; src/server/api/movie-viewings/[id].delete.ts:4-24"
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "disposition": "fix",
+      "summary": "fix: authorization.server.ts re-encodes verified role checks inline while UI uses isAdmin/isEditor from prisma.client.ts; drift risk between server policy and UI predicates.",
+      "evidence": "src/server/utils/authorization.server.ts:62-63,80-82,90-108 vs src/services/prisma.client.ts:15-21.",
+      "location": "src/server/utils/authorization.server.ts:62-108; src/services/prisma.client.ts:15-21"
+    },
+    {
+      "id": "A4",
+      "severity": "low",
+      "disposition": "advisory",
+      "summary": "advisory: watchListUserSelect is hand-written as const not tied to Prisma.UserSelect; WatchListUser is separate hand-written type and WatchListMovieRow.user is unknown. Drift risk remains though tests pin select keys.",
+      "evidence": "src/features/watch-lists/watch-list-response.ts:1-12,28-33; test/unit/watch-list-projection.spec.ts:27-37.",
+      "location": "src/features/watch-lists/watch-list-response.ts:1-12,28-33"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan and spec checkers were reviewed under the recorded human scope exception: plan challenge round 3 pass/proceed 85 with five inherited discovery audits; spec challenge round 3 capped fail/escalate 82 with S3-F1-F3 fixed after report and Chris-approved corrected spec. No fresh pass is claimed for the spec.",
+      "impact": "medium",
+      "validation": "Complete the signed-in authorization/PII audit and refresh/accept scope exception at validation/release."
+    },
+    {
+      "text": "Token-gated/uncredentialed Cypress run used a temporary verified EDITOR session on built server port 3011 and passed 82/82 across 9 specs; five credentialed specs (31 tests) and manual QA remain unrun.",
+      "impact": "medium",
+      "validation": "Run auth/add-movie/events/home/remove-movie-modal specs with admin credentials and complete signed-in manual QA."
+    },
+    {
+      "text": "No code, spec, docs, or tracker state was modified during review except this report and ticket record updates.",
+      "impact": "low",
+      "validation": "Review report is untracked docs report; code HEAD remains e5a6a368bf7d4a371c3dddb2e288709d7b1ed65a."
+    }
+  ],
+  "openQuestions": [
+    "Should the accepted fix findings (SEC-1, A1, SEC-2, T2, T3, A2, A3, plus A4 advisory if desired) go through the write-spec review-fix loop before rerunning review?",
+    "Can the five credential-dependent Cypress specs and signed-in manual QA be completed with admin credentials, or is that risk explicitly accepted?",
+    "Will the signed-in production/staging authorization and PII audit be completed before phase 1 release, or is it accepted as risk?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Four fresh lenses plus independent judge reviewed diff 1c452c8..e5a6a36 at HEAD e5a6a368bf7d4a371c3dddb2e288709d7b1ed65a. Accepted 9 findings: 3 medium (SEC-1 path normalization/admin boundary bypass, A1 stale active-event layout after verification, T1 unrun credentialed Cypress/manual QA) and 6 low/advisory (SEC-2 lock race/P2025, T2 profile transition test, T3 stale profile icon, A2 duplicate guards, A3 duplicate role predicates, A4 advisory select/type coupling). One finding rejected (A5) with evidence. Judge verdict blocked/escalate at confidence 86: no high/critical block finding, but missing audits and unrun verification plus fix dispositions prevent pass. Missing audits: signed-in production/staging authorization and PII audit; production member account/role inventory and phase 2 access policy; IAM runtime role usage; independent Letterboxd fetch; Pulumi state migration dry-run/backup. Unrun verification: 5 credentialed Cypress specs/31 tests; signed-in manual QA; real middleware/DB movie-viewing route exercise. What would raise confidence: fix SEC-1/A1/SEC-2/T2/T3/A2/A3, add path normalization (%23/double-slash) and layout/profile transition tests, run credentialed specs and manual QA with admin credentials, complete signed-in authorization/PII audit before release, and rerun fresh review. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Review verdict is blocked/escalate because five inherited discovery audits remain open and credential-dependent verification/manual QA are unrun, and accepted fix findings remain.",
+      "Plan/spec checker history operates under the recorded human scope exception; spec challenge cap and plan audits are not silently waived.",
+      "Human should choose fix loop and verification/audit path before validation or release."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 10,
+    "review.findings_accepted": 9,
+    "review.findings_rejected": 1,
+    "review.confidence": 86,
+    "review.audits_missing": 5,
+    "review.escalations": 1
+  }
+}

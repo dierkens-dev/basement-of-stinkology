@@ -15,6 +15,9 @@ const validationSchema = toTypedSchema(
   }),
 );
 
+const { data: authData } = useAuth();
+const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
+
 const {
   handleSubmit,
   isSubmitting,
@@ -72,7 +75,14 @@ const { path } = useRoute();
     open
     @keydown.esc="escapeDialog(path)"
   >
-    <div class="modal-box prose">
+    <div
+      v-if="!isVerified"
+      class="modal-box prose"
+      data-cy="profile-avatar-verify-message"
+    >
+      Verify your email to edit your profile or upload an avatar.
+    </div>
+    <div v-else class="modal-box prose">
       <h2>Upload Avatar</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">

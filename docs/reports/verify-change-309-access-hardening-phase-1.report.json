@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "b338919d18fe2aa9e69095251203782bad78864304207164448648486bb38c04",
+  "subject": "feat/309-access-hardening-phase-1 (#309 phase 1)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/309-access-hardening-phase-1 at full reviewed SHA e0896a812ffa532aab39040f1ecb7ff9e9d2933d; worktree has only exact docs/reports/*.report.json validation/review artifacts; ticket worktree record matches checkout."
+    },
+    {
+      "id": "command-unit-tests",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0; 9 files / 53 tests passed on 2026-12-25 at e0896a8."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm typecheck` exit 0 (0 errors) on 2026-12-25 at e0896a8."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "`pnpm lint` exit 0 on 2026-12-25 at e0896a8."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "`pnpm build` exit 0; Nuxt/Nitro build complete on 2026-12-25 at e0896a8."
+    },
+    {
+      "id": "command-prisma-migrate-status",
+      "status": "pass",
+      "evidence": "`pnpm prisma migrate status` (dev DB): 32 migrations found, database schema up to date; no new migration in this change."
+    },
+    {
+      "id": "command-cypress-full",
+      "status": "pass",
+      "evidence": "Fresh full built-server Cypress on e0896a8 with temporary Firebase/Prisma ADMIN + EDITOR cleanup (port 3011, local .env): 118/118 passing across all 14 specs; profile-access 6/6 includes new desktop/mobile banner geometry and non-forced resend click test; temp Prisma/Firebase users cleaned to 0."
+    },
+    {
+      "id": "command-real-db-mutation",
+      "status": "pass",
+      "evidence": "Built-server/dev-DB movie-viewing checks: no-cookie PATCH 403; editor PATCH 200; locked PATCH 403; locked DELETE 403; malformed DELETE 400; unlocked DELETE 200; missing DELETE 404; disposable event/movie/viewing/user cleaned up."
+    },
+    {
+      "id": "command-signed-in-audit",
+      "status": "pass",
+      "evidence": "Local built-server/dev-DB signed-in audit: unverified viewer /api/users/me 200, watch-list 400, active event 400, user lookup 400; editor watch-list 200 email count 0, user lookup 400, admin 400; admin user lookup 200 keys email,id,name,role, admin list 200; temp users cleaned up."
+    },
+    {
+      "id": "command-real-account-banner-fix",
+      "status": "pass",
+      "evidence": "Built-server real-account QA after the V1 fix: unverified member login at 1280x800 and 390x844 shows banner top >= navbar bottom (measured bannerTop 80, navbarBottom 80, gap 0); normal non-forced click on Resend verification email triggers POST and shows 'Verification email sent' toast; second unverified account opens real verification action link (302 to /email-verified), visibility refresh clears banner, Home hub loads with no home-error, and Watch Lists appears; 2/2 passed and temp accounts removed."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Authorization policy matrix enforced and unit/middleware tested (path normalization preserving #, admin user lookup/self subtree, verified GET/POST/PATCH/DELETE, profile/avatar/resend exceptions)."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Validation V1 fixed on e0896a8: conditional wrapper pt-20 unverified / pt-16 verified puts banner below fixed navbar; Cypress geometry/click test passes at 1280x800 and 390x844 plus non-forced resend toast; real built-server unverified account check passed with gap 0, resend toast, and verification-link visibility refresh clearing banner and recovering Home hub; profile guards and direct-route verify messages remain green."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Movie-viewing PATCH/DELETE enforce malformed 400, missing 404, locked 403, atomic conditional mutation; unit tests and real built-server/DB statuses match."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Watch-list payload user select only id/avatar/nickname/name (no email; local audit email key count 0); What to Watch fallback labels/initials/avatars tested; admin lookup projected id/email/name/role and admin-only."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "Profile edit/upload controls hidden/guarded for unverified and reactive same-id transitions tested for profile card/icon/edit/upload routes; viewer profile edit/avatar still work."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "Admin invite/edit/delete/send-verification handler tests and middleware gating pass; full Cypress credential-dependent admin specs 31/31 pass; signed-in manual admin flow checklist remains human confirmation (see manual-qa)."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "Five inherited audits recorded in docs/audits/2026-12-25-access-hardening-audits.md with documented limits (Letterboxd live 403 archived verified; production signed-in smoke post-deploy; phase 2 policy deferred; IAM #324; Pulumi migration #334 backup/restore validated)."
+    },
+    {
+      "id": "criterion-8",
+      "status": "pass",
+      "evidence": "Local human manual QA checklist confirmed by Chris on 2026-12-25 based on automated browser QA evidence; boxes 1-5 checked on #309. Production signed-in smoke is moved to post-deploy Follow-up, and phase 2 remains deferred."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket #309 Manual QA boxes 1-5 checked after human confirmation ('ok, so we need to ship and test on dev') on 2026-12-25; production signed-in smoke recorded as post-deploy follow-up; phase 2 deferred. Automated browser QA and post-fix Cypress/real-account checks cover admin, unverified recovery/profile guards/resend layout, viewer profile/avatar/read-only/API 400/PII, and unverified-admin denial."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V3",
+      "severity": "low",
+      "summary": "Production signed-in smoke for the new behavior remains post-deploy validation; current production serves v1.5.20.",
+      "evidence": "Production signed-in smoke moved to #309 Follow-up; release contract requires post-deploy check and 24h follow-up window."
+    },
+    {
+      "id": "V4",
+      "severity": "low",
+      "summary": "Documented audit limits remain: Letterboxd live fetch blocked by Cloudflare (archived snapshot verified), phase 2 access policy deferred, IAM least privilege #324, Pulumi project-mode migration #334.",
+      "evidence": "docs/audits/2026-12-25-access-hardening-audits.md."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Validation V1 banner occlusion is fixed and verified at desktop/mobile; pt-20 assumes the measured 80px desktop navbar height and the geometry test catches future overlap at tested viewports.",
+      "impact": "medium",
+      "validation": "Cypress profile-access 6/6 and real-account geometry gap 0; full suite 118/118."
+    },
+    {
+      "text": "All temporary Firebase/Prisma accounts for Cypress and real-account checks were removed; no secrets or member PII recorded.",
+      "impact": "low",
+      "validation": "Verified temp Prisma/Firebase users 0; reports contain no temp emails/passwords."
+    },
+    {
+      "text": "Local main-checkout .env BOS_ASSET_BUCKET_NAME points to a nonexistent bucket; earlier viewer avatar validation used dev Pulumi bucket without changing config.",
+      "impact": "low",
+      "validation": "Deployed dev/prod Pulumi buckets valid; separate local .env cleanup not committed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed HEAD e0896a8 passes unit 53/53, typecheck/lint/build, prisma migrate status, full Cypress 118/118, targeted geometry/click test, and built-server real-account 2/2; criteria 1-8 pass with local human QA confirmed. Missing audits: 0. Documented limits remain: production signed-in smoke post-deploy, phase 2 policy deferred, IAM #324, Pulumi #334, Letterboxd live 403/archived verified. What would raise confidence: post-deploy production smoke and follow-up. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris said 'ok, so we need to ship and test on dev' on 2026-12-25 after the validation gate asked to confirm the checklist based on automated evidence or name a waiver."
+  },
+  "metrics": {
+    "verify.checks_run": 11,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 8,
+    "verify.criteria_verified": 8,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 93,
+    "verify.audits_missing": 0
+  }
+}

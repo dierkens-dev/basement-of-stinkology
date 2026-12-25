@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "46765fe3ea95f5c157d6395ca11adf0493f1a2b76b82350c5919749c251e3431",
+  "subject": "feat/309-access-hardening-phase-1 (#309 phase 1, review round 4)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/309-access-hardening-phase-1 at full SHA e0896a812ffa532aab39040f1ecb7ff9e9d2933d, base 1c452c8; clean tree ignoring triage docs; focused diff ad1a4f9..e0896a8 reviewed."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "All four required fresh-context lenses ran and returned no supported defects: behavior-plan-conformance [], architecture-maintainability [], tests-edge-cases [], security-auth-data-safety []."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge accepted no findings, rejected none, closed prior findings, and returned pass/proceed at confidence 89."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings proposed; no rejections or duplicate merges."
+    },
+    {
+      "id": "validation-v1-fix",
+      "status": "pass",
+      "evidence": "Validation V1 fixed in src/layouts/default.vue: wrapper uses pt-20 when unverified and pt-16 otherwise, moving banner below measured 80px fixed navbar while verified layout remains equivalent. Cypress test uses existing .alert.alert-warning and resend-verification selectors at 1280x800 and 390x844, asserting banner top >= navbar bottom and non-forced resend click toast."
+    },
+    {
+      "id": "prior-findings",
+      "status": "pass",
+      "evidence": "Round 1-3 findings remain closed; A5 rejected; A4 unchanged low advisory pinned by tests."
+    },
+    {
+      "id": "verification",
+      "status": "pass",
+      "evidence": "Consistent with committed tests/reports: red pre-fix geometry failure (expected 0 to be at least 80), targeted profile-access 6/6, full Cypress 118/118 across all 14 specs with temp admin/editor cleanup, built-server real unverified-account check 2/2, unit 53/53, typecheck/lint/build exit 0, temp Prisma/Firebase users 0; judge inspected diff/tests/reports but did not independently rerun checks."
+    },
+    {
+      "id": "missing-audits",
+      "status": "pass",
+      "evidence": "All five inherited audits recorded in docs/audits/2026-12-25-access-hardening-audits.md; remaining limits are downstream validation (human manual QA V2, post-deploy production smoke V3), deferred phase 2 policy, or tracked follow-up (#324 IAM, #334 Pulumi, Letterboxd live 403/archived verified), not absent audits."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Measured fixed navbar height is 80px at tested viewports; wrapper pt-20 assumes that height and the geometry test catches regressions at 1280x800 and 390x844.",
+      "impact": "medium",
+      "validation": "Cypress geometry test and built-server real-account check passed (gap 0)."
+    },
+    {
+      "text": "Human manual QA V2 and post-deploy production signed-in smoke V3 remain downstream validation.",
+      "impact": "medium",
+      "validation": "Verify-change rerun and human confirmation required."
+    },
+    {
+      "text": "A4 advisory select/type drift remains unchanged and pinned by tests; does not block pass.",
+      "impact": "low",
+      "validation": "Optionally address in future refactor."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses returned [] and judge passed/proceed at confidence 89 with 0 findings and 0 missing audits. V1 fixed and tested; prior findings closed; unit 53/53, full Cypress 118/118, real-account 2/2, typecheck/lint/build green. Residual risks: human manual QA V2 and post-deploy production smoke V3 remain; mobile test only checks geometry not click; pt-20 depends on 80px navbar; A4 advisory; audit evidence self-reported though inspected in committed records. What would raise confidence: complete verify-change/human manual QA, post-deploy smoke, optionally reproduce checks and close A4. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.confidence": 89,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
