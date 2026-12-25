@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "release-change",
+  "skillVersion": "release-change-2026-12-25",
+  "subject": "#340 invite-only private-group access (phase 2) v1.5.22",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md: merge to main auto-deploys dev via .github/workflows/main.yml; pushing tag v[12].[0-9]+.[0-9]+ runs Version Tag Migrate Production then Deploy Production via version_tag.yml; no feature flags; rollback reverts main commit for dev and revert + next patch tag or Cloud Run revision routing after owner confirmation for production; production URL https://basementofstinkology.app; dev URL https://dev.basementofstinkology.app; 24h production follow-up window. Release plan docs/releases/2026-12-25-private-group-access-phase-2.md matched the contract. No migrations/schema/config/secrets/flags in release range."
+    },
+    {
+      "id": "prerequisites",
+      "status": "pass",
+      "evidence": "Plan active approved 2026-12-25, plan challenge round 3 pass/proceed confidence 88; spec active approved 2026-12-25, spec challenge round 3 pass/proceed confidence 87; review round 1 pass/proceed confidence 88 with 5 lenses and 7 low advisories; verify-change pass/proceed confidence 92 with manual QA confirmed by Chris on 2026-12-25; implementation report and ticket #340 records present; pre-release production parity audit (8 Prisma vs 7 Firebase, 7 exact matches, 0 missing, 0 case mismatch, 1 Prisma-only) and production action-route 302 check passed; no missing audits."
+    },
+    {
+      "id": "readiness",
+      "status": "pass",
+      "evidence": "Release readiness challenge round 1 revise/partial confidence 78 (F1-F4: temp production admin/preflight/cleanup, landing Sign in and signed-in home hub checks, reminder before close, worktree cleanup steps); round 2 revise/partial confidence 82 (R2-F1 worktree cleanup SHA and record states); round 3 pass/proceed confidence 88 with no findings (docs/reports/challenge-artifact-release-2026-12-25-private-group-access-phase-2-round-3.report.json). No migrations; 0 flags; rollback no data loss; observability readbacks/logs; follow-up window 24h."
+    },
+    {
+      "id": "release-approval",
+      "status": "pass",
+      "evidence": "Explicit direct human release approval from Chris on 2026-12-25: 'approve' after readiness decision overview. Approved scope: dev merge/deploy via PR to main, dev verification, then production v1.5.22 tag/deploy after dev checks pass, temp cleanup, and 24h follow-up reminder. Approval recorded on #340 comment 2026-12-25."
+    },
+    {
+      "id": "release-action",
+      "status": "pass",
+      "evidence": "Preflight: branch feat/340-access-hardening-phase-2 at ce37f7ac20c9746f5c42cac86f0b89edbb477082, origin/main 9e92240f79a1e03c86db9d1cc2bbca6268d6fd6d, no open PR, v1.5.22 absent (gh api matching-refs length 0), clean tree. Pushed branch and opened PR #341 (Refs #340, no closing keyword). PR check run 51856457196: Test pass 47s, Preview Development pass 50s. Squash merged with gh pr merge 341 --squash --delete-branch --match-head-commit ce37f7ac20c9746f5c42cac86f0b89edbb477082 at 2026-12-25T22:20:17Z; merge commit cd67250113eb916ecfbdee86d5370708f16a7aa4. Main run 51856598088 at cd67250: Test pass 46s, Deploy Development success 4m36s. Dev deployed verification passed: public readbacks root 200 with working Sign in link, /sign-in 200 invite note/no Sign up, /sign-up 200 Invite Only/no form, /api/auth/providers 200 credentials+email, action route 302 /sign-in-with-email, POST sign-up 403; temp dev accounts (created under verified dev tenant development-41vl2/dev DB, removed with zero readback) verified existing admin sign-in reaches home hub, uninvited credential/email-link denial with no Prisma row, admin invite normalized role, invite link sign-in preserved EDITOR role, pending invite delete success, existing unverified verification redirect /email-verified and emailVerified true; dev cleanup 3 Prisma/4 Firebase deleted remaining 0; Cloud Run dev logs no severity>=ERROR or 5xx. Production: annotated tag v1.5.22 created on cd67250 (tag object 9ae764a55717dad2fbb39dc5cfe64476e2287e3b, peeled cd67250) and pushed; Version Tag run 51857584886: Migrate Production success 38s completed 2026-12-25T22:29:48Z, Deploy Production success 5m39s completed 2026-12-25T22:35:29Z. Production verification passed: public readbacks root 200 with working Sign in link, /sign-in 200 invite note/no Sign up, /sign-up 200 Invite Only/no form, providers credentials+email, action route 302 /sign-in-with-email, POST sign-up 403; temp production accounts (created under verified production tenant production-i8tyq/production DB via proxy, removed with zero readback) verified existing admin home hub, uninvited denial no Prisma row, unverified verification emailVerified true, admin invite normalized EDITOR role, invite link sign-in preserved role, pending invite delete success; production cleanup 3 Prisma/4 Firebase deleted remaining 0; production Cloud Run logs no severity>=ERROR or 5xx. Original ticket worktree was automatically removed by gh pr merge --delete-branch; git worktree list confirms path absent; ticket Worktree record set Status removed/Cleanup removed. Temporary release-smoke worktree removed after capture."
+    },
+    {
+      "id": "release-result",
+      "status": "pass",
+      "evidence": "Development deployed from main cd67250113eb916ecfbdee86d5370708f16a7aa4 via Main run 51856598088; production v1.5.22 deployed from same commit via Version Tag run 51857584886 (deploy completed 2026-12-25T22:35:29Z). No feature flags enabled. Temporary dev and production records cleaned to zero. Production public/signed-in smoke and logs clean. 24h follow-up window runs 2026-12-25T22:35:29Z to 2026-12-26T22:35:29Z; automation reminder aut_2af59f042001X6uDimCGH7iKAJ scheduled at 2026-12-26T21:35:29Z (+23h before close) with follow-up prompt. Ticket #340 moved to stage:follow-up and #309 linked; #309 own 24h window remains tracked separately."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Dev and production temporary smoke accounts and invite rows were created only in their intended environment, removed with zero remaining Prisma and Firebase records, and no temp emails/tokens/secrets were written to repo docs or logs.",
+      "impact": "low",
+      "validation": "Dev cleanup 3 Prisma/4 Firebase deleted remaining 0; production cleanup 3 Prisma/4 Firebase deleted remaining 0; temp files removed."
+    },
+    {
+      "text": "Temporary dev/prod smoke scripts hit test harness timing/action-code invalidation when pre-generating an invite link before the admin invite call; corrected by waiting for hydration and generating a fresh link after the invite row existed. This was a smoke-script issue, not a product failure; all product checks then passed.",
+      "impact": "low",
+      "validation": "Fresh link after admin invite succeeded in both dev and production; role preserved; server error logs clean."
+    },
+    {
+      "text": "Original worktree path /Users/chris/.local/share/opencode/worktree/5180d9/340-access-hardening-phase-2 was removed automatically by gh pr merge --delete-branch before a manual cleanup command; temp detached release-smoke worktree in /private temp was removed after verification.",
+      "impact": "low",
+      "validation": "git worktree list confirms original worktree path absent; ticket Worktree record updated removed."
+    },
+    {
+      "text": "Scheduled automation reminder fires at 2026-12-26T21:35:29Z, 23h after deploy and before the 24h close 2026-12-26T22:35:29Z; production-follow-up still requires before-close verification and closure after follow-up passes or risk accepted.",
+      "impact": "low",
+      "validation": "Automation id aut_2af59f042001X6uDimCGH7iKAJ active with nextDueAt 2026-12-26T21:35:29Z."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All release prerequisites passed, readiness round 3 passed at confidence 88, explicit human release approval was obtained, dev and production deploys succeeded, deployed readbacks and temporary-account smokes passed with zero cleanup remaining, and Cloud Run logs showed no errors/5xx. Residual risk is market/user behavior in the 24h production follow-up window; open blocked #300 broader sign-in work and #309's own 24h window remain separate. No missing audits. What would raise confidence: complete production follow-up checks before 2026-12-26T22:35:29Z. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris approved release on 2026-12-25: 'approve' for dev merge/deploy then production v1.5.22 tag/deploy after dev verification."
+  },
+  "metrics": {
+    "release.confidence": 92,
+    "release.audits_missing": 0,
+    "release.actions": 6,
+    "release.flags_enabled": 0,
+    "release.success": true
+  }
+}
