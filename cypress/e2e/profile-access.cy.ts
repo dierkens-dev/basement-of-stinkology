@@ -143,6 +143,25 @@ describe("Profile access controls", () => {
     cy.get('[data-cy="profile-edit-verify-message"]').should("not.exist");
   });
 
+  it("updates a mounted upload-avatar route when an unverified viewer verifies in place", function () {
+    requireSessionToken.call(this);
+    cy.intercept("GET", "/api/users/me", { body: unverifiedProfile }).as("me");
+    visitInstallWithSession(unverifiedViewerSession);
+
+    pushClientRoute("/users/me/profile/upload-avatar");
+    cy.get('[data-cy="profile-avatar-verify-message"]').should("be.visible");
+    cy.get('input[type="file"]').should("not.exist");
+
+    cy.intercept("GET", "**/api/auth/session*", {
+      body: viewerSession,
+    }).as("verifiedSession");
+    triggerVisibilityRefresh();
+    cy.wait("@verifiedSession");
+
+    cy.get('input[type="file"]').should("exist");
+    cy.get('[data-cy="profile-avatar-verify-message"]').should("not.exist");
+  });
+
   it("keeps profile edit and avatar controls for a verified viewer", function () {
     requireSessionToken.call(this);
     cy.intercept("GET", "/api/users/me", { body: verifiedProfile }).as("me");

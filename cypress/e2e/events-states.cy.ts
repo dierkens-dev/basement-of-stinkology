@@ -514,6 +514,14 @@ describe("Events archive and detail states", () => {
     cy.get("@activeEvent.all").should("have.length", 2);
     cy.contains("summary", "Watch Lists").click();
     cy.contains(".dropdown-content", "Stinkfest 25").should("be.visible");
+
+    cy.intercept("GET", "/api/watch-lists/movies*", {
+      body: { results: {}, hasActiveEvent: true },
+    }).as("preview");
+    pushClientRoute("/");
+    cy.wait("@preview");
+    cy.get('[data-cy="home-hub"]').should("be.visible");
+    cy.get('[data-cy="home-error"]').should("not.exist");
   });
 
   it("reveals Add Event after an unverified editor refreshes to verified", function () {

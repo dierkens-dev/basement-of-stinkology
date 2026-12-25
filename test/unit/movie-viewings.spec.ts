@@ -22,6 +22,18 @@ async function loadHandler(path: string): Promise<Handler> {
   return module.default as unknown as Handler;
 }
 
+function expectNoMovieViewingPrismaCalls() {
+  for (const method of [
+    "findFirst",
+    "updateManyAndReturn",
+    "deleteMany",
+    "update",
+    "delete",
+  ] as const) {
+    expect(prisma.movieViewing[method]).not.toHaveBeenCalled();
+  }
+}
+
 describe("movie-viewing mutation guards", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -101,6 +113,46 @@ describe("movie-viewing mutation guards", () => {
       statusMessage: "Forbidden",
     });
     expect(prisma.movieViewing.update).not.toHaveBeenCalled();
+  });
+
+  it("PATCH rejects malformed and missing ids without Prisma calls", async () => {
+    const handler = await loadHandler("~/server/api/movie-viewings/[id].patch");
+    const event = { context: { user: { id: "editor-1" } } };
+
+    getRouterParam.mockReturnValue("not-a-uuid");
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: "Bad Request",
+    });
+    expectNoMovieViewingPrismaCalls();
+
+    getRouterParam.mockReturnValue(undefined);
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: "Bad Request",
+    });
+    expectNoMovieViewingPrismaCalls();
+  });
+
+  it("DELETE rejects malformed and missing ids without Prisma calls", async () => {
+    const handler = await loadHandler(
+      "~/server/api/movie-viewings/[id].delete",
+    );
+    const event = { context: { user: { id: "editor-1" } } };
+
+    getRouterParam.mockReturnValue("not-a-uuid");
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: "Bad Request",
+    });
+    expectNoMovieViewingPrismaCalls();
+
+    getRouterParam.mockReturnValue(undefined);
+    await expect(handler(event)).rejects.toMatchObject({
+      statusCode: 400,
+      statusMessage: "Bad Request",
+    });
+    expectNoMovieViewingPrismaCalls();
   });
 
   it("DELETE uses a conditional deleteMany and maps missing/locked/concurrent cases", async () => {

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/specs/2026-12-24-access-hardening-phase-1-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the review-2 spec in full, the superseded original spec docs/specs/2026-12-24-access-hardening-phase-1.md, review-1 spec docs/specs/2026-12-24-access-hardening-phase-1-review-1.md, approved plan docs/plans/2026-12-24-access-hardening-phase-1.md, review-change round 2 report docs/reports/review-change-309-access-hardening-phase-1-round-2.report.json, audit record docs/audits/2026-12-25-access-hardening-audits.md, implementation review-1 report docs/reports/implement-ticket-309-access-hardening-phase-1-review-1.report.json, issue #309 via read-only gh (OPEN, labels blocked and stage:review), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, and HEAD 7238117 code/tests. The revision addresses every round 2 finding: L1 adds the mounted upload-avatar visibility-refresh transition test for plan D12 profile guards; L3 tightens PATCH/DELETE malformed-id unit assertions and adds undefined route-id 400 cases for plan Slice 2 movie-viewing guards; L2 advisory extends the existing plan D10 layout active-event recovery test to assert HomeHub renders with no home-error. It also records the five inherited discovery audits in docs/audits/2026-12-25-access-hardening-audits.md with documented limits (local signed-in audit plus post-deploy production smoke, production/dev role inventory, IAM read-only audit, archived Letterboxd snapshot, Pulumi backup/restore). No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, access-path, status-code, schema, or behavior decision is introduced. L1 tests reactive isVerified already implemented in src/pages/users/me/profile/upload-avatar.vue:18-19,85-109. L3 undefined/malformed id 400-without-Prisma behavior already matches parseMovieViewingId in src/server/utils/movie-viewing.server.ts:8-14 (`!id || !uuid` throws 400 before Prisma) and both thin handlers. L2 is a test-only assertion on existing useActiveEvent error clearing (src/composables/useActiveEvent.ts:31,36) and HomeHub home-error/home-hub branches (src/components/HomeHub.vue:67-73,105-106). Audit record documents results and explicit limits without settling phase 2 access policy, IAM least privilege (#324), or Pulumi project-mode migration (#334); production signed-in smoke stays release validation, consistent with the recorded human scope exception and plan risks. Rollback/stop points keep the revision test-only and route any newly exposed production behavior defect back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files, helpers, fixtures, and selectors exist at HEAD 7238117: cypress/e2e/profile-access.cy.ts has pushClientRoute (:10-31), visitInstallWithSession (:33-43), unverifiedProfile (:45-53) with id viewer-1, existing mount transition for edit (:127-144), and upload static selectors/profile-avatar-verify-message (:91-98,161-163); member-page-fixtures.ts has same-id unverifiedViewerSession/viewerSession (:149-158,182-191) and triggerVisibilityRefresh (:208-216). upload-avatar.vue renders data-cy profile-avatar-verify-message when unverified and input type=file when verified. test/unit/movie-viewings.spec.ts mocks all five prisma.movieViewing methods (:8-16) and getRouterParam (:17), with malformed checks at :75-84 (PATCH) and :106-115 (DELETE). events-states.cy.ts has pushClientRoute (:36-57), visitInstallWithSession (:69-79), and the layout active-event recovery test (:489-517); activeEventFixture and whatToWatchEmptyFixture shapes in member-page-fixtures.ts (:14-23,134-137) match the proposed stub and HomeHub. HomeHub has home-hub (:106) and home-error (:69) markers, and home.cy.ts:417-442 confirms existing credentialed retry coverage. docs/audits/2026-12-25-access-hardening-audits.md exists with five sections matching implementation report counts (51/51 unit, 116/116 Cypress across 14 specs, 403/200/403/403/400/200/404 real checks), release contract v1.5.20, workflow Pulumi pin 3.274.1, and no secrets/emails/PII. git status at check start showed only untracked docs/audits, review-2 spec, and round 2 review report; HEAD remains 7238117 and no production code changed."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No production data or interface changes. Test shapes reuse existing fixtures: unverifiedProfile id viewer-1 matches unverifiedViewerSession/viewerSession id viewer-1 and email viewer@example.com; no new fixture needed. L2 preview stub { results: {}, hasActiveEvent: true } matches existing whatToWatchEmptyFixture and buildHomePreview/HomePreviewApiResponse consumers. L3 assertions cover the complete mocked prisma.movieViewing surface (findFirst, updateManyAndReturn, deleteMany, update, delete) and the undefined id shape handled by `!id` in parseMovieViewingId with statusCode 400 statusMessage Bad Request. Selectors are exact: [data-cy=\"profile-avatar-verify-message\"], input[type=\"file\"], [data-cy=\"home-hub\"], [data-cy=\"home-error\"]. Audit record holds aggregate counts, role/verification totals, read-only cloud binding names, and external verification notes only; no secrets, emails, tokens, or member PII."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases are exact and mechanically implementable. L1 test flow mirrors existing mounted profile/edit transitions: intercept GET /api/users/me with unverifiedProfile, visitInstallWithSession(unverifiedViewerSession), pushClientRoute(\"/users/me/profile/upload-avatar\"), assert profile-avatar-verify-message visible and input[type=\"file\"] absent, intercept session with viewerSession and alias verifiedSession, triggerVisibilityRefresh, wait @verifiedSession, assert input[type=\"file\"] exists and verify message absent without navigation. L3 asserts all five Prisma methods untouched after malformed \"not-a-uuid\" on PATCH and DELETE and adds getRouterParam undefined 400 cases with all Prisma methods untouched, while keeping existing valid, missing, locked, concurrent, and atomic cases. L2 extends events-states recovery test after dropdown Stinkfest 25 with preview stub GET /api/watch-lists/movies* body { results: {}, hasActiveEvent: true } aliased for @preview, pushClientRoute(\"/\"), wait @preview, assert home-hub visible and home-error absent; HomeHub reads shared active-event-error and activeEvent data so this directly catches stale error. Regression cases keep pnpm test plus targeted profile-access, events-states, what-to-watch, and public-shell Cypress with temporary EDITOR token and optional full suite. These are regression tests for behavior already implemented in review-1 commit 7238117, so passing immediately is expected and no red-before-green claim is made."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match package.json and repo conventions: pnpm test, pnpm typecheck, pnpm lint, pnpm build; Prettier check/write touched tests; expected exit 0 and unit tests 51+. Built-server token-gated Cypress on a free port such as 3011 with local .env and temporary verified EDITOR row/token deleted in a trap, running profile-access.cy.ts, events-states.cy.ts, what-to-watch.cy.ts, and public-shell.cy.ts, with optional full-suite rerun and recording results. Audit record is to be updated if final results change (for example targeted Cypress rerun). No secrets printed. Baseline counts and prior 116/116 full Cypress and 51/51 unit match implementation review-1 report and audit record; expected outcomes are explicit for the new tests and existing suites."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are complete and restrained: create this revision; after challenge pass mark review-1 spec superseded and this revision active, link on #309, update audit record and implementation/review reports; no glossary, ADR, schema, migration, generated client, infrastructure, or unrelated updates; commit locally after tests pass with no push/PR. The audit record already exists at docs/audits/2026-12-25-access-hardening-audits.md with five sections and documented limits. Rollback deletes added tests/edits with no data/code rollback; stop point routes any production defect revealed by tests back to planning and keeps the change test-only."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is exactly the review round 2 low findings plus audit record: two Cypress specs, one unit spec, and one docs audit record. No production code, schema, migration, generated client, sign-up/access-path, status-code, phase 2, IAM (#324), Pulumi migration (#334), or unrelated UI changes are included. A4 remains advisory unchanged, phase 2 remains deferred, live Letterboxd limitation and post-deploy production smoke are disclosed. Audit record update after verification is explicitly conditional on changed results."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None with documented limits: live Letterboxd blocked by Cloudflare (archived snapshot verified content), production signed-in smoke remains post-deploy release validation, phase 2 access policy deferred, actual Pulumi project-mode migration tracked as #334 with backup/restore validated. The five inherited audits are recorded rather than hidden, with no new product decision or planning contradiction. Human manual QA checklist and production signed-in smoke remain downstream validation items tracked on #309/reports rather than hidden spec behavior gaps; any test failure exposing a production defect routes back to planning via the stop point."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval draft: title matches H1, status draft, date 2026-12-25, Supersedes points to docs/specs/2026-12-24-access-hardening-phase-1-review-1.md. Review-1 remains active and original spec remains superseded until this revision passes and is activated per docs section, matching review-1 precedent and not rewriting a dated record. Issue #309 is OPEN with blocked and stage:review labels matching Source line 12. No earlier challenge report exists for artifact key 2026-12-24-access-hardening-phase-1-review-2, so this report is round 1 at the new path and does not overwrite earlier rounds. This challenge wrote only this report and changed no spec, code, docs, issue, or git state."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This review-fix revision 2 is a draft against HEAD 7238117; the test-only edits and audit-record updates are not implemented yet. Evaluation was read-only against current source, tests, fixtures, prior reports, audit record, plan, ticket, and workflow pins; no pnpm test, typecheck, lint, build, or Cypress command was rerun in this challenge to avoid repo writes.",
+      "impact": "low",
+      "validation": "Implement the tests, run pnpm test/typecheck/lint/build and Prettier, run targeted built-server Cypress with temporary EDITOR cleanup, update audit record with changed results if any, then rerun fresh review-change."
+    },
+    {
+      "text": "The audit record was created after review round 2 and is currently untracked with the review-2 spec and round 2 report. It documents five inherited audit results with limits: local built-server/dev-DB signed-in authorization and PII audit with production signed-in smoke left post-deploy, production/dev aggregate account and role inventory with phase 2 deferred, read-only IAM role audit (#324 follow-up), archived Letterboxd snapshot because live fetch is Cloudflare-blocked, and Pulumi backup/restore validation with actual state migration tracked in #334.",
+      "impact": "medium",
+      "validation": "Track audit record in the review-fix commit and keep production signed-in smoke and human manual QA as release validation items."
+    },
+    {
+      "text": "Targeted Cypress verification covers profile-access.cy.ts and events-states.cy.ts plus what-to-watch.cy.ts and public-shell.cy.ts; the prior full suite 116/116 and unit 51/51 came from review-1 implementation before these new tests. Adding the L1 test increases profile-access test count and L3 may add assertions or test cases.",
+      "impact": "low",
+      "validation": "Record the new targeted run results and either rerun the full suite with temporary admin setup or keep the prior full-suite result clearly labeled as pre-revision in the audit record."
+    },
+    {
+      "text": "No missing audit source blocked this spec check. Production signed-in smoke and human manual QA remain post-deploy/pre-release validation risks, not inputs needed to review this test-only spec.",
+      "impact": "medium",
+      "validation": "Complete human manual QA and signed-in production smoke during validation/release follow-up per docs/agents/release.md and #309."
+    }
+  ],
+  "openQuestions": [
+    "Verify the new L1 upload-avatar transition, tightened L3 malformed and undefined id assertions, and L2 HomeHub error-clear assertion on the built server, then record targeted rerun results in the audit record.",
+    "Confirm production signed-in smoke and human manual QA are completed as release validation or explicitly accepted as remaining risk before phase 1 release."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context round 1 challenge evaluated the review-2 spec against the approved plan, superseded original spec, review-1 spec, review round 2 report, implementation review-1 report, audit record, issue #309, repo rules, HEAD 7238117 code, unit tests, Cypress specs/fixtures, HomeHub/useActiveEvent/upload-avatar/movie-viewing helper behavior, and release/workflow docs. L1, L3, and L2 advisory are mechanically specified against current helpers and fixtures with exact selectors, methods, stubs, and assertions; audit record captures all five inherited audits with documented limits and no secrets/PII; production code is unchanged. Risks left open: test edits and verification runs are unexecuted in this read-only check; audit record must be refreshed with any changed test counts/results; production signed-in smoke and human manual QA remain validation items; phase 2 policy, IAM least privilege (#324), Pulumi migration (#334), and live Letterboxd fetch remain recorded external limits. What would raise confidence: implement and run pnpm test/typecheck/lint/build and Prettier plus targeted Cypress with temporary EDITOR cleanup, update audit record counts, and pass fresh review-change and verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec remains draft and human spec approval is the required gate before implement-ticket; this challenge pass clears the spec for that gate but does not approve it.",
+      "Audit record documents five inherited audits with limits: production signed-in smoke remains post-deploy release validation and human manual QA checklist remains tracked on #309; confirm completion or explicit risk acceptance before release.",
+      "Targeted test reruns and changed counts/results must be executed and recorded in the audit record after implementing this test-only revision."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

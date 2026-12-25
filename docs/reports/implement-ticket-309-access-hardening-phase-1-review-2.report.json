@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "34c267b8005100b51e7fea6a52e318a467b66a603219e34d2d57ea96a9d0872f",
+  "subject": "#309 phase 1 review-fix revision 2 (L1, L3, L2 advisory, audit record)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Worktree matches ticket; review-2 spec active after challenge round 1 pass/proceed confidence 88, 0 findings; review-1 spec marked superseded; ticket stage:implement during test fixes; test-only scope from review round 2 low findings L1/L3/L2 plus audit record."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Review-2 spec challenge round 1 pass/proceed confidence 88 with 0 findings; plan challenge round 3 pass/proceed confidence 85; inherited audits recorded in docs/audits/2026-12-25-access-hardening-audits.md with documented limits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added test-only assertions/transitions from review round 2: upload-avatar mounted transition, malformed/undefined movie-viewing id assertions all Prisma methods untouched, and HomeHub error-clear assertion after layout recovery. Production code already correct from review-fix round 1; no behavior change needed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "`pnpm test`: 9 files / 53 tests passed. Full built-server Cypress with temporary Firebase/Prisma ADMIN + EDITOR cleanup on port 3011: 117/117 passing across all 14 specs; profile-access 5/5, events-states 18/18 including HomeHub error-clear, all other specs unchanged pass."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (53/53); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; Prettier clean on touched tests. Audit record updated to current counts/results; temp users/data cleaned."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Diff for review-fix round 2 touches cypress/e2e/profile-access.cy.ts, cypress/e2e/events-states.cy.ts, test/unit/movie-viewings.spec.ts and docs audit/spec/reports only. No production code/schema/migration/sign-up/phase2 change; A4 advisory unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "All five inherited audits are recorded in docs/audits/2026-12-25-access-hardening-audits.md: local signed-in authorization/PII checks, production/dev account inventory, IAM role usage, Letterboxd archived snapshot verification (live blocked by Cloudflare 403), Pulumi backup/restore validation (migration remains #334).",
+      "impact": "medium",
+      "validation": "Production signed-in smoke remains post-deploy release validation; phase 2 policy remains deferred; documented external limits recorded."
+    },
+    {
+      "text": "Temporary Firebase/Prisma ADMIN and EDITOR accounts were created for verification and deleted in cleanup traps; no secrets or member PII printed.",
+      "impact": "low",
+      "validation": "Cleanup traps executed; temp data deleted."
+    }
+  ],
+  "openQuestions": [
+    "Complete production signed-in smoke and human manual QA at release validation under the recorded downstream checks."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All automated checks green: unit 53/53, full Cypress 117/117, typecheck/lint/build exit 0; all round 2 low test gaps closed. Audit record covers all five inherited audits with documented limits. Risks: production signed-in smoke and human manual QA remain post-deploy validation; phase 2 policy deferred; A4 advisory unchanged; Letterboxd live fetch blocked by Cloudflare but archived snapshot verified. What would raise confidence: fresh review round 3 and completed release validation. Calibration uncalibrated.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Fresh review-change round 3 required after test-only fixes.",
+      "Production signed-in smoke and human manual QA remain release validation.",
+      "Documented audit limits remain (Letterboxd live 403/archived verified, Pulumi migration #334, phase 2 policy deferred)."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 170,
+    "implement.files_changed": 3,
+    "implement.fix_round": 2,
+    "implement.confidence": 91,
+    "implement.audits_missing": 0
+  }
+}
