@@ -21,6 +21,10 @@ function visitWhatToWatch(watchListHandler: object | InterceptHandler) {
   cy.viewport(1280, 800);
   cy.setSessionTokenCookie();
   cy.visit("/install");
+  cy.get("#__nuxt").should(($el) => {
+    expect(($el[0] as unknown as { __vue_app__?: unknown }).__vue_app__).to
+      .exist;
+  });
   cy.intercept("GET", "/api/events/active*", {
     body: activeEventFixture,
   }).as("activeEvent");
@@ -367,7 +371,9 @@ describe("What to Watch states", () => {
       "be.visible",
     );
 
-    failRequest = false;
+    cy.then(() => {
+      failRequest = false;
+    });
     cy.get('[data-cy="what-to-watch-retry"]').click();
     cy.get('[data-cy="what-to-watch-card"]').should("be.visible");
     cy.get('[data-cy="what-to-watch-add"]').should("be.visible");
