@@ -196,6 +196,59 @@ describe("admin user handlers", () => {
     expect(adminAuth.deleteUser).toHaveBeenCalledWith("uid-1");
   });
 
+  it("deletes a pending invite row when the Firebase user does not exist", async () => {
+    const handler = await loadHandler("~/server/api/admin/users/[id].delete");
+    prisma.user.findFirstOrThrow.mockResolvedValue({
+      id: "user-2",
+      email: "person@example.com",
+    });
+    getRouterParam.mockReturnValue("user-2");
+    prisma.userWatchListMovie.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.user.delete.mockResolvedValue({ id: "user-2" });
+    prisma.$transaction.mockResolvedValue([]);
+    adminAuth.getUserByEmail.mockRejectedValue(
+      new FirebaseError({
+        code: "auth/user-not-found",
+        message: "missing",
+      }),
+    );
+
+    await expect(
+      handler({ context: { user: { id: "admin-1" } } }),
+    ).resolves.toBeUndefined();
+    expect(prisma.userWatchListMovie.deleteMany).toHaveBeenCalledWith({
+      where: { userId: "user-2" },
+    });
+    expect(prisma.user.delete).toHaveBeenCalledWith({
+      where: { id: "user-2" },
+    });
+    expect(adminAuth.getUserByEmail).toHaveBeenCalledWith("person@example.com");
+    expect(adminAuth.deleteUser).not.toHaveBeenCalled();
+  });
+
+  it("propagates other Firebase errors during admin delete", async () => {
+    const handler = await loadHandler("~/server/api/admin/users/[id].delete");
+    prisma.user.findFirstOrThrow.mockResolvedValue({
+      id: "user-2",
+      email: "person@example.com",
+    });
+    getRouterParam.mockReturnValue("user-2");
+    prisma.userWatchListMovie.deleteMany.mockResolvedValue({ count: 0 });
+    prisma.user.delete.mockResolvedValue({ id: "user-2" });
+    prisma.$transaction.mockResolvedValue([]);
+    adminAuth.getUserByEmail.mockRejectedValue(
+      new FirebaseError({
+        code: "auth/internal-error",
+        message: "boom",
+      }),
+    );
+
+    await expect(
+      handler({ context: { user: { id: "admin-1" } } }),
+    ).rejects.toMatchObject({ code: "auth/internal-error", message: "boom" });
+    expect(adminAuth.deleteUser).not.toHaveBeenCalled();
+  });
+
   it("sends verification to another user and rejects self-send", async () => {
     const handler = await loadHandler(
       "~/server/api/admin/users/[id]/send-verification-email.post",

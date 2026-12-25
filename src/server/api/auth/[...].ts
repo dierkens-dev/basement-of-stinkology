@@ -4,6 +4,7 @@ import { signInWithEmailAndPassword, signInWithEmailLink } from "firebase/auth";
 import type { CredentialsProvider } from "next-auth/providers/credentials";
 import Credentials from "next-auth/providers/credentials";
 import { auth } from "~/features/auth";
+import { findExistingUserForSignIn } from "~/server/utils/existing-user.server";
 import { prisma } from "../../../services/prisma.server";
 import { invariant } from "../../../utils/invariant";
 
@@ -60,18 +61,10 @@ export default NuxtAuthHandler({
             "Tenant not found on user credential.",
           );
 
-          const user = await prisma.user.upsert({
-            where: {
-              email: userCredential.user.email,
-            },
-            update: { emailVerified: userCredential.user.emailVerified },
-            create: {
-              emailVerified: userCredential.user.emailVerified,
-              email: userCredential.user.email,
-            },
-          });
-
-          return user;
+          return findExistingUserForSignIn(
+            userCredential.user.email,
+            userCredential.user.emailVerified,
+          );
         } catch (error) {
           if (error instanceof FirebaseError) {
             console.warn("[auth] credentials sign-in rejected", {
@@ -114,18 +107,10 @@ export default NuxtAuthHandler({
             "Tenant not found on user credential.",
           );
 
-          const user = await prisma.user.upsert({
-            where: {
-              email: userCredential.user.email,
-            },
-            update: { emailVerified: userCredential.user.emailVerified },
-            create: {
-              emailVerified: userCredential.user.emailVerified,
-              email: userCredential.user.email,
-            },
-          });
-
-          return user;
+          return findExistingUserForSignIn(
+            userCredential.user.email,
+            userCredential.user.emailVerified,
+          );
         } catch (error) {
           if (error instanceof FirebaseError) {
             console.warn("[auth] email-link sign-in rejected", {

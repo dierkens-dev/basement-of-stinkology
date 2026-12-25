@@ -1,3 +1,4 @@
+import { FirebaseError } from "firebase-admin/app";
 import { adminAuth } from "~/services/firebase-admin.server";
 import { prisma } from "~/services/prisma.server";
 
@@ -28,6 +29,17 @@ export default defineEventHandler(async (event) => {
 
   await prisma.$transaction([deletePosts, deleteUser]);
 
-  const providerUser = await adminAuth.getUserByEmail(user.email);
-  await adminAuth.deleteUser(await providerUser.uid);
+  try {
+    const providerUser = await adminAuth.getUserByEmail(user.email);
+    await adminAuth.deleteUser(providerUser.uid);
+  } catch (error) {
+    if (
+      error instanceof FirebaseError &&
+      error.code === "auth/user-not-found"
+    ) {
+      return;
+    }
+
+    throw error;
+  }
 });
