@@ -2,11 +2,9 @@
 import { toTypedSchema } from "@vee-validate/zod";
 import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
-import {
-  passwordResetPostSchema,
-  type PasswordResetPostErrors,
-} from "~/features/auth";
-import { componentBindsConfig } from "~/features/forms";
+import * as z from "zod";
+import type { PasswordResetPostErrors } from "~/features/auth";
+import { componentBindsConfig, emailSchema } from "~/features/forms";
 import { readFetchError } from "~/utils/read-fetch-error.util";
 
 definePageMeta({
@@ -21,7 +19,7 @@ useHead({
 
 const { handleSubmit, isSubmitting, values, defineComponentBinds, setErrors } =
   useForm({
-    validationSchema: toTypedSchema(passwordResetPostSchema),
+    validationSchema: toTypedSchema(z.object({ email: emailSchema })),
   });
 
 const email = defineComponentBinds("email", componentBindsConfig);
@@ -65,10 +63,6 @@ const onSubmit = handleSubmit(async () => {
         <NuxtLink class="link hover:link-primary" to="/sign-in">
           Sign In
         </NuxtLink>
-        or
-        <NuxtLink class="link hover:link-primary" to="/sign-up">
-          Sign Up
-        </NuxtLink>
       </div>
     </AuthCardBody>
   </AuthCard>
@@ -94,10 +88,6 @@ const onSubmit = handleSubmit(async () => {
           <AuthCardLinks>
             <NuxtLink class="link hover:link-primary" to="/sign-in">
               Sign In
-            </NuxtLink>
-            or
-            <NuxtLink class="link hover:link-primary" to="/sign-up">
-              Sign Up
             </NuxtLink>
           </AuthCardLinks>
         </AuthCardActions>

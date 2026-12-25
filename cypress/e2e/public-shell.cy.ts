@@ -115,14 +115,29 @@ const publicShellRoutes = [
       cy.get("h1.card-title").should("contain", "Sign In");
       cy.get('input[name="email"]').should("exist");
       cy.get('input[name="password"]').should("exist");
+      cy.get('[data-cy="invite-only-note"]')
+        .should("be.visible")
+        .and(
+          "contain",
+          "Accounts are invite-only. Ask a group admin for an invitation.",
+        );
+      cy.get('a[href="/sign-up"]').should("not.exist");
+      cy.get('a[href="/password-reset"]').should("exist");
     },
   },
   {
     path: "/sign-up",
     assertContent: () => {
-      cy.get("h1.card-title").should("contain", "Sign Up");
-      cy.get('input[name="email"]').should("exist");
-      cy.get('input[name="password"]').should("exist");
+      cy.get("h1.card-title").should("contain", "Invite Only");
+      cy.contains(
+        "Basement of Stinkology is a private group. Ask a group admin for an invitation.",
+      ).should("be.visible");
+      cy.get('[data-cy="sign-up-sign-in-link"]')
+        .should("be.visible")
+        .and("have.attr", "href", "/sign-in");
+      cy.get("form").should("not.exist");
+      cy.get('input[name="email"]').should("not.exist");
+      cy.get('input[name="password"]').should("not.exist");
     },
   },
   {
@@ -130,6 +145,8 @@ const publicShellRoutes = [
     assertContent: () => {
       cy.get("h1.card-title").should("contain", "Reset Password");
       cy.get('input[name="email"]').should("exist");
+      cy.get('a[href="/sign-up"]').should("not.exist");
+      cy.get('a[href="/sign-in"]').should("exist");
     },
   },
   {
@@ -144,6 +161,8 @@ const publicShellRoutes = [
     assertContent: () => {
       cy.get("h1.card-title").should("contain", "Sign In");
       cy.get('input[name="email"]').should("exist");
+      cy.get('a[href="/sign-up"]').should("not.exist");
+      cy.get('a[href="/password-reset"]').should("exist");
     },
   },
   {
@@ -296,6 +315,33 @@ describe("Signed-out public shell and landing", () => {
       .should("contain", "Effective December 22, 2026")
       .and("contain", "Who is responsible")
       .and("contain", "cjdierkens@gmail.com");
+  });
+
+  it("shows the invite-required alert on sign-in", () => {
+    cy.visit("/sign-in?error=InviteRequired");
+    cy.contains(
+      "This account hasn't been invited. Ask a group admin for an invitation.",
+    ).should("be.visible");
+    cy.get('input[name="email"]').should("exist");
+    cy.get('input[name="password"]').should("exist");
+    cy.get('a[href="/sign-up"]').should("not.exist");
+  });
+
+  it("keeps password-reset sent state invite-only", () => {
+    cy.intercept("POST", "/api/auth/password-reset", {
+      statusCode: 204,
+      body: "",
+    }).as("passwordReset");
+    cy.visit("/password-reset");
+    waitForHydration();
+    cy.get('input[name="email"]').type("person@example.com");
+    cy.get('button[type="submit"]').click();
+    cy.wait("@passwordReset");
+    cy.contains("Please check your email for a reset password link.").should(
+      "be.visible",
+    );
+    cy.get('a[href="/sign-in"]').should("exist");
+    cy.get('a[href="/sign-up"]').should("not.exist");
   });
 
   it("opens the mobile menu, supports native keyboard toggle, and closes on same-route/link click and route change", () => {

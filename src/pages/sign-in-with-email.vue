@@ -61,10 +61,6 @@ const onSubmit = handleSubmit(async (values) => {
           </SubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/sign-up">
-              Sign Up
-            </NuxtLink>
-            or
             <NuxtLink class="link hover:link-primary" to="/password-reset">
               Reset Password
             </NuxtLink>

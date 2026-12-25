@@ -1,13 +1,3 @@
-import { z } from "zod";
-import { emailSchema, passwordSchema } from "~/features/forms";
-
-export const schema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-});
-
-export type SignUpErrors = z.inferFlattenedErrors<typeof schema>;
-
 export default defineEventHandler(() => {
   throw createError({
     statusCode: 403,

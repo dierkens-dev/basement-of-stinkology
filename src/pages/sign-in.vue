@@ -72,16 +72,23 @@ const onSubmit = handleSubmit(async (values) => {
           >Incorrect sign in credentials.</P
         >
 
+        <P
+          v-if="query.error === 'InviteRequired'"
+          class="alert alert-warning shadow-lg mb-3"
+        >
+          This account hasn't been invited. Ask a group admin for an invitation.
+        </P>
+
+        <p class="text-sm text-base-content/70" data-cy="invite-only-note">
+          Accounts are invite-only. Ask a group admin for an invitation.
+        </p>
+
         <AuthCardActions>
           <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
             Sign In
           </SubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/sign-up">
-              Sign Up
-            </NuxtLink>
-            or
             <NuxtLink class="link hover:link-primary" to="/password-reset">
               Reset Password
             </NuxtLink>
