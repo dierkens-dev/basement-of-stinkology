@@ -18,6 +18,13 @@ describe("safeLocalCallbackUrl", () => {
     expect(safeLocalCallbackUrl("/\\evil.example")).toBeUndefined();
   });
 
+  it("rejects control characters in callback URLs", () => {
+    expect(safeLocalCallbackUrl("/\t/evil.example")).toBeUndefined();
+    expect(safeLocalCallbackUrl("/\n/evil.example")).toBeUndefined();
+    expect(safeLocalCallbackUrl("/\r/evil.example")).toBeUndefined();
+    expect(safeLocalCallbackUrl("/\u0000/evil.example")).toBeUndefined();
+  });
+
   it("converts same-origin absolute URLs to local paths", () => {
     expect(
       safeLocalCallbackUrl(
@@ -41,6 +48,21 @@ describe("safeLocalCallbackUrl", () => {
       safeLocalCallbackUrl(
         "http://localhost:3100/movies",
         "http://localhost:3101",
+      ),
+    ).toBeUndefined();
+  });
+
+  it("rejects same-origin absolute URLs that resolve to protocol-relative paths", () => {
+    expect(
+      safeLocalCallbackUrl(
+        "https://basementofstinkology.app//evil.example",
+        "https://basementofstinkology.app",
+      ),
+    ).toBeUndefined();
+    expect(
+      safeLocalCallbackUrl(
+        "https://basementofstinkology.app///evil.example",
+        "https://basementofstinkology.app",
       ),
     ).toBeUndefined();
   });

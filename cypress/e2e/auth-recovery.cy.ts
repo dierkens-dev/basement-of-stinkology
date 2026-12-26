@@ -9,15 +9,19 @@ function waitForHydration() {
   });
 }
 
-function callbackUrlFromBody(body: unknown): string | null {
+function bodyValue(body: unknown, key: string): string | null {
   if (typeof body === "string") {
-    return new URLSearchParams(body).get("callbackUrl");
+    return new URLSearchParams(body).get(key);
   }
-  if (body && typeof body === "object" && "callbackUrl" in body) {
-    const value = (body as { callbackUrl?: unknown }).callbackUrl;
+  if (body && typeof body === "object" && key in body) {
+    const value = (body as Record<string, unknown>)[key];
     return typeof value === "string" ? value : null;
   }
   return null;
+}
+
+function callbackUrlFromBody(body: unknown): string | null {
+  return bodyValue(body, "callbackUrl");
 }
 
 describe("Auth recovery UI and endpoints", () => {
@@ -53,6 +57,26 @@ describe("Auth recovery UI and endpoints", () => {
     cy.contains(
       "This sign-in link is invalid or expired. Request a new link.",
     ).should("be.visible");
+  });
+
+  it("completes a valid email-link sign-in and keeps the callback destination", () => {
+    cy.intercept("POST", "/api/auth/callback/email*", {
+      statusCode: 200,
+      body: { url: `${Cypress.config("baseUrl")}/` },
+    }).as("emailSignIn");
+    cy.visit(
+      "/sign-in-with-email?mode=signIn&oobCode=valid-code&email=friend%40example.com&callbackUrl=%2Fprivacy%3Ferror%3Dold",
+    );
+    waitForHydration();
+    cy.wait("@emailSignIn").then(({ request }) => {
+      expect(bodyValue(request.body, "callbackUrl")).to.eq("/");
+      expect(bodyValue(request.body, "email")).to.eq("friend@example.com");
+    });
+    cy.location("pathname").should("eq", "/privacy");
+    cy.location("search").should("eq", "?error=old");
+    cy.contains(
+      "This sign-in link is invalid or expired. Request a new link.",
+    ).should("not.exist");
   });
 
   it("shows neutral password-reset confirmation copy with spam hint", () => {
@@ -103,6 +127,8 @@ describe("Auth recovery UI and endpoints", () => {
       "//evil.example",
       "https://evil.example",
       "movies",
+      "/\n/evil.example",
+      "/\t/evil.example",
     ]) {
       cy.request({
         method: "POST",
@@ -243,10 +269,16 @@ describe("Auth recovery UI and endpoints", () => {
       .its("request.body.callbackUrl")
       .should("eq", "/movies");
 
+    const sameOriginDoubleSlash = encodeURIComponent(
+      `${Cypress.config("baseUrl")}//evil.example`,
+    );
     for (const unsafe of [
       "%2F%2Fevil.example",
       "https%3A%2F%2Fevil.example",
       "movies",
+      "%2F%0A%2Fevil.example",
+      "%2F%09%2Fevil.example",
+      sameOriginDoubleSlash,
     ]) {
       cy.visit(`/sign-in-with-email?callbackUrl=${unsafe}`);
       waitForHydration();

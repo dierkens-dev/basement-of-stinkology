@@ -103,6 +103,37 @@ describe("profile action route", () => {
     expect(applyOrder).toBeLessThan(updateOrder);
   });
 
+  it("escapes wildcard emails and rejects mismatched lookup rows", async () => {
+    const handler = await loadHandler();
+    const event = {
+      path: "/users/profile/action?oobCode=abc&mode=verifyEmail",
+    };
+    checkActionCode.mockResolvedValue({
+      data: { email: "A_b@Example.com" },
+    });
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-2",
+      email: "axb@example.com",
+    });
+
+    await handler(event);
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: {
+          equals: "a\\_b@example.com",
+          mode: "insensitive",
+        },
+      },
+    });
+    expect(applyActionCode).not.toHaveBeenCalled();
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(sendRedirect).toHaveBeenCalledWith(
+      event,
+      "/sign-in?error=InviteRequired",
+    );
+  });
+
   it("redirects invite-required without applying or creating when user is missing", async () => {
     const handler = await loadHandler();
     const event = {
