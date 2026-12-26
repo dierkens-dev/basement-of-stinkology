@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-25",
+  "subject": "Ticket #300 review round 8 (resume branch round 3): branch feat/300-make-sign-in-recoverable, HEAD 3b70c875af4266c86170fef8836c5c34489018cc vs main 94bc968",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/300-make-sign-in-recoverable at 3b70c875af4266c86170fef8836c5c34489018cc against main 94bc968; worktree clean ignoring docs/reports/*.report.json; ticket #300 Worktree record matches."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran on diff 94bc968..3b70c875: behavior/plan conformance, architecture/maintainability, tests/edge cases, security/data safety, auth risk."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge adjudicated round 3: verdict pass at confidence 94, 0 accepted findings, 1 rejected finding (B1 stale ticket QA wording), all lenses run; judge JSON at /private/.../review300-judge-round3.json."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected B1 (medium, conf 94): ticket #300 Manual QA neutral-response text updated to match approved plan/spec and branch code; sign-in-link sends for existing Prisma rows including Prisma-only invited accounts, password reset sends no email for Prisma-only via caught Firebase error neutral 204. No branch defect remains."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens found only B1 artifact mismatch, resolved by ticket QA alignment; behavior otherwise matches plan/spec. Prior S1/Auth1/Auth2/Auth3 fixes verified; deployed manual QA remains release gates."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens no findings; shared helpers wired, no lookup bypasses, componentBindsConfig compatible, env config follows patterns, endpoint middleware exemption appropriate."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens no findings; pnpm test 16 files/103 tests pass; built-server Cypress auth-recovery 22/22; public-shell 17 pass/1 pending. F1-F3 prior test gaps closed with control chars/same-origin // and valid email-link completion and verify-email wildcard tests."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens no findings; S1 escaping plus exact normalized guard verified against Prisma SQL/dev DB; callback helper rejects C0/DEL/backslash/unsafe schemes/cross-origin/credentials/leading // and canonicalizes same-origin; Google gating/update limits; secrets encrypted; logs safe; id-scoped writes only."
+    },
+    {
+      "id": "auth-specific-risk",
+      "status": "pass",
+      "evidence": "Auth lens no findings; verified credentials/email/Google flows, callbackUrl sanitization/preservation, email-link completion with callbackUrl '/', action-route link parsing, provider lookup escaping, installed next-auth 4.21.1 and sidebase 1.5.0 behavior."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Ticket #300 Manual QA neutral-response wording was aligned after lens run to match approved plan/spec: password reset no email for Prisma-only invited emails; sign-in-link sends a working link for Prisma-only invited accounts.",
+      "impact": "low",
+      "validation": "gh issue view 300 Manual QA neutral response bullet; judge accepted rejection of B1."
+    },
+    {
+      "text": "Deployed manual QA release gates remain unrun: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client/redirect URI confirmation, deployed dev/prod invite/reset/email-link/Google/password flows, Cloud Run logs, production mixed-case parity.",
+      "impact": "medium",
+      "validation": "Recorded in plan release manual QA gates; verify-change/release-change handle these gates."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five fresh lenses and judge tested diff 94bc968..3b70c875, plan/spec/ADR/ticket, Prisma generated SQL/dev DB behavior, next-auth 4.21.1/sidebase 1.5.0 internals, built-server Cypress, unit tests 103/103. No accepted findings remain; prior critical/medium findings fixed and verified. Release manual QA audits remain unrun as release gates. No missing review audits. Confidence 94 in pass verdict.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 8,
+    "review.lenses": 5,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 1,
+    "review.confidence": 94,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

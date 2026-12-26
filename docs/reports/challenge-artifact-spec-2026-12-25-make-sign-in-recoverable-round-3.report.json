@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:466eb24e4a91",
+  "subject": "docs/specs/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Source/Plan trace (lines 12-25), Data and interface shapes (27-69), touchpoints (71-88), tests (90-120), verification (122-144), docs/rollback (146-150), and open gaps (152-154) trace the approved plan at docs/plans/2026-12-25-make-sign-in-recoverable.md (status active, plan round 3 pass confidence 86, human-approved 2026-12-25 per issue #300) lines 164-218. Verified slice 1-3 scope and acceptance, plan gates at lines 211-218, main 94bc968 email.util.ts:101-139 unchanged verification/invitation functions, and branch touchpoints including the callback-url helper implementing plan line 156 safe callbackUrl behavior. Prior round 2 plan-citation findings (slice count, QA gate line range, main line range) are corrected."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces planning. Invite-only existing-Prisma-row-only sign-in, zero writes on unknown or unverified Google accounts, /sign-in?error=GoogleNoAccount redirect, neutral 204 responses, preserve emailVerified true and role/stored email spelling, Mailjet domain sender and /__/auth/action path rewrite, safe local callbackUrl, and callable componentBindsConfig all trace to plan lines 42-98, ADR 0001, #340 invite-only policy, and the 2026-12-21/2026-12-25 human approvals recorded on issue #300. Helper/schema names, file placement, and test organization are mechanical implementation choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited paths exist at HEAD 2b150a3 and match their described roles: src/utils/email-address.util.ts normalizeEmail; src/utils/callback-url.util.ts safeLocalCallbackUrl; src/server/utils/existing-user.server.ts findUserByEmail/findExistingUserForSignIn; src/utils/email.util.ts getSafeErrorLabel/sendSignInLink/sendPasswordReset with unchanged verification/invitation functions; src/features/auth/sign-in-link.post.schema.ts and index.ts exports; src/server/api/auth/sign-in-link.post.ts and password-reset.post.ts; src/server/api/auth/[...].ts Google provider/callbacks/session/jwt and normalized credential/email providers; src/pages/sign-in.vue, sign-in-with-email.vue, password-reset.vue; src/features/forms/config/component-binds.config.ts and src/components/TextField.tsx; infrastructure/app/compute/web-cloud-run.ts:25-28,182-187; Pulumi dev/prod Google secrets; README.md:28-29; all cited unit and Cypress specs. Diff 94bc968..2b150a3 matches with no stale or missing touchpoint."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes in lines 27-69 match implementation at HEAD 2b150a3: normalizeEmail trim+lowercase; findUserByEmail Prisma findFirst equals/mode insensitive; findExistingUserForSignIn update by id preserving verified; getSafeErrorLabel code/name/unknown only; sendPasswordReset and sendSignInLink origin/handleCodeInApp false, applyEmailOrigin path rewrite, exact subjects/sender/copy, email and safe callbackUrl params only on sign-in links; signInLinkPostSchema refinement message 'Must be a local path.' and exported error types; sign-in-link lookup before try/catch (lookup failures propagate 500; valid payloads with successful lookup return neutral 204 on unknown, existing send, and send failure) with flattened 400 data; password-reset try/catch 204; safeLocalCallbackUrl and /sign-in Google handler mapping; Google provider gated on both secrets; signIn profile verified/string-email gate, GoogleNoAccount redirect with zero lookup/write on rejection, exact update payload rules with no email/role/nickname keys, jwt token.sub, session lookup by token.sub; provider input normalization and existing-row gating; sign-in error mapping and copy, /sign-in-with-email request/resend/completion states and copy, /password-reset neutral copy; componentBindsConfig props.errors and TextField .text-error markup."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases lines 90-120 match current tests: pnpm test verified 16 files, 93 tests; built-server Cypress auth-recovery.cy.ts verified 19 passing; public-shell.cy.ts verified 18 tests, 17 passing, 1 pending (conditional skip). Existing/new labels match d612d21 (14 Cypress tests, 15 unit files/86 tests) and 2b150a3 additions (callback-url.spec 3, auth-google 4, Cypress 5). Item-by-item names, URLs, intercepts, assertions, and counts verified against test/unit specs and cypress/e2e/auth-recovery.cy.ts, including missing oobCode/mode form cases, password-reset fieldErrors, GoogleNoAccount/InviteRequired/credentials/generic error copy, and Google callbackUrl /movies forward and //evil.example fallback to /. Password-reset neutral-copy test exists in auth-recovery and no-Sign-Up-link assertion is in public-shell (spec line 118); required coverage present."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "All local commands in lines 122-144 were executed in the worktree on 2026-12-25: pnpm test -> 16 files, 93 passed; pnpm typecheck -> exit 0; pnpm lint -> exit 0; pnpm build -> exit 0. Built server started on port 3101 with AUTH_ORIGIN and .env: /api/auth/providers returned google, credentials, email; sign-in-link unknown 204 empty body, invalid 400, callbackUrl //evil.example 400 with data.fieldErrors.callbackUrl; password-reset unknown 204 empty body, invalid 400; /users/profile/action?mode=signIn&oobCode=test -> 302 http://localhost:3101/sign-in-with-email?mode=signIn&oobCode=test; POST /api/auth/sign-up -> 403. Cypress auth-recovery.cy.ts -> 19 passing; public-shell.cy.ts -> 17 passing, 1 pending. Deployed manual QA gates are marked release-change gates and not claimed complete locally."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates lines 146-150 list plan/spec traceability updates, README.md:28-29 Google env additions, no Prisma schema or migration changes, no generated API client changes, no new glossary terms, ADR 0001 accepted unchanged, and per-slice plus release rollback matching plan lines 208. No required doc or rollback update is missing; issue #300 already carries the manual QA checklist. Release manual QA gates in verification line 144 match plan lines 211-218."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec stays within approved plan scope: Slice 1 case-insensitive lookup/normalization, neutral Mailjet reset, provider normalization, componentBindsConfig field errors; Slice 2 sign-in-link schema/endpoint and /sign-in-with-email request/resend/completion plus /sign-in entry; Slice 3 Google provider/callbacks/button/error copy and Cloud Run/Pulumi/README config; tests and built-server verification. Non-goals preserved: no public self-service sign-up or Prisma row creation from sign-in, no schema migration or role changes, no legacy email backfill, no Apple sign-in, no rate limiter, no new ADR or glossary term. callback-url.util.ts is a mechanical helper for plan line 156 safe callbackUrl behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (lines 152-154) states none require planning and names remaining unknowns as deployed manual QA gates: live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation for localhost/dev/prod, and phone/desktop email-link completion. Matches plan open questions lines 222-223 and does not hide an unresolved behavior or scope decision; all local checks pass."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter line 3 sets status: draft for the 2026-12-25 resume spec, matching write-spec and issue #300's 2026-12-25 comment (Chris approved plan and spec scope; plan active; spec stays draft pending fresh spec challenge; Dec 21 approved spec review-3 stays active). Worktree docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md is status active. Plan 2026-12-25 is active with round 3 pass report confidence 86. Prior spec reports for key 2026-12-25-make-sign-in-recoverable are round 1 and round 2 partial/revise; this is round 3 with no earlier round 3 report, and prior reports were not overwritten."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 plan is active and human-approved; issue #300 records human approval of plan and spec scope on 2026-12-25 while the spec remains draft pending this fresh check. The Dec 21 review-3 spec stays active until this spec passes and is set active/superseded.",
+      "impact": "medium",
+      "validation": "After this pass, record the spec approval on issue #300, set the Dec 25 spec active, set the Dec 21 review-3 spec superseded, then run implement-ticket/review or verify per stage."
+    },
+    {
+      "text": "Branch HEAD 2b150a3 already contains the implementation and tests (d612d21 baseline plus callback-url sanitization, sign-in handler wiring, and test additions), so the spec was checked against both the approved plan and current code rather than a pre-implementation tree.",
+      "impact": "medium",
+      "validation": "Proceed to human spec approval/activation and subsequent review/validation against the active spec and current branch."
+    },
+    {
+      "text": "Release manual QA gates remain unrun and are release-stage checks, not spec-gate blockers: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client/redirect URI confirmation and deployed Google sign-in, deployed dev/prod invite/reset/email-link/Google/password flows, Cloud Run log inspection, and production mixed-case parity.",
+      "impact": "medium",
+      "validation": "Complete the release-change manual QA gates on deployed dev and production before relying on delivery or deployed sign-in behavior."
+    },
+    {
+      "text": "Two low-impact descriptive nuances were noted but do not affect required coverage or verification: spec test item 1 describes the auth-recovery neutral-copy test as visiting /password-reset and asserting no Sign Up link, while the actual auth-recovery test navigates from /sign-in and asserts neutral copy only and public-shell asserts no Sign Up link (both specs run and pass); line 92's resume-branch fail-before note is aspirational for original slice implementation because some regression/validation tests already pass on main.",
+      "impact": "low",
+      "validation": "Optional wording cleanup at a future spec touch; no behavioral, test-coverage, or verification gap remains."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against docs/specs/2026-12-25-make-sign-in-recoverable.md, approved plan docs/plans/2026-12-25-make-sign-in-recoverable.md, ADR 0001, issue #300 body/comments/labels, prior spec round 1 and round 2 reports, plan round 3 pass report, branch HEAD 2b150a3 and main 94bc968 code, all cited unit and Cypress specs, infrastructure/Pulumi/README config, and full local verification: pnpm test (16 files, 93 tests), pnpm typecheck exit 0, pnpm lint exit 0, pnpm build exit 0, built-server curl checks matching every expected status/body/redirect, Cypress auth-recovery 19 passing, and public-shell 17 passing/1 pending. Prior round 2 findings F1-F4 are resolved: Google handler callbackUrl is sanitized with safeLocalCallbackUrl and tested, plan/main citations are correct, tests are labeled existing/new with concrete expected counts and setup, and sign-in-link lookup-failure behavior is stated accurately. The only nuances are low-impact descriptive wording in test item 1 and the resume-branch fail-before note; required coverage and verification are present. Named missing audits are release-stage: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client and redirect URI confirmation plus deployed Google flows, deployed dev/prod invite/reset/email-link/Google/password manual QA, Cloud Run log inspection, and production mixed-case parity. What would raise confidence: complete those deployed release QA gates and, optionally, align the two wording notes. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 3 returns pass/proceed at confidence 89 with all ten checks passing and zero findings; prior round 1 and round 2 findings are resolved. The spec is clear for the human spec approval gate.",
+      "Release-stage manual QA audits remain unrun and are recorded as missing audits: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client/redirect URI confirmation and deployed Google flows, deployed dev/prod invite/reset/email-link/Google/password manual QA, Cloud Run log inspection, and production mixed-case parity.",
+      "Spec remains status draft; nothing in this challenge activates the spec, supersedes the Dec 21 review-3 spec, or authorizes implementation or release. This pass ends the prior two-round revise streak; no round cap applies."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 89,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 3
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-25",
+  "subject": "Ticket #300 review round 7 (resume branch round 2): branch feat/300-make-sign-in-recoverable, HEAD eb4c150f255cbe2d05551f09012556f7d8bb09fe vs main 94bc968",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/300-make-sign-in-recoverable at eb4c150f255cbe2d05551f09012556f7d8bb09fe against main 94bc968; worktree clean ignoring docs/reports/*.report.json; ticket #300 Worktree record matches."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran on diff 94bc968..eb4c150: behavior/plan conformance, architecture/maintainability, tests/edge cases, security/data safety, auth risk."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Judge adjudicated round 2 findings: accepted F1 high/block confidence 95 (merged B1/T8/SEC2/Auth4), F2 low/fix 88, F3 low/fix 84; verdict revise confidence 93; no findings rejected."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected in round 2."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens confirmed B1: safeLocalCallbackUrl returns same-origin absolute path //evil.example leading to external redirect after sign-in completion and silent endpoint 400 for callbackUrl field."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens no findings; safeLocalCallbackUrl centralized across sign-in/schema/email/page; all user email lookups route through shared helpers."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens reported T8 control chars/same-origin // untested, T9 no valid email-link completion Cypress test, T10 verify-email action route lacks wildcard/mismatch test."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Security lens confirmed SEC2: embedded ASCII control chars in local callback path accepted; helper returns value; window.location.href resolves to external origin after newline/tab stripping. Prior S1 wildcard fix verified."
+    },
+    {
+      "id": "auth-specific-risk",
+      "status": "fail",
+      "evidence": "Auth lens reported Auth4: same callback helper issue with control chars and same-origin // path causing post-auth open redirect; prior Auth1/Auth2/Auth3 fixes verified resolved."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "disposition": "block",
+      "confidence": 95,
+      "summary": {
+        "title": "safeLocalCallbackUrl accepts control characters and same-origin double-slash paths, enabling post-auth open redirect",
+        "location": "src/utils/callback-url.util.ts:9-32; src/pages/sign-in-with-email.vue:29-32,73; src/features/auth/sign-in-link.post.schema.ts:6-12; src/utils/email.util.ts (sendSignInLink safeLocalCallbackUrl call); consumed by src/pages/sign-in.vue:34-44",
+        "trigger": "callbackUrl=\"/\\n/evil.example\" (or /%09/, /\\r/ variants) is accepted because trim only strips edge whitespace, includes(\"\\\\\") is false, startsWith(\"/\") is true and startsWith(\"//\") is false. The helper returns the raw string; the schema refine safeLocalCallbackUrl(value) === value passes, so POST /api/auth/sign-in-link returns 204 and sendSignInLink embeds it in the emailed link. On completion, window.location.href = safeCallbackUrl.value strips ASCII tab/LF/CR during URL parsing, resolving \"//evil.example\" to https://evil.example/. Separately, same-origin absolute input https://host//evil.example passes the URL/origin branch and returns pathname \"//evil.example\", also a protocol-relative external redirect. Via /sign-in the same value is forwarded as callbackUrl; via the email-link request form the schema also silently rejects unsupported forms without a visible callbackUrl field error.",
+        "consequence": "Open redirect immediately after authentication (email-link completion, and forwarded via /sign-in callbackUrl), usable for phishing and login-CSRF style attacks; server mints emailed sign-in links containing attacker-controlled redirect values.",
+        "fix": "Reject ASCII control characters and whitespace (e.g. /[\\u0000-\\u001f\\u007f\\s]/) anywhere before validation; for local paths require startsWith(\"/\") and not startsWith(\"//\") and reject/backslash-check; for same-origin absolute URLs parse with new URL and enforce that pathname does not start with \"//\" (normalize or reject). Apply the same rule in schema, page, and email helper, and add unit tests for newline/tab/CR and same-origin double slash plus endpoint/page coverage.",
+        "evidence": "Source read at src/utils/callback-url.util.ts:9-32 confirms trim-only and startsWith checks. Independent Node check: trim(\"/\\n/evil.example\") stays \"/\\n/evil.example\"; startsWith(\"/\") true; startsWith(\"//\") false; new URL(\"/\\n/evil.example\", \"https://app.example.com\").href === \"https://evil.example/\". new URL(\"https://app.example.com//evil.example\").pathname === \"//evil.example\" and resolves to https://evil.example/."
+      },
+      "evidence": {
+        "title": "safeLocalCallbackUrl accepts control characters and same-origin double-slash paths, enabling post-auth open redirect",
+        "location": "src/utils/callback-url.util.ts:9-32; src/pages/sign-in-with-email.vue:29-32,73; src/features/auth/sign-in-link.post.schema.ts:6-12; src/utils/email.util.ts (sendSignInLink safeLocalCallbackUrl call); consumed by src/pages/sign-in.vue:34-44",
+        "trigger": "callbackUrl=\"/\\n/evil.example\" (or /%09/, /\\r/ variants) is accepted because trim only strips edge whitespace, includes(\"\\\\\") is false, startsWith(\"/\") is true and startsWith(\"//\") is false. The helper returns the raw string; the schema refine safeLocalCallbackUrl(value) === value passes, so POST /api/auth/sign-in-link returns 204 and sendSignInLink embeds it in the emailed link. On completion, window.location.href = safeCallbackUrl.value strips ASCII tab/LF/CR during URL parsing, resolving \"//evil.example\" to https://evil.example/. Separately, same-origin absolute input https://host//evil.example passes the URL/origin branch and returns pathname \"//evil.example\", also a protocol-relative external redirect. Via /sign-in the same value is forwarded as callbackUrl; via the email-link request form the schema also silently rejects unsupported forms without a visible callbackUrl field error.",
+        "consequence": "Open redirect immediately after authentication (email-link completion, and forwarded via /sign-in callbackUrl), usable for phishing and login-CSRF style attacks; server mints emailed sign-in links containing attacker-controlled redirect values.",
+        "fix": "Reject ASCII control characters and whitespace (e.g. /[\\u0000-\\u001f\\u007f\\s]/) anywhere before validation; for local paths require startsWith(\"/\") and not startsWith(\"//\") and reject/backslash-check; for same-origin absolute URLs parse with new URL and enforce that pathname does not start with \"//\" (normalize or reject). Apply the same rule in schema, page, and email helper, and add unit tests for newline/tab/CR and same-origin double slash plus endpoint/page coverage.",
+        "evidence": "Source read at src/utils/callback-url.util.ts:9-32 confirms trim-only and startsWith checks. Independent Node check: trim(\"/\\n/evil.example\") stays \"/\\n/evil.example\"; startsWith(\"/\") true; startsWith(\"//\") false; new URL(\"/\\n/evil.example\", \"https://app.example.com\").href === \"https://evil.example/\". new URL(\"https://app.example.com//evil.example\").pathname === \"//evil.example\" and resolves to https://evil.example/."
+      },
+      "location": "see summary"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": {
+        "title": "No Cypress test completes a valid email-link sign-in; Auth3 regression would pass",
+        "location": "cypress/e2e/auth-recovery.cy.ts; src/pages/sign-in-with-email.vue:48-80",
+        "trigger": "All email-link completion Cypress tests use an invalid oobCode or missing email param; none exercises a successful completion with a safe callbackUrl. Reverting Auth3 (completion callbackUrl \"\"/\" then safe navigation) would keep the suite green.",
+        "consequence": "Regression risk: a broken valid email-link completion path (e.g. callback URL with an error query param aborting completion) could ship unnoticed.",
+        "fix": "Add a Cypress test intercepting the email callback/sign-in request, visiting a valid link with a safe callbackUrl, asserting callbackUrl \"/\" on the sign-in request, final navigation to the safe destination, and absence of invalid-link copy.",
+        "evidence": "Read cypress/e2e/auth-recovery.cy.ts: only tests 7 and 8 cover link mode, both invalid/missing cases; no valid completion test exists."
+      },
+      "evidence": {
+        "title": "No Cypress test completes a valid email-link sign-in; Auth3 regression would pass",
+        "location": "cypress/e2e/auth-recovery.cy.ts; src/pages/sign-in-with-email.vue:48-80",
+        "trigger": "All email-link completion Cypress tests use an invalid oobCode or missing email param; none exercises a successful completion with a safe callbackUrl. Reverting Auth3 (completion callbackUrl \"\"/\" then safe navigation) would keep the suite green.",
+        "consequence": "Regression risk: a broken valid email-link completion path (e.g. callback URL with an error query param aborting completion) could ship unnoticed.",
+        "fix": "Add a Cypress test intercepting the email callback/sign-in request, visiting a valid link with a safe callbackUrl, asserting callbackUrl \"/\" on the sign-in request, final navigation to the safe destination, and absence of invalid-link copy.",
+        "evidence": "Read cypress/e2e/auth-recovery.cy.ts: only tests 7 and 8 cover link mode, both invalid/missing cases; no valid completion test exists."
+      },
+      "location": "see summary"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 84,
+      "summary": {
+        "title": "verify-email action route lacks wildcard/mismatch regression test at route level",
+        "location": "test/unit/verify-email-action.spec.ts:62-104; src/server/routes/users/profile/action.get.ts:39",
+        "trigger": "Route-level test only uses plain email Person@Example.com and asserts findFirst equals/mode insensitive with no escaping assertion. Replacing findUserByEmail with an inline lookup that drops wildcard escaping and exact-match guard would still pass existing action-route tests.",
+        "consequence": "Regression risk for the S1 wildcard/mismatch bug on the verifyEmail path (could mark the wrong row verified); shared helper tests in test/unit/existing-user.spec.ts partially mitigate but do not guard the route wiring.",
+        "fix": "Add action-route tests with a wildcard email (e.g. a_b@example.com) asserting escaped query and with a mismatched/decoy findFirst result asserting no applyActionCode, no update, and InviteRequired redirect.",
+        "evidence": "Read test/unit/verify-email-action.spec.ts and src/server/routes/users/profile/action.get.ts; route delegates to findUserByEmail, but no route test covers wildcard escaping or mismatched rows."
+      },
+      "evidence": {
+        "title": "verify-email action route lacks wildcard/mismatch regression test at route level",
+        "location": "test/unit/verify-email-action.spec.ts:62-104; src/server/routes/users/profile/action.get.ts:39",
+        "trigger": "Route-level test only uses plain email Person@Example.com and asserts findFirst equals/mode insensitive with no escaping assertion. Replacing findUserByEmail with an inline lookup that drops wildcard escaping and exact-match guard would still pass existing action-route tests.",
+        "consequence": "Regression risk for the S1 wildcard/mismatch bug on the verifyEmail path (could mark the wrong row verified); shared helper tests in test/unit/existing-user.spec.ts partially mitigate but do not guard the route wiring.",
+        "fix": "Add action-route tests with a wildcard email (e.g. a_b@example.com) asserting escaped query and with a mismatched/decoy findFirst result asserting no applyActionCode, no update, and InviteRequired redirect.",
+        "evidence": "Read test/unit/verify-email-action.spec.ts and src/server/routes/users/profile/action.get.ts; route delegates to findUserByEmail, but no route test covers wildcard escaping or mismatched rows."
+      },
+      "location": "see summary"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Judge independently reproduced callback URL redirect behavior and reviewed the diff; no code/docs/tickets/git state changed during review.",
+      "impact": "low",
+      "validation": "Judge JSON at /private/.../review300-judge-round2.json and lens report file review300-lenses-round2.md."
+    },
+    {
+      "text": "Deployed manual QA gates remain unrun (live Mailjet/Gmail, Google OAuth redirect URIs, deployed invite/reset/email-link/Google/password checks, Cloud Run logs, mixed-case parity).",
+      "impact": "medium",
+      "validation": "Release gates recorded in plan; review-change does not deploy."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five lenses and judge tested diff 94bc968..eb4c150, installed libraries, API page code, and helper with Node URL behavior. Accepted findings F1 high/block (callback control chars and same-origin // open redirect), F2/F3 low fix test gaps remain. Release manual QA audits unrun remain release gates. Confidence 93 in revise verdict.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High/block finding F1 callback URL open redirect requires fix before pass; revise verdict routes to fix loop and fresh review.",
+      "Deployed manual QA release gates remain unrun."
+    ]
+  },
+  "metrics": {
+    "review.round": 7,
+    "review.lenses": 5,
+    "review.findings_reported": 5,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

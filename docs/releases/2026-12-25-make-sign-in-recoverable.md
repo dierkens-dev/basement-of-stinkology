@@ -1,0 +1,79 @@
+---
+title: Release make sign-in recoverable for ticket 300
+status: draft
+date: 2026-12-25
+---
+
+# Release make sign-in recoverable for ticket 300
+
+## Change
+
+- Ticket: [#300 Make sign-in recoverable: email-link entry, invite routing check, Google sign-in](https://github.com/dierkens-dev/basement-of-stinkology/issues/300)
+- Branch: `feat/300-make-sign-in-recoverable`
+- Reviewed head: `3b70c875af4266c86170fef8836c5c34489018cc`
+- Docs/report commit after review/verification: added before push in preflight
+- Release range: `origin/main..HEAD` (docs plans/specs/reports, source/test/cypress, README, infrastructure Google OAuth config)
+- Contract: `docs/agents/release.md`
+
+## Prerequisite evidence
+
+- Plan: `docs/plans/2026-12-25-make-sign-in-recoverable.md` active and approved 2026-12-25; plan challenge round 3 pass/proceed confidence 86 (`docs/reports/challenge-artifact-plan-2026-12-25-make-sign-in-recoverable-round-3.report.json`).
+- Spec: `docs/specs/2026-12-25-make-sign-in-recoverable.md` active and approved 2026-12-25; spec challenge round 3 pass/proceed confidence 89 (`docs/reports/challenge-artifact-spec-2026-12-25-make-sign-in-recoverable-round-3.report.json`).
+- Review: `docs/reports/review-change-300-make-sign-in-recoverable-round-8.report.json` pass/proceed confidence 94, five lenses, 0 accepted findings, 1 rejected stale ticket QA wording; prior round 6/7 findings fixed and verified.
+- Verification: `docs/reports/verify-change-300-make-sign-in-recoverable-resume.report.json` pass/proceed confidence 82; human decision on 2026-12-25 ('yes please. proced') deferred deployed manual QA/external gates to dev deploy verification/manual QA before production tag.
+- Local checks on 3b70c875: `pnpm install --frozen-lockfile` exit 0; `pnpm test` 16 files/103 tests; `pnpm typecheck` exit 0; `pnpm lint` exit 0; `pnpm build` exit 0; built-server curl providers credentials,email,google; sign-in-link unknown 204 / invalid 400 / unsafe callback 400; password-reset unknown 204 / invalid 400; action route 302; sign-up 403; Cypress auth-recovery 22/22; public-shell 17 pass / 1 pre-existing pending.
+- Current production version: `v1.5.22`; next version tag: `v1.5.23`.
+- Pre-release production readbacks to run in preflight/verification: `/api/auth/providers` still 200, landing/sign-in 200, no Google or new endpoint requirements until deploy.
+
+## Release contract alignment
+
+- Development deploy: merge PR to `main` auto-deploys dev through `.github/workflows/main.yml` (`Test` then Deploy Development with Pulumi stack `dev`); URL `https://dev.basementofstinkology.app`. PR checks include `Preview Development` Pulumi preview against dev.
+- Production deploy: push annotated tag `v1.5.23` on the verified `main` release commit; `.github/workflows/version_tag.yml` runs Migrate Production (`pnpm prisma migrate deploy` via Cloud SQL proxy against `basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6`) then Deploy Production (Pulumi stack `production`); URL `https://basementofstinkology.app`.
+- Migrations/data: no `prisma/` schema or migration changes; production migrate job is a no-op. Temporary smoke accounts/records are limited to approved dev/production checks and removed with zero remaining Prisma/Firebase records.
+- Config/secrets/permissions/flags: adds `BOS_GOOGLE_CLIENT_ID` and `BOS_GOOGLE_CLIENT_SECRET` env wiring in `infrastructure/app/compute/web-cloud-run.ts` and encrypted Google client config entries in `infrastructure/app/Pulumi.dev.yaml` and `Pulumi.production.yaml` (existing `dev` and `production` Google OAuth entries); README env docs updated. No IAM changes, no feature flags/canary, no changes to Mailjet/Firebase/DB secrets or auth tenant configuration. Do not print secret values; stop if Pulumi preview/deploy fails or Google secrets are missing/undecryptable. Google OAuth client redirect URI values for localhost/dev/production are confirmed during dev manual QA; stop before production tag if dev Google sign-in fails.
+- Rollout: normal full Pulumi deploy to dev on merge; PR preview validates dev Pulumi config. After dev deploy + automated verification + human dev manual QA confirmation and separate explicit production approval, annotated tag `v1.5.23` deploys production. No feature flag disable path; rollback is revert.
+- Rollback: dev reverts the squash merge commit on `main` and lets Main redeploy dev (this also removes the Google env wiring/config from next build; encrypted config entries can stay or be removed in revert). Production reverts the release commit on `main` and pushes the next patch tag, or routes Cloud Run traffic to the previous production revision after owner confirmation. No migrations or data changes, so rollback loses no data. If Google OAuth fails in dev, stop before production tag and fix or rollback dev.
+- Observability/health: GitHub Actions Main and Version Tag job conclusions; public dev/prod readbacks: `/` 200 with working Sign in link, `/sign-in` 200 with invite-only note, `Email me a sign-in link` link, and Google button after hydration, `/sign-up` 200 Invite Only with no form, `/api/auth/providers` 200 keys `credentials,email,google`, `/users/profile/action?mode=signIn&oobCode=test` 302 to `/sign-in-with-email`, `POST /api/auth/sign-up` 403, `POST /api/auth/sign-in-link` unknown 204/invalid 400/unsafe callback 400, `POST /api/auth/password-reset` unknown 204/invalid 400; existing signed-in member reaches home hub; invited email-link action route completes sign-in preserving role; Cloud Run dev/prod logs no severity ERROR/5xx and no leaked action links/oobCodes/tokens; temporary smoke records cleaned to zero. No in-repo dashboards or alerts.
+- Release notes/docs: write `docs/reports/release-change-2026-12-25-make-sign-in-recoverable.report.json`, update ticket #300 release/follow-up records, update #308 dependency note with release result, record 24h follow-up reminder. No separate user-facing release-notes file required by contract.
+
+## Release actions and order
+
+1. Preflight, docs commit, and clean-tree check:
+   - `git fetch origin --prune`; verify `origin/main`, current branch `feat/300-make-sign-in-recoverable`, no open PR for branch, and reviewed head `3b70c875af4266c86170fef8836c5c34489018cc` matches branch source history before docs commit. Confirm `v1.5.23` absent locally and remotely; latest remote tag is `v1.5.22`.
+   - Commit release plan, readiness challenge report, updated verify/review reports, and release docs before push; capture post-docs branch head `BRANCH_HEAD=$(git -C /Users/chris/Code/Personal/basement-of-stinkology-300 rev-parse HEAD)` and record its full 40-character SHA in the release report. Verify `git diff --name-only 3b70c875af4266c86170fef8836c5c34489018cc..HEAD` contains only docs/release/report/plan/spec files (docs-only delta, no source or infra changes).
+   - After the docs commit, verify a clean working tree with `git status --porcelain --untracked-files=all` ignoring only exact `docs/reports/*.report.json` paths, and confirm `HEAD` equals `BRANCH_HEAD`; stop on any source/infra modification or unexpected untracked file.
+2. Development PR and deploy:
+   - `git push -u origin feat/300-make-sign-in-recoverable`
+   - `gh pr create --base main --head feat/300-make-sign-in-recoverable --title "Make sign-in recoverable (#300)" --body "<summary with Refs #300, no closing keyword>"`
+   - Watch PR checks `Test` and `Preview Development` success; stop on failure.
+   - `gh pr merge <pr> --squash --delete-branch --match-head-commit <branch-head-sha>` (no force/admin bypass).
+   - Watch `.github/workflows/main.yml` `Test` and `Deploy Development` success; record merge commit and workflow run.
+3. Development automated verification:
+   - Public readbacks on `https://dev.basementofstinkology.app`: `/` 200 Sign in link; `/sign-in` 200 invite-only note, email-link link, Google button after hydration; `/sign-up` 200 Invite Only; `/api/auth/providers` 200 includes `google,credentials,email`; `/users/profile/action?mode=signIn&oobCode=test` 302 to `/sign-in-with-email?...`; `POST /api/auth/sign-up` 403; `POST /api/auth/sign-in-link` unknown 204, invalid 400, unsafe `//evil.example`/`https://evil.example`/control 400; `POST /api/auth/password-reset` unknown 204, invalid 400.
+   - Environment preflight read-only: confirm dev tenant `development-41vl2` and dev database (not production) and Google provider config; stop before temp writes on mismatch.
+   - Temp dev accounts via verified dev config/Firebase tenant with try/finally or trap cleanup and zero-readback assertion: temp verified ADMIN in Firebase+Prisma signs in with password and reaches home hub; temp Firebase-only uninvited user credential and email-link attempts denied with no Prisma row; admin invite creates temp Prisma row with normalized email/role; generated action link path `/users/profile/action` completes invite email-link sign-in preserving role; pending invite delete succeeds; existing unverified verification updates emailVerified. Remove all temp Prisma rows/Firebase users and assert zero remaining; abort if cleanup cannot reach zero.
+   - Check Cloud Run dev logs for errors/5xx and leaked links/tokens.
+   - If dev checks fail: stop, do not tag production, write failed release report and escalate/rollback per contract.
+4. Dev manual QA gate before production:
+   - Human completes and confirms on dev: invite email delivered to inbox from domain sender, action link completes and preserves role; password reset delivered/neutral and link opens password update; sign-in-link request/resend delivered, desktop and phone completion works, invalid/expired/reused links stay on page with retry; Google sign-in existing account preserves role and emailVerified, unknown/unverified profiles denied with no writes, cancel/deny shows alert; existing password sign-in still works; safe callbackUrl destination preserved and unsafe callbacks rejected; Mailjet headers SPF/DKIM/DMARC pass; Cloud Run logs clean. Stop before production tag if any gate fails or is unverified; fix/rollback and repeat dev verification.
+5. Production release (only after dev verification, dev manual QA confirmation, and separate explicit production approval):
+   - Production preflight read-only: confirm production tenant `production-i8tyq`, production database, and Google config/secret availability; confirm `origin/main` equals dev release commit; confirm `v1.5.23` absent; stop on mismatch.
+   - Create annotated tag `v1.5.23 <main-sha> -m "v1.5.23"`, verify peeled commit equals main SHA, `git push origin v1.5.23`.
+   - Watch `.github/workflows/version_tag.yml` `Migrate Production` (expected no-op) and `Deploy Production` success; record run ID and completion timestamp (start 24h follow-up window).
+6. Production verification:
+   - Public readbacks same as dev: `/`, `/sign-in`, `/sign-up`, `/api/auth/providers` includes `google,credentials,email`, action route 302, sign-up POST 403, sign-in-link unknown 204/invalid+unsafe 400, password-reset unknown 204/invalid 400; existing signed-in admin reaches home hub.
+   - Temp production-only smoke using verified production tenant/database with try/finally or trap cleanup and zero-readback assertion: temp verified ADMIN Firebase+Prisma signs in with password and reaches home hub; temp Firebase-only uninvited user denied credentials/email-link with no Prisma row; admin invite temp row role/email normalized; generated action link completes invited sign-in preserving role; pending invite delete; existing unverified verification updates emailVerified; remove all temp rows/users and assert zero remaining. Stop and escalate on preflight/cleanup mismatch.
+   - Immediately after Deploy Production, complete and record every production ticket #300 Manual QA item: live Mailjet/Gmail delivery from `noreply@basementofstinkology.app` for invite, password reset, and sign-in-link request/resend; inbox delivery and SPF/DKIM/DMARC headers; neutral responses (unknown email 204 no email; Prisma-only password reset 204 no email; Prisma-only invited sign-in-link 204 and working link); email-link completion on desktop and phone/cross-browser; live Google sign-in for existing account (role preserved, emailVerified true), unknown and unverified profiles denied with no writes, cancel/deny alert; existing password sign-in; safe callbackUrl destination preserved and unsafe callback rejected; Cloud Run production logs free of errors/5xx/action links/oobCodes/tokens. Record each result and human confirmation on #300 and in release report release-action/release-result evidence; if any item fails or cannot be confirmed immediately, open/continue follow-up investigation and rollback or repair per contract rather than claiming release verification passed.
+   - Check production Cloud Run logs for errors/5xx and token/link leakage; record public/signed-in and immediate manual QA status.
+7. Tracker, worktree cleanup, and follow-up:
+   - Set #300 stage `stage:follow-up`; record release report link, release record, release approvals, and 24h follow-up checklist; update #308 dependency comment with release result.
+   - Schedule 24h production follow-up reminder at deploy completion +23h with +24h close timestamp; follow-up checks: production public/signed-in smoke, Google/email-link/password-reset/invite flows, Cloud Run logs/error signals.
+   - Update ticket #300 Worktree record with full reviewed head `3b70c875af4266c86170fef8836c5c34489018cc`, `Status`, `Cleanup`, and fresh `Updated` timestamp. After release/readback, verify whether `git worktree list` still contains `/Users/chris/Code/Personal/basement-of-stinkology-300`: if `gh pr merge --delete-branch` already removed it, record skipped/auto-removed evidence. Otherwise from the main checkout attempt the supported cleanup command `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat/300-make-sign-in-recoverable --merged-head "$BRANCH_HEAD"` using the full 40-character post-docs branch SHA captured in preflight (target repo `pnpm dev` is Nuxt, so do not invoke a repo-local worktree command; if skills CLI path is absent record that evidence). On success set ticket Worktree `Status: removed`, `Cleanup: removed`, reviewed head `3b70c875af4266c86170fef8836c5c34489018cc`, fresh Updated, and record command/outcome in release report `release-action` evidence. On cleanup failure or skip with an active record set `Status: cleanup-pending`, `Cleanup: pending: <one-line command/failure evidence>`, reviewed head `3b70c875af4266c86170fef8836c5c34489018cc`, fresh Updated, and record failure in release-report `release-action` evidence; do not roll back the release and do not touch unrelated untracked files. Manual `git worktree remove` only with owner awareness followed by same record/evidence updates.
+   - Keep #308 queued until #300 follow-up passes or risk is accepted; do not close #340/#309 follow-up records.
+
+## Rollback and stop points
+
+- No migrations, schema changes, or data changes; encrypted Google config entries are additive env wiring; no flags.
+- Stop before dev merge if preflight finds unexpected main/PR/tag state, open PR, dirty tree, failing PR checks, Preview Development failure, or mismatch with reviewed head.
+- Stop before production tag if dev deploy or verification fails, temp cleanup leaves records, human dev manual QA is not confirmed, providers lacks `google`, Google OAuth redirect/callback fails, or any Mailjet/link/log gate fails.
+- Rollback dev by reverting the squash merge commit on `main`; rollback production by reverting the release commit on `main` and pushing the next patch tag, or routing Cloud Run traffic to the previous production revision after owner confirmation. Do not force push, bypass branch protection, retry failures blindly, or edit config/secrets outside the release contract.

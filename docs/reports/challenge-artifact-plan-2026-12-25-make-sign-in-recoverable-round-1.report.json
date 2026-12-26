@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:466eb24e4a91",
+  "subject": "docs/plans/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "fail",
+      "evidence": "The plan states the broad outcome and scope but does not map issue #300's done criteria: a real invite link reaching a working host/path and completing sign-in, plus deployed end-to-end checks for invite link, password reset, email-link sign-in, Google sign-in, and existing email/password sign-in. The plan's Intended outcome (lines 20-22) omits invited members landing on a working sign-in path. Scope (lines 24-32) has no invite-link or deployed verification slice, Non-goals line 39 and Open questions lines 58-61 defer live delivery, headers, and phone/desktop completion to the ticket checklist, and there is no acceptance mapping for the deployed done criteria. The ticket's Phase 2 wording asks for a Google provider in Firebase plus NextAuth wiring and account-exists collision handling; the accepted ADR 0001 chooses NextAuth-only with separate identity paths (docs/adr/0001-google-sign-in-via-nextauth-oauth.md:15-26), but the plan never cites that accepted deviation, so the artifact leaves the ticket wording contradiction unresolved."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "The plan has no Approach and tradeoffs or Rejected alternatives section. Lines 24-39 list scope and non-goals only. Material choices lack rationale and alternatives: NextAuth-only Google instead of Firebase Google wiring (why and collision handling), case-insensitive lookup without a normalization migration (#323), neutral 204 responses and safe logging, conditional provider registration when both secrets exist, no rate limiter, local-path-only callbackUrl, and the vee-validate 4.15 lazy componentBinds config. The accepted ADR at docs/adr/0001-google-sign-in-via-nextauth-oauth.md:10-26 and prior plan decisions are not referenced. A reader cannot evaluate why these choices fit the repo or what was given up."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "There is no Repo facts section and material claims have no path, line, or test citations. Claims that #340 makes /sign-up invite-only, returns 403 on sign-up, and requires existing Prisma users via findExistingUserForSignIn are true at main 94bc968 (git show 94bc968:src/pages/sign-up.vue, src/server/api/auth/sign-up.post.ts, src/server/api/auth/[...].ts, src/server/utils/existing-user.server.ts) and on branch head d612d21, and #314's action-link rewrite and Mailjet origin rules are true at 94bc968:src/utils/email.util.ts:43-50,74-99. The componentBindsConfig claim is also grounded in installed vee-validate 4.15.1 (defineField only applies config.props or callable config, so mapProps is ignored) and src/components/TextField.tsx. However the plan cites none of these files, ranges, tests, or the 94bc968/d612d21 baseline, so no claim resolves by citation. The Nuxt 4, @sidebase/nuxt-auth 1.5.x, Zod 4, and Vitest facts also lack citations (package.json:31,74,84,90,91; vitest.config.ts)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "The plan has no Decisions section and no separation of human decisions from routine choices. Behavior statements in lines 43-49 assert choices without recording owner, reason, or accepted source: conditional Google registration on secrets, NextAuth-only Google with JWT sub mapping, case-insensitive lookup preserving legacy email spelling and verified state, safe local callbackUrl only, neutral 204 on missing accounts and send failures, no rate limiter, and the componentBinds lazy config. The accepted human Google decision in ADR 0001:19 and prior ticket approvals are not carried forward or cited, so routine and human choices are hidden and the deviation from the ticket's Firebase Google wording is unrecorded."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The settled product decisions were made by a human in earlier records and are not contradicted by this plan: ADR 0001:19 records the human-confirmed NextAuth Google approach with existing-Prisma-user matching and no account creation; issue #300 comments record the 2026-12-21 plan and spec approvals, and the 2026-12-25 ticket update records resuming on invite-only main after #309 and #340 released (matching the human invite-only policy recorded for #340). The plan's scope does not introduce a new hard-to-reverse product branch beyond replaying those settled outcomes. The separate failure to obtain or record approval for this active 2026-12-25 plan is evaluated under plan-status."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Main flows are summarized at lines 43-49, but key state and failure paths are under-specified. Line 44 says /sign-in-with-email with mode=signIn and oobCode completes signIn('email', { redirect: false }) using window.location.href, but does not specify that with redirect false the page must navigate to the returned result.url (or safe callbackUrl) on success, nor how thrown or structured no-URL results stay on the page. Line 43 says the endpoint validates email and optional local-path callbackUrl but does not state the 400 response for invalid input or unsafe callbackUrl, while lines 43-44 also omit link-completion handling for missing oobCode/mode combinations and resend callback preservation. Line 46 requires Google profiles to satisfy checks, and line 49 says generic error copy exists, but OAuth cancel/deny and callback-error states are not enumerated as explicit behavior paths. Current implementation and spec distinguish these cases (src/pages/sign-in-with-email.vue:41-82,110-143; src/server/api/auth/sign-in-link.post.ts:4-25; src/features/auth/sign-in-link.post.schema.ts; cypress/e2e/auth-recovery.cy.ts)."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "The plan has no ## Slices section. Lines 24-32 are a flat horizontal feature list covering endpoint, UI, email helpers, Google provider, normalization, Pulumi/Cloud Run config, vee-validate config, tests, and Cypress. There are no vertical slices with observable value, dependencies, acceptance criteria, docs updates, or per-slice rollback, and nothing can be verified independently. The write-plan contract requires vertical slices for every plan, including compact plans (write-plan SKILL.md:55,144-166)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "The only verification statement is Scope line 32: 'Cover the above with Vitest and Cypress tests.' There are no verification commands, test file touchpoints, acceptance criteria, or edge and failure cases per slice. Missing coverage includes unknown email returning neutral 204 with no send, send failure logging only a safe label, invalid/expired/reused link and missing email staying on page, unsafe callbackUrl rejection, no Prisma create/upsert on any sign-in path, Google unverified/unknown profiles with zero writes, preserved role and email spelling, JWT sub, componentBinds field error rendering, and deployed manual checks. The cited spec at docs/specs/2026-12-25-make-sign-in-recoverable.md:30-49 lists candidate tests and commands, but the plan does not adopt or map them."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points lines 51-56 list four stop conditions and accept the rate-limiter risk, but there is no rollback or reversibility section and no per-slice rollback. Changes span server endpoints, email helpers, auth provider callbacks, UI pages, Pulumi stack config, Cloud Run env, and README, with no stated way to revert the Pulumi/Cloud Run secrets or provider registration or to restore prior behavior. Operational risks are understated: missing or invalid Google secrets only hide Google, Mailjet failures return neutral 204 so a member receives no link, and legacy mixed-case email matching depends on case-insensitive lookup across multiple paths. Rollback and recovery directions are absent."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "The plan adds BOS_GOOGLE_CLIENT_ID and BOS_GOOGLE_CLIENT_SECRET to Pulumi and Cloud Run (line 30) but omits the README environment documentation and any docs-updates field. The branch implementation already updates README.md:28-29 with those variables, and the spec lists README.md as a touchpoint (docs/specs/2026-12-25-make-sign-in-recoverable.md:29). The accepted ADR docs/adr/0001-google-sign-in-via-nextauth-oauth.md exists but the plan neither links it nor records why no new glossary or ADR is needed. No schema migration is proposed, which is consistent with the non-goal."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "The required ## Planning lenses section is absent. The plan proposes a new POST /api/auth/sign-in-link endpoint, email normalization and lookup behavior, Google provider wiring, and componentBinds config changes (lines 26-31) without inventory citations or justification. The repo already has reusable pieces that are not cited: src/utils/email.util.ts origin/link/Mailjet helpers, src/server/utils/existing-user.server.ts findExistingUserForSignIn, src/features/auth/index.ts and validated handler patterns, src/components/auth/* primitives and src/components/TextField.tsx, src/pages/sign-in-with-email.vue, src/features/forms schemas, vitest.config.ts #auth alias and test/unit stubs, and cypress/e2e/public-shell.cy.ts. No lenses, triggers, reused inventory, or missing-piece slice mapping are recorded, failing the plan-reuse check."
+    },
+    {
+      "id": "plan-status",
+      "status": "fail",
+      "evidence": "Frontmatter line 3 sets status: active, but the 2026-12-25 plan has no challenge report and no write-plan report for key 2026-12-25-make-sign-in-recoverable in docs/reports (ls docs/reports shows only challenge-artifact-plan-2026-12-25-private-group-access-phase-2 round reports and other artifacts). Issue #300 comments record approval only for the 2026-12-21 plan and spec; the 2026-12-25 resume comment records doc creation and next stages without a plan approval record. write-plan SKILL.md:176 allows status active only after explicit human approval following a passing challenge. The earlier 2026-12-21 plan was marked superseded in d612d21, which is a normal replacement status, but this new active status bypasses the required plan gate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Trigger: approving or sequencing implementation from this plan. The artifact has no Slices section; lines 24-32 are a flat horizontal inventory of endpoint, UI, email helper, provider, config, and test work with no vertical slices, value, dependencies, acceptance criteria, or per-slice rollback. Consequence: work can be split into non-verifiable horizontal layers and the plan fails the plan gate. Fix direction: add 3-4 vertical slices (email-link request/resend/completion; neutral Mailjet password reset plus case-insensitive existing-user lookup; Google OAuth provider UI and Pulumi/README config; vee-validate field error binding), each with Value, Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on, and Rollback or stop.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:24-32 and entire 61-line file; write-plan SKILL.md:55,144-166.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (missing Slices section)"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Trigger: validating the implementation before release. The plan gives no verification commands, test touchpoints, or edge/failure test cases; line 32 only says cover with Vitest and Cypress tests. Consequence: invariants such as zero Prisma writes on sign-in, Google verified-email gating, neutral 204s, safe logging, invalid/expired/reused link recovery, unsafe callbackUrl rejection, and field error rendering cannot be proven, causing rework or security regression. Fix direction: add per-slice commands (pnpm test, pnpm typecheck, pnpm lint, pnpm build, targeted Cypress specs, full Cypress, built-server checks) and map each invariant and failure path to named unit or Cypress coverage plus deployed manual QA acceptance.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:32; docs/specs/2026-12-25-make-sign-in-recoverable.md:30-49 lists tests and commands the plan does not absorb; repo test/unit/existing-user.spec.ts, auth-providers.spec.ts, email.util.spec.ts, auth-endpoints.spec.ts, auth-google.spec.ts and cypress/e2e/auth-recovery.cy.ts.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (Scope, missing verification plan)"
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "summary": "Trigger: reviewing why the approach was chosen or later changing one part. The plan has no Approach and tradeoffs or Rejected alternatives section; lines 24-39 list scope and non-goals without rationale for NextAuth-only Google, case-insensitive lookup without migration, neutral 204 responses, conditional provider registration, no rate limiter, or the componentBinds lazy config. Consequence: the approver cannot see rejected alternatives or costs, and the plan is not grounded in repo constraints. Fix direction: add an Approach and tradeoffs section citing ADR 0001 and current code, with rejected alternatives and reasons (Firebase Google provider and linking, lowercasing migration, rate limiter now, keeping the object mapProps config).",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:24-39; docs/adr/0001-google-sign-in-via-nextauth-oauth.md:10-26; docs/plans/2026-12-21-make-sign-in-recoverable.md:123-148 contains prior tradeoffs and rejected alternatives not carried into the resume plan.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (missing Approach and tradeoffs section)"
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "summary": "Trigger: spec or implementation selecting existing pieces and introducing new ones. The mandatory Planning lenses section is absent and the plan proposes new shared pieces (POST /api/auth/sign-in-link, email normalization/lookup, Google provider wiring, componentBinds config) without inventory citations or justification. Consequence: duplication or divergence from established helpers and components, and an automatic plan-reuse checklist failure. Fix direction: add Planning lenses for UI, API, and data with trigger paths; list reused pieces with paths and how they are used or extended; map any missing shared pieces to early slices with acceptance and verification; keep new pieces minimal and justified.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:24-32; repo has src/utils/email.util.ts, src/server/utils/existing-user.server.ts, src/features/auth/index.ts, src/components/auth/*, src/components/TextField.tsx, src/features/forms, vitest.config.ts, cypress/e2e/public-shell.cy.ts; plan-reuse checklist in references/plan.md:17.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (missing Planning lenses section)"
+    },
+    {
+      "id": "F5",
+      "severity": "high",
+      "summary": "Trigger: the plan enters review or approval while marked active. No challenge report or write-plan report exists for plan key 2026-12-25-make-sign-in-recoverable, and issue #300 records approval only for the 2026-12-21 plan and spec. Consequence: the plan bypasses the required fresh challenge and human approval gate and misleads readers about its status. Fix direction: keep the artifact draft until a fresh plan challenge returns pass with adequate confidence, present the decision overview, and record explicit human approval in the ticket before setting status active.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:1-6; docs/reports has no challenge-artifact-plan-2026-12-25-make-sign-in-recoverable or write-plan-2026-12-25-make-sign-in-recoverable report; gh issue view 300 comments approve only the 2026-12-21 plan/spec; write-plan SKILL.md:168-176.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (frontmatter status)"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Trigger: implementing a behavior choice or reviewing why it was made. The plan has no Decisions section; lines 43-49 state product/behavior choices without owner provenance, reasons, or links to the accepted ADR and prior approvals. Consequence: settled human decisions and routine choices are indistinguishable and the deviation from the ticket's Firebase Google wording is unexplained. Fix direction: add Decisions and Rejected alternatives, distinguish human-confirmed decisions (ADR 0001 NextAuth Google with existing-account-only mapping, invite-only policy from #340, prior approved Mailjet and neutral-response decisions) from routine agent choices (conditional provider registration, safe local callbackUrl, preserve email spelling, no rate limiter, lazy vee-validate bindings) with reasons.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:43-49; docs/adr/0001-google-sign-in-via-nextauth-oauth.md:15-26; docs/plans/2026-12-21-make-sign-in-recoverable.md:150-179; write-plan SKILL.md:120-126.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (missing Decisions section)"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "summary": "Trigger: spec or implementation validating plan claims against the repo. The plan has no Repo facts section or file/line citations for material claims about #340 behavior, #314 email helpers, findExistingUserForSignIn, componentBindsConfig, or the Nuxt/auth/Vitest baseline. Consequence: claims cannot be checked from the artifact and may drift from the branch. Fix direction: add a Repo facts section with current paths, line ranges, test baseline, and verification notes, including src/server/api/auth/[...].ts, src/utils/email.util.ts, src/server/utils/existing-user.server.ts, src/features/forms/config/component-binds.config.ts, src/server/routes/users/profile/action.get.ts, package.json, and test/unit and cypress/e2e specs.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:14-18,26-31,43-49 has no path/line citations; claims resolve only by reading 94bc968 and d612d21 sources and package.json/vitest.config.ts.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (missing Repo facts section)"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "summary": "Trigger: checking acceptance against issue #300. The plan does not map ticket done criteria for invite link reaching a working host/path and completing sign-in, deployed end-to-end checks for invite link, password reset, email-link, Google, and existing password sign-in, or the ticket's Phase 2 Firebase account-collision wording. Lines 39 and 58-61 defer live delivery and phone/desktop completion to the ticket checklist without plan acceptance, and the plan never cites ADR 0001 as the accepted resolution of the Firebase Google wording. Consequence: the plan could be approved without covering the ticket's completion criteria and invite-link verification could regress unnoticed. Fix direction: add a ticket traceability mapping or explicit baseline evidence for already-merged #314 link fixing, and include deployed manual QA acceptance for each done criterion, or record them as explicit release gates with owner and stop points.",
+      "evidence": "gh issue view 300 body (constraints, done criteria, manual QA); docs/plans/2026-12-25-make-sign-in-recoverable.md:20-39,58-61; docs/adr/0001-google-sign-in-via-nextauth-oauth.md:10-26.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (Intended outcome, Scope, Non-goals, Open questions)"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "summary": "Trigger: implementing or testing /sign-in-with-email completion and sign-in-link validation. Line 44 requires signIn('email', { redirect: false }) but omits that the page must navigate to the returned result.url or safe callbackUrl on success, and omits the structured no-URL and thrown error paths. Line 43 omits the 400 response for invalid email or unsafe callbackUrl and lines 43-44 omit missing mode/oobCode handling and resend callback preservation; Google OAuth cancel/deny and callback-error states are not enumerated. Consequence: implementations can stay on the wrong page, lose callbackUrl, or render the wrong error, causing rework. Fix direction: specify request/validation statuses, resend payload behavior, completion success navigation and failure result handling, missing parameter cases, and Google OAuth error query behavior.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:43-49; docs/specs/2026-12-25-make-sign-in-recoverable.md:37-39; src/pages/sign-in-with-email.vue:26-33,41-82,107-143; src/server/api/auth/sign-in-link.post.ts:4-25; src/features/auth/sign-in-link.post.schema.ts:4-12; cypress/e2e/auth-recovery.cy.ts tests invalid-link, missing email, form errors, field errors, and callbackUrl forwarding.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (Behavior and failure paths)"
+    },
+    {
+      "id": "F10",
+      "severity": "medium",
+      "summary": "Trigger: rolling back or operating the change after a failure. Risks and stop points lines 51-56 contain stop conditions only; there is no rollback or reversibility section and no per-slice rollback for endpoint, UI, auth provider, Pulumi/Cloud Run secrets, or README changes. Operational risks are understated: invalid or missing Google config hides the provider, Mailjet send failures still return neutral 204 so members receive no link, and mixed-case legacy email matching depends on case-insensitive lookup. Consequence: rollback and failure recovery are undocumented and can leave config or auth state inconsistent. Fix direction: add rollback/reversibility directions for each slice including Pulumi/Cloud Run secret removal and provider disablement, and document the email delivery and config failure recovery paths with stop conditions.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:51-56; docs/specs/2026-12-25-make-sign-in-recoverable.md:51-55; infrastructure/app/compute/web-cloud-run.ts:25-28,182-187; infrastructure/app/Pulumi.dev.yaml:23-25; infrastructure/app/Pulumi.production.yaml:23-25.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (Risks and stop points)"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "summary": "Trigger: deploying or maintaining environment variables and reviewing plan documentation. The plan adds BOS_GOOGLE_CLIENT_ID and BOS_GOOGLE_CLIENT_SECRET to Pulumi and Cloud Run but omits README env documentation and any docs updates field; branch README.md:28-29 already documents those variables, and the accepted ADR 0001 is not linked. Consequence: deployment docs drift and the accepted decision record is not traceable from the plan. Fix direction: add README env updates and a Docs updates field per slice, link docs/adr/0001-google-sign-in-via-nextauth-oauth.md, and record that no new glossary term or ADR is needed.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:30 and missing Docs updates fields; README.md:28-29; docs/specs/2026-12-25-make-sign-in-recoverable.md:29; docs/adr/0001-google-sign-in-via-nextauth-oauth.md:1-27.",
+      "location": "docs/plans/2026-12-25-make-sign-in-recoverable.md (Scope and missing Docs updates)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human-confirmed Google approach in ADR 0001 (accepted 2026-12-21), the 2026-12-21 plan and spec approvals, and the #340 invite-only policy remain the governing decisions for this ticket; no new human-owned product choice was detected outside them.",
+      "impact": "medium",
+      "validation": "Confirm at the plan approval gate that the resume plan carries these decisions forward and approve or revise its proposed scope."
+    },
+    {
+      "text": "This challenge is read-only and did not run pnpm test, typecheck, lint, build, or Cypress. Source, tests, config, git history, and issue reports were inspected to verify plan claims.",
+      "impact": "low",
+      "validation": "Run the repository verification commands during implementation and before release, and cite their baseline in the revised plan."
+    },
+    {
+      "text": "No earlier challenge report exists for plan key 2026-12-25-make-sign-in-recoverable, so this is round 1 and the three-consecutive-revise cap does not apply.",
+      "impact": "low",
+      "validation": "Check docs/reports before any later challenge round."
+    }
+  ],
+  "openQuestions": [
+    "Did a human approve the 2026-12-25 resume plan and its reduced scope, or should its status be set to draft until the revised plan completes a fresh challenge and explicit approval?",
+    "Should the already-merged #314 action-link rewrite be recorded as satisfying issue #300 Phase 1 invite routing, or does #300 still require a deployed invite-link end-to-end verification in this plan?",
+    "Are live Mailjet/Gmail delivery and headers, Google OAuth client redirect URIs, and phone/desktop email-link completion release gates of this plan or only post-release ticket manual QA?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Evaluated all twelve plan checklist ids in a fresh context against docs/plans/2026-12-25-make-sign-in-recoverable.md, gh issue #300 body/comments/labels, main 94bc968 and branch d612d21 sources, docs/specs/2026-12-25-make-sign-in-recoverable.md, docs/adr/0001-google-sign-in-via-nextauth-oauth.md, the superseded 2026-12-21 plan, package.json, vitest.config.ts, src/server/api/auth/[...].ts, src/utils/email.util.ts, src/server/utils/existing-user.server.ts, src/pages/sign-in.vue, sign-in-with-email.vue, password-reset.vue, src/features/forms/config/component-binds.config.ts, src/components/TextField.tsx, cypress/e2e/auth-recovery.cy.ts, test/unit specs, infrastructure config, README, and docs/reports inventory. Findings left open: high F1 missing slices; high F2 missing verification commands and edge cases; high F3 missing approach and tradeoffs; high F4 missing Planning lenses and reuse justification; high F5 active status without challenge or approval; medium F6 missing decisions; medium F7 missing repo citations; medium F8 ticket done criteria not mapped; medium F9 under-specified completion and validation paths; medium F10 missing rollback and understated operational risk; low F11 missing README and docs updates. Named missing audits/validations: live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation, and deployed end-to-end manual QA for invite, password reset, email-link, Google, and existing password sign-in. What would raise confidence: rewrite the plan with the required compact sections and cited repo facts, add vertical slices with verification and rollback, record decision provenance and accepted ADR linkage, run a fresh plan challenge to pass at adequate confidence, then obtain explicit human approval before setting status active.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Multiple high findings: the plan lacks required slices, verification, approach and tradeoffs, Planning lenses, and repo citations, and is marked active without a challenge or approval record for the 2026-12-25 plan.",
+      "Medium findings remain for missing decisions, unmapped ticket done criteria, under-specified behavior paths, missing rollback, and missing README docs updates.",
+      "Named missing validations: live Mailjet/Gmail delivery and headers, Google OAuth client redirect URIs, and deployed end-to-end manual QA for invite, password reset, email-link, Google, and existing password sign-in.",
+      "Plan approval is the required human gate after the revise round; this challenge verdict is not an approval."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 11,
+      "risks_open": 5,
+      "audits_missing": 3
+    }
+  }
+}
