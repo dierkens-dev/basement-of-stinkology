@@ -1,17 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendEmailInvitation, sendEmailVerification } from "~/utils/email.util";
+import {
+  getSafeErrorLabel,
+  sendEmailInvitation,
+  sendEmailVerification,
+  sendPasswordReset,
+  sendSignInLink,
+} from "~/utils/email.util";
 
-const { generateEmailVerificationLink, generateSignInWithEmailLink, sendMail } =
-  vi.hoisted(() => ({
-    generateEmailVerificationLink: vi.fn(),
-    generateSignInWithEmailLink: vi.fn(),
-    sendMail: vi.fn(),
-  }));
+const {
+  generateEmailVerificationLink,
+  generateSignInWithEmailLink,
+  generatePasswordResetLink,
+  sendMail,
+} = vi.hoisted(() => ({
+  generateEmailVerificationLink: vi.fn(),
+  generateSignInWithEmailLink: vi.fn(),
+  generatePasswordResetLink: vi.fn(),
+  sendMail: vi.fn(),
+}));
 
 vi.mock("~/services/firebase-admin.server", () => ({
   adminAuth: {
     generateEmailVerificationLink,
     generateSignInWithEmailLink,
+    generatePasswordResetLink,
   },
 }));
 
@@ -58,6 +70,7 @@ describe("sendEmailVerification", () => {
     setSmtpConfigured(true);
     generateEmailVerificationLink.mockReset();
     generateSignInWithEmailLink.mockReset();
+    generatePasswordResetLink.mockReset();
     sendMail.mockReset();
     sendMail.mockResolvedValue({});
     generateEmailVerificationLink.mockResolvedValue(
@@ -236,6 +249,7 @@ describe("sendEmailInvitation", () => {
     setSmtpConfigured(true);
     generateEmailVerificationLink.mockReset();
     generateSignInWithEmailLink.mockReset();
+    generatePasswordResetLink.mockReset();
     sendMail.mockReset();
     sendMail.mockResolvedValue({});
     generateSignInWithEmailLink.mockResolvedValue(
@@ -284,5 +298,166 @@ describe("sendEmailInvitation", () => {
         ),
       }),
     );
+  });
+});
+
+describe("sendPasswordReset", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    for (const key of ENV_KEYS) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = originalEnv[key];
+      }
+    }
+    clearOrigin();
+    setSmtpConfigured(true);
+    generatePasswordResetLink.mockReset();
+    sendMail.mockReset();
+    sendMail.mockResolvedValue({});
+    generatePasswordResetLink.mockResolvedValue(
+      "https://basement-of-stinkology.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=abc",
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("normalizes the address, rewrites the action link, and sends through Mailjet", async () => {
+    vi.stubEnv("AUTH_ORIGIN", "https://app.example.com");
+
+    await sendPasswordReset(" Person@Example.com ");
+
+    expect(generatePasswordResetLink).toHaveBeenCalledWith(
+      "person@example.com",
+      {
+        url: "https://app.example.com/",
+        handleCodeInApp: false,
+      },
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "Basement of Stinkology noreply@basementofstinkology.app",
+        to: "person@example.com",
+        subject: "Reset your password for Basement of Stinkology",
+        text: expect.stringContaining(
+          "https://app.example.com/users/profile/action?mode=resetPassword&oobCode=abc",
+        ),
+      }),
+    );
+    const text = sendMail.mock.calls[0][0].text as string;
+    const link = text.match(/https:\/\/app\.example\.com\/\S+/)?.[0];
+    expect(link).toBeDefined();
+    expect([...new URL(link as string).searchParams.keys()].sort()).toEqual([
+      "mode",
+      "oobCode",
+    ]);
+    expect(text).not.toContain("email=");
+    expect(text).not.toContain("callbackUrl=");
+  });
+
+  it("uses the loopback origin for local resets", async () => {
+    await sendPasswordReset("person@example.com", "localhost:3001");
+
+    expect(generatePasswordResetLink).toHaveBeenCalledWith(
+      "person@example.com",
+      { url: "http://localhost:3001/", handleCodeInApp: false },
+    );
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "http://localhost:3001/users/profile/action?mode=resetPassword&oobCode=abc",
+        ),
+      }),
+    );
+  });
+});
+
+describe("sendSignInLink", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    for (const key of ENV_KEYS) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = originalEnv[key];
+      }
+    }
+    clearOrigin();
+    setSmtpConfigured(true);
+    generateSignInWithEmailLink.mockReset();
+    sendMail.mockReset();
+    sendMail.mockResolvedValue({});
+    generateSignInWithEmailLink.mockResolvedValue(
+      "https://basement-of-stinkology.firebaseapp.com/__/auth/action?mode=signIn&oobCode=xyz",
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("normalizes the email, sets the email param, and forwards a safe callbackUrl", async () => {
+    vi.stubEnv("AUTH_ORIGIN", "https://app.example.com");
+
+    await sendSignInLink(" Friend@Example.com ", undefined, "/movies");
+
+    expect(generateSignInWithEmailLink).toHaveBeenCalledWith(
+      "friend@example.com",
+      {
+        url: "https://app.example.com/",
+        handleCodeInApp: false,
+      },
+    );
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail).toEqual(
+      expect.objectContaining({
+        from: "Basement of Stinkology noreply@basementofstinkology.app",
+        to: "friend@example.com",
+        subject: "Sign in to Basement of Stinkology",
+      }),
+    );
+    expect(mail.text).toContain(
+      "https://app.example.com/users/profile/action?mode=signIn&oobCode=xyz&email=friend%40example.com&callbackUrl=%2Fmovies",
+    );
+  });
+
+  it("omits unsafe callbackUrl values", async () => {
+    vi.stubEnv("AUTH_ORIGIN", "https://app.example.com");
+
+    for (const unsafe of [
+      "//evil.example",
+      "https://evil.example",
+      "movies",
+      "/\\evil.example",
+    ]) {
+      sendMail.mockClear();
+      await sendSignInLink("friend@example.com", undefined, unsafe);
+      expect(sendMail.mock.calls[0][0].text).not.toContain("callbackUrl");
+    }
+  });
+
+  it("uses the loopback origin for local sign-in links", async () => {
+    await sendSignInLink("friend@example.com", "localhost:3001");
+
+    expect(generateSignInWithEmailLink).toHaveBeenCalledWith(
+      "friend@example.com",
+      { url: "http://localhost:3001/", handleCodeInApp: false },
+    );
+    expect(sendMail.mock.calls[0][0].text).toContain(
+      "http://localhost:3001/users/profile/action?mode=signIn&oobCode=xyz&email=friend%40example.com",
+    );
+  });
+});
+
+describe("getSafeErrorLabel", () => {
+  it("returns only the error code or class name", () => {
+    expect(getSafeErrorLabel({ code: "auth/user-not-found" })).toBe(
+      "auth/user-not-found",
+    );
+    expect(getSafeErrorLabel(new TypeError("secret detail"))).toBe("TypeError");
+    expect(getSafeErrorLabel("not an error")).toBe("unknown");
   });
 });

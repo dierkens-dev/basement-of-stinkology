@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:466eb24e4a91",
+  "subject": "docs/plans/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Ticket and baseline (lines 10-22) and Ticket traceability (lines 28-38) map issue #300's problem, intended outcome, constraints, and done criteria: invite-link routing is satisfied by the existing #314/#340 rewrite plus Slice 2 completion and release manual QA; email-link entry/request/confirmation/resend, neutral Mailjet password reset, Google OAuth per accepted ADR 0001, preserved email/password sign-in, deployed end-to-end checks, safe logs, and Mailjet header checks are all mapped. Line 22 explicitly records that ticket #300's original Firebase Google wording is superseded by ADR 0001 and maps the collision requirement to the NextAuth-only identity paths. No ticket criterion is dropped or silently broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach and tradeoffs (lines 54-80) names the chosen approach grounded in repo code: extend src/utils/email.util.ts Mailjet/origin/path helpers with sendPasswordReset/sendSignInLink; one normalizeEmail plus case-insensitive findUserByEmail without migration; reuse /sign-in-with-email for request/resend/completion; NextAuth GoogleProvider gated on both secrets per ADR 0001; neutral 204 responses; callable componentBindsConfig. Tradeoffs state costs (Mailjet custom templates/spam, matcher discipline without migration, neutral 204 hiding delivery failures, conditional Google visibility, accepted no-rate-limit risk) and rejected alternatives cover Firebase Google popup/linking, auto-created accounts, lowercase migration, a new page, rate limiting, and keeping object mapProps. Verified component-binds.config.ts and vee-validate 4.15.1 runtime (isCallable(config) or config.props only; mapProps ignored) at node_modules/vee-validate/dist/vee-validate.mjs:2939-2949."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material claims resolve against main 94bc968 and branch d612d21. Verified: main sign-up.post.ts returns 403; main [...].ts is 128 lines with both credential providers calling findExistingUserForSignIn; main email.util.ts resolves origins at 14-54, sends via Mailjet at 62-99, and rewrites /__/auth/action; branch email.util.ts adds getSafeErrorLabel/sendSignInLink/sendPasswordReset at 120-186; branch [...].ts:1-221 adds the Google import at :6, callbacks at :32-115, conditional provider at :117-126, and normalizes provider emails; sign-in-link.post.ts:1-25 imports schema/lookup/email helpers and returns neutral 204; existing-user.server.ts uses findFirst equals normalized insensitive and updates by id; component-binds.config.ts is callable props.errors and TextField.tsx:38-70 renders errors; sign-in.vue and sign-in-with-email.vue ranges match the cited behavior; web-cloud-run.ts:25-28,145-152,171-188, Pulumi dev/prod tails, README.md:24-35, package.json lines, test counts (auth-recovery 14 tests, public-shell 18 tests with one conditional skip), and pnpm test 86/86, pnpm typecheck exit 0, pnpm lint exit 0 all match. ADR 0001 is explicitly stated to require the client/secrets without listing redirect URIs, and the agent-recorded URI list cites the host/base-path sources rather than the ADR, resolving prior F3. Line-range truncations (for example component-binds.config.ts:1-11 for a 10-line file and sign-in-with-email templates 159-225 for templates ending at 241) do not change any cited fact."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions (lines 82-98) separates human-confirmed earlier records (ADR 0001 NextAuth Google matched to existing Prisma users with no account creation; 2026-12-21 approvals for Mailjet domain sender, neutral responses, existing-account-only email-link/Google sign-in, empty-only profile fill, Google button on /sign-in only, no rate limiter, Apple deferred; #340 invite-only policy) from agent-recorded routine choices (trim+lowercase exact case-insensitive lookup preserving stored spelling and emailVerified; origin/path preservation with safe local callbackUrl; secret-gated Google registration with GoogleNoAccount zero-write rejection; client useFetch providers; callable componentBindsConfig; safe error labels; agent-recorded redirect URIs). Each routine choice is recorded with its reason or consequence and no hidden routine choice was found."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, behavior, or hard-to-reverse tradeoff is decided without a human record. ADR 0001:15-26 records the human-confirmed NextAuth Google approach; issue #300 records the 2026-12-21 plan/spec approvals and the 2026-12-25 resumed invite-only scope; the plan carries those forward, including #340 superseding self-service sign-up and legacy Firebase-only recovery. New resume choices are routine reversible wiring. Remaining confirmations (Google OAuth client/redirect URIs before Slice 3 release, Mailjet/Gmail delivery during deployed QA) are explicit open questions/release gates rather than silent assumptions."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior and failure paths (lines 136-162) covers shared lookup/normalization (missing row returns null/no create, update by id, preserve verified), email-link request/resend/completion (request form without link params, 400 fieldErrors/formErrors for invalid email/unsafe callbackUrl, unknown 204/no send, existing send with rewritten origin/path/email/safe callback, send failure safe log/204, missing email invalid-link message, result.error/missing url/thrown error staying on page, result.url navigation, safe callback preservation on resend), neutral password reset (invalid 400, unknown/Firebase/Mailjet safe log/204, neutral page copy, local loopback vs deployed AUTH_ORIGIN fail-closed), Google provider/callback behavior (secret-gated registration, unverified/missing email rejection before lookup with zero writes, unknown row zero writes, case-insensitive lookup plus normalized equality, empty-only profile fill and emailVerified preservation of role/spelling, JWT user.id/token.sub, OAuth cancel/deny error), credentials/email normalization with existing-row gating and no create/upsert, and field-error binding. Verified against src/pages/sign-in-with-email.vue:19-155, src/server/api/auth/sign-in-link.post.ts:1-25, src/server/api/auth/password-reset.post.ts:1-17, src/server/api/auth/[...].ts:32-218, and src/components/TextField.tsx:38-70."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices (lines 164-197) each have Value, Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on, and Rollback or stop. Prior F1 is resolved: Slice 1 creates cypress/e2e/auth-recovery.cy.ts with password-reset neutral-copy, endpoint 204/400, and password-reset field-error tests against the baseline form and component-binds fix; Slice 2 extends the same spec with email-link cases and depends on Slice 1; Slice 3 adds Google button/provider and sign-in error-copy tests and depends on Slice 1 lookup/normalization plus human-created OAuth client/secrets. Slice acceptance is scoped to tests introduced in each slice rather than the full final suite, so each slice can be verified independently in order from main 94bc968."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Each slice names commands and edge/failure cases: pnpm test/typecheck/lint/build, targeted cypress/e2e/auth-recovery.cy.ts cases and public-shell.cy.ts, built-server curl checks (password-reset invalid/unknown, sign-in-link invalid/unknown, action route 302, providers listing), unit specs for lookup normalization/verified preservation/safe logging/provider normalization/Google registration/gating/update/JWT, Cypress coverage for neutral copy, field errors, request/resend, invalid/missing email/mode/oobCode/reused link, callback forwarding, provider visibility, and sign-in error copy, plus deployed dev/prod manual QA gates. Slice verification is now slice-scoped and matches the declared dependencies. Commands were confirmed on branch head (pnpm test 86/86, pnpm typecheck exit 0, pnpm lint exit 0; auth-recovery has 14 tests, public-shell 18 with one pre-existing skip)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and rollback (lines 199-209) covers email delivery/headers, token and oobCode leakage, shared origin/path rewriting, existing-account-only gating, mixed-case matching without migration plus stop condition, Google OAuth secret/redirect-URI configuration with agent-recorded URI list and ADR caveat, shared form-binding regression, per-slice rollback including optional Pulumi secret removal, release rollback via feature commit revert, and explicit missing audits (live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation, deployed dev/prod end-to-end manual QA). Release manual QA gates (lines 211-218) give concrete observable expectations. Stop conditions are concrete and observable."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Docs updates are recorded per slice: plan/spec references for Slice 1; README sign-in notes if needed plus plan/spec and ticket updates for Slice 2; README env list and ADR already accepted with no new glossary/ADR for Slice 3 (lines 173,184,195). Non-goals record no new glossary terms or ADR and ADR 0001 as governing record (line 52). No schema migrations are proposed. README.md:28-29 already documents BOS_GOOGLE_CLIENT_ID/SECRET on the branch, and docs/adr/0001-google-sign-in-via-nextauth-oauth.md exists. The companion 2026-12-25 spec is draft pending plan approval and is not an accepted doc that contradicts this plan."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses (lines 114-134) has UI, API, and data lenses, each with trigger paths, reused pieces with repo paths, and missing pieces mapped to early slices. Prior F2 is resolved: UI reused paths include SubmitButton, readFetchError, useInstalledMode, public shell layout/header/footer, AuthCard components, TextField, componentBindsConfig; API reused paths include validated-handler.server.ts, firebase-errors.util.ts, email.util.ts, existing-user.server.ts, middleware/auth.ts, and getRequestHost usages; new signInLinkPostSchema cites src/features/auth/password-reset.post.schema.ts and index.ts export pattern. Missing inline field-error propagation maps to Slice 1; new normalize/email helpers map to Slices 1-2; new endpoint is justified by the absence of a link-request surface on password reset; Google provider/callbacks map to Slice 3; data lens records User fields, no schema/migration, and no shared primitive introduced without justification."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Artifact frontmatter sets status: draft, date: 2026-12-25, Supersedes docs/plans/2026-12-21-make-sign-in-recoverable.md (lines 1-6). Draft is correct before challenge pass and explicit human approval. Prior round 1 active-before-approval finding remains fixed. The worktree also restores the 2026-12-21 approved plan status from superseded to active while the 2026-12-25 plan is draft; this is treated as the prior approved plan remaining governing until the resume plan is approved (matching the companion 2026-12-25 spec's status note that review-3 remains active), with no body rewrite. Round 2 report exists for this key, so this is round 3 and the prior two partial/revise outcomes end here."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human-confirmed Google approach in ADR 0001, the 2026-12-21 plan and spec approvals recorded on issue #300, and the #340 invite-only policy remain the governing decisions; the revised plan carries them forward without introducing a new human-owned product choice.",
+      "impact": "medium",
+      "validation": "Confirm at the plan approval gate that the resumed scope and release manual QA gates are approved as written."
+    },
+    {
+      "text": "This challenge was read-only for code, artifact, docs, and tickets. It ran pnpm test (86/86), pnpm typecheck (exit 0), and pnpm lint (exit 0), and inspected main 94bc968 and branch d612d21 sources, tests, config, git history, issue #300, ADR 0001, the draft spec, and prior challenge reports. It did not run pnpm build, Cypress, or any deployed manual QA.",
+      "impact": "low",
+      "validation": "Run the remaining local verification and complete the release manual QA gates before relying on deployed sign-in flows."
+    },
+    {
+      "text": "The worktree change restoring docs/plans/2026-12-21-make-sign-in-recoverable.md from status superseded (as at d612d21) to active is treated as keeping the previously approved plan governing while the 2026-12-25 resume plan is draft, consistent with the spec status note; the earlier plan body is unchanged.",
+      "impact": "low",
+      "validation": "Confirm at plan approval whether the prior plan should remain active until this one is approved, then set it to superseded when the new plan becomes active."
+    },
+    {
+      "text": "Round 1 and round 2 for this artifact key ended partial/revise; this round 3 returns pass with no findings, ending the streak before the three-consecutive-revise cap.",
+      "impact": "low",
+      "validation": "Record the pass in the plan approval gate and do not overwrite earlier rounds."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checklist ids in a fresh context against the current worktree docs/plans/2026-12-25-make-sign-in-recoverable.md, issue #300 body/comments/labels, docs/adr/0001-google-sign-in-via-nextauth-oauth.md, docs/specs/2026-12-25-make-sign-in-recoverable.md, prior round 1 and round 2 reports, main 94bc968 and branch d612d21 sources, package.json, vitest.config.ts, cypress specs, unit specs, infrastructure config, README, and installed vee-validate 4.15.1 runtime. Ran pnpm test (86/86 across 15 files), pnpm typecheck (exit 0), and pnpm lint (exit 0). Round 2 findings F1-F3 are addressed: slices 1-3 have independent scoped verification and ordered dependencies, Planning lenses cite repo paths and justify the new schema/endpoint, and the citation ranges plus ADR redirect-URI attribution are corrected with the URI list explicitly agent-recorded. No supported findings remain. Named missing audits/release-gate validations: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client/secrets and redirect URI confirmation, deployed dev/prod end-to-end manual QA for invite, password reset, email-link, Google, and existing password sign-in, Cloud Run log inspection, and production mixed-case parity confirmation. What would raise confidence: complete those deployed release gates and confirm the prior plan status lifecycle at approval; the plan is otherwise grounded, behavior-complete, and traceable to the ticket.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan challenge round 3 returns pass/proceed with all twelve checks passing, zero findings, and confidence 86 above the default 80 threshold; it clears the plan for the human plan approval gate before write-spec but does not approve it.",
+      "Release manual QA gates and named missing audits remain open and are recorded as release gates rather than plan blockers: live Mailjet/Gmail delivery and headers, Google OAuth client/redirect URI confirmation, deployed dev/prod invite/reset/email-link/Google/password flows, log checks, and mixed-case parity.",
+      "Worktree restores the 2026-12-21 approved plan status to active while the 2026-12-25 plan is draft; confirm the prior plan remains governing until approval and set it superseded when the new plan becomes active.",
+      "This round ends the prior two-round revise streak with pass; no round cap applies."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 3
+    }
+  }
+}

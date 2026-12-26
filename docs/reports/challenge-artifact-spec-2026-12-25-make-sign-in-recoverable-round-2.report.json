@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:466eb24e4a91",
+  "subject": "docs/specs/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Finding F1. The approved plan (status active, round 3 pass confidence 86, human-approved 2026-12-25) requires in Behavior and failure paths line 156 that handleGoogleSignIn calls signIn(\"google\", { callbackUrl: safe query callbackUrl or \"/\" }). The spec's /sign-in behavior shape (lines 60, 74) lists error copy, invite warning, Google button visibility, and links, but omits the Google handler's signIn call and callbackUrl rule; it has no test for it (lines 117-131). The branch code at src/pages/sign-in.vue:79-90 passes raw query.callbackUrl without a safe local-path check (and credentials at :71-77 does the same), so the plan behavior and current code also diverge. Finding F2. Source line 14 cites the plan as \"slices 1-4\" while the plan has only Slices 1-3 (lines 164-197). Line 156 cites \"plan lines 223-234\" for release manual QA gates, but the plan ends at line 223 and the gates are lines 211-218. Line 40 cites main 94bc968 src/utils/email.util.ts:101-130 for both verification and invitation functions, but sendEmailInvitation runs through line 139. Everything else in the plan trace maps to the approved plan: ticket traceability, slices 1-3 scope/acceptance, behavior paths, release QA gates, open questions, and non-goals."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces planning. The spec carries forward invite-only access, existing-Prisma-row-only sign-in, zero writes on unknown/unverified Google accounts, GoogleNoAccount redirect, neutral 204 responses, preserve-true emailVerified, preserve role/stored email spelling, Mailjet sender and /__/auth/action rewrite, safe local callbackUrl for links, and callable componentBindsConfig, all traced to the approved plan, ADR 0001, #340 policy, and the 2026-12-21 human decisions. File placement (src/utils/email-address.util.ts), schema/type names, test file names, and README env entries are mechanical choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited files, functions, types, and callers exist at branch head d612d21 and match their described roles: src/utils/email-address.util.ts:1-3 normalizeEmail; src/server/utils/existing-user.server.ts:4-31 findUserByEmail/findExistingUserForSignIn; src/utils/email.util.ts:120-186 getSafeErrorLabel/sendSignInLink/sendPasswordReset and unchanged verification/invitation functions; src/features/auth/sign-in-link.post.schema.ts:4-17 and index.ts:9-13 exports; src/server/api/auth/sign-in-link.post.ts:1-25 and password-reset.post.ts:1-17 neutral handlers; src/server/api/auth/[...].ts:23-125 Google provider, signIn/jwt/session callbacks, normalized credential/email providers with existing-row gating; src/server/middleware/auth.ts /api/auth exemption; src/pages/sign-in.vue, sign-in-with-email.vue, password-reset.vue; src/features/forms/config/component-binds.config.ts:3-10 and src/components/TextField.tsx:38-70; infrastructure/app/compute/web-cloud-run.ts:25-28,182-187; Pulumi dev/prod Google secrets; README.md:28-29; all seven test files including auth-recovery.cy.ts (14 tests) and public-shell.cy.ts (18 tests, one conditional skip). The only touchpoint citation defect is the truncated main line range under F2; no missing or wrong touchpoint was found."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding F4. Line 45 states POST /api/auth/sign-in-link valid payload \"always sendNoContent(event) -> 204 with empty body\", including unknown email and send failure. In src/server/api/auth/sign-in-link.post.ts:9-21, findUserByEmail runs outside the try/catch, so a lookup/database error propagates as 500 rather than 204. Finding F1. The /sign-in shapes (line 60) omit what handleGoogleSignIn passes to signIn(\"google\", { callbackUrl }) and whether a callbackUrl query value is validated or falls back to \"/\", even though plan line 156 requires safe query callbackUrl or \"/\". Otherwise the shapes section resolves prior F3: schema refinement and message, endpoint 204/400 flattened data, Google secret gating and callback redirect/update payload rules, jwt subject, provider normalization, error copy, sign-in-with-email link/request/resend/completion copy, password-reset copy, and componentBindsConfig props.errors all match branch code and tests."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F3. The test list mixes existing branch tests with new required tests without marking which are which and without exact final counts, despite line 85 saying unmarked tests fail before slice implementation. Current cypress/e2e/auth-recovery.cy.ts has 14 tests; spec items 5 (missing oobCode/mode), 6 (reused link), 7 password-reset field-error, 9 password-reset invalid 400, and 11 sign-in error copy are additions or partial additions, but several are not marked as added tests. Cypress item 6 says \"(intercept or live invalid code path)\", leaving setup and assertions open. Current test/unit/auth-google.spec.ts:74-96 checks only both secrets empty (not either/both missing), :98-110 checks only email_verified:false (not missing email_verified, missing email, or non-string email), and :127-197 has no role fixture/assertion or explicit stored-email-spelling assertion, while spec item 3 requires all of those. Finding F1 adds a missing Google handler callbackUrl test. The remaining test detail is strong: existing-user, auth-providers, auth-endpoints, email.util, and Cypress cases match current assertions and failure paths."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F3. Verification commands are now concrete and repo-grounded (pnpm install/test/typecheck/lint/build, built-server start on 3101 with AUTH_ORIGIN, providers/reset/sign-in-link/action/sign-up curl checks with expected statuses, specific Cypress spec and baseUrl, Node engine note), and the local baseline was verified in this check (pnpm test 86/86 across 15 files, matching line 139). However expected outcomes for the added tests are open-ended: line 139 says \"currently 86/86; added cases extend count, zero failures\" and line 153 says \"14 current + added error/link cases\", with no concrete expected count or mapping to the spec's added unit/Cypress cases. Finding F2 also affects line 156's citation \"plan lines 223-234\", which points past the 223-line plan (gates are lines 211-218)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates (lines 158-162) are complete: plan/spec traceability updates, README.md:28-29 Google env additions, no Prisma schema/migration changes, no generated API client changes, no new glossary terms, ADR 0001 remains accepted unchanged, and per-slice plus release rollback steps match plan lines 175, 186, 197, 208. Deployed manual QA gates (line 156) list live invite, reset delivery and SPF/DKIM/DMARC headers, desktop/phone email-link request/resend, Google dev/prod with role/emailVerified preservation and unknown/unverified denial, existing password sign-in, and Cloud Run log checks, matching plan lines 213-218 (only the line citation is stale under F2)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The spec stays within the approved plan scope: Slice 1 lookup normalization, neutral Mailjet reset, provider normalization, componentBindsConfig field errors; Slice 2 sign-in-link schema/endpoint and /sign-in-with-email flows plus /sign-in entry; Slice 3 Google provider/callbacks/button/errors and Cloud Run/Pulumi/README config; and slice-scoped tests plus built-server verification. Non-goals are preserved: no sign-up or Prisma row creation from sign-in, no schema migration or role changes, no legacy email backfill, no Apple sign-in, no new rate limiter, no new glossary/ADR. The additional tests required by the spec trace to plan Slice acceptance criteria rather than smuggling behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (line 166) states none require planning and names remaining unknowns as deployed manual QA gates: live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation for localhost/dev/prod, and phone/desktop email-link completion. This matches plan open questions lines 222-223 and does not hide an unresolved product or behavior decision. The plan-vs-code gap on Google handler callbackUrl is a missing plan trace in the spec (F1), not a hidden planning question, because the plan already states the behavior."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter (lines 1-6) sets status: draft for the 2026-12-25 resume spec, matching write-spec (draft before challenge pass and approval) and the ticket #300 2026-12-25 approval comment: Chris approved the plan and spec scope, plan set active, spec stays draft pending fresh spec challenge round 2, and the Dec 21 approved spec stays active until then. The worktree restores docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md status to active without rewriting its body, resolving prior F2. Prior spec round 1 report for this key is partial/revise; this is round 2."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:60 and :74 against docs/plans/2026-12-25-make-sign-in-recoverable.md:156. Trigger: implement or review /sign-in against the approved plan. The plan requires handleGoogleSignIn to call signIn(\"google\", { callbackUrl: safe query callbackUrl or \"/\" }), but the spec's /sign-in behavior shape and touchpoint list omit this call and its callbackUrl rule, and no spec test asserts it. Branch code at src/pages/sign-in.vue:79-90 passes raw query.callbackUrl instead of checking for a safe local path (credentials at :71-77 does the same), so the plan behavior and code diverge without the spec recording the requirement. Consequence: the spec does not trace a required plan behavior, the branch's raw callbackUrl forwarding is left outside spec and tests, and review/verification can pass while the plan requirement remains unimplemented. Fix direction: add the exact /sign-in handler shape from plan line 156 (Google callbackUrl safe local query value or \"/\", and state the credentials rule if the same safety applies), add a unit or Cypress assertion that safe /movies is forwarded and unsafe //evil falls back to \"/\", and align the branch code or route the plan-vs-code discrepancy to planning.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:60,74,117-131; docs/plans/2026-12-25-make-sign-in-recoverable.md:156; src/pages/sign-in.vue:71-90; src/pages/sign-in-with-email.vue:26-33,114-119 (safe callback implementation used elsewhere); cypress/e2e/auth-recovery.cy.ts:215-234.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:60"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:14, :40, and :156. Trigger: follow the spec's plan and source citations. Source line 14 says the plan has \"slices 1-4\" but the plan defines only Slices 1-3 (plan lines 164-197); line 156 cites \"plan lines 223-234\" for release manual QA gates, but the plan ends at line 223 and the gates are lines 211-218; line 40 cites main 94bc968 src/utils/email.util.ts:101-130 for sendEmailVerification and sendEmailInvitation, but sendEmailInvitation continues to line 139. Consequence: traceability citations are wrong or truncated, which can confuse implementation and audit, though they do not change behavior. Fix direction: correct the slice count to 1-3, cite plan lines 211-218 for release QA gates, and cite main email.util.ts:101-139 for both unchanged functions.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:14,40,156; docs/plans/2026-12-25-make-sign-in-recoverable.md:164-197,211-218 (file ends line 223); git show 94bc968:src/utils/email.util.ts lines 101-139.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:14"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:83-132, :139, and :153. Trigger: use the test list and verification outcomes to check completion on branch head d612d21. Existing tests and required additions are mixed without marking: Cypress items 5, 6, 7 password-reset field-error, 9 password-reset 400, and 11 error-copy are new or partly new while others already exist; unit item 3 requires one-secret-missing registration, missing email_verified/email/non-string email rejection, and role/stored-email-spelling assertions that are absent from test/unit/auth-google.spec.ts today. Cypress item 6 says \"(intercept or live invalid code path)\", leaving the setup and assertions unspecified, and verification asks for \"added cases extend count\" and \"14 current + added error/link cases\" instead of concrete expected counts. The fail-before statement on line 85 also cannot hold literally because implementation is already committed on the resume branch. Consequence: implementers and verifiers cannot tell which cases must be added or when the added coverage is complete, and item 6 can be implemented inconsistently. Fix direction: label each test case as existing regression or new per slice, replace item 6 with concrete setup and assertions (path stays /sign-in-with-email, no /sign-in?error redirect, error copy shown), state exact added and final test counts for Vitest and Cypress, and adapt the fail-before note for the resume branch.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:83-132,139,153; test/unit/auth-google.spec.ts:74-197; cypress/e2e/auth-recovery.cy.ts:12-234 (14 tests); cypress/e2e/public-shell.cy.ts:330-345,882 (18 tests, one conditional skip); pnpm test observed 86 passed across 15 files.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:115-132"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:45. Trigger: send a valid sign-in-link request when findUserByEmail throws (for example a database error). The spec says valid payload always calls sendNoContent(event) and returns 204 with empty body, but src/server/api/auth/sign-in-link.post.ts:9-21 executes findUserByEmail outside the try/catch, so a lookup failure propagates as a 500. Consequence: the spec overstates the endpoint's response contract and could cause an implementer or verifier to expect a neutral 204 on lookup errors that the code does not produce. Fix direction: limit the always-204 statement to unknown-email, existing-account, and send-failure paths, and state explicitly that lookup errors propagate (or wrap the lookup and return 204 only if the plan intends lookup failures to be neutral).",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:45; src/server/api/auth/sign-in-link.post.ts:9-21; docs/plans/2026-12-25-make-sign-in-recoverable.md:145,151.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:45"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 plan is active, passed plan challenge round 3 at confidence 86 with no findings, and Chris approved the plan and spec scope on 2026-12-25; the spec remains draft until this challenge passes and is approved.",
+      "impact": "medium",
+      "validation": "Confirmed from plan frontmatter line 3, plan round 3 report, and issue #300 approval comment."
+    },
+    {
+      "text": "Branch head d612d21 already contains the implementation and tests while the spec is at its pre-approval gate, so this challenge checked the spec's shapes, tests, and touchpoints against both the approved plan and the implemented branch.",
+      "impact": "medium",
+      "validation": "Resolve F1 on the branch or route the plan-vs-code discrepancy to planning, then rerun the fresh spec check and later review/validation."
+    },
+    {
+      "text": "Deployed manual QA gates (live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation, deployed dev/prod invite/reset/email-link/Google/password flows, Cloud Run log checks) remain release-stage checks and were not run in this spec challenge.",
+      "impact": "medium",
+      "validation": "Complete them during release-change after local spec and review gates pass."
+    },
+    {
+      "text": "This challenge read the spec, plan, ADR 0001, issue #300, prior plan and spec reports, branch and main code, unit/Cypress specs, infrastructure config, and README, and ran pnpm test (86/86 across 15 files). It did not rerun pnpm build or Cypress; those remain to be rerun after fixes.",
+      "impact": "low",
+      "validation": "Run pnpm build and Cypress during implementation/review verification."
+    },
+    {
+      "text": "Spec key 2026-12-25-make-sign-in-recoverable has one prior report (round 1 partial/revise); this is round 2 and the consecutive revise streak is 2, below the three-round cap.",
+      "impact": "low",
+      "validation": "If round 3 also returns revise, apply the round cap fail/escalate mapping."
+    }
+  ],
+  "openQuestions": [
+    "Should /sign-in apply the safe local callbackUrl rule to the credentials sign-in handler as well as Google, or only Google per plan line 156? The spec currently omits both handler callbackUrl shapes while branch code passes raw query.callbackUrl in both.",
+    "Should POST /api/auth/sign-in-link return neutral 204 when findUserByEmail throws, or is propagating a 500 intended? The plan only specifies neutral 204 for unknown email and send failures."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against the full spec, active plan (round 3 pass confidence 86, human-approved scope), ADR 0001, issue #300 body/comments/labels, prior spec round 1 report, plan traceability, branch d612d21 and main 94bc968 code, all cited unit/Cypress specs, infra config, README, and a local pnpm test run (86 passed, 15 files). Prior findings F1-F5 are largely resolved: plan is active and approved, spec is draft with prior approved spec active, shapes and copy are largely present, tests are numbered and expanded, and verification commands are concrete with port 3101 and exact curl/start commands. Four supported findings remain: F1 medium missing plan-required Google handler callbackUrl behavior/test with a branch code mismatch, F2 low wrong plan/main citations, F3 low test additions-vs-existing marking, ambiguous Cypress item 6, and open-ended expected test counts, and F4 low overbroad always-204 endpoint shape. Named missing audits are release-stage gates, not spec-gate checks: live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth client secrets and redirect URI confirmation for localhost/dev/prod, deployed dev/prod manual QA for invite/reset/email-link/Google/password sign-in, Cloud Run log inspection, and mixed-case production parity. pnpm build and Cypress were not rerun in this challenge. What would raise confidence: fix F1-F4, resolve whether credentials/Google handler callbackUrl safety should be implemented or routed to planning, rerun a fresh spec round 3 check, and rerun build/Cypress plus the deployed release gates. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 2 returns partial/revise with four findings including medium F1 (omitted plan-required Google callbackUrl behavior and a plan-vs-code discrepancy on /sign-in); the producer should fix and request a fresh round 3 check.",
+      "Release-stage manual QA checks remain unrun (live Mailjet/Gmail delivery and headers, Google OAuth redirect URI confirmation, deployed dev/prod auth flows, Cloud Run logs); they are not spec-gate blockers but remain open risks.",
+      "The spec remains status draft at the human spec approval gate; nothing in this challenge approves it or authorizes implementation, review, or release.",
+      "This is round 2 of the spec key; the prior round 1 was also partial/revise, so the consecutive revise streak is 2 of 3."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 3
+    }
+  }
+}

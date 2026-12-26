@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:466eb24e4a91",
+  "subject": "docs/specs/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Finding F1. The spec's Source points to docs/plans/2026-12-25-make-sign-in-recoverable.md, but that plan is now status draft and its round 1 challenge report (docs/reports/challenge-artifact-plan-2026-12-25-make-sign-in-recoverable-round-1.report.json) is partial/revise with confidence 74 and 11 findings. The spec also does not trace the revised plan's Slice 1-4 acceptance criteria, per-slice verification, docs updates, or release manual QA gates (plan lines 165-230), and it omits or blurs plan behavior details such as completion navigation to result.url (plan line 147), password-reset invalid email 400 (plan line 152), exact GoogleNoAccount/InviteRequired/generic copy (plan line 157), and role/email-spelling preservation checks (plan lines 158, 204). The spec maps the broad plan scope areas, but the approved-plan prerequisite is absent and the trace is incomplete against the current plan."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces planning. Invite-only access, existing-Prisma-row-only sign-in, no Prisma writes on unknown or Google sign-in, GoogleNoAccount handling, neutral 204 responses, role/email preservation, Mailjet sender and action-link rewrite trace to the plan, ADR 0001, and prior approved decisions. Moving normalizeEmail to src/utils/email-address.util.ts, naming test files, and README env entries are mechanical implementation choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited paths and claimed roles exist at HEAD d612d21: src/utils/email-address.util.ts normalizeEmail, src/server/utils/existing-user.server.ts findUserByEmail and findExistingUserForSignIn, src/utils/email.util.ts getSafeErrorLabel/sendSignInLink/sendPasswordReset using existing resolveEmailOrigin/applyEmailOrigin/sendAuthEmail, src/features/auth/sign-in-link.post.schema.ts plus index exports, sign-in-link.post.ts and password-reset.post.ts neutral handlers, src/server/api/auth/[...].ts Google conditional provider and callbacks, sign-in.vue/sign-in-with-email.vue/password-reset.vue behavior, component-binds.config.ts props.errors shape, Cloud Run env and Pulumi dev/production Google secrets, README env block, and all seven listed test files. No cited touchpoint is stale or missing against the branch; the spec does not cite the revised plan's slice structure or release QA gates, recorded under spec-plan-fit."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Finding F3. The spec has no Data and interface shapes section and omits exact shapes needed for design-free implementation: callbackUrl refinement and error message, new email helper signatures and exact Mailjet from/subject/body copy, Google rejection redirect /sign-in?error=GoogleNoAccount and update payload rules, sign-in error copy rules for CredentialsSignin/InviteRequired/GoogleNoAccount/generic, and neutral confirmation/error copy on /sign-in-with-email and password reset. The revised plan now states some of these (plan lines 141-163), but the spec does not carry them. Actual code and tests hardcode them: src/features/auth/sign-in-link.post.schema.ts:4-12, src/utils/email.util.ts:137-186, src/server/api/auth/[...].ts:32-99, src/pages/sign-in.vue:50-66, src/pages/sign-in-with-email.vue:45-69,178-181, src/pages/password-reset.vue:58-61, test/unit/auth-google.spec.ts:107,122, and cypress/e2e/auth-recovery.cy.ts:30-32,150-152,205-213."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F4. Test cases are broad bullets without exact assertions or fail-before statements, and several plan-required cases are missing or misstated. Spec line 36 says Google 'unverified/missing email rejected' but test/unit/auth-google.spec.ts:98-110 only covers email_verified: false, not missing or non-string email or missing email_verified. Plan role-preservation and stored-email-spelling rules (revised plan lines 158 and 204; earlier plan lines 28 and 46) have no assertion; auth-google.spec.ts:129-135 omits role and does not assert stored email spelling. Plan sign-in error copy (CredentialsSignin, InviteRequired, GoogleNoAccount, generic; plan line 157) has no auth-recovery test; only public-shell covers InviteRequired. Cypress invalid/missing link params (spec line 39) covers invalid oobCode and missing email, not missing oobCode or reused links. Spec line 36 groups sign-in link and password reset under 'append safe email/callbackUrl', but only sendSignInLink appends email/callbackUrl; sendPasswordReset only normalizes and rewrites the link. The revised plan calls for specific unit/Cypress acceptance checks (plan lines 172-173,183-184,194-195,205-206) that the spec does not translate into exact tests."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F5. Verification commands are incomplete. Cypress commands use the placeholder baseUrl=http://localhost:<port> (spec lines 47-48) with no concrete port or server start command; the revised plan already names port 3101 for slice runs (plan lines 173,195,206). The local built-server curl checks (spec line 49) are prose with no exact curl commands, no server start (pnpm start or node .output/server/index.mjs), no required env (AUTH_ORIGIN, BOS_GOOGLE_CLIENT_ID/BOS_GOOGLE_CLIENT_SECRET needed for providers to list google, Mailjet or local redaction settings), and no expected outcome for several checks such as providers body. Repository scripts resolve: pnpm test (vitest run) passed 86/86 across 15 files, pnpm typecheck and pnpm lint exited 0 in this challenge; pnpm build and Cypress were not rerun."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "The spec lists README env updates and the Pulumi dev/production secrets plus Cloud Run env wiring needed for Google OAuth, has a rollback statement (revert feature commit, no schema or data migration), and documents deployed manual QA for live email delivery, Google OAuth redirect URIs, and phone/desktop link completion (spec lines 29, 51-55). No generated files or Prisma migration are required by the plan. The spec lacks separate Docs and generated updates and release manual QA sections matching revised plan lines 173,185,196,207,223-230, but no required README or rollback update is absent; fuller docs/ticket/release-gate coverage is part of F1."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The spec stays within the plan scope: email-link request and /sign-in-with-email completion, password reset copy and Mailjet helper, Google provider/callbacks and infra env entries, case-insensitive existing-user lookup, vee-validate field error mapping, and tests. It preserves plan non-goals: no sign-up or Prisma row creation from sign-in, no schema migration, no role changes, no legacy email rewrite, no Apple sign-in. README env documentation and regression checks for /users/profile/action 302 and /api/auth/sign-up 403 do not smuggle new behavior."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "No hidden product or behavior gap was found. Spec line 55 explicitly leaves live email delivery, Google OAuth redirect URI configuration, and phone/desktop link completion in deployed manual QA, matching revised plan open questions lines 234-235. There is no Open gaps section, so the spec does not state None explicitly, but it does not conceal an unresolved behavior or scope decision requiring planning; the draft-plan prerequisite and completeness defects are recorded under spec-plan-fit, spec-shapes, and spec-tests."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "Finding F2. docs/specs/2026-12-25-make-sign-in-recoverable.md:2-5 is status active and declares Supersedes docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md, while the Dec 21 review-3 file is already status superseded. The source plan is now status draft after plan challenge round 1 returned partial/revise, and ticket #300 comments record spec approval only for the Dec 21 spec; the last comment only says the Dec 25 plan/spec supersede Dec 21 revisions. Write-spec requires initial spec status draft and active only after explicit human approval, and implement-ticket requires status active plus a passing challenge report. The spec is marked approved before its challenge and human gate and alongside an unapproved draft plan. No prior challenge reports exist for spec key 2026-12-25-make-sign-in-recoverable, so this report is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:10-14 Source and the whole touchpoint/test list against docs/plans/2026-12-25-make-sign-in-recoverable.md. Trigger: check the spec's plan prerequisite and trace. The source plan is now status draft (line 3) after plan challenge round 1 returned partial/revise with confidence 74 and 11 findings, and the spec does not trace the revised plan's Slice 1-4 acceptance criteria, per-slice verification, docs updates, or release manual QA gates (plan lines 165-230). It also blurs plan behavior details: completion navigation to result.url (plan line 147), password-reset invalid email 400 (plan line 152), exact GoogleNoAccount/InviteRequired/generic copy (plan line 157), and role/email-spelling preservation checks (plan lines 158, 204). Consequence: the spec is being approved against an unapproved, changing plan and leaves plan acceptance criteria unmapped, so implementation and verification can drift from the plan and rework is likely. Fix direction: wait for the plan to pass its next challenge round and receive human approval, then rewrite the spec against the final approved plan slices and acceptance criteria, adding the missing behavior shapes and test mappings.",
+      "evidence": "docs/plans/2026-12-25-make-sign-in-recoverable.md:1-6,137-230; docs/reports/challenge-artifact-plan-2026-12-25-make-sign-in-recoverable-round-1.report.json outcome partial/revise confidence 74 findings 11; docs/specs/2026-12-25-make-sign-in-recoverable.md:10-39.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:10-14"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:1-6 frontmatter and docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md:3. Trigger: read the spec at its pre-approval gate. The new Dec 25 resume spec is status active and the previously human-approved Dec 21 review-3 spec is already status superseded, while the Dec 25 plan is draft and ticket #300 has no approval record for the Dec 25 spec; the last ticket comment only says docs supersede Dec 21 revisions and the ticket label is stage:review. Consequence: the unchecked spec can satisfy implement-ticket's status active prerequisite or appear human-approved before the gate, and the prior approved record is superseded prematurely alongside an unapproved plan. Fix direction: set the Dec 25 spec status to draft and restore the prior approved spec to active until the plan is approved, the spec passes challenge, and the human explicitly approves it; then record approval on ticket #300 and set the Dec 25 spec active and the old spec superseded.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:2-5; docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md:1-5; docs/plans/2026-12-25-make-sign-in-recoverable.md:3 status draft; gh issue #300 comments (Dec 21 approval for 2026-12-21 spec; Dec 25 resume comment contains no spec approval); gh issue #300 labels [stage:review]; write-spec skill lines 107,114,125; implement-ticket skill requirement status active; docs/reports has no earlier challenge-artifact-spec-2026-12-25-make-sign-in-recoverable report.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:1-6"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:16-39. Trigger: implement the spec without reading the already-written code and tests. The spec omits a Data and interface shapes section and does not define exact validation, callback outcomes, or copy strings: callbackUrl refinement and message, helper signatures and Mailjet from/subject/body strings, Google rejection redirect /sign-in?error=GoogleNoAccount and update payload rules, sign-in error copy for CredentialsSignin/InviteRequired/GoogleNoAccount/generic, and neutral confirmation/error copy on /sign-in-with-email and password reset. Consequence: the implementer must invent error codes, validation semantics, and user-facing strings, which will diverge from the branch's unit and Cypress assertions and cause rework. Fix direction: add a Data and interface shapes section with the exact Zod schema refinement and message, endpoint response shapes, callback redirect and update data rules, helper signatures, and literal copy strings traced to the approved plan.",
+      "evidence": "Actual shapes hardcoded in src/features/auth/sign-in-link.post.schema.ts:4-12; src/utils/email.util.ts:137-186; src/server/api/auth/[...].ts:32-99; src/pages/sign-in.vue:50-66; src/pages/sign-in-with-email.vue:45-69,178-181; src/pages/password-reset.vue:58-61; test/unit/auth-google.spec.ts:107,122; cypress/e2e/auth-recovery.cy.ts:30-32,150-152,205-213. Current plan lines 141-163 state GoogleNoAccount and these failure/copy rules that the spec does not repeat.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:16-39"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:32-39. Trigger: use the Test cases bullets as implementation acceptance criteria. Test cases are not exact tests or assertions and omit plan-required failure paths: spec line 36 says Google unverified/missing email is rejected but auth-google.spec.ts:98-110 only tests email_verified: false, not missing or non-string email or missing email_verified; plan role-preservation and email-spelling preservation rules have no assertion and the auth-google.spec.ts:129-135 fixture has no role; plan sign-in error copy (CredentialsSignin, InviteRequired, GoogleNoAccount, generic) has no auth-recovery Cypress test; invalid/missing link params do not cover missing oobCode or reused links; and line 36 groups password reset under append email/callbackUrl although only sign-in links append those params. Consequence: regressions in role/email preservation, missing-email rejection, and sign-in error copy can pass verification. Fix direction: number exact tests with inputs, mocks, assertions, and fail-before notes; add missing-email/missing-email_verified Google rejection, role and stored-email preservation assertions, error-copy tests for CredentialsSignin/InviteRequired/GoogleNoAccount/generic, and scope each helper assertion to the function that performs it.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:32-39; docs/plans/2026-12-25-make-sign-in-recoverable.md:141-163,165-209 (role/email preservation lines 158,204; acceptance checks lines 172-173,183-184,194-195,205-206); test/unit/auth-google.spec.ts:98-135; test/unit/auth-providers.spec.ts:60-147; test/unit/email.util.spec.ts:328-436; cypress/e2e/auth-recovery.cy.ts:26-45,139-235; cypress/e2e/public-shell.cy.ts:320-328.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:32-39"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-25-make-sign-in-recoverable.md:41-49. Trigger: follow the Verification commands exactly. The Cypress commands use the placeholder http://localhost:<port> with no concrete port or server start instruction, and the built-server curl checks are prose with no exact curl commands, no start command, no required environment (AUTH_ORIGIN, BOS_GOOGLE_CLIENT_ID/BOS_GOOGLE_CLIENT_SECRET for providers to list google, Mailjet settings), and no expected outcomes for some checks. The revised plan already names port 3101 for slice Cypress runs (plan lines 173,195,206). Consequence: verification is not reproducible as written and the providers-lists-google check depends on undocumented local env. Fix direction: give exact commands with a concrete port, server start and env prerequisites, expected statuses/body, and expected test counts.",
+      "evidence": "docs/specs/2026-12-25-make-sign-in-recoverable.md:41-49; docs/plans/2026-12-25-make-sign-in-recoverable.md:173,195,206; package.json:7,11,13,17,18,23; cypress.config.ts baseUrl http://localhost:3000; README.md:21-36; src/server/api/auth/[...].ts:23-24,118-125; challenge run: pnpm test passed 86/86 across 15 files, pnpm typecheck and pnpm lint exit 0, pnpm build and Cypress not rerun.",
+      "location": "docs/specs/2026-12-25-make-sign-in-recoverable.md:41-49"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "During this challenge the source plan file at docs/plans/2026-12-25-make-sign-in-recoverable.md changed from a short active plan to an expanded status draft plan, and a round 1 plan challenge report appeared (partial/revise, confidence 74, 11 findings). This report evaluates the current draft plan state and notes the spec was written against the earlier short plan.",
+      "impact": "high",
+      "validation": "Finish plan revision and obtain plan challenge pass plus human approval before revising and approving the spec."
+    },
+    {
+      "text": "The branch commit d612d21 contains the implementation and docs together; touchpoints and test claims were checked against current code at HEAD d612d21, while the spec was still judged as a pre-implementation artifact at its human gate.",
+      "impact": "medium",
+      "validation": "After spec revision and approval, run implement-ticket or a fresh review against the approved spec and current branch state."
+    },
+    {
+      "text": "This challenge reran pnpm test (86/86 across 15 files), pnpm typecheck, and pnpm lint; pnpm build and Cypress were not rerun because no built-server/dev-server run was started.",
+      "impact": "low",
+      "validation": "Run pnpm build and both Cypress specs after revision and during implementation/verification."
+    },
+    {
+      "text": "No challenge reports exist for spec key 2026-12-25-make-sign-in-recoverable before this round; this is round 1, so the three-round revise cap does not apply.",
+      "impact": "low",
+      "validation": "Check docs/reports before any later challenge round."
+    }
+  ],
+  "openQuestions": [
+    "Which plan version is the spec intended to implement, given the plan moved from the short active Dec 25 plan to an expanded draft after plan challenge round 1?",
+    "Was the Dec 21 spec approval intended to carry over to a new dated resume spec and plan without a new human approval record? If so, record that decision on ticket #300 after the plan is approved and before marking the new spec active."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all ten spec checklist ids in a fresh context against the full spec, current plan (status draft, expanded after concurrent plan challenge round 1), ADR 0001, gh issue #300 body/comments/labels, branch diff 94bc968..d612d21, all cited source files and unit/Cypress specs, package scripts, and local runs of pnpm test (86/86), pnpm typecheck, and pnpm lint. Five supported findings remain: F1 high draft/unapproved plan and incomplete plan trace, F2 high pre-approval active status and premature supersede, F3 medium missing shapes and exact copy, F4 medium non-exact tests and missing plan-required coverage, F5 low incomplete verification commands and env prerequisites. Missing audits/validations: approved plan and plan challenge pass for docs/plans/2026-12-25-make-sign-in-recoverable.md; deployed manual QA for live Mailjet delivery, Google OAuth redirect URIs, and phone/desktop link completion remains unrun; pnpm build and Cypress were not rerun. What would raise confidence: finish plan revision and approval, rewrite spec against the approved plan with F1 and F2-F5 fixes, set spec status draft, then run a fresh round 2 challenge and rerun build and Cypress after approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge returns partial/revise with two high findings (F1 draft/unapproved plan and incomplete plan trace; F2 status active before human approval and premature supersede of the approved Dec 21 spec), two medium findings, and one low finding; the producer should fix after plan approval and request a fresh round 2.",
+      "The source plan is currently status draft with a partial/revise round 1 challenge (confidence 74), so the spec cannot be approved against it yet.",
+      "Human plan and spec approval remain required before implement-ticket; nothing in this challenge authorizes implementation or marks the spec clear."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 72,
+      "findings_total": 5,
+      "risks_open": 5,
+      "audits_missing": 1
+    }
+  }
+}

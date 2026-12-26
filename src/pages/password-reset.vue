@@ -56,7 +56,8 @@ const onSubmit = handleSubmit(async () => {
   <AuthCard v-if="isEmailSent">
     <AuthCardBody>
       <P class="alert alert-info shadow-lg mb-3">
-        Please check your email for a reset password link.
+        If an account exists for that email, we sent a link to reset your
+        password. Check your inbox and spam folder.
       </P>
 
       <div class="flex justify-end gap-1">

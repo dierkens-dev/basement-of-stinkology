@@ -1,7 +1,9 @@
 import { FirebaseError } from "firebase/app";
 import { applyActionCode, checkActionCode } from "firebase/auth";
 import { auth, getErrorMessage } from "~/features/auth";
+import { findUserByEmail } from "~/server/utils/existing-user.server";
 import { prisma } from "~/services/prisma.server";
+import { normalizeEmail } from "~/utils/email-address.util";
 
 export default defineEventHandler(async (event) => {
   const searchParams = new URLSearchParams(
@@ -28,16 +30,13 @@ export default defineEventHandler(async (event) => {
     case "verifyEmail": {
       try {
         const { data } = await checkActionCode(auth, code);
-        const email = data.email?.trim().toLowerCase();
+        const email = data.email ? normalizeEmail(data.email) : "";
 
         if (!email) {
           return sendRedirect(event, "/sign-in?error=InviteRequired");
         }
 
-        const existingUser = await prisma.user.findFirst({
-          where: { email: { equals: email, mode: "insensitive" } },
-          select: { id: true },
-        });
+        const existingUser = await findUserByEmail(email);
 
         if (!existingUser) {
           return sendRedirect(event, "/sign-in?error=InviteRequired");

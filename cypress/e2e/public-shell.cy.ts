@@ -337,9 +337,9 @@ describe("Signed-out public shell and landing", () => {
     cy.get('input[name="email"]').type("person@example.com");
     cy.get('button[type="submit"]').click();
     cy.wait("@passwordReset");
-    cy.contains("Please check your email for a reset password link.").should(
-      "be.visible",
-    );
+    cy.contains(
+      "If an account exists for that email, we sent a link to reset your password. Check your inbox and spam folder.",
+    ).should("be.visible");
     cy.get('a[href="/sign-in"]').should("exist");
     cy.get('a[href="/sign-up"]').should("not.exist");
   });

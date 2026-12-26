@@ -68,7 +68,10 @@ describe("profile action route", () => {
       data: { email: "Person@Example.com" },
     });
     applyActionCode.mockResolvedValue(undefined);
-    prisma.user.findFirst.mockResolvedValue({ id: "user-1" });
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-1",
+      email: "Person@Example.com",
+    });
     prisma.user.update.mockResolvedValue({
       id: "user-1",
       emailVerified: true,
@@ -79,7 +82,6 @@ describe("profile action route", () => {
     expect(checkActionCode).toHaveBeenCalledWith(authMock, "abc");
     expect(prisma.user.findFirst).toHaveBeenCalledWith({
       where: { email: { equals: "person@example.com", mode: "insensitive" } },
-      select: { id: true },
     });
     expect(applyActionCode).toHaveBeenCalledWith(authMock, "abc");
     expect(prisma.user.update).toHaveBeenCalledWith({
@@ -99,6 +101,37 @@ describe("profile action route", () => {
     expect(checkOrder).toBeLessThan(findOrder);
     expect(findOrder).toBeLessThan(applyOrder);
     expect(applyOrder).toBeLessThan(updateOrder);
+  });
+
+  it("escapes wildcard emails and rejects mismatched lookup rows", async () => {
+    const handler = await loadHandler();
+    const event = {
+      path: "/users/profile/action?oobCode=abc&mode=verifyEmail",
+    };
+    checkActionCode.mockResolvedValue({
+      data: { email: "A_b@Example.com" },
+    });
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-2",
+      email: "axb@example.com",
+    });
+
+    await handler(event);
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: {
+          equals: "a\\_b@example.com",
+          mode: "insensitive",
+        },
+      },
+    });
+    expect(applyActionCode).not.toHaveBeenCalled();
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(sendRedirect).toHaveBeenCalledWith(
+      event,
+      "/sign-in?error=InviteRequired",
+    );
   });
 
   it("redirects invite-required without applying or creating when user is missing", async () => {

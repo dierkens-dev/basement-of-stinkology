@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:86af46c09b1d",
+  "subject": "docs/releases/2026-12-25-make-sign-in-recoverable.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/agents/release.md, docs/releases/2026-12-25-make-sign-in-recoverable.md, and all three workflows at branch HEAD 3b70c875af4266c86170fef8836c5c34489018cc. .github/workflows/main.yml runs Test then Deploy Development (needs: test, Pulumi up stack-name dev) on push to main; .github/workflows/pull_request.yml runs Test and Preview Development (Pulumi preview stack-name dev); .github/workflows/version_tag.yml matches v[12].[0-9]+.[0-9]+ (v1.5.23 matches) and runs Migrate Production via mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy before Deploy Production (needs: migrate, Pulumi up stack-name production). Contract AUTH_ORIGIN values match infrastructure/app/compute/web-cloud-run.ts; no feature flag system exists; rollback is revert on main for dev and revert plus next patch tag or Cloud Run revision routing after owner confirmation for production; observability is GitHub Actions, Cloud Run logs in GCP, and live readbacks with no in-repo dashboards/alerts; follow-up window is 24h after production deploy. The plan matches those environments, commands, rollout, rollback, observability, and follow-up rules, and intentionally stages dev deploy plus human dev manual QA before a separate explicit production tag approval as recorded in the 2026-12-25 human decision."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #300 is OPEN with label stage:release; active plan docs/plans/2026-12-25-make-sign-in-recoverable.md and active spec docs/specs/2026-12-25-make-sign-in-recoverable.md are approved 2026-12-25 with plan challenge round 3 pass/proceed confidence 86 and spec challenge round 3 pass/proceed confidence 89. Review round 8 docs/reports/review-change-300-make-sign-in-recoverable-round-8.report.json is pass/proceed confidence 94, five lenses, 0 accepted findings, 1 rejected stale ticket QA wording. Verify resume report docs/reports/verify-change-300-make-sign-in-recoverable-resume.report.json is pass/proceed confidence 82 and records the 2026-12-25 human decision ('yes please. proced') approving progress to release-change and dev deploy for manual QA while deferring deployed manual QA/external gates to dev deploy verification/manual QA before the production tag. Ticket Manual QA deployed boxes remain unchecked intentionally and plan step 4 gates the production tag on human dev manual QA confirmation plus separate explicit production approval. Branch is at reviewed head 3b70c875af4266c86170fef8836c5c34489018cc; worktree changes are only the untracked release plan and report JSONs. No required prerequisite for this staged gate is missing."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --stat 94bc968..3b70c875af4266c86170fef8836c5c34489018cc has no prisma/schema.prisma, prisma/migrations, seed, or backfill files; prisma/migrations still has 33 entries (32 migrations plus migration_lock.toml). Version Tag Migrate Production (pnpm prisma migrate deploy) for v1.5.23 is therefore a no-op. Temporary dev and production smoke accounts/records are bounded to approved checks with try/finally or shell trap cleanup, zero-readback assertion, and stop/escalate if cleanup cannot reach zero. No migration or data change means rollback loses no data. No dry run or extra rollback migration is required."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Diff 94bc968..3b70c875af4266c86170fef8836c5c34489018cc adds BOS_GOOGLE_CLIENT_ID and BOS_GOOGLE_CLIENT_SECRET reads and Cloud Run env entries in infrastructure/app/compute/web-cloud-run.ts and encrypted config entries under the correct basement-of-stinkology-app Pulumi project namespace in infrastructure/app/Pulumi.dev.yaml and infrastructure/app/Pulumi.production.yaml, plus README.md env docs. No IAM, Mailjet, Firebase, database secret, tenant, or auth tenant configuration changes; Pulumi.dev.yaml keeps development-41vl2 and Pulumi.production.yaml keeps production-i8tyq; AUTH_ORIGIN values match docs/agents/release.md. Worktree .env already points at dev tenant development-41vl2 and dev database bos-postgres-development-database-0710bd3 with Google variables present (values not printed). Plan forbids printing secret values and stops if Pulumi preview/deploy fails or Google secrets are missing/undecryptable, and requires Google OAuth redirect URI values for localhost/dev/production to be confirmed during dev manual QA with a stop before the production tag if dev Google sign-in fails. Pulumi ciphertext decryptability and Google Console redirect URI configuration remain deploy/manual-QA checks rather than repo-verifiable facts."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Rollout matches docs/agents/release.md: squash merge to main triggers Main Test then Deploy Development (Pulumi stack dev); PR Test and Preview Development validate dev Pulumi preview; after dev deploy plus automated verification plus human dev manual QA confirmation and separate explicit production approval, annotated tag v1.5.23 triggers Version Tag Migrate Production (expected no-op) then Deploy Production (Pulumi stack production). No feature flag or canary/traffic-splitting system exists in the repo, so the disable path is the contract rollback revert or Cloud Run revision routing after owner confirmation. Stops before dev merge on PR/preview failure or state mismatch and before production tag on any dev verification/manual QA/Mailjet/link/log gate failure."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan rollback matches docs/agents/release.md:14: dev reverts the squash merge commit on main and lets Main redeploy dev; production reverts the release commit on main and pushes the next patch tag (v1.5.24+) or routes Cloud Run traffic to the previous production revision after owner confirmation. No migrations or data changes exist, so rollback loses no data; temporary smoke records are cleaned to zero with stop/escalate on cleanup mismatch. Stop points forbid force push, branch-protection bypass, blind retries, and config/secret edits outside the release contract. Encrypted Google config entries are additive env wiring and can stay or be removed on revert."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan covers GitHub Actions Main/Version Tag job conclusions; dev/production public readbacks for / (200 with working Sign in link), /sign-in (invite-only note, Email me a sign-in link, Google button after hydration), /sign-up (Invite Only, no form), /api/auth/providers (google,credentials,email), /users/profile/action?mode=signIn&oobCode=test (302 to /sign-in-with-email), POST /api/auth/sign-up (403), POST /api/auth/sign-in-link (unknown 204, invalid 400, unsafe callback 400), POST /api/auth/password-reset (unknown 204, invalid 400); signed-in admin reaches home hub; temp smoke for credentials/invite/email-link action route/verification with cleanup zero readback; Cloud Run dev/production logs checked for errors/5xx and leaked action links/oobCodes/tokens; no in-repo dashboards/alerts. However, step 6 immediate production verification omits live production Google OAuth sign-in and live Mailjet delivery/header/desktop-phone flows listed in ticket #300 Manual QA: those appear only generically in the +23h follow-up checklist, while step 4 manual QA is dev-only. That leaves the changed production flows without an assigned immediate post-deploy exercise check, contrary to docs/agents/release.md:16-21. Finding F1 records the gap and fix direction."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md does not require a release-notes file and repo precedent records release evidence in ticket comments and docs/reports. Plan writes docs/reports/release-change-2026-12-25-make-sign-in-recoverable.report.json, updates ticket #300 release/follow-up records with approval and release evidence, updates the #308 dependency note with the release result, keeps #308 queued until #300 follow-up passes or risk is accepted, and leaves #340/#309 follow-up records open. README env documentation for BOS_GOOGLE_CLIENT_ID/BOS_GOOGLE_CLIENT_SECRET is already added in the branch; no separate user-facing release-notes file is required by contract. The production manual QA recording gap is tracked under F1 rather than a missing release-notes document."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified current state: branch feat/300-make-sign-in-recoverable at HEAD 3b70c875af4266c86170fef8836c5c34489018cc; origin/main 94bc968e30e439f396d3f733719c21ce24ba097e; no open PR and no remote feat/300 branch; remote/local tags v1.5.20, v1.5.21, v1.5.22 present with v1.5.23 absent; worktree has only untracked release plan and report JSONs. Push branch, open PR with Refs #300 and no closing keyword, watch PR Test and Preview Development, squash merge with --match-head-commit <branch-head-sha> and no force/admin bypass, watch Main Test and Deploy Development, dev/production preflights naming tenants/DBs, try/finally or trap cleanup with zero-readback assertion, Cloud Run log checks, annotated v1.5.23 tag with peeled-main verification, separate explicit production approval, reminder at +23h with +24h close timestamp, and stop points are sound. Two action defects remain: F2 underspecifies worktree cleanup command/SHA/record/report evidence against the release-change contract and actual linked worktree; F3 puts the clean-tree preflight before the docs commit while only ignoring docs/reports/*.report.json, so the untracked release plan triggers the dirty-tree stop."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:21 sets the 24-hour follow-up window after production deploy with a check immediately after deploy and another before the window closes. Plan step 5 starts the window at Deploy Production completion recorded with run ID/timestamp; step 6 runs immediate public/signed-in smoke and logs; step 7 schedules the reminder at deploy completion +23h with an explicit +24h close timestamp and follow-up checks for production public/signed-in smoke, Google/email-link/password-reset/invite flows, and Cloud Run logs/error signals; #300 moves to stage:follow-up and closes only after follow-up passes or risk is accepted. Window length and start are suitable; F1's fix direction adds the explicit live production flow checks to the immediate and follow-up checklists."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-25-make-sign-in-recoverable.md: Release actions and order steps 4, 6, 7 (lines 57-69)",
+      "summary": "Trigger: operator completes step 6 production verification and pauses for the +23h follow-up reminder. Step 6 covers public readbacks, temp smoke that generates an invite action link internally (not live Mailjet delivery), and Cloud Run logs, while step 4 manual QA is dev-only. Ticket #300 Manual QA production items (live Google sign-in existing/unknown/unverified/deny and redirect URI; invite, password-reset, and sign-in-link email delivery from domain sender; desktop and phone email-link completion; invalid/expired/reused link retry; neutral responses; safe/unsafe callback destination; SPF/DKIM/DMARC headers) are not explicitly verified immediately after production deploy and appear only under the broad +23h follow-up phrase 'Google/email-link/password-reset/invite flows'. Consequence: a production OAuth redirect-URI misconfiguration or Mailjet delivery/header failure can persist nearly 24h after release, and ticket production Manual QA boxes have no assigned verification step before follow-up closes, contrary to docs/agents/release.md:16-21 requiring the changed flow be exercised in the deployed environment and checked immediately after deploy and again before the window closes. Fix direction: add explicit live production verification/manual QA checks to step 6 immediately after Deploy Production (Google flows and redirect URI; live invite/password-reset/sign-in-link delivery; desktop/phone email-link completion and invalid/reused handling; neutral responses and callback safety; SPF/DKIM/DMARC headers), record results/checkboxes on ticket #300, and carry those exact checks plus error signals into the step 7 follow-up checklist.",
+      "evidence": "docs/releases/2026-12-25-make-sign-in-recoverable.md:33,36,57-58,63-66,69; docs/agents/release.md:16-21; ticket #300 Manual QA items for Invite flow (dev + production), Password reset (dev + production), Neutral responses (dev + production), Email-link sign-in on desktop and phone (production), Callback destination and link error behavior (dev + production), Google sign-in (dev + production), Release logs, and Mailjet/Gmail headers; docs/reports/verify-change-300-make-sign-in-recoverable-resume.report.json criteria 5-8 and deployed-external-gates record these as deferred pre-production gates."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-25-make-sign-in-recoverable.md: Release actions and order step 7 (line 70)",
+      "summary": "Trigger: operator reaches post-release worktree cleanup in step 7 and follows 'run supported worktree cleanup/check' and 'record Status: removed, Cleanup: removed, or cleanup-pending with evidence'. The plan names no working command or precheck, no required 40-character SHA, no instruction to replace the ticket's existing Head field with the release-change Reviewed head/Cleanup fields, and no requirement to record cleanup evidence in the release report. Repo package.json has no worktree subcommand (dev is 'nuxt dev'), /Users/chris/Code/Personal/basement-of-stinkology-300 is a linked git worktree outside the configured worktree root, and the prior worktree CLI requires --merged-head to equal the full post-docs worktree HEAD rather than reviewed source head 3b70c875; ticket #300 currently records Branch/Path/Head/Status/Updated only. Consequence: cleanup can be attempted with the wrong command or SHA, fail or leave the Worktree record stale/malformed, and omit cleanup evidence from the release-change report. Fix direction: name the supported cleanup command/path to run from the main checkout (and check availability before running), capture and pass the full 40-character post-docs branch HEAD SHA to cleanup --merged-head while setting ticket Reviewed head to full 3b70c875af4266c86170fef8836c5c34489018cc and replacing/aligning Head, record Status removed/Cleanup removed/Updated on success or Status cleanup-pending/Cleanup with one-line evidence/Updated on failure or skip, and record the cleanup result (or cleanup-pending evidence) in the release-change report release-action evidence without rolling back the release or touching unrelated untracked files.",
+      "evidence": "docs/releases/2026-12-25-make-sign-in-recoverable.md:70; /Users/chris/.agents/skills/release-change/SKILL.md Worktree cleanup section; package.json:7-23 shows dev is 'nuxt dev' with no worktree script; git worktree list --porcelain shows linked worktree /Users/chris/Code/Personal/basement-of-stinkology-300 at 3b70c875af4266c86170fef8836c5c34489018cc; ticket #300 Worktree section fields Branch/Path/Head/Status/Updated; prior review docs/reports/challenge-artifact-release-2026-12-25-private-group-access-phase-2-round-2.report.json:52 documents the post-docs SHA requirement and cleanup record states."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/releases/2026-12-25-make-sign-in-recoverable.md: Release actions and order step 1 (lines 41-44) and stop points line 76",
+      "summary": "Trigger: operator runs step 1 in written order and checks 'clean tree ignoring exact docs/reports/*.report.json files' before the docs commit. Current worktree has untracked docs/releases/2026-12-25-make-sign-in-recoverable.md in addition to docs/reports/*.report.json, so the dirty-tree preflight condition fires before line 44's docs commit unless the operator reorders or manually excludes the release plan. Consequence: the release stops on its own plan artifact or the operator commits docs before completing the stated preflight check. Fix direction: move the docs commit before the clean-tree assertion or explicitly list the release plan/challenge report as expected docs to commit in step 1, then verify only docs paths differ from reviewed head 3b70c875af4266c86170fef8836c5c34489018cc and record the final full branch HEAD SHA.",
+      "evidence": "docs/releases/2026-12-25-make-sign-in-recoverable.md:42,44,76; git status --short in /Users/chris/Code/Personal/basement-of-stinkology-300 shows ?? docs/releases/2026-12-25-make-sign-in-recoverable.md plus untracked docs/reports/*.report.json files."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-25 human decision ('yes please. proced') approves proceeding to release-change and dev deploy for manual QA only; separate explicit human production approval is still required before creating or pushing tag v1.5.23, as plan steps 4-5 state.",
+      "impact": "medium",
+      "validation": "Verify report humanReview.approval and ticket #300 comment record the decision; plan gates production tag on explicit separate approval; stop if that approval is absent."
+    },
+    {
+      "text": "Reviewed source head 3b70c875af4266c86170fef8836c5c34489018cc remains valid after the planned pre-push docs commit, which adds only release plan/report/challenge docs. The full post-docs branch HEAD SHA must be recomputed and used for gh pr merge --match-head-commit and worktree cleanup --merged-head, while ticket Worktree Reviewed head stays full 3b70c875af4266c86170fef8836c5c34489018cc.",
+      "impact": "medium",
+      "validation": "Before push, inspect git diff --name-status 3b70c875..HEAD and confirm only docs/reports/release-plan files changed; record the new full branch HEAD SHA and pass it to --match-head-commit and cleanup."
+    },
+    {
+      "text": "Production smoke requires production tenant production-i8tyq plus production database/Firebase credentials that are not present in the worktree .env (which points at dev tenant development-41vl2 and dev database bos-postgres-development-database-0710bd3). Plan does not specify production credential sourcing; the operator must explicitly select verified production credentials without printing secrets, run the read-only preflight before any temp write, and stop/escalate on mismatch or nonzero cleanup.",
+      "impact": "medium",
+      "validation": "Before production temp writes, confirm production tenant/database/Google config read-only and record only aggregate cleanup zero readback and results in the release report; never print secrets or target dev credentials at production."
+    },
+    {
+      "text": "Pulumi.dev.yaml and Pulumi.production.yaml Google client entries decrypt at deploy and the Google OAuth client has authorized redirect URIs for localhost, dev, and production; these cannot be confirmed from encrypted repo ciphertext in this check. Plan's stop points require stopping if Pulumi preview/deploy fails, secrets are missing/undecryptable, providers lacks google, or OAuth redirect/callback fails.",
+      "impact": "medium",
+      "validation": "Confirm non-printing Pulumi config availability and Google Console redirect URI values during dev manual QA before the production tag; stop on missing/undecryptable secrets, absent google provider, or failed dev Google sign-in."
+    },
+    {
+      "text": "F1-F3 fixes are documentation-only changes to the release plan; no source, test, config, migration, or ticket state change is needed for this challenge round, and any docs commit remains docs-only before push.",
+      "impact": "low",
+      "validation": "After revising the release plan, confirm the pre-push diff from reviewed head contains only docs paths and run a fresh challenge round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence on 2026-12-25: read the full release plan, docs/agents/release.md, ticket #300 body/comments/labels/Manual QA/Worktree, active plan and spec, plan/spec challenge round 3 reports, review round 8 report, verify resume report, diff 94bc968..3b70c875af4266c86170fef8836c5c34489018cc, all three GitHub workflows, infrastructure/app/compute/web-cloud-run.ts, Pulumi dev/production config, README, package.json, repo worktree list/status, tags via local and remote ls-remote (v1.5.22 latest, v1.5.23 absent), no open PR or remote feat/300 branch, .env tenant/dev-database presence without printing secrets, and release-change skill cleanup requirements. All source/config/migration checks match the contract and prerequisites are satisfied for the intentionally staged dev deploy plus dev manual QA gate with separate production approval. Three supported findings remain: F1 medium missing immediate production verification/manual QA assignment for live Google/Mailjet/header/desktop-phone changed flows; F2 medium underspecified worktree cleanup command/SHA/record/report evidence; F3 low preflight clean-tree ordering conflict with the untracked release plan. Risks left open: deployed dev automation/temp smoke and human dev manual QA are unexecuted; live Mailjet/Gmail delivery and SPF/DKIM/DMARC headers, Google OAuth redirect URI confirmation and real Google sign-in, Cloud Run log access/content, production temp smoke credential sourcing/cleanup zero-readback, pending PR/Main/Version Tag workflow successes, and production live flows remain release-time checks. Named missing audits: 0 required for this readiness gate; deployed dev/prod manual QA and external gates remain intentionally deferred under the 2026-12-25 human decision and plan stop points and must complete before the production tag. What would raise confidence: fix F1-F3, confirm explicit production live-flow verification and ticket Manual QA tracking, confirm exact worktree cleanup command/SHA and report evidence, then run a fresh challenge and execute the deployed dev verification/manual QA gates with clean zero-readback and logs before requesting separate production approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Outcome is partial/revise with two medium findings (F1 production live-flow verification/manual QA coverage; F2 worktree cleanup command/SHA/record/report specificity) and one low finding (F3 preflight clean-tree ordering); all other release checks pass with tested evidence.",
+      "Confidence 80 meets the default repo threshold; no critical or high finding, no not_run check, no required audit is missing, and uncertainty is medium rather than high.",
+      "Producer should fix F1-F3 and run a fresh challenge round; release-change still requires explicit human release approval before branch push/PR merge/dev deploy and separate explicit production approval before the v1.5.23 tag."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 80,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

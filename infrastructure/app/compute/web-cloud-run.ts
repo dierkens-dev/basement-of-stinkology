@@ -24,6 +24,8 @@ const BOS_THE_MOVIE_DB_API_TOKEN = config.getSecret(
 
 const BOS_MAILJET_API_SECRET = config.getSecret("BOS_MAILJET_API_SECRET");
 const BOS_MAILJET_API_KEY = config.getSecret("BOS_MAILJET_API_KEY");
+const BOS_GOOGLE_CLIENT_ID = config.getSecret("BOS_GOOGLE_CLIENT_ID");
+const BOS_GOOGLE_CLIENT_SECRET = config.getSecret("BOS_GOOGLE_CLIENT_SECRET");
 
 const BOS_POSTGRES_PASSWORD = config.getSecret("BOS_POSTGRES_PASSWORD");
 const BOS_POSTGRES_USER = config.getSecret("BOS_POSTGRES_USER");
@@ -175,6 +177,14 @@ export const webService = new gcp.cloudrunv2.Service(
             {
               name: "BOS_MAILJET_API_SECRET",
               value: BOS_MAILJET_API_SECRET,
+            },
+            {
+              name: "BOS_GOOGLE_CLIENT_ID",
+              value: BOS_GOOGLE_CLIENT_ID,
+            },
+            {
+              name: "BOS_GOOGLE_CLIENT_SECRET",
+              value: BOS_GOOGLE_CLIENT_SECRET,
             },
           ],
         },

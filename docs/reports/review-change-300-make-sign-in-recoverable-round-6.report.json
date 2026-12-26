@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-25",
+  "subject": "Ticket #300 review round 6 (resume branch round 1): branch feat/300-make-sign-in-recoverable, HEAD 88f009919aa211326e2d60bfa7ae095d1f084789 vs main 94bc968",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed branch feat/300-make-sign-in-recoverable at 88f009919aa211326e2d60bfa7ae095d1f084789 against main 94bc968; worktree clean ignoring docs/reports/*.report.json. Ticket #300 Worktree record matches branch/path/head."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Five fresh-context lenses ran on diff 94bc968..88f0099: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety, and auth-specific risk."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Judge adjudicated 15 lens findings: 12 accepted (1 critical block S1, 2 medium fix Auth1+A1 and Auth3, 8 low fix, 1 low advisory A3), 2 rejected (A2, A4), one merged duplicate Auth1+A1; verdict revise, confidence 93."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected A2 (no present defect; plan scopes helpers to specific paths, action lookup covered by S1) and A4 (architectural preference; spec explicitly directs direct Prisma update in callbacks.signIn). Reasons recorded."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens no findings; verified plan/spec behaviors, zero Prisma create/upsert on sign-in, neutral endpoints, Google gating/update rules, page copy and error mappings; pnpm test 16 files/93 tests passed (lens run)."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "fail",
+      "evidence": "Architecture lens reported A1-A4; A1 merged into Auth1+A1 (callback validation duplication), A2 rejected by judge, A3 accepted low advisory, A4 rejected by judge."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens reported T1-T7 missing assertions/cases; judge accepted all seven as low fix with confidence 85-95."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "fail",
+      "evidence": "Security lens reported S1 critical: Prisma mode insensitive equals compiles to ILIKE with unescaped % and _ wildcards; confirmed via query log and dev DB read-only check; wrong-account sign-in/email send/write risk."
+    },
+    {
+      "id": "auth-specific-risk",
+      "status": "fail",
+      "evidence": "Auth lens reported Auth1 unsanitized credentials callbackUrl causing NextAuth 500 (confirmed built-server POST), Auth2 callbackUrl dropped on email-link entry/retry links, Auth3 valid email-link shown invalid when callbackUrl has ?error= param."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "critical",
+      "disposition": "block",
+      "confidence": 98,
+      "summary": "Case-insensitive email lookup uses Prisma mode: insensitive, which compiles to Postgres ILIKE with unescaped wildcard input. Location: src/server/utils/existing-user.server.ts:4-13 (findUserByEmail), callers findExistingUserForSignIn at :15-30, sign-in-link.post.ts:9-18, auth/[...].ts:54-61,156-159,203-206, and action.get.ts:37-40. Trigger: any email containing _ or % (underscores are common and allowed by Firebase inputs) reaches ILIKE as a wildcard; for example a_b@example.com matches axb@example.com, and legacy/hand-crafted inputs can match a different row. Consequence: credentials and email-link sign-in can resolve and return a different Prisma user than the authenticated Firebase user (wrong-account session, role escalation/data exposure), findExistingUserForSignIn can update emailVerified on the wrong row, sign-in-link can send a link for a different matched account, and verifyEmail can mark the wrong row verified. Severity is critical because this is auth account resolution and data write on the wrong user. Fix: replace raw Prisma insensitive equality with an exact parameterized case-insensitive comparison (for example parameterized LOWER(email) = LOWER($1)) or escape \\, %, _ correctly, add exact normalized-equality enforcement in callers where needed, fix action.get.ts to use the shared lookup, and add tests for _, % and mismatched-row cases. Evidence: captured Prisma query log for findFirst with mode: insensitive emitted SELECT ... WHERE \"public\".\"User\".\"email\" ILIKE $1 with the raw parameter; read-only dev DB query with equals: \"%\" returned an existing user whose email was not \"%\".",
+      "evidence": "captured Prisma query log for findFirst with mode: insensitive emitted SELECT ... WHERE \"public\".\"User\".\"email\" ILIKE $1 with the raw parameter; read-only dev DB query with equals: \"%\" returned an existing user whose email was not \"%\".",
+      "location": "src/server/utils/existing-user.server.ts:4-13 (findUserByEmail), callers findExistingUserForSignIn at :15-30, sign-in-link.post.ts:9-18, auth/[...].ts:54-61,156-159,203-206, and action.get.ts:37-40"
+    },
+    {
+      "id": "Auth1+A1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "Credentials sign-in forwards an unsanitized callbackUrl, and the local-path callback rule is duplicated across five places. Location: src/pages/sign-in.vue:75-76 (credentials raw query.callbackUrl) vs :84-86 (Google uses safeLocalCallbackUrl), with duplicated startsWith(\"/\") rules in src/utils/callback-url.util.ts, src/features/auth/sign-in-link.post.schema.ts:6-11, src/pages/sign-in-with-email.vue:26-33,114-119, and src/utils/email.util.ts:154-156. Trigger: open /sign-in?callbackUrl=movies (or any relative non-/ value) and submit valid credentials; vue-router createHref leaves \"movies\" unchanged and NextAuth's default redirect callback runs new URL(\"movies\"), which throws TypeError and returns HTTP 500 instead of signing in. Duplication is the root cause that let credentials skip sanitization while Google/email-link/schema apply it. Consequence: password sign-in fails with 500 on malformed callbackUrl, and future callback-policy changes can drift between client, server, schema, and email paths. Fix: use safeLocalCallbackUrl(query.callbackUrl) ?? \"/\" in the credentials handler and centralize the local-path check in schema/pages/email helper so one rule is shared. Evidence: sign-in.vue:75-76; node_modules/next-auth/core/lib/default-callbacks.js:12-16; vue-router createHref returns base + location unchanged; lens reproduced POST /api/auth/callback/credentials callbackUrl=movies -> 500 TypeError Invalid URL.",
+      "evidence": "sign-in.vue:75-76; node_modules/next-auth/core/lib/default-callbacks.js:12-16; vue-router createHref returns base + location unchanged; lens reproduced POST /api/auth/callback/credentials callbackUrl=movies -> 500 TypeError Invalid URL.",
+      "location": "src/pages/sign-in.vue:75-76 (credentials raw query.callbackUrl) vs :84-86 (Google uses safeLocalCallbackUrl), with duplicated startsWith(\"/\") rules in src/utils/callback-url.util.ts, src/features/auth/sign-in-link.post.schema.ts:6-11, src/pages/sign-in-with-email.vue:26-33,114-119, and src/utils/email.util.ts:154-156"
+    },
+    {
+      "id": "Auth3",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "A valid email-link completion is reported as invalid/expired when the accepted callbackUrl contains a non-empty error query param. Location: src/pages/sign-in-with-email.vue:53-64 (checks result.error || !result.url) with safeCallbackUrl at :26-33. Trigger: request a sign-in link with callbackUrl=/movies?error=old, then complete the valid link. NextAuth redirects to .../movies?error=old; sidebase authjs useAuth.js computes error = new URL(redirectUrl).searchParams.get(\"error\") -> \"old\" and returns { error: \"old\", url: null } even though the session was established. Consequence: page shows \"This sign-in link is invalid or expired\" and does not navigate despite successful authentication, leaving the user stuck on error copy. Fix: do not treat sidebase's parsed result.error from a user-controlled callbackUrl as link failure; for example validate completion via session or call signIn with callbackUrl \"/\" and navigate to safeCallbackUrl after success, or reject/strip error query params from callback URLs. Evidence: node_modules/@sidebase/nuxt-auth/dist/runtime/composables/authjs/useAuth.js:103-108; next-auth default redirect preserves callbackUrl query; page lines 60-64.",
+      "evidence": "node_modules/@sidebase/nuxt-auth/dist/runtime/composables/authjs/useAuth.js:103-108; next-auth default redirect preserves callbackUrl query; page lines 60-64.",
+      "location": "src/pages/sign-in-with-email.vue:53-64 (checks result.error || !result.url) with safeCallbackUrl at :26-33"
+    },
+    {
+      "id": "Auth2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 82,
+      "summary": "Safe callbackUrl is dropped on navigation links into and out of the email-link flow. Location: src/pages/sign-in.vue:143-145 (bare NuxtLink to /sign-in-with-email) and src/pages/sign-in-with-email.vue:167-169 (bare Request a new link). Trigger: signed-out user opens a protected route, sidebase redirects to /sign-in?callbackUrl=%2Fmovies, user clicks \"Email me a sign-in link\"; the link drops callbackUrl, so request/resend omit it and completion defaults to / instead of /movies. Same loss on invalid-link Retry link. Consequence: email-link sign-in loses the original destination and lands on /; intent to reach / or callback URL is only partly met. Fix: include safeLocalCallbackUrl(route.query.callbackUrl) in the link target when present, keeping bare /sign-in-with-email when none so existing tests match, and update the Cypress href assertion accordingly. Evidence: literal to=\"/sign-in-with-email\"; sendRequest reads route.query.callbackUrl; sidebase middleware sets callbackUrl.",
+      "evidence": "literal to=\"/sign-in-with-email\"; sendRequest reads route.query.callbackUrl; sidebase middleware sets callbackUrl.",
+      "location": "src/pages/sign-in.vue:143-145 (bare NuxtLink to /sign-in-with-email) and src/pages/sign-in-with-email.vue:167-169 (bare Request a new link)"
+    },
+    {
+      "id": "T1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "sendPasswordReset unit test does not assert absence of email/callbackUrl params. Location: test/unit/email.util.spec.ts:328-350. Trigger: append email/callbackUrl params in sendPasswordReset; the test only checks generatePasswordResetLink args and text contains the rewritten reset path, so it still passes. Consequence: spec line 102 requirement \"does not append email/callback\" is unverified and can regress silently. Fix: parse the URL from sendMail text or assert text does not contain email=/callbackUrl= and compare exact search params. Evidence: spec line 102; test asserts no negative URL params.",
+      "evidence": "spec line 102; test asserts no negative URL params.",
+      "location": "test/unit/email.util.spec.ts:328-350"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "No unit test covers sign-in-link lookup rejection propagating as 500. Location: test/unit/auth-endpoints.spec.ts:36-108; src/server/api/auth/sign-in-link.post.ts:8-9. Trigger: move findUserByEmail inside the send try/catch or catch lookup errors and return 204; current tests only mock a resolved/null lookup so they still pass. Consequence: spec line 45 lookup-failure propagation behavior can regress without a failing test. Fix: add a case where findUserByEmail rejects and assert the handler rejects, and that sendSignInLink, sendNoContent, and safe log are not called. Evidence: no findUserByEmail.mockRejectedValue case in the endpoint spec.",
+      "evidence": "no findUserByEmail.mockRejectedValue case in the endpoint spec.",
+      "location": "test/unit/auth-endpoints.spec.ts:36-108; src/server/api/auth/sign-in-link.post.ts:8-9"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 85,
+      "summary": "Resend Cypress test does not cover lowercased/padded email or preserved callbackUrl. Location: cypress/e2e/auth-recovery.cy.ts:150-168; src/pages/sign-in-with-email.vue:123,145-155. Trigger: drop trim/lowercase or callbackUrl from Resend request; the test submits already-lowercase friend@example.com with no callbackUrl, so it still passes. Consequence: spec line 67 behavior for Resend reusing submitted lowercased email and same safe callbackUrl can regress unnoticed. Fix: visit /sign-in-with-email?callbackUrl=/movies, submit mixed-case/padded email, click Resend, and assert request body equals { email: \"friend@example.com\", callbackUrl: \"/movies\" }. Evidence: current test only asserts request.body.email equals friend@example.com and uses no callbackUrl.",
+      "evidence": "current test only asserts request.body.email equals friend@example.com and uses no callbackUrl.",
+      "location": "cypress/e2e/auth-recovery.cy.ts:150-168; src/pages/sign-in-with-email.vue:123,145-155"
+    },
+    {
+      "id": "T4",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "Unsafe callbackUrl tests only exercise //evil.example; the startsWith(\"/\") half is untested at call sites. Location: test/unit/email.util.spec.ts:418-424; cypress/e2e/auth-recovery.cy.ts:102-110,238-244; duplicated rules in src/utils/email.util.ts:154-156, src/features/auth/sign-in-link.post.schema.ts:6-12, src/pages/sign-in-with-email.vue:114-119. Trigger: weaken a call-site guard to only reject //evil.example (allowing https://evil.example or movies); call-site tests still pass while shared helper unit tests cover only its own copy. Consequence: unsafe callbackUrl regressions can pass tests and leak absolute/relative external redirects into requests or email links. Fix: add absolute/relative unsafe cases to sendSignInLink, sign-in-link endpoint 400 assertions, and page callback omission assertions, ideally after centralizing the helper per Auth1+A1. Evidence: test assertions only use //evil.example and %2F%2Fevil.example.",
+      "evidence": "test assertions only use //evil.example and %2F%2Fevil.example.",
+      "location": "test/unit/email.util.spec.ts:418-424; cypress/e2e/auth-recovery.cy.ts:102-110,238-244; duplicated rules in src/utils/email.util.ts:154-156, src/features/auth/sign-in-link.post.schema.ts:6-12, src/pages/sign-in-with-email.vue:114-119"
+    },
+    {
+      "id": "T5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "Google mismatch between lookup row and normalized Google email is untested. Location: test/unit/auth-google.spec.ts:144-239; src/server/api/auth/[...].ts:54-61. Trigger: remove the normalizeEmail(existing.email) !== normalizedGoogleEmail rejection; tests cover only null and matching lookup results. Consequence: a lookup that returns a mismatched row (especially with the S1 wildcard bug) could authenticate without a failing test. Fix: test findUserByEmail resolving a row with a different normalized email and assert GoogleNoAccount plus no update and no user.id mutation. Evidence: spec line 57 requires mismatch rejection; test file has no mismatch case.",
+      "evidence": "spec line 57 requires mismatch rejection; test file has no mismatch case.",
+      "location": "test/unit/auth-google.spec.ts:144-239; src/server/api/auth/[...].ts:54-61"
+    },
+    {
+      "id": "T6",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 86,
+      "summary": "Google partial update and empty-string profile values are untested. Location: test/unit/auth-google.spec.ts:159-239; src/server/api/auth/[...].ts:63-95. Trigger: include emailVerified when already true, or write empty name/avatar from empty profile strings; current tests cover only full-fill and already-populated cases. Consequence: spec line 57 partial update/empty-string rules are unverified. Fix: test existing emailVerified true plus missing name/avatar produces update data exactly { name, avatar }, and empty profile strings produce no update. Evidence: existing test has all fields missing and emailVerified false; populated test has all fields present.",
+      "evidence": "existing test has all fields missing and emailVerified false; populated test has all fields present.",
+      "location": "test/unit/auth-google.spec.ts:159-239; src/server/api/auth/[...].ts:63-95"
+    },
+    {
+      "id": "T7",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 86,
+      "summary": "InviteRequired generic alert absence is not asserted. Location: cypress/e2e/auth-recovery.cy.ts:291-309; src/pages/sign-in.vue:60-67. Trigger: remove query.error !== \"InviteRequired\" from errorMessage; the test only asserts the InviteRequired warning text, so both generic and invite alerts could render while the test still passes. Consequence: spec line 66 single-warning behavior for InviteRequired is unverified. Fix: assert generic alert text is not visible and .alert-error is absent on the InviteRequired visit. Evidence: test only asserts contains warning copy.",
+      "evidence": "test only asserts contains warning copy.",
+      "location": "cypress/e2e/auth-recovery.cy.ts:291-309; src/pages/sign-in.vue:60-67"
+    },
+    {
+      "id": "A3",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 62,
+      "summary": "Google Prisma id handoff relies on mutating user.id inside the signIn callback and having that mutation reach the jwt callback. Location: src/server/api/auth/[...].ts:97,100-103,107-114. Trigger: a future NextAuth/adapter/callback refactor stops sharing the profile/user object between signIn and jwt; token.sub falls back to the Google profile sub and session lookup throws for Google users. Current pinned next-auth 4.21.1 passes the same profile object through callbackHandler into jwt, so there is no present failure; dependency upgrades are out of scope for #300. Consequence: latent upgrade fragility not covered by an integration test. Fix (follow-up or before upgrade): resolve the Prisma user id in jwt from documented inputs (for example a shared helper/lookup) or add an integration-level callback/http test. Evidence: node_modules/next-auth/core/routes/callback.js:76-143 passes userOrProfile/profile into callbacks.signIn and callbackHandler, whose no-adapter path returns the same profile object as user; unit tests invoke callbacks directly.",
+      "evidence": "node_modules/next-auth/core/routes/callback.js:76-143 passes userOrProfile/profile into callbacks.signIn and callbackHandler, whose no-adapter path returns the same profile object as user; unit tests invoke callbacks directly.",
+      "location": "src/server/api/auth/[...].ts:97,100-103,107-114"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Lens findings verified directly with code, installed next-auth/@sidebase/nuxt-auth behavior, Prisma query logging, and read-only development database checks; no code/docs/tickets/git edits made by lenses or judge during review.",
+      "impact": "low",
+      "validation": "Judge summary and lens reports recorded in review session; summary written to /private/.../review300-lenses.md and judge JSON."
+    },
+    {
+      "text": "Deployed manual QA release gates from the plan remain unrun: live Mailjet/Gmail delivery and headers, Google OAuth client/redirect URIs, deployed invite/reset/email-link/Google/password manual QA, Cloud Run log review, and production mixed-case parity.",
+      "impact": "medium",
+      "validation": "Recorded as release-change gates; review-change does not run deploys."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Five fresh lenses and judge tested diff 94bc968..88f0099, plan/spec/ADR/ticket, installed libraries, Prisma generated SQL, and dev DB read-only queries. Critical S1, medium Auth1+A1/Auth3, low Auth2/T1-T7, advisory A3 remain; all have fix directions. Release manual QA audits are unrun and remain release gates. Confidence 93 in the revise verdict.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Critical finding S1 (ILIKE wildcard wrong-account lookup) requires human awareness/fix verification before release; revise verdict routes to spec fix loop and fresh review.",
+      "Review verdict revise with blocking critical finding and medium/low findings; no pass yet.",
+      "Deployed manual QA release gates remain unrun."
+    ]
+  },
+  "metrics": {
+    "review.round": 6,
+    "review.lenses": 5,
+    "review.findings_reported": 15,
+    "review.findings_accepted": 12,
+    "review.findings_rejected": 2,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

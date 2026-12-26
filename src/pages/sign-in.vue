@@ -8,6 +8,7 @@ import {
   emailSchema,
   passwordSchema,
 } from "~/features/forms";
+import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 
 definePageMeta({
   auth: {
@@ -29,6 +30,18 @@ const validationSchema = toTypedSchema(
 );
 
 const { query } = useRoute();
+const requestUrl = useRequestURL();
+const safeCallbackUrl = computed(() =>
+  safeLocalCallbackUrl(query.callbackUrl, requestUrl.origin),
+);
+const emailLinkTarget = computed(() =>
+  safeCallbackUrl.value
+    ? {
+        path: "/sign-in-with-email",
+        query: { callbackUrl: safeCallbackUrl.value },
+      }
+    : "/sign-in-with-email",
+);
 
 const { defineComponentBinds, handleSubmit, isSubmitting } = useForm({
   validationSchema,
@@ -41,19 +54,66 @@ const email = defineComponentBinds("email", componentBindsConfig);
 const password = defineComponentBinds("password", componentBindsConfig);
 
 const { signIn } = useAuth();
+const { data: providers } = useFetch("/api/auth/providers", {
+  server: false,
+});
+
+const isGoogleSubmitting = ref(false);
+
+const errorMessage = computed(() => {
+  if (query.error === "CredentialsSignin") {
+    return "Incorrect sign in credentials.";
+  }
+
+  if (query.error === "GoogleNoAccount") {
+    return "No account found for that Google email. Ask for an invite or sign in with your password.";
+  }
+
+  if (
+    typeof query.error === "string" &&
+    query.error.length > 0 &&
+    query.error !== "undefined" &&
+    query.error !== "InviteRequired"
+  ) {
+    return "Sign in could not be completed. Try again.";
+  }
+
+  return null;
+});
 
 const onSubmit = handleSubmit(async (values) => {
   await signIn("credentials", {
     ...values,
-    callbackUrl:
-      typeof query.callbackUrl === "string" ? query.callbackUrl : "/",
+    callbackUrl: safeCallbackUrl.value ?? "/",
   });
 });
+
+async function handleGoogleSignIn() {
+  isGoogleSubmitting.value = true;
+
+  try {
+    await signIn("google", {
+      callbackUrl: safeCallbackUrl.value ?? "/",
+    });
+  } finally {
+    isGoogleSubmitting.value = false;
+  }
+}
 </script>
 
 <template>
   <AuthCard>
     <AuthCardBody>
+      <button
+        v-if="providers?.google"
+        type="button"
+        class="btn btn-outline w-full mb-3"
+        :disabled="isGoogleSubmitting"
+        @click="handleGoogleSignIn"
+      >
+        Sign in with Google
+      </button>
+
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Sign In</AuthCardTitle>
 
@@ -66,11 +126,9 @@ const onSubmit = handleSubmit(async (values) => {
           type="password"
         />
 
-        <P
-          v-if="query.error === 'CredentialsSignin'"
-          class="alert alert-error shadow-lg mb-3"
-          >Incorrect sign in credentials.</P
-        >
+        <P v-if="errorMessage" class="alert alert-error shadow-lg mb-3">{{
+          errorMessage
+        }}</P>
 
         <P
           v-if="query.error === 'InviteRequired'"
@@ -91,6 +149,10 @@ const onSubmit = handleSubmit(async (values) => {
           <AuthCardLinks>
             <NuxtLink class="link hover:link-primary" to="/password-reset">
               Reset Password
+            </NuxtLink>
+            <span>or</span>
+            <NuxtLink class="link hover:link-primary" :to="emailLinkTarget">
+              Email me a sign-in link
             </NuxtLink>
             <template v-if="!installed">
               <span>or</span>
