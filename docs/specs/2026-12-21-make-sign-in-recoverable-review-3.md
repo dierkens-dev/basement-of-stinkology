@@ -1,6 +1,6 @@
 ---
 title: Make sign-in recoverable (review fix revision 3)
-status: superseded
+status: active
 date: 2026-12-21
 Supersedes: docs/specs/2026-12-21-make-sign-in-recoverable-review-2.md
 ---

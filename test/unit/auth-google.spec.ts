@@ -95,6 +95,17 @@ describe("Google sign-in configuration", () => {
     );
   });
 
+  it("omits the Google provider when only one secret is configured", async () => {
+    vi.stubEnv("BOS_GOOGLE_CLIENT_SECRET", "");
+
+    const config = await loadConfig();
+
+    expect(googleProvider).not.toHaveBeenCalled();
+    expect(config.providers.some((provider) => provider.id === "google")).toBe(
+      false,
+    );
+  });
+
   it("rejects Google profiles that are not verified without reading or writing users", async () => {
     const config = await loadConfig();
 
@@ -108,6 +119,27 @@ describe("Google sign-in configuration", () => {
     expect(findUserByEmail).not.toHaveBeenCalled();
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["missing email_verified", { email: "person@example.com" }],
+    ["missing email", { email_verified: true }],
+    ["non-string email", { email: 42, email_verified: true }],
+  ])(
+    "rejects Google profiles with %s without reading or writing users",
+    async (_label, profile) => {
+      const config = await loadConfig();
+
+      await expect(
+        config.callbacks.signIn({
+          account: { provider: "google" },
+          profile,
+          user: {},
+        }),
+      ).resolves.toBe("/sign-in?error=GoogleNoAccount");
+      expect(findUserByEmail).not.toHaveBeenCalled();
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    },
+  );
 
   it("rejects unknown Google emails without creating a user", async () => {
     const config = await loadConfig();
@@ -132,6 +164,8 @@ describe("Google sign-in configuration", () => {
       emailVerified: false,
       name: null,
       avatar: null,
+      role: "EDITOR",
+      nickname: "person",
     });
     prisma.user.update.mockResolvedValue({
       id: "user-1",
@@ -164,6 +198,10 @@ describe("Google sign-in configuration", () => {
         avatar: "https://example.com/avatar.png",
       },
     });
+    const updateData = prisma.user.update.mock.calls[0][0].data;
+    expect(updateData).not.toHaveProperty("email");
+    expect(updateData).not.toHaveProperty("role");
+    expect(updateData).not.toHaveProperty("nickname");
     expect(user.id).toBe("user-1");
   });
 
@@ -171,10 +209,11 @@ describe("Google sign-in configuration", () => {
     const config = await loadConfig();
     const existing = {
       id: "user-1",
-      email: "person@example.com",
+      email: "Person@Example.com",
       emailVerified: true,
       name: "Existing Name",
       avatar: "https://example.com/existing.png",
+      role: "ADMIN",
     };
     findUserByEmail.mockResolvedValue(existing);
     const user = { id: "next-auth-user" };
@@ -192,6 +231,9 @@ describe("Google sign-in configuration", () => {
       }),
     ).resolves.toBe(true);
 
+    expect(findUserByEmail).toHaveBeenCalledWith("person@example.com");
+    expect(existing.email).toBe("Person@Example.com");
+    expect(existing.role).toBe("ADMIN");
     expect(prisma.user.update).not.toHaveBeenCalled();
     expect(user.id).toBe("user-1");
   });

@@ -9,6 +9,17 @@ function waitForHydration() {
   });
 }
 
+function callbackUrlFromBody(body: unknown): string | null {
+  if (typeof body === "string") {
+    return new URLSearchParams(body).get("callbackUrl");
+  }
+  if (body && typeof body === "object" && "callbackUrl" in body) {
+    const value = (body as { callbackUrl?: unknown }).callbackUrl;
+    return typeof value === "string" ? value : null;
+  }
+  return null;
+}
+
 describe("Auth recovery UI and endpoints", () => {
   it("shows the email-link entry on /sign-in", () => {
     cy.visit("/sign-in");
@@ -231,5 +242,97 @@ describe("Auth recovery UI and endpoints", () => {
     cy.wait("@signInLink")
       .its("request.body.callbackUrl")
       .should("be.undefined");
+  });
+
+  it("shows the request form when mode or oobCode is missing", () => {
+    cy.visit("/sign-in-with-email?mode=signIn");
+    cy.get("input[name=email]").should("be.visible");
+    cy.get("button[type=submit]").should("contain.text", "Send sign-in link");
+
+    cy.visit("/sign-in-with-email?oobCode=abc");
+    cy.get("input[name=email]").should("be.visible");
+    cy.get("button[type=submit]").should("contain.text", "Send sign-in link");
+  });
+
+  it("renders password-reset fieldErrors from a 400 response", () => {
+    cy.intercept("POST", "/api/auth/password-reset", {
+      statusCode: 400,
+      body: {
+        data: {
+          formErrors: [],
+          fieldErrors: { email: ["Email is invalid."] },
+        },
+      },
+    }).as("passwordReset");
+    cy.visit("/password-reset");
+    waitForHydration();
+    cy.get("input[name=email]").type("friend@example.com");
+    cy.get("button[type=submit]").click();
+    cy.wait("@passwordReset");
+    cy.get("input[name=email]")
+      .closest("div")
+      .parent()
+      .find(".text-error")
+      .should("contain.text", "Email is invalid.");
+    cy.get(".alert-error").should("not.exist");
+  });
+
+  it("rejects invalid password-reset payloads", () => {
+    cy.request({
+      method: "POST",
+      url: "/api/auth/password-reset",
+      body: { email: "not-an-email" },
+      failOnStatusCode: false,
+    }).then((response) => {
+      expect(response.status).to.eq(400);
+    });
+  });
+
+  it("shows known sign-in error copy on /sign-in", () => {
+    cy.visit("/sign-in?error=CredentialsSignin");
+    cy.contains("Incorrect sign in credentials.").should("be.visible");
+
+    cy.visit("/sign-in?error=GoogleNoAccount");
+    cy.contains(
+      "No account found for that Google email. Ask for an invite or sign in with your password.",
+    ).should("be.visible");
+
+    cy.visit("/sign-in?error=InviteRequired");
+    cy.contains(
+      "This account hasn't been invited. Ask a group admin for an invitation.",
+    ).should("be.visible");
+
+    cy.visit("/sign-in?error=unexpected");
+    cy.contains("Sign in could not be completed. Try again.").should(
+      "be.visible",
+    );
+  });
+
+  it("forwards safe Google callbackUrl and normalizes unsafe values", () => {
+    cy.intercept("GET", "/api/auth/providers", {
+      credentials: { id: "credentials", type: "credentials" },
+      email: { id: "email", type: "credentials" },
+      google: { id: "google", name: "Google", type: "oauth" },
+    }).as("providers");
+    cy.intercept("POST", "/api/auth/signin/google*", {
+      statusCode: 200,
+      body: { url: "/sign-in?googleIntercepted=1" },
+    }).as("googleSignIn");
+
+    cy.visit("/sign-in?callbackUrl=/movies");
+    waitForHydration();
+    cy.wait("@providers");
+    cy.contains("button", "Sign in with Google").click();
+    cy.wait("@googleSignIn").then(({ request }) => {
+      expect(callbackUrlFromBody(request.body)).to.eq("/movies");
+    });
+
+    cy.visit("/sign-in?callbackUrl=%2F%2Fevil.example");
+    waitForHydration();
+    cy.wait("@providers");
+    cy.contains("button", "Sign in with Google").click();
+    cy.wait("@googleSignIn").then(({ request }) => {
+      expect(callbackUrlFromBody(request.body)).to.eq("/");
+    });
   });
 });

@@ -8,6 +8,7 @@ import {
   emailSchema,
   passwordSchema,
 } from "~/features/forms";
+import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 
 definePageMeta({
   auth: {
@@ -81,8 +82,7 @@ async function handleGoogleSignIn() {
 
   try {
     await signIn("google", {
-      callbackUrl:
-        typeof query.callbackUrl === "string" ? query.callbackUrl : "/",
+      callbackUrl: safeLocalCallbackUrl(query.callbackUrl) ?? "/",
     });
   } finally {
     isGoogleSubmitting.value = false;
