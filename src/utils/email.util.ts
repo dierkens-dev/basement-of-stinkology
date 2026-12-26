@@ -1,5 +1,5 @@
 import { adminAuth } from "~/services/firebase-admin.server";
-import { transport } from "~/services/nodemailer";
+import { sendMailjetEmail } from "~/services/mailjet.server";
 import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 import { normalizeEmail } from "~/utils/email-address.util";
 
@@ -55,7 +55,7 @@ function applyEmailOrigin(link: string, requestHost?: string) {
   return { url, isLocal: origin.isLocal };
 }
 
-function isSmtpConfigured() {
+function isMailjetConfigured() {
   return Boolean(
     process.env.BOS_MAILJET_API_KEY && process.env.BOS_MAILJET_API_SECRET,
   );
@@ -74,10 +74,10 @@ async function sendAuthEmail({
   link: string;
   isLocal: boolean;
 }) {
-  if (!isSmtpConfigured()) {
+  if (!isMailjetConfigured()) {
     if (isLocal) {
       console.info(
-        "[email] SMTP not configured; logging email instead of sending",
+        "[email] Mailjet not configured; logging email instead of sending",
         {
           to,
           subject,
@@ -88,12 +88,11 @@ async function sendAuthEmail({
     }
 
     throw new Error(
-      "SMTP credentials are not configured: set BOS_MAILJET_API_KEY and BOS_MAILJET_API_SECRET.",
+      "Mailjet credentials are not configured: set BOS_MAILJET_API_KEY and BOS_MAILJET_API_SECRET.",
     );
   }
 
-  return transport.sendMail({
-    from: "Basement of Stinkology noreply@basementofstinkology.app",
+  return sendMailjetEmail({
     to,
     subject,
     text,
