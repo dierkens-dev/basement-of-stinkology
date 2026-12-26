@@ -170,3 +170,11 @@ Run from `/Users/chris/Code/Personal/basement-of-stinkology-300` with `.env` con
 ## Open gaps
 
 None requiring planning. Remaining unknowns are deployed manual QA gates: live Mailjet/Gmail delivery and headers, Google OAuth client redirect URI confirmation for localhost/dev/prod, and phone/desktop email-link completion.
+
+## Fix-forward: Mailjet HTTP API transport (2026-12-25)
+
+- Dev verification showed Mailjet SMTP sends failing with `ESOCKET` from the deployed Cloud Run service while local delivered and a same-network Cloud Run job `nodemailer.verify()` succeeded. Fix forward replaces nodemailer SMTP with Mailjet HTTP API v3.1.
+- Add `src/services/mailjet.server.ts` `sendMailjetEmail({ to, subject, text })`: reads existing `BOS_MAILJET_API_KEY`/`BOS_MAILJET_API_SECRET`; POSTs `https://api.mailjet.com/v3.1/send` with Basic auth and `Messages[0]` `{ From: { Email: "noreply@basementofstinkology.app", Name: "Basement of Stinkology" }, To: [{ Email: to }], Subject, TextPart }`; throws safe coded errors `mailjet/not-configured`, `mailjet/http-<status>`, or `mailjet/message-<status>` without logging response bodies; accepts only `Messages[0].Status === "success"`.
+- `src/utils/email.util.ts` uses `sendMailjetEmail` in `sendAuthEmail`; local unconfigured behavior remains redacted logging (message updated to Mailjet); remove `src/services/nodemailer.ts` unused module. Keep package dependency cleanup as follow-up (no lockfile churn).
+- Tests: `test/unit/mailjet.server.spec.ts` covers credentials missing, request URL/headers/payload, HTTP error code, message status error/unknown; existing email util tests run against mocked `sendMailjetEmail`. Local built-server password reset to a temp `@example.com` Firebase user returned 204 with no error log.
+- Verification: `pnpm test` 17 files/108 tests, `pnpm typecheck`/`pnpm lint`/`pnpm build` exit 0.

@@ -27,8 +27,8 @@ vi.mock("~/services/firebase-admin.server", () => ({
   },
 }));
 
-vi.mock("~/services/nodemailer", () => ({
-  transport: { sendMail },
+vi.mock("~/services/mailjet.server", () => ({
+  sendMailjetEmail: sendMail,
 }));
 
 const ENV_KEYS = [
@@ -201,7 +201,7 @@ describe("sendEmailVerification", () => {
 
     expect(sendMail).not.toHaveBeenCalled();
     expect(info).toHaveBeenCalledWith(
-      "[email] SMTP not configured; logging email instead of sending",
+      "[email] Mailjet not configured; logging email instead of sending",
       expect.objectContaining({
         to: "person@example.com",
         link: "[redacted]",
@@ -217,7 +217,7 @@ describe("sendEmailVerification", () => {
     await sendEmailVerification("person@example.com", "localhost:3000");
 
     expect(info).toHaveBeenCalledWith(
-      "[email] SMTP not configured; logging email instead of sending",
+      "[email] Mailjet not configured; logging email instead of sending",
       expect.objectContaining({
         link: "http://localhost:3000/users/profile/action?mode=verifyEmail&token=abc",
       }),
@@ -229,7 +229,7 @@ describe("sendEmailVerification", () => {
     vi.stubEnv("AUTH_ORIGIN", "https://app.example.com");
 
     await expect(sendEmailVerification("person@example.com")).rejects.toThrow(
-      "SMTP credentials are not configured",
+      "Mailjet credentials are not configured",
     );
     expect(sendMail).not.toHaveBeenCalled();
   });
@@ -339,7 +339,6 @@ describe("sendPasswordReset", () => {
     );
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: "Basement of Stinkology noreply@basementofstinkology.app",
         to: "person@example.com",
         subject: "Reset your password for Basement of Stinkology",
         text: expect.stringContaining(
@@ -414,7 +413,6 @@ describe("sendSignInLink", () => {
     const mail = sendMail.mock.calls[0][0];
     expect(mail).toEqual(
       expect.objectContaining({
-        from: "Basement of Stinkology noreply@basementofstinkology.app",
         to: "friend@example.com",
         subject: "Sign in to Basement of Stinkology",
       }),

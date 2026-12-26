@@ -221,3 +221,7 @@ Agent-recorded routine choices for this resume:
 
 - Confirm Google OAuth client ID/secret and authorized redirect URIs for localhost, dev, and production before Slice 3 release.
 - Confirm Mailjet/Gmail delivery and headers during deployed manual QA.
+
+## Fix-forward: Mailjet HTTP API transport (2026-12-25)
+
+Dev release verification found Mailjet SMTP sends failing ESOCKET from the Cloud Run service only. Fix-forward replaces nodemailer SMTP with Mailjet HTTP API v3.1 through `src/services/mailjet.server.ts`, reusing existing Mailjet env credentials and sender identity, with safe error codes and no body/token logging. No new dependencies, schema, or infrastructure changes. Verified locally by unit tests (17 files/108 tests), typecheck/lint/build exit 0, and local built-server reset smoke to a temp `@example.com` Firebase user with no send error. Requires review/verification and dev re-release before production.
