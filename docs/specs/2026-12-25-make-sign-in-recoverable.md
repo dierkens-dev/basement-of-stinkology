@@ -7,7 +7,7 @@ Supersedes: docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md
 
 # Make sign-in recoverable (2026-12-25 resume spec)
 
-Status note: active after spec challenge round 3 pass/proceed at confidence 89 (zero findings) and human approval recorded on ticket #300 on 2026-12-25. Supersedes Dec 21 approved spec review-3, which is now superseded. Plan challenge round 3 passed at 86 and the 2026-12-25 plan is active.
+Status note: active after spec challenge round 3 pass/proceed at confidence 89 (zero findings) and human approval recorded on ticket #300 on 2026-12-25. Supersedes Dec 21 approved spec review-3, which is now superseded. Review-change round 6 returned revise; accepted findings S1, Auth1+A1, Auth3, Auth2, T1-T7 are addressed below (A3 advisory is follow-up; A2/A4 rejected). Fresh review round pending.
 
 ## Source
 
@@ -29,7 +29,7 @@ Status note: active after spec challenge round 3 pass/proceed at confidence 89 (
 ### Lookup and normalization
 
 - `normalizeEmail(email: string): string` returns `email.trim().toLowerCase()`.
-- `findUserByEmail(email: string): Promise<User | null>` calls `prisma.user.findFirst({ where: { email: { equals: normalizeEmail(email), mode: "insensitive" } } })`. It preserves stored email spelling and never creates.
+- `findUserByEmail(email: string): Promise<User | null>` normalizes input, escapes `\`, `%`, and `_` in the pattern, calls `prisma.user.findFirst({ where: { email: { equals: escapeLikePattern(normalized), mode: "insensitive" } } })`, then enforces `normalizeEmail(user.email) === normalized` and returns null on mismatch. It preserves stored email spelling and never creates. `src/server/routes/users/profile/action.get.ts` uses this shared lookup instead of an inline insensitive query.
 - `findExistingUserForSignIn(email: string, emailVerified: boolean): Promise<User | null>` calls `findUserByEmail`; if missing returns null; otherwise `prisma.user.update({ where: { id: user.id }, data: { emailVerified: user.emailVerified || emailVerified } })`.
 
 ### Email helper signatures and copy
@@ -47,9 +47,9 @@ Status note: active after spec challenge round 3 pass/proceed at confidence 89 (
 
 ### Callback-url helper and sign-in handlers
 
-- `safeLocalCallbackUrl(value: unknown): string | undefined` in `src/utils/callback-url.util.ts`: returns `value` only when `typeof value === "string"`, `value.startsWith("/")`, and `!value.startsWith("//")`; otherwise `undefined`.
-- `/sign-in` `onSubmit` credentials keeps existing `callbackUrl: typeof query.callbackUrl === "string" ? query.callbackUrl : "/"`; `handleGoogleSignIn` calls `signIn("google", { callbackUrl: safeLocalCallbackUrl(query.callbackUrl) ?? "/" })`. Safe `/movies` forwards; `//evil.example` and non-string/undefined become `/`.
-- `/sign-in-with-email` safe callback rule is the same local-path rule else `/`; request/resend callbackUrl is sent only when the query value is safe (omitted otherwise).
+- `safeLocalCallbackUrl(value: unknown, origin?: string): string | undefined` in `src/utils/callback-url.util.ts`: trims string; rejects non-strings, empty values, and any value containing `\`; returns local paths starting `/` not `//`; when `origin` matches, parses an absolute http(s) URL with same origin and returns its `pathname + search + hash`; rejects protocol-relative, cross-origin, relative, and malformed values.
+- `/sign-in` computes `safeCallbackUrl = safeLocalCallbackUrl(query.callbackUrl, requestUrl.origin)` via `useRequestURL()`. Both credentials submit and `handleGoogleSignIn` use `safeCallbackUrl ?? "/"`. Safe `/movies` and same-origin absolute callback URLs forward as local paths; `//evil.example`, cross-origin, relative `movies`, and non-string/undefined become `/`. The email-link entry link targets `/sign-in-with-email` with `?callbackUrl=<safe path>` when a safe callback exists, otherwise bare `/sign-in-with-email`.
+- `/sign-in-with-email` computes `safeCallbackPath = safeLocalCallbackUrl(route.query.callbackUrl, requestUrl.origin)` and `safeCallbackUrl = safeCallbackPath ?? "/"`. Request/resend callbackUrl is sent only when `safeCallbackPath` exists (omitted otherwise). Completion calls `signIn("email", { email, emailLink: window.location.href, callbackUrl: "/", redirect: false })` and navigates to `window.location.href = safeCallbackUrl` on success so a callback URL with its own `?error=` parameter cannot abort successful completion; retry link includes `?callbackUrl=<safe path>` when safe.
 
 ### Google provider and callbacks
 
@@ -91,7 +91,7 @@ Status note: active after spec challenge round 3 pass/proceed at confidence 89 (
 
 Labels: `existing` means present on branch commit `d612d21`; `new` means added by this resume spec revision. Tests should fail before their slice implementation; on this resume branch the fail-before criterion is evidenced by prior d612d21 test runs and the specific new assertions listed.
 
-### Unit tests (`pnpm test`, Vitest; 16 files, 93 tests currently)
+### Unit tests (`pnpm test`, Vitest; 16 files, 100 tests currently)
 
 1. `test/unit/existing-user.spec.ts > findExistingUserForSignIn` (existing, 4 tests): case-insensitive normalized lookup, existing row updates by id with no create/upsert, preserve verified true when Firebase false, missing row null with no write.
 2. `test/unit/auth-providers.spec.ts` (existing, 2 tests): credentials and email provider normalize mixed-case/whitespace input, return existing row or null, never Prisma create/upsert.
@@ -102,7 +102,7 @@ Labels: `existing` means present on branch commit `d612d21`; `new` means added b
 5. `test/unit/email.util.spec.ts` (existing): `sendPasswordReset` normalizes recipient, calls `generatePasswordResetLink` with origin URL and `handleCodeInApp: false`, rewrites `/users/profile/action?mode=resetPassword...`, subject `"Reset your password for Basement of Stinkology"`, sender `"Basement of Stinkology noreply@basementofstinkology.app"`, does not append email/callback; `sendSignInLink` normalizes, rewrites, appends `email=friend%40example.com`, appends safe `callbackUrl=%2Fmovies`, omits unsafe callback, supports loopback origin, subject `"Sign in to Basement of Stinkology"`; verification/invitation regressions unchanged; `getSafeErrorLabel` returns code/name/unknown only.
 6. `test/unit/auth-endpoints.spec.ts` (existing, 5 tests): sign-in-link existing sends with existing email/host/callback and 204; unknown no send 204; send failure logs `"sign-in-link send failed"` + label and 204; password-reset calls `sendPasswordReset(email, host)` and 204; failure logs `"password-reset send failed"` + label and 204.
 
-### Cypress tests (`cypress/e2e/auth-recovery.cy.ts`, built server baseUrl `http://localhost:3101`; 19 tests currently)
+### Cypress tests (`cypress/e2e/auth-recovery.cy.ts`, built server baseUrl `http://localhost:3101`; 21 tests currently)
 
 Slice 1 (4 tests):
 
@@ -124,7 +124,7 @@ Slice verification boundaries: Slice 1 acceptance runs Slice 1 unit specs and Sl
 Run from `/Users/chris/Code/Personal/basement-of-stinkology-300` with `.env` containing Mailjet/Firebase DB/Google vars; Node 24.24.0 preferred (local v26.5.0 emits engine warning only).
 
 - `pnpm install --frozen-lockfile` -> exit 0.
-- `pnpm test` -> exit 0, 16 files and 93 tests pass, 0 failures.
+- `pnpm test` -> exit 0, 16 files and 100 tests pass, 0 failures.
 - `pnpm typecheck` -> exit 0.
 - `pnpm lint` -> exit 0.
 - `pnpm build` -> exit 0.
@@ -138,7 +138,7 @@ Run from `/Users/chris/Code/Personal/basement-of-stinkology-300` with `.env` con
   - `curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/users/profile/action?mode=signIn&oobCode=test"` -> `302` to `http://localhost:3101/sign-in-with-email?mode=signIn&oobCode=test`.
   - `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{"email":"a@b.com","password":"password123"}' $BASE/api/auth/sign-up` -> `403`.
 - Cypress:
-  - `pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/auth-recovery.cy.ts` -> exit 0, 19 passing, 0 failing.
+  - `pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/auth-recovery.cy.ts` -> exit 0, 21 passing, 0 failing.
   - `pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/public-shell.cy.ts` -> exit 0, 17 passing, 1 pending (pre-existing), 0 failing.
   - Note: dev server (`pnpm exec nuxt dev --port 3100`) can be timing-flaky for public-shell hydration tests; use built server on 3101 for acceptance evidence.
 - Deployed manual QA gates (plan lines 211-218): live invite flow, password reset delivery/headers SPF/DKIM/DMARC, email-link request/resend on desktop and phone, Google sign-in dev/prod with role/emailVerified preservation and unknown/unverified denial, existing password sign-in, Cloud Run logs free of action URLs/oobCodes/tokens, 5xx/errors. These are release-change gates and not completed by local commands.
@@ -148,6 +148,15 @@ Run from `/Users/chris/Code/Personal/basement-of-stinkology-300` with `.env` con
 - Plan/spec traceability updates; README env additions for Google (`README.md:28-29`).
 - No Prisma schema or migration changes; no generated API client changes; no new glossary terms; ADR 0001 remains accepted unchanged.
 - Rollback per slice: Slice 1 revert lookup/reset/email-helper/form-config/provider-normalization files; Slice 2 remove `/sign-in` link, endpoint/schema, page changes, helper, and Slice 2 tests; Slice 3 remove Google provider/callbacks/button/env/callback-helper/test cases and Google Pulumi config entries. Release rollback: revert feature commit on main, redeploy dev/prod; no data migration.
+
+## Review fix round 1 (review-change round 6)
+
+- S1 critical: `findUserByEmail` now escapes ILIKE wildcards `\`, `%`, `_` and enforces normalized exact equality before return; `action.get.ts` uses the shared lookup; tests cover wildcard escaping and mismatched-row rejection. HTTP lookup failures still propagate as 500.
+- Auth1+A1: `safeLocalCallbackUrl(value, origin)` centralizes local/same-origin absolute callback handling; credentials and Google handlers both use it; schema, email-link helper, page request/resend/retry links use the shared helper. Malformed `callbackUrl=movies` normalizes to `/` before credentials submit.
+- Auth3: email-link completion signs in with `callbackUrl: "/"` and then navigates to safeCallbackUrl so valid completion is not misread as invalid when callback URL carries an error query param.
+- Auth2: email-link entry and invalid-link retry links preserve safe callbackUrl query; original destination survives email-link sign-in.
+- T1-T7 tests added: reset URL no email/callback params; sign-in-link lookup rejection 500; resend lowercased email with callbackUrl preserved; absolute/relative unsafe callback cases at helper endpoint/page; Google mismatched row, partial update, empty profile strings; InviteRequired generic alert absence. New tests: unit 100 tests across 16 files; Cypress auth-recovery 21 tests; public-shell 17 pass/1 pending.
+- A3 advisory (Google Prisma id handoff mutation across signIn/jwt) left as follow-up for NextAuth upgrade; no current failure on pinned 4.21.1.
 
 ## Open gaps
 

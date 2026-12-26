@@ -347,6 +347,15 @@ describe("sendPasswordReset", () => {
         ),
       }),
     );
+    const text = sendMail.mock.calls[0][0].text as string;
+    const link = text.match(/https:\/\/app\.example\.com\/\S+/)?.[0];
+    expect(link).toBeDefined();
+    expect([...new URL(link as string).searchParams.keys()].sort()).toEqual([
+      "mode",
+      "oobCode",
+    ]);
+    expect(text).not.toContain("email=");
+    expect(text).not.toContain("callbackUrl=");
   });
 
   it("uses the loopback origin for local resets", async () => {
@@ -418,9 +427,16 @@ describe("sendSignInLink", () => {
   it("omits unsafe callbackUrl values", async () => {
     vi.stubEnv("AUTH_ORIGIN", "https://app.example.com");
 
-    await sendSignInLink("friend@example.com", undefined, "//evil.example");
-
-    expect(sendMail.mock.calls[0][0].text).not.toContain("callbackUrl");
+    for (const unsafe of [
+      "//evil.example",
+      "https://evil.example",
+      "movies",
+      "/\\evil.example",
+    ]) {
+      sendMail.mockClear();
+      await sendSignInLink("friend@example.com", undefined, unsafe);
+      expect(sendMail.mock.calls[0][0].text).not.toContain("callbackUrl");
+    }
   });
 
   it("uses the loopback origin for local sign-in links", async () => {

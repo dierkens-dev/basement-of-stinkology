@@ -30,6 +30,18 @@ const validationSchema = toTypedSchema(
 );
 
 const { query } = useRoute();
+const requestUrl = useRequestURL();
+const safeCallbackUrl = computed(() =>
+  safeLocalCallbackUrl(query.callbackUrl, requestUrl.origin),
+);
+const emailLinkTarget = computed(() =>
+  safeCallbackUrl.value
+    ? {
+        path: "/sign-in-with-email",
+        query: { callbackUrl: safeCallbackUrl.value },
+      }
+    : "/sign-in-with-email",
+);
 
 const { defineComponentBinds, handleSubmit, isSubmitting } = useForm({
   validationSchema,
@@ -72,8 +84,7 @@ const errorMessage = computed(() => {
 const onSubmit = handleSubmit(async (values) => {
   await signIn("credentials", {
     ...values,
-    callbackUrl:
-      typeof query.callbackUrl === "string" ? query.callbackUrl : "/",
+    callbackUrl: safeCallbackUrl.value ?? "/",
   });
 });
 
@@ -82,7 +93,7 @@ async function handleGoogleSignIn() {
 
   try {
     await signIn("google", {
-      callbackUrl: safeLocalCallbackUrl(query.callbackUrl) ?? "/",
+      callbackUrl: safeCallbackUrl.value ?? "/",
     });
   } finally {
     isGoogleSubmitting.value = false;
@@ -140,7 +151,7 @@ async function handleGoogleSignIn() {
               Reset Password
             </NuxtLink>
             <span>or</span>
-            <NuxtLink class="link hover:link-primary" to="/sign-in-with-email">
+            <NuxtLink class="link hover:link-primary" :to="emailLinkTarget">
               Email me a sign-in link
             </NuxtLink>
             <template v-if="!installed">

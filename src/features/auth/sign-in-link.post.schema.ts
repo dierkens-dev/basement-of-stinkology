@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { emailSchema } from "~/features/forms";
+import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 
 export const signInLinkPostSchema = z.object({
   email: emailSchema,
   callbackUrl: z
     .string()
-    .refine((value) => value.startsWith("/") && !value.startsWith("//"), {
+    .refine((value) => safeLocalCallbackUrl(value) === value, {
       message: "Must be a local path.",
     })
     .optional(),

@@ -5,6 +5,8 @@ import { useForm } from "vee-validate";
 import * as z from "zod";
 import type { SignInLinkPostErrors } from "~/features/auth";
 import { componentBindsConfig, emailSchema } from "~/features/forms";
+import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
+import { normalizeEmail } from "~/utils/email-address.util";
 import { readFetchError } from "~/utils/read-fetch-error.util";
 
 definePageMeta({
@@ -16,6 +18,7 @@ useHead({
 });
 
 const route = useRoute();
+const requestUrl = useRequestURL();
 const linkMode = computed(
   () =>
     typeof route.query.oobCode === "string" && route.query.mode === "signIn",
@@ -23,14 +26,18 @@ const linkMode = computed(
 const linkEmail = computed(() =>
   typeof route.query.email === "string" ? route.query.email : "",
 );
-const safeCallbackUrl = computed(() => {
-  const value = route.query.callbackUrl;
-  return typeof value === "string" &&
-    value.startsWith("/") &&
-    !value.startsWith("//")
-    ? value
-    : "/";
-});
+const safeCallbackPath = computed(() =>
+  safeLocalCallbackUrl(route.query.callbackUrl, requestUrl.origin),
+);
+const safeCallbackUrl = computed(() => safeCallbackPath.value ?? "/");
+const retryLink = computed(() =>
+  safeCallbackPath.value
+    ? {
+        path: "/sign-in-with-email",
+        query: { callbackUrl: safeCallbackPath.value },
+      }
+    : "/sign-in-with-email",
+);
 
 const completionError = ref<string | null>(null);
 const isCompleting = ref(false);
@@ -53,7 +60,7 @@ async function completeSignIn() {
     const result = await signIn("email", {
       email: linkEmail.value,
       emailLink: window.location.href,
-      callbackUrl: safeCallbackUrl.value,
+      callbackUrl: "/",
       redirect: false,
     });
 
@@ -63,7 +70,7 @@ async function completeSignIn() {
       return;
     }
 
-    window.location.href = result.url;
+    window.location.href = safeCallbackUrl.value;
   } catch {
     completionError.value =
       "This sign-in link is invalid or expired. Request a new link.";
@@ -111,16 +118,11 @@ async function sendRequest(emailToSend: string) {
     method: "POST",
     body: {
       email: emailToSend,
-      callbackUrl:
-        typeof route.query.callbackUrl === "string" &&
-        route.query.callbackUrl.startsWith("/") &&
-        !route.query.callbackUrl.startsWith("//")
-          ? route.query.callbackUrl
-          : undefined,
+      callbackUrl: safeCallbackPath.value,
     },
   });
 
-  submittedEmail.value = emailToSend.trim().toLowerCase();
+  submittedEmail.value = normalizeEmail(emailToSend);
   isRequestSent.value = true;
 }
 
@@ -164,7 +166,7 @@ async function handleResend() {
 
       <template v-else-if="completionError">
         <P class="alert alert-error shadow-lg mb-3">{{ completionError }}</P>
-        <NuxtLink class="link hover:link-primary" to="/sign-in-with-email">
+        <NuxtLink class="link hover:link-primary" :to="retryLink">
           Request a new link
         </NuxtLink>
       </template>

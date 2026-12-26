@@ -16,6 +16,11 @@ async function loadHelper() {
   return module.findExistingUserForSignIn;
 }
 
+async function loadFindUserByEmail() {
+  const module = await import("~/server/utils/existing-user.server");
+  return module.findUserByEmail;
+}
+
 describe("findExistingUserForSignIn", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -113,5 +118,35 @@ describe("findExistingUserForSignIn", () => {
     expect(prisma.user.update).not.toHaveBeenCalled();
     expect(prisma.user.create).not.toHaveBeenCalled();
     expect(prisma.user.upsert).not.toHaveBeenCalled();
+  });
+
+  it("rejects a lookup result whose normalized email differs", async () => {
+    const findExistingUserForSignIn = await loadHelper();
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-2",
+      email: "other@example.com",
+      emailVerified: true,
+    });
+
+    await expect(
+      findExistingUserForSignIn("person@example.com", true),
+    ).resolves.toBeNull();
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it("escapes ILIKE wildcard characters before the case-insensitive lookup", async () => {
+    const findUserByEmail = await loadFindUserByEmail();
+    prisma.user.findFirst.mockResolvedValue(null);
+
+    await findUserByEmail("A_b%c\\d@Example.com");
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: {
+          equals: "a\\_b\\%c\\\\d@example.com",
+          mode: "insensitive",
+        },
+      },
+    });
   });
 });

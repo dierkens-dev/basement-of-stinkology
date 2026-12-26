@@ -1,5 +1,6 @@
 import { adminAuth } from "~/services/firebase-admin.server";
 import { transport } from "~/services/nodemailer";
+import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 import { normalizeEmail } from "~/utils/email-address.util";
 
 function isLoopbackHostname(hostname: string) {
@@ -151,8 +152,10 @@ export async function sendSignInLink(
   const { url, isLocal } = applyEmailOrigin(signInWithEmailLink, requestHost);
   url.searchParams.set("email", normalizedEmail);
 
-  if (callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")) {
-    url.searchParams.set("callbackUrl", callbackUrl);
+  const safeCallbackUrl = safeLocalCallbackUrl(callbackUrl);
+
+  if (safeCallbackUrl) {
+    url.searchParams.set("callbackUrl", safeCallbackUrl);
   }
 
   return sendAuthEmail({

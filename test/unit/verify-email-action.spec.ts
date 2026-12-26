@@ -68,7 +68,10 @@ describe("profile action route", () => {
       data: { email: "Person@Example.com" },
     });
     applyActionCode.mockResolvedValue(undefined);
-    prisma.user.findFirst.mockResolvedValue({ id: "user-1" });
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-1",
+      email: "Person@Example.com",
+    });
     prisma.user.update.mockResolvedValue({
       id: "user-1",
       emailVerified: true,
@@ -79,7 +82,6 @@ describe("profile action route", () => {
     expect(checkActionCode).toHaveBeenCalledWith(authMock, "abc");
     expect(prisma.user.findFirst).toHaveBeenCalledWith({
       where: { email: { equals: "person@example.com", mode: "insensitive" } },
-      select: { id: true },
     });
     expect(applyActionCode).toHaveBeenCalledWith(authMock, "abc");
     expect(prisma.user.update).toHaveBeenCalledWith({

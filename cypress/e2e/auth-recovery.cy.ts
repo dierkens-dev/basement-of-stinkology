@@ -99,15 +99,21 @@ describe("Auth recovery UI and endpoints", () => {
       expect(response.status).to.eq(204);
     });
 
-    cy.request({
-      method: "POST",
-      url: "/api/auth/sign-in-link",
-      body: { email: "friend@example.com", callbackUrl: "//evil.example" },
-      failOnStatusCode: false,
-    }).then((response) => {
-      expect(response.status).to.eq(400);
-      expect(response.body.data.fieldErrors.callbackUrl).to.exist;
-    });
+    for (const callbackUrl of [
+      "//evil.example",
+      "https://evil.example",
+      "movies",
+    ]) {
+      cy.request({
+        method: "POST",
+        url: "/api/auth/sign-in-link",
+        body: { email: "friend@example.com", callbackUrl },
+        failOnStatusCode: false,
+      }).then((response) => {
+        expect(response.status).to.eq(400);
+        expect(response.body.data.fieldErrors.callbackUrl).to.exist;
+      });
+    }
   });
 
   it("returns neutral 204 for unknown password-reset emails", () => {
@@ -151,20 +157,22 @@ describe("Auth recovery UI and endpoints", () => {
     cy.intercept("POST", "/api/auth/sign-in-link", { statusCode: 204 }).as(
       "signInLink",
     );
-    cy.visit("/sign-in-with-email");
+    cy.visit("/sign-in-with-email?callbackUrl=/movies");
     waitForHydration();
-    cy.get("input[name=email]").type("friend@example.com");
+    cy.get("input[name=email]").type("Friend@Example.com");
     cy.contains("button", "Send sign-in link").click();
     cy.wait("@signInLink").its("request.body").should("deep.equal", {
-      email: "friend@example.com",
+      email: "Friend@Example.com",
+      callbackUrl: "/movies",
     });
     cy.contains(
       "If an account exists for that email, check your inbox for a sign-in link.",
     ).should("be.visible");
     cy.contains("button", "Resend link").click();
-    cy.wait("@signInLink")
-      .its("request.body.email")
-      .should("eq", "friend@example.com");
+    cy.wait("@signInLink").its("request.body").should("deep.equal", {
+      email: "friend@example.com",
+      callbackUrl: "/movies",
+    });
   });
 
   it("renders formErrors from a 400 response", () => {
@@ -235,13 +243,19 @@ describe("Auth recovery UI and endpoints", () => {
       .its("request.body.callbackUrl")
       .should("eq", "/movies");
 
-    cy.visit("/sign-in-with-email?callbackUrl=%2F%2Fevil.example");
-    waitForHydration();
-    cy.get("input[name=email]").type("friend@example.com");
-    cy.contains("button", "Send sign-in link").click();
-    cy.wait("@signInLink")
-      .its("request.body.callbackUrl")
-      .should("be.undefined");
+    for (const unsafe of [
+      "%2F%2Fevil.example",
+      "https%3A%2F%2Fevil.example",
+      "movies",
+    ]) {
+      cy.visit(`/sign-in-with-email?callbackUrl=${unsafe}`);
+      waitForHydration();
+      cy.get("input[name=email]").type("friend@example.com");
+      cy.contains("button", "Send sign-in link").click();
+      cy.wait("@signInLink")
+        .its("request.body.callbackUrl")
+        .should("be.undefined");
+    }
   });
 
   it("shows the request form when mode or oobCode is missing", () => {
@@ -301,6 +315,10 @@ describe("Auth recovery UI and endpoints", () => {
     cy.contains(
       "This account hasn't been invited. Ask a group admin for an invitation.",
     ).should("be.visible");
+    cy.contains("Sign in could not be completed. Try again.").should(
+      "not.exist",
+    );
+    cy.get(".alert-error").should("not.exist");
 
     cy.visit("/sign-in?error=unexpected");
     cy.contains("Sign in could not be completed. Try again.").should(
@@ -327,11 +345,65 @@ describe("Auth recovery UI and endpoints", () => {
       expect(callbackUrlFromBody(request.body)).to.eq("/movies");
     });
 
-    cy.visit("/sign-in?callbackUrl=%2F%2Fevil.example");
+    const sameOriginCallback = `${Cypress.config("baseUrl")}/events?view=upcoming`;
+    cy.visit(`/sign-in?callbackUrl=${encodeURIComponent(sameOriginCallback)}`);
     waitForHydration();
     cy.wait("@providers");
     cy.contains("button", "Sign in with Google").click();
     cy.wait("@googleSignIn").then(({ request }) => {
+      expect(callbackUrlFromBody(request.body)).to.eq("/events?view=upcoming");
+    });
+
+    for (const unsafe of ["%2F%2Fevil.example", "movies"]) {
+      cy.visit(`/sign-in?callbackUrl=${unsafe}`);
+      waitForHydration();
+      cy.wait("@providers");
+      cy.contains("button", "Sign in with Google").click();
+      cy.wait("@googleSignIn").then(({ request }) => {
+        expect(callbackUrlFromBody(request.body)).to.eq("/");
+      });
+    }
+  });
+
+  it("preserves safe callbackUrl on email-link entry and retry links", () => {
+    cy.visit("/sign-in?callbackUrl=%2Fmovies%3Fview%3Dupcoming");
+    waitForHydration();
+    cy.contains("a", "Email me a sign-in link").should(
+      "have.attr",
+      "href",
+      "/sign-in-with-email?callbackUrl=/movies?view=upcoming",
+    );
+
+    const sameOriginCallback = `${Cypress.config("baseUrl")}/events`;
+    cy.visit(`/sign-in?callbackUrl=${encodeURIComponent(sameOriginCallback)}`);
+    waitForHydration();
+    cy.contains("a", "Email me a sign-in link").should(
+      "have.attr",
+      "href",
+      "/sign-in-with-email?callbackUrl=/events",
+    );
+
+    cy.visit(
+      "/sign-in-with-email?mode=signIn&oobCode=invalid&email=friend%40example.com&callbackUrl=%2Fmovies",
+    );
+    cy.contains("a", "Request a new link").should(
+      "have.attr",
+      "href",
+      "/sign-in-with-email?callbackUrl=/movies",
+    );
+  });
+
+  it("normalizes malformed credentials callbackUrl before submitting", () => {
+    cy.intercept("POST", "/api/auth/callback/credentials*", {
+      statusCode: 200,
+      body: { url: "/sign-in?error=CredentialsSignin" },
+    }).as("credentials");
+    cy.visit("/sign-in?callbackUrl=movies");
+    waitForHydration();
+    cy.get("input[name=email]").type("missing@example.com");
+    cy.get("input[name=password]").type("password123");
+    cy.contains("button", "Sign In").click();
+    cy.wait("@credentials").then(({ request }) => {
       expect(callbackUrlFromBody(request.body)).to.eq("/");
     });
   });

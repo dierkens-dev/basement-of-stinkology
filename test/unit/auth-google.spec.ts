@@ -156,6 +156,98 @@ describe("Google sign-in configuration", () => {
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
 
+  it("rejects a lookup row whose normalized email differs from the Google email", async () => {
+    const config = await loadConfig();
+    findUserByEmail.mockResolvedValue({
+      id: "user-2",
+      email: "other@example.com",
+      emailVerified: true,
+      name: null,
+      avatar: null,
+    });
+    const user = { id: "next-auth-user" };
+
+    await expect(
+      config.callbacks.signIn({
+        account: { provider: "google" },
+        profile: { email: "person@example.com", email_verified: true },
+        user,
+      }),
+    ).resolves.toBe("/sign-in?error=GoogleNoAccount");
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(user.id).toBe("next-auth-user");
+  });
+
+  it("fills missing names and avatars without touching already-verified status", async () => {
+    const config = await loadConfig();
+    findUserByEmail.mockResolvedValue({
+      id: "user-1",
+      email: "person@example.com",
+      emailVerified: true,
+      name: null,
+      avatar: null,
+    });
+    prisma.user.update.mockResolvedValue({
+      id: "user-1",
+      email: "person@example.com",
+      emailVerified: true,
+      name: "Person",
+      avatar: "https://example.com/avatar.png",
+    });
+    const user = { id: "next-auth-user" };
+
+    await expect(
+      config.callbacks.signIn({
+        account: { provider: "google" },
+        profile: {
+          email: "person@example.com",
+          email_verified: true,
+          name: "Person",
+          picture: "https://example.com/avatar.png",
+        },
+        user,
+      }),
+    ).resolves.toBe(true);
+
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: "user-1" },
+      data: {
+        name: "Person",
+        avatar: "https://example.com/avatar.png",
+      },
+    });
+    expect(prisma.user.update.mock.calls[0][0].data).not.toHaveProperty(
+      "emailVerified",
+    );
+  });
+
+  it("skips the update when Google profile strings are empty", async () => {
+    const config = await loadConfig();
+    findUserByEmail.mockResolvedValue({
+      id: "user-1",
+      email: "person@example.com",
+      emailVerified: true,
+      name: null,
+      avatar: null,
+    });
+    const user = { id: "next-auth-user" };
+
+    await expect(
+      config.callbacks.signIn({
+        account: { provider: "google" },
+        profile: {
+          email: "person@example.com",
+          email_verified: true,
+          name: "",
+          picture: "",
+        },
+        user,
+      }),
+    ).resolves.toBe(true);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(user.id).toBe("user-1");
+  });
+
   it("verifies an existing Google user and fills only missing profile fields", async () => {
     const config = await loadConfig();
     findUserByEmail.mockResolvedValue({

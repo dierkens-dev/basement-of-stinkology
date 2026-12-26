@@ -105,6 +105,21 @@ describe("sign-in-link endpoint", () => {
     );
     expect(sendNoContent).toHaveBeenCalled();
   });
+
+  it("propagates lookup failures instead of returning 204", async () => {
+    const handler = await loadHandler("~/server/api/auth/sign-in-link.post");
+    const error = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    findUserByEmail.mockRejectedValue(new Error("database unavailable"));
+    readBody.mockResolvedValue({ email: "friend@example.com" });
+
+    await expect(handler({})).rejects.toThrow("database unavailable");
+
+    expect(sendSignInLink).not.toHaveBeenCalled();
+    expect(sendNoContent).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
 });
 
 describe("password-reset endpoint", () => {
