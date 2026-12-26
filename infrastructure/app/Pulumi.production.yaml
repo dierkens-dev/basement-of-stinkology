@@ -20,3 +20,7 @@ config:
     secure: v1:xhooYXt4N+amNaWZ:SKg3GLMT1dx5nwZ81xo57x+Y5KcqCKYvnEBGrQ8niGRc0dncVA3pvympvBbSUFZzqtRXboKxc2EQRgf34TbSLheVLDLv7Rd69tevvxtjuZYUF/oiT2oE8KEcWjvAUlngV4A/NLeYgnyEmMCxCGxCXW/EHPha2kZZVnQKyPEZABp3IvvrJRHU6P+mI9SZh4tBqjVNBoMzyFcmSI2edDer7IaEok11xoQG5s09hzotCiIW2Dtz/Vdxln9hFu6ZqMijnN4oaqr9fJ3YmVfxmRtAHHwIi9r5c5/UNbBhvz+nGkNG2CU=
   gcp:project: basement-of-stinkology
   gcp:region: us-central1
+  basement-of-stinkology-app:BOS_GOOGLE_CLIENT_ID:
+    secure: v1:pkKLIv4E02MRjj87:SyrrHLwdlH5ULeJu8km7l610HwrMODbXmdGcPco8V01YpdyFtDzag7QWorKuMoxey9ZTMFCe9oR2pO2v+C1aBsItXUlvpi5GbOkIxaFRStvTRWJEqf6CFg==
+  basement-of-stinkology-app:BOS_GOOGLE_CLIENT_SECRET:
+    secure: v1:MXNiCyxoq9ldg3eR:uirblpN1erkxPofksnYHEVQWOkZ/hEXhCJ3bAvrH9ZAYPaSpfCBN9raNvye3O5U/xPjE

@@ -42,9 +42,13 @@ describe("auth providers existing-user gate", () => {
     vi.doMock("next-auth/providers/credentials", () => ({
       default: { default: (config: unknown) => config },
     }));
+    vi.doMock("next-auth/providers/google", () => ({
+      default: { default: (config: unknown) => ({ id: "google", ...config }) },
+    }));
     vi.doMock("~/features/auth", () => ({ auth: authMock }));
     vi.doMock("~/server/utils/existing-user.server", () => ({
       findExistingUserForSignIn,
+      findUserByEmail: vi.fn(),
     }));
     vi.doMock("~/services/prisma.server", () => ({ prisma }));
   });
@@ -73,7 +77,7 @@ describe("auth providers existing-user gate", () => {
 
     await expect(
       providers.credentials.authorize({
-        email: "person@example.com",
+        email: " Person@Example.com ",
         password: "password123",
       }),
     ).resolves.toEqual(existingUser);
@@ -118,7 +122,7 @@ describe("auth providers existing-user gate", () => {
     const emailLink = "/sign-in-with-email?mode=signIn&oobCode=abc";
     await expect(
       providers.email.authorize({
-        email: "invitee@example.com",
+        email: " Invitee@Example.com ",
         emailLink,
       }),
     ).resolves.toEqual(existingUser);

@@ -1,5 +1,6 @@
 import { adminAuth } from "~/services/firebase-admin.server";
 import { transport } from "~/services/nodemailer";
+import { normalizeEmail } from "~/utils/email-address.util";
 
 function isLoopbackHostname(hostname: string) {
   const normalized = hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -113,6 +114,74 @@ export async function sendEmailVerification(
     link: url.toString(),
     isLocal,
     text: `Hello!\n\nPlease verify your email by clicking on the following link:\n\n${url.toString()}\n\nThanks!\n\nThe Basement of Stinkology Team`,
+  });
+}
+
+export function getSafeErrorLabel(error: unknown): string {
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof (error as { code?: unknown }).code === "string"
+  ) {
+    return (error as { code: string }).code;
+  }
+
+  if (error instanceof Error && error.name) {
+    return error.name;
+  }
+
+  return "unknown";
+}
+
+export async function sendSignInLink(
+  email: string,
+  requestHost?: string,
+  callbackUrl?: string,
+) {
+  const normalizedEmail = normalizeEmail(email);
+  const origin = resolveEmailOrigin(requestHost);
+  const signInWithEmailLink = await adminAuth.generateSignInWithEmailLink(
+    normalizedEmail,
+    {
+      url: `${origin.protocol}//${origin.host}/`,
+      handleCodeInApp: false,
+    },
+  );
+  const { url, isLocal } = applyEmailOrigin(signInWithEmailLink, requestHost);
+  url.searchParams.set("email", normalizedEmail);
+
+  if (callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")) {
+    url.searchParams.set("callbackUrl", callbackUrl);
+  }
+
+  return sendAuthEmail({
+    to: normalizedEmail,
+    subject: "Sign in to Basement of Stinkology",
+    link: url.toString(),
+    isLocal,
+    text: `Hello,\n\nUse this link to sign in to Basement of Stinkology:\n\n${url.toString()}\n\nThis link can only be used once and expires soon. If you didn't request this, you can ignore this email.\n\nThanks,\nYour Basement of Stinkology team`,
+  });
+}
+
+export async function sendPasswordReset(email: string, requestHost?: string) {
+  const normalizedEmail = normalizeEmail(email);
+  const origin = resolveEmailOrigin(requestHost);
+  const passwordResetLink = await adminAuth.generatePasswordResetLink(
+    normalizedEmail,
+    {
+      url: `${origin.protocol}//${origin.host}/`,
+      handleCodeInApp: false,
+    },
+  );
+  const { url, isLocal } = applyEmailOrigin(passwordResetLink, requestHost);
+
+  return sendAuthEmail({
+    to: normalizedEmail,
+    subject: "Reset your password for Basement of Stinkology",
+    link: url.toString(),
+    isLocal,
+    text: `Hello,\n\nFollow this link to reset your Basement of Stinkology password for your ${normalizedEmail} account.\n\n${url.toString()}\n\nIf you didn't ask to reset your password, you can ignore this email.\n\nThanks,\nYour Basement of Stinkology team`,
   });
 }
 

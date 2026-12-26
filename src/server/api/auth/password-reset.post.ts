@@ -1,12 +1,17 @@
-import { sendPasswordResetEmail } from "firebase/auth";
-import { auth, passwordResetPostSchema } from "~/features/auth";
-import { defineValidatedEventHandler } from "~/server/utils/validated-handler.server";
+import { passwordResetPostSchema } from "~/features/auth";
+import { getSafeErrorLabel, sendPasswordReset } from "~/utils/email.util";
 
 export default defineValidatedEventHandler(
   passwordResetPostSchema,
   async (event) => {
     const { email } = await readBody(event);
 
-    return sendPasswordResetEmail(auth, email);
+    try {
+      await sendPasswordReset(email, getRequestHost(event));
+    } catch (error) {
+      console.error("password-reset send failed", getSafeErrorLabel(error));
+    }
+
+    sendNoContent(event);
   },
 );

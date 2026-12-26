@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prisma = vi.hoisted(() => ({
   user: {
-    findUnique: vi.fn(),
+    findFirst: vi.fn(),
     update: vi.fn(),
     create: vi.fn(),
     upsert: vi.fn(),
@@ -23,9 +23,10 @@ describe("findExistingUserForSignIn", () => {
 
   it("updates and returns an existing user without creating or upserting", async () => {
     const findExistingUserForSignIn = await loadHelper();
-    prisma.user.findUnique.mockResolvedValue({
+    prisma.user.findFirst.mockResolvedValue({
       id: "user-1",
       email: "person@example.com",
+      emailVerified: false,
     });
     prisma.user.update.mockResolvedValue({
       id: "user-1",
@@ -40,8 +41,13 @@ describe("findExistingUserForSignIn", () => {
       email: "person@example.com",
       emailVerified: true,
     });
-    expect(prisma.user.findUnique).toHaveBeenCalledWith({
-      where: { email: "person@example.com" },
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: {
+          equals: "person@example.com",
+          mode: "insensitive",
+        },
+      },
     });
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: "user-1" },
@@ -51,9 +57,55 @@ describe("findExistingUserForSignIn", () => {
     expect(prisma.user.upsert).not.toHaveBeenCalled();
   });
 
+  it("normalizes the email before the case-insensitive lookup", async () => {
+    const findExistingUserForSignIn = await loadHelper();
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-1",
+      email: "Person@Example.com",
+      emailVerified: true,
+    });
+    prisma.user.update.mockResolvedValue({
+      id: "user-1",
+      email: "Person@Example.com",
+      emailVerified: true,
+    });
+
+    await findExistingUserForSignIn("  PERSON@example.COM ", true);
+
+    expect(prisma.user.findFirst).toHaveBeenCalledWith({
+      where: {
+        email: {
+          equals: "person@example.com",
+          mode: "insensitive",
+        },
+      },
+    });
+  });
+
+  it("preserves an existing verified state when Firebase reports false", async () => {
+    const findExistingUserForSignIn = await loadHelper();
+    prisma.user.findFirst.mockResolvedValue({
+      id: "user-1",
+      email: "person@example.com",
+      emailVerified: true,
+    });
+    prisma.user.update.mockResolvedValue({
+      id: "user-1",
+      email: "person@example.com",
+      emailVerified: true,
+    });
+
+    await findExistingUserForSignIn("person@example.com", false);
+
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: "user-1" },
+      data: { emailVerified: true },
+    });
+  });
+
   it("returns null for a missing user without any write", async () => {
     const findExistingUserForSignIn = await loadHelper();
-    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.user.findFirst.mockResolvedValue(null);
 
     await expect(
       findExistingUserForSignIn("missing@example.com", true),
