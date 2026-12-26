@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-26",
+  "subject": "feat/308-help-faq commit 67e7203db45fee547cdc7ab6465384be7914f002",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Ticket #308 Worktree record matches checkout /Users/chris/Code/Personal/basement-of-stinkology-308 on branch feat/308-help-faq at HEAD 67e7203db45fee547cdc7ab6465384be7914f002 (base 9c16f13b6165bc68b90114e64b4fc8c59ab1febe). Working tree clean with git status --porcelain --untracked-files=all before review report creation; ticket label changed to stage:review."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran against commit 67e7203: behavior and plan conformance (no findings), architecture and maintainability (1 finding), tests and edge cases (4 findings), security and data safety (no findings). Lens reports inspected ticket #308, active plan/spec, round-3 plan/spec challenge reports (pass/proceed, confidence 89/90, audits_missing 0), implementation report, diff against 9c16f13, surrounding source, and Cypress specs."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge received full lens findings, diff, plan, spec, challenge reports, and implementation report. It accepted 4 low-severity advisory findings (ARCH-1 duplicate test helpers, TESTS-1 optional SSR content assertions, TESTS-3 pre-existing signed-in drawer same-route close gap, TESTS-4 optional extra copy assertions), rejected 1 finding (TESTS-2 server-side fetch spy critique), recorded no block/fix/escalate findings, and returned pass/proceed at confidence 89."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected TESTS-2 (SSR no-API check cannot detect a server-side fetch) because it critiques the spec-mandated Cypress intercept + body substring method rather than an observed defect: src/pages/faq.vue imports only useInstalledMode and fetches nothing, and useActiveEvent returns { data: null } without a session key; server fetch spying is outside approved spec verification."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens found no supported findings. Checked exact approved copy/links/anchors/title/description, role wording, installed-mode link hiding and message, public header/footer and signed-in nav/drawer/footer links, existing mobile close behavior, release.md update, and no API/data/schema/auth/install/privacy changes. Known deployed manual QA and token-gated checks are recorded pending, not omitted."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens found only low advisory duplication of file-local Cypress helpers/session fixture in faq.cy.ts matching the spec's explicit copy direction; faq.vue follows privacy.vue pattern, uses existing useInstalledMode and shell structures with no new shared abstraction, component, store, dependency, or layout."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens found 4 coverage/edge notes, none blocking: optional SSR title/description/h1/heading assertions, server-side fetch spy limitation (rejected by judge), pre-existing same-route signed-in drawer close gap outside current spec scope, and optional extra negative-copy/installed-sentence assertions. Existing test suite passes: 68 Cypress tests passing with 2 token-gated pending, plus 108 unit tests; tests-first 10 failures were observed before implementation."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens found no supported findings. Verified auth:false public route signed-out and signed-in behavior, no member/event/auth data on page or shell diff, static mailto contact with no new endpoint/form, no v-html/user input, no dependency/API/schema/auth changes, and no secrets or member data in added docs/tests."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ARCH-1",
+      "severity": "low",
+      "summary": "advisory: cypress/e2e/faq.cy.ts duplicates file-local Cypress helpers and editorSession from public-shell.cy.ts instead of sharing a helper module. Spec explicitly directed copying those helpers, so this is a follow-up test-maintenance refactor, not an implementation miss.",
+      "location": "cypress/e2e/faq.cy.ts:3-98,413-414",
+      "evidence": "faq.cy.ts repeats captureConsole, assertNoHydrationOrConsoleErrors, makeMatchMediaResult, stubStandalone, waitForHydration, triggerVisibilityRefresh, and editorSession from public-shell.cy.ts:3-87,203-212; member-page-fixtures.ts exports only triggerVisibilityRefresh and requireSessionToken. No runtime effect; future helper changes must touch multiple specs."
+    },
+    {
+      "id": "TESTS-1",
+      "severity": "low",
+      "summary": "advisory: SSR cy.request assertions check markers, ids, and name=description but omit escaped title, exact description content, h1 text, and section headings. Spec test 1 enumerated the narrower assertions and built-server curl check verifies escaped title/description; optional test hardening beyond the approved assertion list.",
+      "location": "cypress/e2e/faq.cy.ts:151-168",
+      "evidence": "cy.request block checks data-cy markers, section ids, name=description, and forbidden strings; faq.vue is static template content, hydration checks cover client render, and built-server curl expectations in spec include escaped title and description content."
+    },
+    {
+      "id": "TESTS-3",
+      "severity": "low",
+      "summary": "advisory: signed-in mobile drawer FAQ link has no click handler, so tapping it while already on /faq leaves the drawer open. This is pre-existing behavior for signed-in drawer links; plan/spec only require route-change close for the signed-in drawer and same-route close for the public menu.",
+      "location": "cypress/e2e/faq.cy.ts:391-411; src/layouts/default.vue:255-257",
+      "evidence": "Drawer global middleware closes #main-nav-drawer on route changes; same-route duplicate navigation skips guards. Test 9 covers route change /privacy to /faq and passes; public mobile menu same-route close is covered in test 5."
+    },
+    {
+      "id": "TESTS-4",
+      "severity": "low",
+      "summary": "advisory: test 2 does not assert the phrase that sign-in methods create no new account, and test 6 asserts only 'already installed' rather than the full installed sentence. Approved copy is present in faq.vue and matches the spec template; optional assertions beyond spec's listed checks.",
+      "location": "cypress/e2e/faq.cy.ts:185-190,302-304; src/pages/faq.vue:108-112,128-131",
+      "evidence": "Spec test 2 listed four sign-in phrases; spec test 6 listed contains 'already installed'. faq.vue contains 'none of them create a new account' and the full installed message; plan lines 56-57 record the approved copy."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Deployed manual QA and mobile/desktop signed-out/signed-in copy review on #308 remain pending before release; not a code review blocker but recorded for verify/release.",
+      "impact": "medium",
+      "validation": "Complete after dev deploy and record on #308; release approval must recheck."
+    },
+    {
+      "text": "Token-gated real-session tests (faq test 10 and public-shell existing session test) skipped without BOS_TEST_SESSION_TOKEN; credentialed auth.cy.ts/home specs were not run in local implementation.",
+      "impact": "medium",
+      "validation": "Run with token/credentials during validation/release if available and record skips explicitly."
+    },
+    {
+      "text": "help@dierkens.dev deliverability relies on external domain mail routing and FAQ copy can drift if sign-in/install/role policy changes later.",
+      "impact": "low",
+      "validation": "Confirm contact and copy during deployed manual QA; review copy on future policy changes."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Four fresh lenses and independent judge reviewed commit 67e7203 against ticket, plan, spec, and round-3 challenge reports. Judge accepted only 4 low-severity advisory findings, rejected 1 unsupported finding, and returned pass/proceed confidence 89. All required behavior, architecture, tests, security, and judge checks pass; no block/fix/escalate findings and no required missing audits. Residual risks: deployed manual QA/copy review not run; token-gated real-session tests pending and credentialed specs unrun; external mail deliverability and copy drift. What would raise confidence: run token/credentialed checks, complete deployed mobile/desktop signed-out/signed-in manual QA and copy review on #308, and optionally address advisory test-helper/test-assertion follow-ups. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 5,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 1,
+    "review.confidence": 89,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

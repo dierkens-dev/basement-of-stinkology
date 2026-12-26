@@ -42,6 +42,14 @@ watch(() => route.fullPath, closeMenu);
             </li>
             <li>
               <NuxtLink
+                to="/faq"
+                data-cy="public-nav-faq-mobile"
+                @click="closeMenu"
+                >FAQ</NuxtLink
+              >
+            </li>
+            <li>
+              <NuxtLink
                 to="/privacy"
                 data-cy="public-nav-privacy-mobile"
                 @click="closeMenu"
@@ -74,6 +82,9 @@ watch(() => route.fullPath, closeMenu);
             <NuxtLink to="/install" data-cy="nav-install-desktop"
               >Add to Home Screen</NuxtLink
             >
+          </li>
+          <li>
+            <NuxtLink to="/faq" data-cy="public-nav-faq-desktop">FAQ</NuxtLink>
           </li>
           <li>
             <NuxtLink to="/privacy" data-cy="public-nav-privacy-desktop"

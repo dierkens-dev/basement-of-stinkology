@@ -271,6 +271,15 @@ describe("Signed-out public shell and landing", () => {
         "/privacy",
       );
       cy.get('[data-cy="public-footer-home"]').should("have.attr", "href", "/");
+      cy.get('[data-cy="public-nav-faq-desktop"]')
+        .should("have.attr", "href", "/faq")
+        .and("have.text", "FAQ");
+      cy.get('[data-cy="public-nav-faq-mobile"]')
+        .should("have.attr", "href", "/faq")
+        .and("have.text", "FAQ");
+      cy.get('[data-cy="public-footer-faq"]')
+        .should("have.attr", "href", "/faq")
+        .and("have.text", "FAQ");
       cy.get('[data-cy="nav-install-desktop"]').should(
         "have.attr",
         "href",
@@ -287,7 +296,7 @@ describe("Signed-out public shell and landing", () => {
       assertNoForbiddenShellLinks();
       assertUniqueHrefs(
         '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-        ["/", "/install", "/privacy", "/sign-in"],
+        ["/", "/faq", "/install", "/privacy", "/sign-in"],
       );
       cy.get("@activeEvent.all").should("have.length", 0);
       cy.request({
@@ -399,6 +408,12 @@ describe("Signed-out public shell and landing", () => {
     });
     cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("not.be.visible");
+
+    cy.get('[data-cy="public-nav-menu"]').click();
+    cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
+    cy.get('[data-cy="public-nav-faq-mobile"]').should("be.visible").click();
+    cy.location("pathname").should("eq", "/faq");
+    cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
   });
 
   it("keeps the native mobile menu usable without JavaScript or hydration", () => {
@@ -432,6 +447,8 @@ describe("Signed-out public shell and landing", () => {
       expect(response.status).to.eq(404);
       expect(response.body).to.contain('data-cy="public-header"');
       expect(response.body).to.contain('data-cy="public-footer"');
+      expect(response.body).to.contain('data-cy="public-footer-faq"');
+      expect(response.body).to.contain('href="/faq"');
       expect(response.body).to.not.contain('data-cy="main-nav-drawer"');
       expect(response.body).to.not.contain("api/events/active");
       expect(response.body).to.not.contain("Unauthenticated");
@@ -453,6 +470,8 @@ describe("Signed-out public shell and landing", () => {
     cy.get('[data-cy="nav-install-mobile"]').should("not.exist");
     cy.get('[data-cy="sign-in-install-link"]').should("not.exist");
     cy.get('[data-cy="public-nav-privacy-desktop"]').should("be.visible");
+    cy.get('[data-cy="public-nav-faq-desktop"]').should("be.visible");
+    cy.get('[data-cy="public-footer-faq"]').should("have.attr", "href", "/faq");
     cy.get('[data-cy="public-nav-privacy-mobile"]').should("exist");
     cy.get('[data-cy="public-nav-sign-in-mobile"]').should("exist");
     cy.get('[data-cy="public-sign-in"]')
@@ -465,7 +484,7 @@ describe("Signed-out public shell and landing", () => {
     );
     assertUniqueHrefs(
       '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-      ["/", "/privacy", "/sign-in"],
+      ["/", "/faq", "/privacy", "/sign-in"],
     );
 
     cy.visit("/", {
@@ -526,7 +545,7 @@ describe("Signed-out public shell and landing", () => {
     assertUniqueHrefs('[data-cy="public-landing"] a', ["/install", "/sign-in"]);
     assertUniqueHrefs(
       '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-      ["/", "/install", "/privacy", "/sign-in"],
+      ["/", "/faq", "/install", "/privacy", "/sign-in"],
     );
 
     cy.get('[data-cy="public-landing-step"]').should("have.length", 3);

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-26",
+  "subject": "#308 Add one short Help/FAQ page linked from public and signed-in surfaces",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #308 via gh (OPEN, stage:implement, worktree record branch feat/308-help-faq at /Users/chris/Code/Personal/basement-of-stinkology-308), approved active plan docs/plans/2026-12-25-help-faq.md, approved active spec docs/specs/2026-12-25-help-faq.md, AGENTS.md, and docs/agents/issue-tracker.md. Current checkout matches recorded worktree and branch; plan/spec approval comments recorded on #308."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 is pass/proceed confidence 89 with audits_missing 0 (docs/reports/challenge-artifact-plan-2026-12-25-help-faq-round-3.report.json); spec challenge round 3 is pass/proceed confidence 90 with audits_missing 0 and no findings (docs/reports/challenge-artifact-spec-2026-12-25-help-faq-round-3.report.json). Both plan and spec are status active after human approvals recorded on #308."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote cypress/e2e/faq.cy.ts (11 tests) and updated cypress/e2e/public-shell.cy.ts before implementation. Ran faq.cy.ts against pre-implementation built server on port 3101: 10 failed, 1 pending (token-gated test), 0 passing; failures were /faq 404 before implementation, matching expected missing route/links. Public-shell expectations were also updated for /faq links before implementation."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Built server on port 3101: faq.cy.ts 10 passing + 1 pending without BOS_TEST_SESSION_TOKEN; public-shell.cy.ts 17 passing + 1 pending token-gated; install.cy.ts 19 passing; auth-recovery.cy.ts 22 passing; total 68 Cypress passing and 2 pending, 0 failing. Built-server curl /faq 200 contained escaped title 'Help &amp; FAQ - Basement of Stinkology', name=description/content, faq-page, public header/footer, all seven ids, public-footer-faq, and no api/events/active, Unauthenticated, or main-nav-drawer; /missing-public-shell-test 404 contained public header/footer and href=/faq. Initial implementation run exposed exact-text whitespace on public footer FAQ link; changed footer link to inline text matching spec exact text, then all targeted specs passed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test: 17 files / 108 tests passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0. Prettier ran on touched source/docs files. Built server stopped and temp screenshots/curl files removed; no secrets or env files committed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed 7 spec touchpoints: new src/pages/faq.vue; src/components/PublicHeader.vue; src/components/PublicFooter.vue; src/layouts/default.vue; new cypress/e2e/faq.cy.ts; cypress/e2e/public-shell.cy.ts; docs/agents/release.md. No API, route handler, database, schema, migration, dependency, auth, install, privacy, sign-up, glossary, or ADR changes. Plan/spec/challenge reports included in local commit."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Token-gated real-session tests (faq.cy.ts test 10 and public-shell.cy.ts existing test) skipped without BOS_TEST_SESSION_TOKEN; simulated signed-in session tests passed.",
+      "impact": "medium",
+      "validation": "Run with a generated session token during validation/release if available, and record explicitly; deployed manual QA on #308 remains required."
+    },
+    {
+      "text": "Deployed manual QA and mobile/desktop copy review were not performed in this local implementation stage; spec requires recording them after dev deploy.",
+      "impact": "medium",
+      "validation": "After dev deploy, open /faq signed out and signed in on mobile and desktop, follow links from all listed surfaces, compare copy with deployed behavior, and record on #308."
+    },
+    {
+      "text": "Credentialed auth.cy.ts and home Cypress specs were not run because credentials were not needed for this static FAQ scope; existing targeted specs passed.",
+      "impact": "low",
+      "validation": "Run credentialed specs during validation if credentials are available and record skips."
+    },
+    {
+      "text": "help@dierkens.dev deliverability relies on external domain mail routing; tests assert the visible mailto text and href only.",
+      "impact": "low",
+      "validation": "Confirm in deployed manual QA copy review."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All spec tests and required local checks pass: unit tests 108/108, Cypress 68 passing with 2 token-gated pending, build/typecheck/lint clean, built-server HTTP/HTML checks pass, and exact copy/link/installed-mode/hydration tests pass. Remaining risks: deployed mobile/desktop signed-out/signed-in manual QA and copy review have not run; token-gated real-session tests were pending without BOS_TEST_SESSION_TOKEN; credentialed auth.cy.ts/home specs were not run; external help@dierkens.dev delivery is unverified by app tests. What would raise confidence: run credential/token-gated checks and complete deployed manual QA recorded on #308. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Post-implementation deployed manual QA and mobile/desktop copy review remain required on #308 before release validation completes.",
+      "Token-gated and credentialed Cypress checks remain pending/skipped without credentials."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 10,
+    "implement.tests_passed": 176,
+    "implement.files_changed": 7,
+    "implement.fix_round": 0,
+    "implement.confidence": 90,
+    "implement.audits_missing": 1
+  }
+}

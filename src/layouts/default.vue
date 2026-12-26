@@ -119,6 +119,9 @@ const refresh = async () => {
               <li>
                 <NuxtLink to="/events">Events</NuxtLink>
               </li>
+              <li>
+                <NuxtLink to="/faq" data-cy="nav-faq-desktop">FAQ</NuxtLink>
+              </li>
               <li v-if="!installed">
                 <NuxtLink to="/install" data-cy="nav-install-desktop"
                   >Add to Home Screen</NuxtLink
@@ -204,8 +207,25 @@ const refresh = async () => {
         </div>
         <slot />
       </div>
-      <footer class="mt-auto border-t border-base-300 py-4 text-center text-sm">
-        <NuxtLink class="link link-hover" to="/privacy">Privacy</NuxtLink>
+      <footer
+        class="mt-auto border-t border-base-300 py-4 text-center text-sm"
+        data-cy="signed-in-footer"
+      >
+        <NuxtLink
+          class="link link-hover"
+          to="/faq"
+          data-cy="signed-in-footer-faq"
+        >
+          FAQ
+        </NuxtLink>
+        <span aria-hidden="true"> · </span>
+        <NuxtLink
+          class="link link-hover"
+          to="/privacy"
+          data-cy="signed-in-footer-privacy"
+        >
+          Privacy
+        </NuxtLink>
       </footer>
     </div>
 
@@ -232,6 +252,9 @@ const refresh = async () => {
         </li>
 
         <li><NuxtLink to="/movies/what-to-watch">What to Watch</NuxtLink></li>
+        <li>
+          <NuxtLink to="/faq" data-cy="nav-faq-mobile">FAQ</NuxtLink>
+        </li>
         <li v-if="!installed">
           <NuxtLink to="/install" data-cy="nav-install-mobile"
             >Add to Home Screen</NuxtLink
