@@ -1,13 +1,13 @@
 ---
 title: Make sign-in recoverable (2026-12-25 resume spec)
-status: draft
+status: active
 date: 2026-12-25
 Supersedes: docs/specs/2026-12-21-make-sign-in-recoverable-review-3.md
 ---
 
 # Make sign-in recoverable (2026-12-25 resume spec)
 
-Status note: draft pending spec challenge round 3 (rounds 1 and 2 returned revise; findings addressed). The 2026-12-25 plan passed challenge round 3 (86) and was human-approved on 2026-12-25; this spec is human-approved in scope but stays draft until a fresh spec challenge passes, then becomes active and supersedes the Dec 21 approved spec review-3.
+Status note: active after spec challenge round 3 pass/proceed at confidence 89 (zero findings) and human approval recorded on ticket #300 on 2026-12-25. Supersedes Dec 21 approved spec review-3, which is now superseded. Plan challenge round 3 passed at 86 and the 2026-12-25 plan is active.
 
 ## Source
 
