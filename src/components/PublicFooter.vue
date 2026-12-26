@@ -7,6 +7,10 @@
       Home
     </NuxtLink>
     <span aria-hidden="true"> · </span>
+    <NuxtLink class="link link-hover" to="/faq" data-cy="public-footer-faq"
+      >FAQ</NuxtLink
+    >
+    <span aria-hidden="true"> · </span>
     <NuxtLink
       class="link link-hover"
       to="/privacy"

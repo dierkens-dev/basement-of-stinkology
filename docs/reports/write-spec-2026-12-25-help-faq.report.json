@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-25",
+  "subject": "docs/specs/2026-12-25-help-faq.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #308 via gh (OPEN, stage:spec, Worktree record for branch feat/308-help-faq at /Users/chris/Code/Personal/basement-of-stinkology-308), approved plan docs/plans/2026-12-25-help-faq.md (status: active, date 2026-12-25), ticket approval comment, GLOSSARY.md, and relevant repo docs. Latest plan challenge round 3 is pass/proceed confidence 89 with audits_missing 0 (docs/reports/challenge-artifact-plan-2026-12-25-help-faq-round-3.report.json); minor metric inconsistency in round 2 audit count was resolved by fresh round 3 evaluation. Plan is active and has no blocking open questions."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report at docs/reports/challenge-artifact-plan-2026-12-25-help-faq-round-3.report.json records outcome pass, recommendation proceed, confidence 89, findings 0, missing required audits 0. Round 1 findings F1-F6 and round 3 audit-count confirmation are reflected in the plan and spec."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec cites current branch feat/308-help-faq at base 9c16f13 and actual files: PublicHeader.vue lines 16-94 (mobile details 19-59, desktop 71-91, closeMenu 8-12), PublicFooter.vue 1-18, layouts/default.vue lines 61,85-176,207-290, privacy.vue 2-20,31-34, install.vue 6-12,25-63,90-149, sign-in.vue 57-59,108-115,140-143,145-167, sign-up.vue 13-34, auth/[...].ts 118-125,156,203, authorization.server.ts 49-102, GLOSSARY.md:5, release.md:16-21, Cypress public-shell.cy.ts exact-link calls at 288,466,527 and mobile test 347-402, existing tests counts 18/19/22, package scripts, and baseline 17 unit files/108 tests. No stale route, component, helper, or command citation is used."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec gives exact mechanical touchpoints: new src/pages/faq.vue full script and template; PublicHeader.vue mobile and desktop insert locations with data-cy markers; PublicFooter.vue Home/FAQ/Privacy markup; default.vue signed-in desktop nav, mobile drawer, and footer changes; new cypress/e2e/faq.cy.ts with copied file-local helpers and 11 exact tests; public-shell.cy.ts exact href arrays, route link assertions, 404 shell, and mobile-menu close update; docs/agents/release.md:17 exact replacement. No API, data, schema, migration, auth, install, privacy, sign-up, dependency, glossary, or ADR changes are included."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 11 numbered tests in faq.cy.ts and an updated public-shell expectation item (12 test cases total): signed-out SSR/title/meta/anchors/no API/no auth links, approved copy assertions including invite-only, password/email-link/Google, install full sentence and links, interested with no vote wording, exact viewer/editor/admin permissions, privacy and mailto contact, hash navigation, public surface links and clicks, mobile menu close route-change and same-route, installed-mode stubStandalone link hiding/message, simulated signed-in shell markers, signed-in desktop navbar/footer and mobile drawer navigation, optional BOS_TEST_SESSION_TOKEN direct load, signed-out hydration/console, and public-shell updated expectations. Each test states failure before implementation. Spec challenge round 3 verified exact assertions against compiled template whitespace and current test counts."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test (17 files/108 tests), pnpm typecheck/lint/build exit 0; built-server commands with local env on port 3101 and curl expectations for /faq 200 including escaped title Help &amp; FAQ - Basement of Stinkology, description meta, data-cy markers, all section ids, no API/auth markers, plus 404 public shell with FAQ link; Cypress commands for faq.cy.ts (11 pass or 10 pass + 1 pending without token), public-shell.cy.ts (17 pass + 1 pending without BOS_TEST_SESSION_TOKEN or 18 pass with token), install.cy.ts 19, auth-recovery.cy.ts 22; explicit credential-skip recording; deployed manual QA checklist for /faq mobile/desktop signed-out/signed-in copy review and links recorded on #308."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanically translates approved plan decisions: /faq route, Help & FAQ title/heading, FAQ nav label, shared public/signed-in shell link placement, approved copy and role stance using interested not vote, help@dierkens.dev contact, useInstalledMode install-link hiding with already-installed message, release doc update, tests, and rollback. No product, scope, or behavior decision is introduced; Open gaps is None. Spec challenge round 3 passed all 10 spec checks including spec-plan-fit, spec-design-decisions, and spec-gaps at confidence 90 with no findings."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The spec remains draft pending human spec approval; implementation has not started and no app code, tests, or release doc were edited.",
+      "impact": "medium",
+      "validation": "Record human approval and set spec status active before implement-ticket; leave draft if revisions are requested."
+    },
+    {
+      "text": "No unit tests are added because the change is static Vue template content and Cypress covers all behavior; pnpm test baseline 17 files/108 tests should stay unchanged unless an unrelated test changes.",
+      "impact": "low",
+      "validation": "Run pnpm test/typecheck/lint/build during implementation and record any baseline diff."
+    },
+    {
+      "text": "Verification commands and built-server Cypress were not executed by the spec check; optional real-session tests depend on BOS_TEST_SESSION_TOKEN or credentials, and deployed copy review depends on a dev deploy.",
+      "impact": "medium",
+      "validation": "Run the documented commands after implementation, record pending token/credential tests explicitly, and complete deployed mobile/desktop manual QA on #308."
+    },
+    {
+      "text": "help@dierkens.dev deliverability relies on the human-confirmed @dierkens.dev domain routing; tests only assert the mailto link text and href.",
+      "impact": "low",
+      "validation": "Confirm contact in deployed copy review; no app mail infrastructure is added."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft spec for implementation, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context spec challenge round 3 returned pass/proceed, confidence 90, zero findings, audits_missing 0; all 10 spec checklist ids passed after round 1 findings (viewport, escaped SSR title, token-dependent pass/pending counts) and round 2 findings (viewer/editor exact copy assertions, install link trailing space/full sentence, description meta expectation) were fixed and verified. Evidence tested: spec, approved plan, plan challenge round 3, issue #308, cited repo files/line ranges at HEAD 9c16f13, Cypress config/spec counts, unit test counts, Vue compiler whitespace checks, and unhead escaping. Risks left open: spec is draft pending approval; implementation and all documented verification commands, built-server Cypress, deployed manual QA/copy review, optional real-session checks, and external help@dierkens.dev deliverability remain unverified. What would raise confidence: approve spec, implement exactly, run pnpm and built-server Cypress, complete deployed mobile/desktop signed-out/signed-in QA and record on #308; include real-session token check if available. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implement-ticket; nothing in implementation starts until the human approves the spec.",
+      "Post-implementation verification commands, built-server Cypress, optional token/credential tests, and deployed manual QA/copy review remain pending and must be recorded on #308."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 12,
+    "spec.touchpoints": 7,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

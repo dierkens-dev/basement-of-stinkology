@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:6afa957b6937",
+  "subject": "docs/specs/2026-12-25-help-faq.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-25-help-faq.md in full, the approved plan docs/plans/2026-12-25-help-faq.md, plan challenge round 3, and issue #308 via read-only gh (OPEN, label stage:spec, plan approved in comment IC_kwDOE4Osoc8AAAAB4ePUPA). The spec traces every Slice 1 requirement: src/pages/faq.vue with auth:false, useHead title/description, main plus article.prose, seven anchored sections and contents nav; useInstalledMode hiding the /install link with the exact approved already-installed message; FAQ links in PublicHeader.vue desktop and mobile, PublicFooter.vue, and layouts/default.vue desktop navbar, mobile drawer, and footer; cypress/e2e/faq.cy.ts coverage for route, SSR, copy, anchors, links, installed mode, mobile menu, signed-in shell, no signed-out API calls, and hydration; public-shell exact href and mobile menu updates; docs/agents/release.md:17 update; deployed manual QA recorded on #308. No plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision goes beyond the approved plan. The route /faq, Help & FAQ heading/title, FAQ label, shared-shell link placement, invite-only copy, password/email-link/Google for existing invited accounts, 'interested' wording with no 'vote' claim, viewer profile/avatar permission and club-content limits, editor/admin permissions, help@dierkens.dev contact, installed-mode hiding with the exact already-installed message, and public-shell updates all trace to plan Decisions 1-7 and Content behavior. Exact meta description, data-cy marker names, insertion positions, and copy sentence shape are routine mechanical specification details within the approved behavior, not unsettled product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified every cited touchpoint and line range against the worktree at 9c16f13: PublicHeader.vue mobile ul :32-59 with install li :35-42 and Privacy li :43-50, desktop ul :72-91 with install :73-77 and Privacy :78-82, closeMenu/watch :8-12; PublicFooter.vue body :6-16; layouts/default.vue Events :119-121, install :122-126, footer :207-209, What to Watch :234, install :235-239, public fallback :286-292; public-shell.cy.ts helpers :3-87 and editorSession :203-212, routes :111-190, loop assertions :245-307, assertUniqueHrefs calls :288-291, :466-469, :527-530, 404 test :426-438, mobile menu test :347-402; release.md:17 exact current line; useInstalledMode.ts onMounted behavior. Existing drawer.global.ts middleware unchecks #main-nav-drawer on route change, so the signed-in mobile drawer close assertion in test 9 is backed by current code. All required files are named; no extra file change is missing for the specified behavior."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes section matches the template and tests: GET /faq served by src/pages/faq.vue with auth:false; title and exact description string match faq.vue useHead and test 1; seven ids and headings match sections; markers faq-page, faq-intro, faq-contents, faq-section-<id>, faq-install-link, faq-already-installed match the template; public and signed-in shell markers match the planned insertions and tests; links /sign-in, /install, /privacy, mailto:help@dierkens.dev, and seven contents anchors match; validation and storage are explicitly None with no API, Prisma, migration, or generated client change. Compatible with existing public page and layout patterns."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Eleven faq.cy.ts tests and the public-shell updates cover all required behaviors, assertions are exact against the template copy and markers, and each test fails before implementation (404 /faq or missing links). However test 6 (spec line 307) omits cy.viewport and asserts [data-cy=\"public-nav-faq-desktop\"] is visible. cypress.config.ts sets no viewport, so Cypress defaults to 1000x660; PublicHeader.vue:71 wraps the desktop list in 'navbar-end hidden lg:flex', and the built CSS confirms .lg\\:flex applies at @media (width>=64rem), so the desktop link is display:none below 1024px. The test would fail after a correct implementation for the wrong reason. Tests 4, 7, 8, and 10 set 1280x800 and the existing public-shell installed-mode test sets 1280x800 at public-shell.cy.ts:446."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands exist in package.json (test, typecheck, lint, build, start) and Cypress CLI commands are valid, but two expected outcomes do not match repo behavior. Spec line 386 expects /tmp/bos-faq.html to contain raw 'Help & FAQ - Basement of Stinkology'; unhead 3.5.5 tagToString escapes title text via escapeHtml (node_modules unhead shared chunk, tag.tag === 'title' ? content = escapeHtml(content)), so SSR HTML renders 'Help &amp; FAQ - Basement of Stinkology' and not the raw ampersand string. Spec line 397 expects public-shell.cy.ts 18 pass, but test at public-shell.cy.ts:881-937 conditionally calls this.skip() without Cypress.expose('hasSessionToken') and the documented built-server command sets no BOS_TEST_SESSION_TOKEN, so the default result is 17 pass plus 1 pending. The /faq 200 checks, 404 /missing-public-shell-test check, and Cypress specs otherwise trace to plan verification."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 is the exact current post-release landing/home check line and the spec provides its full replacement including /faq 200 and FAQ links from public and signed-in shells. No glossary or ADR change is needed because GLOSSARY.md:5 already defines installed mode and the FAQ matches it; plan says no README, generated, Prisma, migration, or privacy notice changes. Rollback lists every changed file and notes no schema/data/migration rollback, and stop points cover the plan stop conditions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays inside the approved Slice 1: one new page, three existing shell files, one new Cypress spec, public-shell expectation updates, and one release doc line. No API, server route, database, schema, migration, auth provider, sign-in flow, page-card content, dependency, layout, CMS, contact form, privacy notice, glossary, or ADR change is added. The optional session-token direct /faq test mirrors the existing public-shell.cy.ts:881 pattern and serves the plan's inherited public-route-with-session proof without expanding product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and matches the approved plan's Open questions None. Route/label, link placement, content and role policy using 'interested', contact help@dierkens.dev (human-confirmed @dierkens.dev routing with local part delegated), installed-mode rule, and copy ownership are settled in the plan. Findings F1-F3 are mechanical test and verification expectation defects, not hidden product or scope gaps requiring planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter title matches docs/specs/2026-12-25-help-faq.md, date is 2026-12-25, and status: draft is correct for an initial pre-approval spec per write-spec. Source cites plan status active (verified in docs/plans/2026-12-25-help-faq.md frontmatter), plan challenge round 3 pass/proceed confidence 89 audits_missing 0 (verified in report metrics), ticket #308 stage:spec OPEN (verified via gh), worktree branch feat/308-help-faq and base 9c16f13b6165bc68b90114e64b4fc8c59ab1febe (verified via git). Spec is a new untracked file; no earlier dated artifact or report was rewritten, and no prior spec challenge report exists so this is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Test 6 omits a desktop viewport while asserting [data-cy=\"public-nav-faq-desktop\"] visible. Trigger: run cypress/e2e/faq.cy.ts at the configured default viewport (1000x660); PublicHeader.vue:71 hides the desktop nav below Tailwind's lg 64rem/1024px breakpoint, so the assertion fails after correct implementation. Consequence: the spec's required Cypress pass cannot succeed as written and the implementer must change the test or weaken the assertion ad hoc. Fix direction: add cy.viewport(1280, 800) at the start of test 6 (matching tests 4/7/8/10 and public-shell.cy.ts:446) or assert exist/have.attr instead of visible for the desktop link.",
+      "evidence": "docs/specs/2026-12-25-help-faq.md:307 (test 6); cypress.config.ts (no viewport override; Cypress default 1000x660); src/components/PublicHeader.vue:71 (class \"navbar-end hidden lg:flex\"); .output/public/_nuxt/entry.BQXHi2JD.css (@media (width>=64rem){.lg\\:flex{display:flex}}); cypress/e2e/public-shell.cy.ts:446 (sets 1280x800 before desktop visibility assertions).",
+      "location": "docs/specs/2026-12-25-help-faq.md:307 (Code touchpoints section 5, test 6)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Built-server expected HTML requires the raw title string 'Help & FAQ - Basement of Stinkology', but unhead escapes title text in SSR output. Trigger: run the documented curl check after a correct implementation; the server sends <title>Help &amp; FAQ - Basement of Stinkology</title>, so the raw substring assertion fails. Consequence: verification produces a false failure or prompts an incorrect implementation change. Fix direction: expect 'Help &amp; FAQ - Basement of Stinkology' (or the full escaped title tag) in /tmp/bos-faq.html, while keeping the faq.cy.ts cy.title() equality assertion on the decoded DOM title.",
+      "evidence": "docs/specs/2026-12-25-help-faq.md:386 (Verification commands expected outcome); node_modules unhead 3.5.5 shared renderer tagToString escapes title content with escapeHtml (tag.tag === \"title\" ? content = escapeHtml(content)); docs/specs/2026-12-25-help-faq.md:42 sets title \"Help & FAQ - Basement of Stinkology\".",
+      "location": "docs/specs/2026-12-25-help-faq.md:386 (Verification commands, expected outcome)"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Expected result states public-shell.cy.ts 18 pass, but its session-token test skips unless BOS_TEST_SESSION_TOKEN is configured. Trigger: run the documented built-server Cypress command without a session token; Cypress reports 17 passing and 1 pending for public-shell.cy.ts. Consequence: the recorded expected outcome does not match actual results and can confuse verification sign-off. Fix direction: state 17 pass plus 1 pending without a session token, or 18 pass when BOS_TEST_SESSION_TOKEN is provided, matching the faq.cy.ts 10 pass plus 1 pending wording.",
+      "evidence": "docs/specs/2026-12-25-help-faq.md:397; cypress/e2e/public-shell.cy.ts:881-882 (if (!Cypress.expose(\"hasSessionToken\")) this.skip()); cypress.config.ts exposes hasSessionToken from config.env.BOS_TEST_SESSION_TOKEN; documented command at docs/specs/2026-12-25-help-faq.md:390-395 sets no token.",
+      "location": "docs/specs/2026-12-25-help-faq.md:397 (Verification commands, expected outcome)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Plan approval is recorded on issue #308 and the plan is status: active, authorizing this spec; initial spec status: draft is correct until human spec approval.",
+      "impact": "low",
+      "validation": "Issue #308 comment IC_kwDOE4Osoc8AAAAB4ePUPA and docs/plans/2026-12-25-help-faq.md frontmatter."
+    },
+    {
+      "text": "Shipped #300, #301, #307, #309 phase 1, and #340 behavior on main 9c16f13 is the basis for FAQ copy and installed-mode behavior.",
+      "impact": "low",
+      "validation": "Worktree HEAD matches 9c16f13b6165bc68b90114e64b4fc8c59ab1febe; plan challenge round 3 verified shipped state; deployed manual QA is planned post-implementation."
+    },
+    {
+      "text": "Baseline pnpm test 17 files/108 tests and built-server/Cypress runs were not executed in this read-only challenge; test counts and helper availability were checked statically.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, built-server curl/Cypress, and deployed manual QA during implementation verification."
+    },
+    {
+      "text": "Unhead escapes title text via escapeHtml in the installed 3.5.5 version, so title assertions on raw SSR HTML must use the escaped ampersand form.",
+      "impact": "medium",
+      "validation": "Verified in node_modules/unhead 3.5.5 shared renderer; fix F2 and confirm with built-server curl."
+    },
+    {
+      "text": "No required audit is missing for spec soundness. Discovery inheritance in the approved plan resolves or maps prior discovery audits, and post-implementation built-server Cypress and deployed manual copy review remain planned verification in Slice 1.",
+      "impact": "low",
+      "validation": "Complete built-server checks, Cypress runs, and deployed mobile/desktop signed-out/signed-in copy review on #308."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the spec in full, the approved plan and round-3 plan challenge report, issue #308 via read-only gh, and the cited worktree files, Cypress config/specs, compiled CSS, and unhead renderer source. Two medium findings and one low finding remain: test 6 desktop viewport feasibility, escaped SSR title expectation in the built-server curl check, and the public-shell conditional skip count. Audits missing: none. Risks left open: implementation verification (pnpm test/typecheck/lint/build and built-server Cypress) was not run in this read-only check; deployed manual QA and copy review on mobile and desktop signed out and signed in remain pending until after implementation/release; the real-session direct signed-in /faq check is conditional on BOS_TEST_SESSION_TOKEN and otherwise relies on simulated session tests plus deployed QA; help@dierkens.dev deliverability is external. What would raise confidence: add the viewport to test 6, change the built HTML title expectation to the escaped form, align the public-shell pass/pending count, then re-check the spec and run the documented verification after implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 84,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

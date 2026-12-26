@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:6afa957b6937",
+  "subject": "docs/specs/2026-12-25-help-faq.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-25-help-faq.md in full, the approved plan docs/plans/2026-12-25-help-faq.md, the plan challenge round 3 report (pass/proceed, confidence 89, audits_missing 0), and issue #308 via read-only gh (OPEN, label stage:spec, plan approval comment IC_kwDOE4Osoc8AAAAB4ePUPA). The spec traces every Slice 1 requirement: src/pages/faq.vue with auth:false, useHead title/description, main plus article.prose, seven anchored sections and contents nav; useInstalledMode hiding the /install link with the exact approved already-installed message; FAQ links in PublicHeader.vue desktop and mobile, PublicFooter.vue, and layouts/default.vue signed-in desktop navbar, mobile drawer, and footer with stable data-cy markers; cypress/e2e/faq.cy.ts coverage for route, SSR, copy, anchors, links, installed mode, mobile menu, signed-in shell, optional session-token, no signed-out API calls, and hydration; public-shell exact href, 404, and mobile-menu updates; docs/agents/release.md:17 update; deployed manual QA recorded on #308. No plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision goes beyond the approved plan. Route /faq, Help & FAQ heading/title, FAQ nav label, shared-shell link placement, invite-only access, password/email-link/Google for invited existing accounts, interested wording with no vote claim, viewer profile/avatar permission with club-content limits, editor/admin permissions, help@dierkens.dev contact, installed-mode hiding with the exact already-installed message, and public-shell updates trace to plan Decisions 1-7 and Content behavior. The exact meta description, data-cy marker names, insertion positions, and copy sentence shape are routine mechanical specification details within approved behavior. Round 2 fixes to role assertions, install-link whitespace, and built-server description checking are mechanical test and verification corrections, not new product decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified every cited touchpoint and line range fresh at HEAD 9c16f13b6165bc68b90114e64b4fc8c59ab1febe (tag v1.5.23): PublicHeader.vue closeMenu/watch :8-12, mobile ul :32-59 with install :35-42 and Privacy :43-50, desktop wrapper :71 hidden lg:flex, desktop ul :72-91 with install :73-77 and Privacy :78-82; PublicFooter.vue body :6-16; layouts/default.vue Events :119-121, install :122-126, footer :207-209, What to Watch :234, install :235-239, public fallback :286-292; public-shell.cy.ts helpers :3-87, editorSession :203-212, publicShellRoutes :111-190, route loop assertions :245-306, assertUniqueHrefs calls :288-291, :466-469, :527-530, 404 test :426-438, mobile menu test :347-402, conditional session-token test :881-937; src/middleware/drawer.global.ts unchecks #main-nav-drawer on route change; docs/agents/release.md:17 exact current line; GLOSSARY.md:5 installed mode rule; src/composables/useInstalledMode.ts onMounted behavior. All required files are named and no extra file change is missing for the specified behavior."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes match the template and tests: GET /faq served by src/pages/faq.vue with auth:false; title \"Help & FAQ - Basement of Stinkology\" and exact description string match useHead and faq.cy.ts test 1; seven ids and headings match the seven sections; markers faq-page, faq-intro, faq-contents, faq-section-<id>, faq-install-link (only when !installed), and faq-already-installed (only when installed) match the template and tests; public and signed-in shell markers match the planned insertions; local links /sign-in, /install, and /privacy use NuxtLink, mailto:help@dierkens.dev is a mailto anchor, and contents links are plain # anchors; validation and storage are explicitly None with no API, Nitro route, Prisma, migration, or generated client change. Compiled the spec template with local @vue/compiler-dom 3.5.48 whitespace condense: all asserted copy phrases render as specified and the install link text is exactly \"Add to Home Screen page\" with no trailing space."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round 2 findings F1 and F2 are resolved. Test 2 at line 298 now asserts exact viewer restriction phrases (\"edit their own profile and upload an avatar\", \"cannot add movies\", \"mark interest\", \"log movies\", \"edit club content\") and editor permission phrases (\"add movies\", \"mark interest\", \"create events\", \"log, edit, or remove watched movies while an event is unlocked\", \"manage watch lists\") plus admin phrases; local @vue/compiler-dom 3.5.48 whitespace condense confirms every phrase exists in the rendered roles section, and Test cases item 2 at line 353 aligns. Template lines 117-123 now have no trailing space inside faq-install-link, link text compiles to exactly \"Add to Home Screen page\", and test 2 asserts the full sentence \"Follow the steps for your device on the Add to Home Screen page. A home screen app may ask you to sign in again.\" which is present in compiled section text. Round 1 F1 remains resolved: test 6 at line 306 sets viewport 1280x800 before asserting public-nav-faq-desktop visible. Eleven faq.cy.ts tests and public-shell updates cover route, SSR, copy, anchors, links, installed mode, mobile-menu close including same-route click, signed-in shells, optional real token, no signed-out API calls, and hydration; all fail before implementation via 404 /faq or missing links. Cypress spec counts verified: public-shell 18, install 19, auth-recovery 22."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Round 1 findings F2 and F3 and round 2 finding F3 are resolved. Spec line 385 expects the escaped SSR title text \"Help &amp; FAQ - Basement of Stinkology\" matching unhead 3.5.5 escapeHtml and includes name=\"description\" and exact content=\"Answers about Basement of Stinkology accounts, sign-in, home screen install, events, watch lists, roles, privacy, and contact.\", satisfying the plan's curl title/description requirement; line 385 also expects 200, data-cy markers, all seven ids, no api/events/active, no Unauthenticated, and no main-nav-drawer, plus the /missing-public-shell-test 404 public-shell check with href=\"/faq\". Line 396 states faq.cy.ts 11 pass or 10 pass plus 1 pending without a session token, public-shell.cy.ts 17 pass plus 1 pending without BOS_TEST_SESSION_TOKEN or 18 pass with a token, install.cy.ts 19 pass, and auth-recovery.cy.ts 22 pass, matching cypress.config.ts:11 and public-shell.cy.ts:881-882. Commands test, typecheck, lint, build, start exist in package.json; baseline pnpm test 17 files/108 tests verified statically (17 unit spec files; 103 it declarations plus two it.each cases expanding to 108) and no unit files are changed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:17 is the exact current post-release landing/home check line, and the spec provides its full replacement adding /faq 200 with Help & FAQ content and FAQ links from public and signed-in shells. GLOSSARY.md:5 already defines Installed mode and matches the FAQ installed-mode rule; the plan requires no glossary, ADR, README, generated, Prisma, migration, or privacy notice changes. Rollback lists every changed file and notes no schema/data/migration rollback; stop points cover plan stop conditions and built-server/deployed copy gating."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays inside approved Slice 1: one new page, three existing shell files, one new Cypress spec, public-shell expectation updates, and one release doc line. No API, Nitro route, database, schema, migration, auth provider, sign-in flow, install page, privacy notice, page-card content, dependency, layout, CMS, contact form, glossary, or ADR change is added. The optional session-token direct /faq test mirrors the existing public-shell.cy.ts:881 pattern and serves the plan's inherited public-route-with-session proof for /faq without expanding product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps None matches the approved plan's Open questions None. Route/label, link placement, content and role policy using interested with no vote claim, help@dierkens.dev contact (human-confirmed @dierkens.dev routing with delegated local part), installed-mode rule, and copy ownership are settled in the plan. No hidden product or scope gap remains, and round 2 findings F1-F3 are corrected in the current spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter title matches docs/specs/2026-12-25-help-faq.md, date is 2026-12-25, and status: draft is correct for a pre-approval spec. Source cites plan status active (verified in docs/plans/2026-12-25-help-faq.md frontmatter), plan challenge round 3 pass/proceed confidence 89 audits_missing 0 (verified in report metrics), ticket #308 stage:spec OPEN (verified via read-only gh), worktree branch feat/308-help-faq and base 9c16f13b6165bc68b90114e64b4fc8c59ab1febe (verified via git HEAD and tag v1.5.23). git status shows the spec, plan, and prior challenge reports as untracked new files; this round 3 report path is new, so no earlier dated artifact or report was rewritten."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Plan approval is recorded on issue #308 (comment IC_kwDOE4Osoc8AAAAB4ePUPA) and the plan is status: active, authorizing this spec; initial spec status: draft is correct until human spec approval.",
+      "impact": "low",
+      "validation": "Issue #308 read-only gh view and docs/plans/2026-12-25-help-faq.md frontmatter."
+    },
+    {
+      "text": "Shipped #300 (v1.5.23), #301, #307, #309 phase 1, and #340 behavior on main 9c16f13 is the basis for FAQ copy and installed-mode behavior; deployed /faq cannot exist until implementation.",
+      "impact": "low",
+      "validation": "Worktree HEAD matches 9c16f13b6165bc68b90114e64b4fc8c59ab1febe and tag v1.5.23; deployed manual QA is planned post-implementation."
+    },
+    {
+      "text": "This read-only challenge did not run pnpm test, typecheck, lint, build, built-server curl, Cypress, or deployed manual QA. Command presence, unit baseline 17 files/108 tests, Cypress spec counts 18/19/22, the public-shell conditional skip, and cited line ranges were verified statically.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, built-server curl/Cypress, and deployed manual QA during implementation verification."
+    },
+    {
+      "text": "Vue 3.5.48 whitespace condense renders the install link text as \"Add to Home Screen page\" with no trailing space and renders the full asserted install sentence, all role phrases, and the other approved section copy exactly as test 2 asserts.",
+      "impact": "low",
+      "validation": "Verified with local @vue/compiler-dom baseParse on the spec template; confirm rendered copy with built-server Cypress and deployed manual QA."
+    },
+    {
+      "text": "No required audit is missing for spec soundness. Discovery inheritance in the approved plan resolves or maps prior discovery audits, and built-server Cypress plus deployed mobile/desktop signed-out/signed-in copy review remain planned verification in Slice 1.",
+      "impact": "low",
+      "validation": "Complete built-server checks, Cypress runs, and deployed mobile/desktop signed-out/signed-in copy review on #308."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 3 evaluated all ten spec checklist ids against the spec in full, the approved plan and round 3 plan challenge report, issue #308 via read-only gh, and cited worktree files at 9c16f13, plus Cypress config/tests, package scripts, unit spec file/test counts, unhead title-escaping evidence, and a local @vue/compiler-dom 3.5.48 whitespace parse of the spec template. Round 2 findings F1-F3 are verified resolved: test 2 asserts the exact viewer restriction and editor/admin permission phrases and the full install sentence with no trailing space in the link text, and the built-server curl expected list includes name=\"description\" and its exact content alongside the escaped title. Round 1 findings remain resolved. No supported finding remains. Audits missing: none. Risks left open: implementation verification (pnpm test/typecheck/lint/build, built-server curl/Cypress) was not run in this read-only check; deployed manual QA and copy review on mobile and desktop signed out and signed in remain pending until after implementation/release; the real-session direct signed-in /faq check depends on BOS_TEST_SESSION_TOKEN and otherwise relies on simulated session tests plus deployed QA; help@dierkens.dev deliverability is external and FAQ copy can drift after future sign-in, install, or role changes. What would raise confidence: run the documented pnpm and built-server Cypress checks after implementation, record deployed manual QA and copy review on #308, and include a real-session built-server /faq check when credentials exist. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:2a26cc55eb23",
+  "subject": "docs/plans/2026-12-25-help-faq.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #308 via read-only gh (OPEN, label stage:spec, body, three comments including the 2026-12-26T04:42:38Z plan approval comment) and the plan in full. The plan matches the ticket problem, intended outcome, constraints, done criteria, manual QA, and follow-up items: one static public /faq page with auth:false, title and description, seven anchored sections, links from public desktop/mobile header, public footer, signed-in navbar/drawer/footer covering /sign-in, /sign-up, /install, and /privacy through shared shells, invite-only and password/email-link/Google copy matching shipped #300 and #340, no API/DB/schema/member data, Cypress coverage for route, anchors, links, hydration, and no signed-out API calls, and deployed copy review. Shared-shell placement was approved in human answer 2, so extra public routes reached through the shell are a consequence of approved scope, not broadening. Main 9c16f13 is tagged v1.5.23 and git log shows #309 phase 1 (0a50338), #340 (cd67250), #307, #301, and #300 (6d45b01, 9c16f13) shipped."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach adds one static src/pages/faq.vue modeled on privacy.vue (definePageMeta auth:false, useHead title/description, main plus article.prose), extends existing PublicHeader.vue, PublicFooter.vue, and layouts/default.vue lists instead of individual page cards, hides the FAQ /install link with useInstalledMode and an already-installed message matching GLOSSARY.md:5 and existing v-if=\"!installed\" usage, adds cypress/e2e/faq.cy.ts plus public-shell updates, and updates docs/agents/release.md:17. Grounded in inspected source: privacy.vue:2-20, install.vue:6-12,100-149, PublicHeader.vue:16-94, PublicFooter.vue:1-18, default.vue:61,207-209,212-292, useInstalledMode.ts:20-33, GLOSSARY.md:3-5. Tradeoffs and rejected alternatives (/help alias, inline auth/install/privacy card links, landing or modal FAQ, new layout or auth-card reuse, CMS/API storage, request-access form, privacy-contact edit, read-only wording edit) are explicit with reasons."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All Repo facts citations were rechecked fresh against the worktree at 9c16f13: find src/pages returns 33 .vue files with the 9 listed top-level routes and no faq/help/about page; PublicHeader.vue:8-12 closeMenu/watch, :19-59 mobile details, :35-42 install, :43-50 Privacy, :51-58 Sign in, :62-68 brand, :71-91 desktop, :73-77 install, :78-82 Privacy, :83-90 Sign in; PublicFooter.vue:1-18 Home :6-8 and Privacy :10-16; default.vue:47 useActiveEvent, :61 signed-in shell, :85-176 desktop nav, :207-209 footer Privacy, :212-284 mobile drawer, :286-292 public shell fallback; useActiveEvent.ts:13-34 sessionKey guard returning { data: null } without a key; useInstalledMode.ts sets installed state onMounted; privacy.vue:2-15 auth:false/title/description, :18-20 main+article.prose, :31-34 cjdierkens@gmail.com; install.vue:6-12 auth:false/title, :25-63 device steps, :100-108 installed branch with Go to the app, :110-149 not-installed branch with no back link; GLOSSARY.md:5 installed mode rule; PublicLanding.vue:36, sign-in.vue:157, default.vue:122,235 install guards; sign-up.vue:13-34 Invite Only card and sign-up.post.ts:1-12 403; sign-in.vue:57-59 providers fetch, :107-115 Google button, :140-143 invite-only note, :145-167 card links; auth/[...].ts:118-125 Google conditional, :156/:203 findExistingUserForSignIn; authorization.server.ts:49-102 verified VIEWER GET/self PATCH/avatar, verified EDITOR general mutations, verified ADMIN admin paths; prisma.client.ts:5-38 role levels and helpers; what-to-watch.vue:100-107 and HomeHub.vue:171-178 read-only notes, HomeHub.vue:251-255 and home-preview.ts:36 interestedCount; public-shell.cy.ts 18 tests with assertUniqueHrefs calls at :288,:466,:527, install.cy.ts 19, auth-recovery.cy.ts 22; package scripts and release.md:16-21; 17 unit spec files; only ADR 0001. The dated Repo facts line 114 records stage:plan as of the drafting snapshot; the issue now carries stage:spec after approval, which is tracker progression, not a citation defect."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-4 record human answers for /faq route, Help & FAQ heading/title, FAQ nav label, shared-shell link placement, approved content and roles with 'interested' instead of vote, and delegation of any @dierkens.dev local part with help@dierkens.dev chosen as the routine contact. Decisions 5-7 record the static page shape, shell link implementation, and test/docs/copy-review approach as routine choices with reasons. No decision contradicts a settled answer. Viewer profile/avatar edit permission matches authorization.server.ts:65-66,91-99 and profile.vue/profile edit/upload guards; 'interested' matches HomeHub preview and shipped UI; installed-mode behavior matches GLOSSARY.md:5."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Issue #308 comments record the plan approval: 'Plan approved by Chris on 2026-12-25 (approved). docs/plans/2026-12-25-help-faq.md status set to active.' The four 2026-12-25 human answers are recorded in Decisions 1-4, the plan is approved, Open questions is None, and the repository owner owns FAQ copy with review at release and a maintenance follow-up. No remaining product, scope, behavior, or hard-to-reverse decision is unapproved or silently assumed. Approval authorizes write-spec only; no code changes until spec approval."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Round 1 findings F1 and F4 remain resolved: installed mode hides the FAQ /install link with useInstalledMode and shows 'This app is already installed. Open it from your home screen or app list.', matching GLOSSARY.md:5, PublicHeader.vue:35,73, PublicLanding.vue:36, sign-in.vue:157, default.vue:122,235, and install.vue:100-108; detection runs after mount and tests wait for mount; viewer copy allows own profile edit and avatar upload while restricting club content per authorization.server.ts:65-66,91-99. Signed-out and signed-in /faq, no signed-out API requests via the session-key gate, SSR ids and contents nav, hash anchors, hydration/console checks, mobile menu close on FAQ click and route change including same-route click, active-event failure unchanged, existing public pages and 404 shell, and revert-only rollback are all covered."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice adds src/pages/faq.vue, all shell links, updated public-shell expectations, new faq.cy.ts coverage, and the release.md line together, delivering a visitor-observable outcome verifiable independently. Depends on None; #300, #301, #307, and #340 are shipped on main 9c16f13. Slice has explicit value, scope, behavior and failure paths, acceptance criteria, verification commands, docs updates, stop points, and rollback. No horizontal layer split, impossible ordering, or unverifiable slice remains."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Round 1 findings F3 and F4 remain resolved. Verification names pnpm test/typecheck/lint/build; built-server curl /faq signed out expecting 200, title/description, data-cy marker, all seven section ids, no api/events/active, no auth-only drawer marker, plus 404 public-shell check; new cypress/e2e/faq.cy.ts covering direct load, hash/anchors, contents nav, links, named copy assertions for each approved section (invite-only, sign-in methods, interested with no vote claim, viewer profile/avatar edit plus club-content limits, editor/admin permissions, privacy link and contact), public-shell link presence, stubStandalone installed-mode hiding after mount, mobile menu FAQ close on route change and same-route click, simulated signed-in app shell via session intercept with FAQ links in navbar/drawer/footer, no signed-out API requests, and hydration/console assertions; existing public-shell/install/auth-recovery specs, with credentialed auth/home specs skipped only if unavailable and recorded; deployed manual QA on mobile and desktop signed out and signed in from all required surfaces comparing copy to deployed v1.5.23 and recorded on #308. This covers ticket done criteria and manual QA, including the inherited public-route-with-session proof for /faq through built-server SSR and signed-out/signed-in shell checks. Deployed QA and built-server checks are planned post-implementation verification in Slice 1, not missing pre-spec audits."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Round 1 finding F6 remains resolved: Discovery inheritance at line 17 records the four round-2 discovery audits, maps self-sign-up/PATCH/DELETE authorization to shipped #309 phase 1 (0a50338) and #340 (cd67250), maps production account/role checks to shipped #300/#340 release validation, keeps public-route-with-session proof relevant and carried into Slice 1, records invite-only policy settled with public status out of scope, and assigns copy ownership to the repository owner with review at implementation, release, and policy-change follow-up. Risks and stop points cover copy drift, exact-link assertions, hydration/SSR, post-mount installed-mode timing, deployed manual copy review, external help@dierkens.dev deliverability, out-of-scope wording mismatch, credentialed Cypress skips, and revert rollback with no data/schema state."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "The plan updates docs/agents/release.md:17 post-release checks to include /faq and its links, matching the existing release contract. No new glossary term or ADR is needed because GLOSSARY.md:5 already defines installed mode and FAQ behavior matches it; no Prisma schema, migration, API, auth, or current-state doc change is proposed, and no earlier dated artifact is rewritten. Slice docs updates name plan/spec/report and ticket gate records only plus the release.md line."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present and selects the UI lens only with trigger paths for src/pages/faq.vue, PublicHeader.vue, PublicFooter.vue, layouts/default.vue, cypress/e2e/public-shell.cy.ts, and new FAQ Cypress coverage; API and Data lenses have explicit no-change reasons verified against the plan (no endpoint, query, Prisma model, migration, or stored data change). Reused pieces resolve to repo facts: privacy.vue:2-20 pattern, existing public and signed-in shell sections, useInstalledMode composable, and existing public-shell assertions/helpers (file-local helpers copied or extended following the existing repo pattern, not proposed as a new shared primitive). Missing shared pieces is None and no new component, composable, store, or dependency is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename docs/plans/2026-12-25-help-faq.md, date is 2026-12-25, and status: active is consistent with the approval comment on issue #308 recording human approval on 2026-12-25 and the stage:spec label. Worktree is branch feat/308-help-faq at main 9c16f13 (tag v1.5.23); git status shows only the plan and prior plan/write-plan reports untracked, so no earlier dated record was rewritten. Prior round 1 and round 2 reports remain at their round-specific paths and this round 3 path is new, so no earlier round is overwritten."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The plan approval is recorded in issue #308 comments ('Plan approved by Chris on 2026-12-25 (approved)... status set to active') with label stage:spec, matching the plan frontmatter status: active. Repo facts line 114 snapshot of stage:plan reflects the pre-approval drafting date and is superseded by tracker progression.",
+      "impact": "low",
+      "validation": "No further plan gate is required before write-spec; approval authorizes write-spec only."
+    },
+    {
+      "text": "#300 v1.5.23, #307 public shell, #301 install, #309 phase 1 authorization hardening, and #340 invite-only access are shipped on main 9c16f13; git tag v1.5.23 points at HEAD. Live deployed /faq cannot exist until implementation.",
+      "impact": "low",
+      "validation": "Record deployed manual QA and copy review on #308 after implementation."
+    },
+    {
+      "text": "The baseline pnpm test 17 files/108 tests pass and built checks were not rerun in this read-only challenge; static counts were verified (33 page .vue files, 17 unit spec files, Cypress specs 18/19/22 tests, package scripts) and the 17/108 count is corroborated by the #300 release comment.",
+      "impact": "low",
+      "validation": "Run pnpm test/typecheck/lint/build and built-server Cypress during Slice 1 verification."
+    },
+    {
+      "text": "help@dierkens.dev delivery relies on the human-confirmed @dierkens.dev domain routing; the app and tests cannot verify mailbox deliverability.",
+      "impact": "low",
+      "validation": "Human copy/contact review on deployed dev during manual QA and release follow-up if desired."
+    },
+    {
+      "text": "No required audit is missing for plan soundness at the spec stage. The inherited discovery audits are resolved or mapped in Discovery inheritance (shipped #309 phase 1/#340/#300 release validation, invite-only policy settled, public status out of scope, repository-owner copy ownership), and public-route-with-session proof, built-server SSR checks, deployed manual QA/copy review, and optional credentialed checks are planned post-implementation verification in Slice 1 rather than pre-spec audits. Round 2's metrics.challenge.audits_missing=1 did not name a missing required audit; fresh evaluation finds none.",
+      "impact": "low",
+      "validation": "Complete built-server checks, Cypress runs, and deployed manual QA/copy review in Slice 1 and write-spec verification."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the plan, issue #308 via read-only gh including the approval comment and stage:spec label, the plan in full, cited repo source and docs, discovery round 2 report, and git/tag state. All cited line ranges and counts resolve as stated, and round 1 findings F1-F6 remain verified resolved. No supported finding remains. Audits missing: none. The four discovery round-2 audits are addressed in Discovery inheritance: self-sign-up/PATCH-DELETE authorization by shipped #309 phase 1 and #340; production account/role checks by shipped #300/#340 release validation; public-route-with-session proof for /faq is carried into Slice 1 built-server SSR and signed-out/signed-in shell tests; invite-only policy settled with public status explicitly out of scope; copy ownership assigned to the repository owner. Planned post-implementation checks (built-server smoke, Cypress including simulated signed-in and installed-mode checks, and deployed mobile/desktop signed-out/signed-in copy review recorded on #308) are verification steps tracked in Slice 1, not missing required audits. Risks left open: FAQ copy can drift after future sign-in, install, or role changes; help@dierkens.dev deliverability is external; deployed manual QA and copy review are not yet run; real-session built-server proof and credentialed specs can be skipped locally and depend on deployed QA. What would raise confidence: complete and record deployed manual QA and copy review on #308, rerun pnpm test/typecheck/lint/build and built-server Cypress during verification, and include a real-session built-server /faq check when credentials exist. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 89,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
