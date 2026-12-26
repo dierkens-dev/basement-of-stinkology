@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-26-help-faq.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "fail",
+      "evidence": "Read docs/releases/2026-12-26-help-faq.md in full, docs/agents/release.md, and .github/workflows/main.yml, pull_request.yml, version_tag.yml. Workflow facts match the plan: main.yml runs Test then Deploy Development (needs: test, Pulumi up stack dev) on push to main; pull_request.yml runs Test and Preview Development (Pulumi preview stack dev); version_tag.yml matches tags v[12].[0-9]+.[0-9]+ (v1.5.24 matches) and runs Migrate Production (mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy) before Deploy Production (needs: migrate, Pulumi up stack production). Rollback, observability, release-notes, and 24h follow-up statements match the contract except F2: plan line 37 says dev rollback may also route Cloud Run traffic to the previous dev revision after owner confirmation, while docs/agents/release.md:14 authorizes direct dev rollback as revert on main and places the Cloud Run traffic-routing fallback under production. F2 is a concrete disagreement between the plan and the contract."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #308 via read-only gh (OPEN, label stage:validate, body, all comments, Manual QA checklist all unchecked, Worktree branch feat/308-help-faq at /Users/chris/Code/Personal/basement-of-stinkology-308, Status active, Reviewed head none, Cleanup none). Plan docs/plans/2026-12-25-help-faq.md is active approved 2026-12-25; plan challenge round 3 is pass/proceed confidence 89, audits_missing 0. Spec docs/specs/2026-12-25-help-faq.md is active approved 2026-12-26; spec challenge round 3 is pass/proceed confidence 90, audits_missing 0. Review docs/reports/review-change-308-help-faq-round-1.report.json is pass/proceed confidence 89, four lenses, four low advisories, one rejected finding, no block/fix/escalate. Verification docs/reports/verify-change-308-help-faq.report.json is pass/proceed confidence 88, audits_missing 0, and records the 2026-12-26 human decision ('Proceed') approving release-change and dev deploy for manual QA while deferring deployed manual QA to dev and requiring confirmation before production approval. Ticket Manual QA remains unchecked, as the plan states; plan gates production tag on confirmed manual QA and separate explicit production approval. Local implementation evidence is recorded in docs/reports/implement-ticket-308-help-faq.report.json and ticket comment. No prerequisite is missing for the staged dev gate."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status origin/main..HEAD lists only docs/agents/release.md, docs/plans/2026-12-25-help-faq.md, docs/specs/2026-12-25-help-faq.md, plan/spec/implement challenge and write reports, cypress/e2e/faq.cy.ts, cypress/e2e/public-shell.cy.ts, src/pages/faq.vue, src/components/PublicHeader.vue, src/components/PublicFooter.vue, and src/layouts/default.vue. git diff --stat origin/main..HEAD -- prisma infrastructure .github nuxt.config.ts package.json pnpm-lock.yaml is empty. No schema, migration, seed, backfill, or data change exists. Version Tag Migrate Production for v1.5.24 is therefore an expected no-op. The plan requires no temp records for static FAQ readbacks and explicitly limits any future temp smoke to approved cleanup with zero readback; rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No .github/workflows, infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, secret, permission, or feature-flag file changed in origin/main..HEAD. The 7 implementation files are one static Vue page, three Vue shell/layout files, two Cypress specs, and docs/agents/release.md line 17. Plan reuses existing AUTH_ORIGIN, Firebase, Mailjet, Cloud SQL, and storage config and states no feature flags or canary. Main/Pull Request/Version Tag workflows retain existing secrets GCP_CREDENTIAL and BOS_DATABASE_URL and stacks dev/production. No hidden config or secret requirement found."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan rollout matches the repo contract and workflows: normal PR checks Test and Preview Development, squash merge PR to main, Main workflow Test then Deploy Development to Pulumi stack dev, dev URL https://dev.basementofstinkology.app, production unchanged at v1.5.23 until later separate explicit approval and tag v1.5.24. No feature flag system exists and no flag or traffic-splitting config is in the repo; the disable path is the documented rollback (revert on main, with production revision routing only as a faster path after owner confirmation). Remote main is 9c16f13b6165bc68b90114e64b4fc8c59ab1febe per gh api and tag v1.5.23, tag v1.5.24 is absent (gh api 404), no PR exists for feat/308-help-faq, and branch HEAD is 67e7203db45fee547cdc7ab6465384be7914f002."
+    },
+    {
+      "id": "release-rollback",
+      "status": "fail",
+      "evidence": "Plan line 37 states production rollback matches docs/agents/release.md:14 (revert release commit on main and push next patch tag such as v1.5.25, or route production Cloud Run traffic to previous revision after owner confirmation), and no migration/data change means no data loss. However F2 also appears here: the same line adds a dev rollback option to route Cloud Run dev traffic to the previous dev revision after owner confirmation, which docs/agents/release.md:14 does not authorize (it assigns dev rollback to revert on main and scopes Cloud Run traffic routing to production). Fix F2 before accepting the rollback plan."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan covers GitHub Actions PR Test/Preview Development and Main Test/Deploy Development conclusions; dev readbacks for /faq, /, /sign-in, /sign-up, /install, /privacy, /api/auth/providers, action route 302, sign-up POST 403, and signed-in shell FAQ links; Cloud Run dev logs for errors/5xx and leaked action links/tokens; and ticket manual QA copy/link checks. Production later repeats readbacks for /faq, /, /sign-in, /sign-up, /api/auth/providers, action route, sign-up POST, and signed-in shell plus Cloud Run production logs, and states no in-repo dashboards or alerts. Contract docs/agents/release.md:15-21 has no in-repo dashboards/alerts/health endpoint and relies on Cloud Run logs and live readbacks; docs/agents/release.md:17 is updated in this branch to include /faq and shell links. Matches contract. Source/verify evidence confirms providers include credentials/email/google, /users/profile/action?mode=signIn&oobCode=test returns 302 to /sign-in-with-email, and POST /api/auth/sign-up returns 403 per src/server/api/auth/sign-up.post.ts."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md requires no separate release-notes file and repo precedent records release evidence in ticket comments and docs/reports. Plan says no separate release-notes file is required, records readiness/approval/dev results/report links/manual QA status on #308, writes docs/reports/release-change-2026-12-26-help-faq.report.json, and keeps production tag/follow-up gated. The branch updates docs/agents/release.md:17 to add /faq 200 with Help & FAQ content and FAQ links from public and signed-in shells (git diff origin/main..HEAD confirms). No user-facing release document is required by contract."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified preflight anchors: branch feat/308-help-faq at 67e7203db45fee547cdc7ab6465384be7914f002, origin/main and gh api main 9c16f13b6165bc68b90114e64b4fc8c59ab1febe, tag v1.5.23 at 9c16f13, tag v1.5.24 absent, no open PR for branch, local main checkout /Users/chris/Code/Personal/basement-of-stinkology exists, skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs exists and its parser supports worktree --remove <branch> --merged-head <sha> (confirmed via CLI usage), and package.json dev is nuxt dev (so repo-local pnpm dev worktree is unavailable; plan correctly uses the skills CLI path). PR Test/Preview Development, squash merge with --match-head-commit <post-docs-branch-head-sha> and no force/admin bypass, Main Test/Deploy Development, annotated tag v1.5.24 on verified main with peeled-commit check, and separate production approval gate match the workflows and contract. Two findings remain: F1 line 15 contradicts line 45/step 5 on whether the release report is in the pre-push docs commit; F3 step 5 cleanup records every failure or skip as cleanup-pending even when gh pr merge --delete-branch already removed the worktree and release-change skill says to skip/record removed evidence."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:21 sets the follow-up window to 24 hours after the production deploy, with a check immediately after deploy and again before the window closes. Plan step 4 line 61 starts the 24h production window after Deploy Production and readbacks, checks immediately, and schedules a reminder at deploy completion +23h before the +24h close. Production deploy and its follow-up are explicitly deferred pending dev manual QA confirmation and separate explicit production approval; plan line 74 says no production action occurs in this dev release. This dev-only staged release does not start the production follow-up window. Window length, start point, immediate check, and before-close reminder are suitable."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/releases/2026-12-26-help-faq.md line 15 vs line 45 and lines 39/62-66. Trigger: preflight docs commit before push and PR merge. Line 15 says the release docs commit after review/verification 'adds this release plan, release challenge report, review report, verification report, and release report before push', but step 1 line 45 says to commit only the release plan, review/verification reports, and release challenge report, and line 39/step 5 place the release report after dev deploy/readback. Consequence: the operator cannot include a post-deploy release report in the pre-push docs commit without stalling or inventing a placeholder, creating ambiguity about the exact docs commit content and the post-docs branch SHA used for gh pr merge --match-head-commit and worktree cleanup --merged-head. Fix direction: remove the release report from line 15's pre-push docs commit list (or explicitly label it a post-release artifact written after dev readback and how/where it is recorded), keeping line 45's docs-only commit list and post-docs SHA capture as the single source of truth.",
+      "evidence": "docs/releases/2026-12-26-help-faq.md:15 'Release docs commit after review/verification: adds this release plan, release challenge report, review report, verification report, and release report before push'; docs/releases/2026-12-26-help-faq.md:45 'Commit release plan, review/verification reports, and release challenge report as docs commit; confirm code diff from reviewed head 67e7203 is docs-only; record full post-docs branch SHA for PR merge and cleanup'; docs/releases/2026-12-26-help-faq.md:39 'write docs/reports/release-change-2026-12-26-help-faq.report.json'; local git status shows the release report does not exist yet, only untracked docs/releases/2026-12-26-help-faq.md, review report, and verify report. Release-change skill writes the release report after release actions and readback.",
+      "location": "docs/releases/2026-12-26-help-faq.md:15,39,45,62-66"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/releases/2026-12-26-help-faq.md line 37 (Rollback contract alignment) and line 73 (Rollback and stop points). Trigger: dev rollback after a failed or reverted dev deployment. The plan says dev rollback 'reverts the squash merge commit on main and lets Main redeploy dev, or routes Cloud Run traffic to the previous dev revision after owner confirmation', but docs/agents/release.md:14 states dev rollback is revert on main and only gives the Cloud Run previous-revision traffic route as a production fallback after owner confirmation. Consequence: accepting the plan could authorize an out-of-contract dev rollback action that changes Cloud Run traffic without reverting main, leaving main and dev divergent and bypassing the contract's dev redeploy path; release-change is required to act only within the release contract. Fix direction: align dev rollback with docs/agents/release.md:14 (revert the squash merge commit on main and let Main redeploy dev). Remove the dev traffic-routing option or explicitly limit the Cloud Run revision routing fallback to production; if dev revision routing is genuinely needed, update the release contract with human approval first.",
+      "evidence": "docs/releases/2026-12-26-help-faq.md:37 'dev rollback reverts the squash merge commit on main and lets Main redeploy dev, or routes Cloud Run traffic to the previous dev revision after owner confirmation'; docs/releases/2026-12-26-help-faq.md:73 'Roll back dev by reverting the squash merge commit on main (redeploys dev); roll back production later by reverting on main and pushing next patch tag or routing Cloud Run traffic to previous revision after owner confirmation'; docs/agents/release.md:14 'Rollback path: Revert the release commit on main to redeploy dev. For production, revert the commit on main and push a new patch tag ...; if a faster rollback is needed, route traffic to the previous Cloud Run revision after owner confirmation.'",
+      "location": "docs/releases/2026-12-26-help-faq.md:37,73"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/releases/2026-12-26-help-faq.md step 5 line 65 (Tracker, worktree cleanup, and handoff). Trigger: successful PR merge with --delete-branch that also removes or detaches the worktree, or a cleanup command that finds nothing to remove. Plan instructs attempting worktree --remove and then recording 'on failure or skip Status: cleanup-pending, Cleanup: pending: <one-line evidence>'. Consequence: if gh pr merge --delete-branch already removed the worktree (observed in docs/reports/release-change-2026-12-25-private-group-access-phase-2.report.json line 32 and assumption 3), the plan would record cleanup-pending instead of verifying git worktree list/path absence and recording removed/skipped evidence, leaving a false pending state for production-follow-up to retry. Fix direction: before invoking cleanup, check git worktree list for /Users/chris/Code/Personal/basement-of-stinkology-308; if the worktree is already absent after merge, record Status removed/Cleanup removed with the verification/merge evidence (or skip with info per release-change skill), and use cleanup-pending only when an active worktree remains and cleanup actually fails.",
+      "evidence": "docs/releases/2026-12-26-help-faq.md:65 'on success record Status: removed, Cleanup: removed; on failure or skip record Status: cleanup-pending, Cleanup: pending: <one-line evidence>'; release-change SKILL.md line 62 'On cleanup failure or skip with an active record, set Status cleanup-pending ... Skip cleanup with an info line when the record is missing or already removed'; docs/reports/release-change-2026-12-25-private-group-access-phase-2.report.json line 32 'Original ticket worktree was automatically removed by gh pr merge --delete-branch; git worktree list confirms path absent; ticket Worktree record set Status removed/Cleanup removed'; git worktree list shows /Users/chris/Code/Personal/basement-of-stinkology-308 is a linked worktree outside the main repo .worktrees directory.",
+      "location": "docs/releases/2026-12-26-help-faq.md:63-65"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-26 human decision ('Proceed') recorded in docs/reports/verify-change-308-help-faq.report.json humanReview.approval and plan line 25 is the staged approval for release-change plus dev deploy and manual QA only; separate explicit production approval is still required before creating or pushing tag v1.5.24.",
+      "impact": "medium",
+      "validation": "Release-change still presents its release decision overview and records explicit release approval on #308 before push, PR merge, or dev deploy; do not treat production deploy as approved."
+    },
+    {
+      "text": "The pre-push docs commit contains only the release plan, review report, verification report, and release challenge report on top of 67e7203, so the reviewed source head remains valid and the post-docs branch SHA is used for --match-head-commit and cleanup --merged-head.",
+      "impact": "medium",
+      "validation": "After committing, inspect git diff --name-status 67e7203..HEAD and confirm only docs paths changed, then capture the full 40-character branch HEAD SHA."
+    },
+    {
+      "text": "Deployed dev readbacks, human mobile/desktop signed-out/signed-in manual QA, and production follow-up are intentionally unexecuted at this readiness gate; ticket #308 Manual QA boxes remain unchecked and production stays on v1.5.23 pending separate approval.",
+      "impact": "medium",
+      "validation": "Complete dev readbacks and manual QA with recorded results on #308 after Merge/Main deploy, then obtain separate explicit production approval before tag v1.5.24."
+    },
+    {
+      "text": "Token-gated real-session Cypress checks and credentialed auth/home specs remain pending or skipped without credentials; local verify evidence covers 68 passing Cypress tests and 108 unit tests. help@dierkens.dev deliverability depends on external domain routing.",
+      "impact": "low",
+      "validation": "Run token-gated/credentialed checks if credentials are available and confirm the contact and FAQ copy during deployed manual QA."
+    },
+    {
+      "text": "The linked worktree /Users/chris/Code/Personal/basement-of-stinkology-308 lies outside the main repo .worktrees directory, so the skills CLI cleanup may not remove it and may follow the plan's cleanup-pending path; this does not block the dev release.",
+      "impact": "low",
+      "validation": "Check git worktree list before and after cleanup and record exact evidence per F3. Never roll back the release solely because cleanup failed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read the release plan in full, docs/agents/release.md, ticket #308 body/comments/labels/state/Manual QA/Worktree via read-only gh, approved plan and spec, plan/spec challenge round 3 reports, review report, verify report, implementation report, all three GitHub workflows, git diff origin/main..HEAD, branch/PR/tag state via git and gh api, skills CLI usage/argument parser, package.json scripts, and prior release reports. F1 and F2 are concrete medium contradictions in the plan (pre-push docs commit contents; dev rollback path outside the release contract); F3 is a low worktree cleanup state-handling gap. No critical or high finding, no checklist check not_run, and no required audit missing. Risks left open: dev deploy/readbacks not yet executed; deployed manual QA still pending and required before production; token-gated and credentialed Cypress checks pending; production tag/deploy/follow-up deferred pending separate explicit approval; cleanup likely cleanup-pending for a linked worktree outside the main .worktrees root. What would raise confidence: fix F1-F3 and run a fresh release challenge round; then execute dev PR/merge/Main deploy readbacks, record confirmed manual QA on #308, and obtain separate explicit production approval before v1.5.24. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Outcome is partial/revise with two medium findings (F1, F2) and one low finding (F3); all ten release checklist ids were evaluated and no check is not_run.",
+      "Confidence 80 is at the default repo threshold, no required audit is missing, no high or critical finding exists, and uncertainty is medium.",
+      "Producer should fix F1-F3 and run a fresh challenge round; release-change still requires explicit human release approval before branch push, PR merge, dev deploy, and separate explicit production approval before tag v1.5.24."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 80,
+      "findings_total": 3,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

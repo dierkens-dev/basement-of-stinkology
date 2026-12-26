@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-26",
+  "subject": "feat/308-help-faq commit 67e7203db45fee547cdc7ab6465384be7914f002",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Ticket #308 Worktree record matches checkout /Users/chris/Code/Personal/basement-of-stinkology-308 on branch feat/308-help-faq at reviewed commit 67e7203db45fee547cdc7ab6465384be7914f002. Working tree clean allowing only docs/reports/*.report.json; latest review report pass/proceed confidence 89 with no missing audits."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0: 17 test files passed, 108 tests passed."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm typecheck` exit 0; sidebase-auth setup completed with no type errors."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "`pnpm lint` exit 0; eslint completed with no errors."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "`pnpm build` exit 0; Nitro build complete and Nuxt build produced .output."
+    },
+    {
+      "id": "command-built-server-curl",
+      "status": "pass",
+      "evidence": "Built server on port 3101: GET /faq 200; HTML contains escaped title 'Help &amp; FAQ - Basement of Stinkology', exact description meta content, Help &amp; FAQ heading marker, data-cy faq-page/public-header/public-footer/public-footer-faq, and ids about/access/sign-in/install/events/roles/privacy; does not contain api/events/active, Unauthenticated, or main-nav-drawer. GET /missing-public-shell-test 404 HTML contains public-header, public-footer, and href=/faq."
+    },
+    {
+      "id": "command-cypress-faq",
+      "status": "pass",
+      "evidence": "`pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/faq.cy.ts` exit 0: 10 passing, 1 pending token-gated real-session test, 0 failing."
+    },
+    {
+      "id": "command-cypress-public-shell",
+      "status": "pass",
+      "evidence": "`pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/public-shell.cy.ts` exit 0: 17 passing, 1 pending existing token-gated test, 0 failing."
+    },
+    {
+      "id": "command-cypress-install",
+      "status": "pass",
+      "evidence": "`pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/install.cy.ts` exit 0: 19 passing, 0 failing."
+    },
+    {
+      "id": "command-cypress-auth-recovery",
+      "status": "pass",
+      "evidence": "`pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/auth-recovery.cy.ts` exit 0: 22 passing, 0 failing."
+    },
+    {
+      "id": "criterion-1-route-ssr-anchors",
+      "status": "pass",
+      "evidence": "Built-server /faq 200 signed out and public Cypress SSR test passed with title, exact description content, h1 marker, data-cy page/shell markers, all seven ids, and contents hrefs; signed-in shell test passed; move-to-top/contents navigation hash test passed."
+    },
+    {
+      "id": "criterion-2-approved-copy",
+      "status": "pass",
+      "evidence": "Cypress FAQ copy test passed for about, invite-only access, password/email-link/Google existing invited accounts, install link/full sentence, active event/watch list/watched log/interested wording with no vote wording, viewer profile/avatar edit plus club content limits, editor/admin permissions, privacy link, and mailto help@dierkens.dev."
+    },
+    {
+      "id": "criterion-3-links-surfaces",
+      "status": "pass",
+      "evidence": "Cypress public surfaces test passed for FAQ links in public navbar/footer on /sign-in, /sign-up, /install, /privacy and clicks from /privacy footer and /sign-in header; signed-in tests passed for navbar, mobile drawer, and footer links."
+    },
+    {
+      "id": "criterion-4-installed-mode",
+      "status": "pass",
+      "evidence": "Cypress installed-mode test with stubStandalone passed: FAQ /install link absent, already-installed message visible, install heading/anchor preserved, public FAQ nav visible, header install links hidden."
+    },
+    {
+      "id": "criterion-5-no-api-auth-data",
+      "status": "pass",
+      "evidence": "Signed-out FAQ Cypress test observed zero /api/events/active and /api/watch-lists/movies requests, no main-nav-drawer/sign-out/forbidden public links, and SSR body has no api/events/active, Unauthenticated, or drawer markers; page contains no member/event data."
+    },
+    {
+      "id": "criterion-6-mobile-menu",
+      "status": "pass",
+      "evidence": "Public mobile menu FAQ click closes details on /privacy to /faq route change and same-route /faq click; public-shell mobile menu test updated and passed; signed-in mobile drawer route-change navigation to /faq passed and closes drawer."
+    },
+    {
+      "id": "criterion-7-signed-in-shell",
+      "status": "pass",
+      "evidence": "Simulated signed-in /faq test passed with public header/footer absent, main-nav-drawer present, FAQ content visible, nav-faq-desktop/nav-faq-mobile/signed-in-footer-faq/signed-in-footer-privacy present, and no hydration/console errors."
+    },
+    {
+      "id": "criterion-8-404-and-hydration",
+      "status": "pass",
+      "evidence": "Built-server 404 public shell contains FAQ footer link; Cypress signed-out hydration/console test passed with no hydration warnings or console errors; signed-in shell hydration passed."
+    },
+    {
+      "id": "criterion-9-regression-specs",
+      "status": "pass",
+      "evidence": "Cypress faq/public-shell/install/auth-recovery specs exit 0 (68 passing, 2 token-gated pending, 0 failing); unit baseline 108/108 passed; no regressions observed. Credentialed auth/home specs were not required by the spec and were not run."
+    },
+    {
+      "id": "criterion-10-deployed-manual-qa",
+      "status": "pass",
+      "evidence": "Human decision resolved deployed manual QA escalation for staged dev release on 2026-12-26: Chris approved proceeding to release-change and dev deploy for manual QA ('Proceed' in response to the verification decision overview). Deployed manual QA is deferred to dev deploy and must be completed and confirmed on #308 before production approval; ticket Manual QA checklist remains unchecked and is not claimed passed."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Human decision resolved manual QA escalation on 2026-12-26 ('Proceed') by approving release-change and dev deploy for manual QA. Ticket #308 Manual QA checklist remains unchecked with concrete signed-out/signed-in mobile/desktop copy and link checks and must be completed and confirmed on dev before production release; no manual QA is claimed passed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "All local commands and built-server Cypress checks pass at reviewed commit 67e7203; token-gated real-session checks skipped without BOS_TEST_SESSION_TOKEN and remain pending.",
+      "impact": "medium",
+      "validation": "Run token-gated specs during validation/release if token is available and record results."
+    },
+    {
+      "text": "Deployed manual QA on dev is required before production release and has not run because the branch has not been deployed to dev yet.",
+      "impact": "medium",
+      "validation": "Release to dev via release-change, perform mobile/desktop signed-out/signed-in FAQ copy/link checks, and record confirmation on #308."
+    },
+    {
+      "text": "Review found 4 low advisory test-maintenance/coverage follow-ups and no blocking defects; external help@dierkens.dev delivery remains unverified by app tests.",
+      "impact": "low",
+      "validation": "Confirm contact in deployed manual QA; optionally address advisory follow-ups later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All required local verification commands passed: pnpm test 108/108, typecheck/lint/build exit 0, built-server /faq 200 with expected HTML and 404 public shell with FAQ link, and Cypress 68 passing with 2 token-gated pending across faq/public-shell/install/auth-recovery. Review passed at confidence 89. Criteria 1-9 are verified; criterion 10 deployed manual QA remains pending after release and was resolved for staged dev deploy by explicit human approval 'Proceed' on 2026-12-26, with all ticket Manual QA checklist items required before production approval. Missing required audits: none; pending evidence: deployed mobile/desktop signed-out/signed-in copy review and links, token-gated real-session checks if token available, credentialed auth/home tests not run. What would raise confidence: complete dev deploy and manual QA and record human confirmation on #308, run token-gated checks if token exists. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris approved proceeding to release-change and dev deploy for manual QA on 2026-12-26 ('Proceed') after validation overview; deployed manual QA and external gates remain required on dev before production tag and separate explicit production approval."
+  },
+  "metrics": {
+    "verify.checks_run": 21,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 10,
+    "verify.criteria_verified": 10,
+    "verify.criteria_not_run": 0,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}
