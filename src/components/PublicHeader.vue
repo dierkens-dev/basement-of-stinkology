@@ -13,7 +13,10 @@ watch(() => route.fullPath, closeMenu);
 </script>
 
 <template>
-  <header class="border-b border-base-300 bg-base-100" data-cy="public-header">
+  <header
+    class="@container border-b border-base-300 bg-base-100"
+    data-cy="public-header"
+  >
     <div class="navbar container mx-auto px-4">
       <div class="navbar-start gap-1">
         <details
@@ -69,7 +72,7 @@ watch(() => route.fullPath, closeMenu);
 
         <NuxtLink
           to="/"
-          class="btn btn-ghost normal-case text-xl"
+          class="btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl"
           data-cy="public-brand"
           @click="closeMenu"
           >Basement of Stinkology</NuxtLink

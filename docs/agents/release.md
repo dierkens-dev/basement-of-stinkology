@@ -15,6 +15,7 @@
 - **Observability and health signals:** Unknown. No dashboards, alerts, health endpoint, or metrics configuration were found in the repo. Cloud Run logs and service status live in GCP outside the repo. The production app is reachable at `https://basementofstinkology.app` (observed 2026-12-21).
 - **Post-release checks and success signals:**
   - Open `https://basementofstinkology.app` signed out and confirm the public landing renders with a working Sign in link; confirm signed-in members still reach the home hub; confirm `/faq` returns 200 with Help & FAQ content and FAQ links from the public and signed-in shells.
+  - Check shell responsiveness after deploy: the public header brand fits without horizontal scroll at 320 and 360px; the signed-in navbar at 1024 and 1280px does not cover content; the signed-in drawer reaches Sign Out at 360x640.
   - Check `https://basementofstinkology.app/api/auth/providers` for expected providers.
   - Exercise the changed flow in the deployed environment and check Cloud Run logs in GCP.
   - Development URL `https://dev.basementofstinkology.app` matches `AUTH_ORIGIN` and is verified live (observed 2026-12-24).
