@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "9e19e2f3b78a0a193843ba55e242c776684a6bbe30639b11e27b0e7c133cd26d",
+  "subject": "fix/346-responsive-shell-nav-header (808d7e5238b1c7ad2e7c684cc5fcb846d29c7437) round 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-346-responsive-shell-nav-header is on branch fix/346-responsive-shell-nav-header at HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 matching the reviewed head; git status --porcelain --untracked-files=all is empty before writing this report. Ticket #346 Worktree record names the same branch and path based on a870c27e747b74dffc899f950bf18863e3e526c8. Diff a870c27..HEAD adds the review-fix commit 65d518e (src/layouts/default.vue +8 lines: data-cy signed-in-brand and drawer admin Refresh Movie Json button; cypress/e2e/public-shell.cy.ts +95/-35 hardening) plus plan/spec/audit/report documents."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 808d7e5: behavior-and-plan-conformance (1 finding B1), architecture-and-maintainability (0 findings), tests-and-edge-cases (1 finding T6), security-and-data-safety (0 findings). Two findings reported, no missing lens."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #346 via read-only gh, plan docs/plans/2026-12-29-responsive-shell-navigation.md, active revision spec docs/specs/2026-12-29-responsive-shell-navigation-review-1.md, plan challenge round 3 report (pass/proceed, confidence 90, 0 findings), review-fix spec challenge round 2 report (pass/proceed, confidence 90, 0 findings), round 1 review report, review-fix implementation report, full diff a870c27..808d7e5, current src/layouts/default.vue, current cypress/e2e/public-shell.cy.ts, and installed DaisyUI drawer CSS. Judge merged duplicate findings B1 and T6 into one accepted finding and rejected none. Verdict partial/revise at confidence 88 because the shared CSS behavior and S1/T1-T5 fixes are clean, but test 2 omits the spec-required drawer open-state opacity and on-screen assertions at 1024-1279px."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected as weak or unsupported. B1 (behavior lens) and T6 (tests lens) describe the same missing drawer open-state assertions at cypress/e2e/public-shell.cy.ts:1117-1130 vs spec line 60 and were merged; T6's additional detail that the test 3 .drawer-side left check is tautological (translate applies to .drawer-side > :not(.drawer-overlay)) is folded into the accepted finding's evidence and fix direction."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 90, 0 findings, 0 missing audits. Active review-fix spec challenge round 2 report pass/proceed, confidence 90, 0 findings, 0 missing audits. Both meet the repo threshold of 80."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "S1 and T1-T5 behavior checked clean: drawer admin Refresh Movie Json button restored inside the existing isAdmin(user) drawer section with matching desktop markup and refresh() call; signed-in breakpoint, signed-in brand data-cy, clientWidth overflow checks, six-route compact coverage, and drawer geometry match plan and spec. Accepted B1: spec line 60 requires test 2 at 1024/1100/1200/1279 to wait for .drawer-side visible with opacity 1 and left edge 0 after clicking the hamburger, but cypress/e2e/public-shell.cy.ts:1117-1118 only asserts .should(\"be.visible\") and then sign-out/refresh visibility. That is a spec conformance gap in test coverage, not a user-facing behavior defect, because the shared CSS is correct across widths and test 3 covers transition/geometry at short widths."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "No defects. The drawer admin button follows the existing desktop action and duplicated mobile nav pattern, calls the existing refresh() function, and naming matches existing data-cy conventions. No unnecessary abstraction, dependency, or shared component was introduced. Review-fix changes stay in src/layouts/default.vue and cypress/e2e/public-shell.cy.ts; PublicHeader.vue and release.md remain as approved."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "T1-T5 fixes are meaningful: drawer is opened and admin action asserted at 1024-1279, signed-in brand asserted on both sides of 1280, overflow compared to documentElement.clientWidth, compact assertions run across six routes, and short-viewport drawer tests assert opacity, overflowY, scrollability, horizontal bounds, and scrolled Sign Out bounds. Accepted B1/T6: test 2 at cypress/e2e/public-shell.cy.ts:1117-1130 never asserts opacity or on-screen reachability of the panel contents at 1024-1279; .should(\"be.visible\") on the drawer-side/sign-out/refresh does not assert opacity near 1 or viewport intersection, so a panel whose contents are translated offscreen or partially transparent could pass at those widths. Verified in node_modules/daisyui/components/drawer.css that DaisyUI transitions opacity on .drawer-side but translate on .drawer-side > :not(.drawer-overlay) (the ul panel), so the test 3 Math.round(side.getBoundingClientRect().left) === 0 check at line 1175 is tautological and does not prove panel position; test 3 catches offscreen translation only indirectly through the sign-out rect check after scrolling."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "No defects. S1 gating verified: refresh-movie-json-mobile is rendered only inside v-if=\"isAdmin(user)\" in src/layouts/default.vue:295-303 and calls the existing refresh() at :48-57 for GET /api/admin/sync/sync, which remains server-authorized for ADMIN. No secrets, data exposure, or new side effects. Review-fix commit 65d518e adds only data-cy=\"signed-in-brand\" and the drawer admin button, and tests still use synthetic mocked sessions."
+    }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Test 2 omits the spec-required drawer open-state opacity and on-screen reachability assertions at 1024-1279px. Location: cypress/e2e/public-shell.cy.ts:1117-1130 (test 3 at :1166-1176) vs spec lines 60 and 65. Trigger: a regression where .drawer-side stays opacity:0/low-opacity or the menu panel stays translated offscreen (translate:-100% on the ul child) while .drawer-side is technically visible at 1024-1279px. Consequence: .should(\"be.visible\") on .drawer-side, sign-out-mobile, and refresh-movie-json-mobile does not wait out the transition, assert opacity near 1, or check viewport intersection, so test 2 can pass with an offscreen or not-yet-opaque drawer at those widths; test 3 covers short widths only, and its .drawer-side rounded-left === 0 check is tautological because DaisyUI translates .drawer-side > :not(.drawer-overlay), not .drawer-side itself. This is a coverage and spec conformance gap, not a current user-facing defect. Fix: in the 1024-1279 drawer loop, assert .drawer-side computed opacity >0.99 after the transition settles and assert panel content geometry (for example sign-out-mobile and refresh-movie-json-mobile rects within 0..clientWidth and 0..innerHeight after scrolling if needed, or the drawer ul child rect left>=0/right<=clientWidth), and strengthen test 3 to check the panel child ul/content rect geometry instead of relying on the .drawer-side left edge alone.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:1117-1128 only calls cy.get(\".drawer-side\").should(\"be.visible\") then visibility/href/text checks on sign-out-mobile and refresh-movie-json-mobile; spec lines 60 and 65 require .drawer-side visible with computed opacity near 1 and left edge 0 while waiting out the open transition. Test 3 lines 1169-1175 checks opacity and left on .drawer-side itself; node_modules/daisyui/components/drawer.css shows opacity transition on .drawer-side and translate transition on .drawer-side > :not(.drawer-overlay) (the ul at src/layouts/default.vue:240), so .drawer-side left is always 0 when open. Round 2 behavior and tests lenses (B1 and T6) independently flagged the same omission.",
+      "location": "cypress/e2e/public-shell.cy.ts:1117-1130,1166-1176; docs/specs/2026-12-29-responsive-shell-navigation-review-1.md:60,65"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review-fix implementation report verification counts (unit 17 files/108 tests, typecheck/lint/build pass, built-server Cypress public-shell 20 pass + 1 pending, install 19 pass, faq 10 pass + 1 pending, home 15 admin-gated pending, updated public-shell tests failed before the source fix) were not rerun by the judge; review relies on static inspection of source, spec, tests, and installed DaisyUI CSS matching those recorded runs.",
+      "impact": "low",
+      "validation": "verify-change reruns repo checks, built-server Cypress suites, and manual QA."
+    },
+    {
+      "text": "Cypress be.visible does not assert viewport intersection or transition-settled opacity near 1, and headless Electron hides classic scrollbar differences; physical touch scrolling and scrollbar-visible browser checks remain manual QA items.",
+      "impact": "medium",
+      "validation": "Manual QA at 320/360/375/384 in a scrollbar-visible browser and on touch hardware during verify-change, plus the B1 assertion fix."
+    },
+    {
+      "text": "Strengthening test 3 to assert the ul/panel child rect instead of the .drawer-side left edge changes the assertion detail stated in spec line 65, so it should be reflected in the review-fix spec revision before implementation.",
+      "impact": "low",
+      "validation": "write-spec updates spec line 60/65 assertion wording; fresh review checks the resulting tests."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Independent judge verified ticket #346, plan, active review-fix spec, plan round 3 and review-fix spec round 2 challenge reports (pass/proceed, confidence 90, 0 findings, 0 missing audits), round 1 review report, review-fix implementation report, diff a870c27..808d7e5, current src/layouts/default.vue, current cypress/e2e/public-shell.cy.ts, and installed DaisyUI 5.8.3 drawer CSS. Behavior and architecture checks are clean, S1 gating and T1-T5 fixes are verified, and one supported low-severity test-conformance finding (merged B1/T6) remains. The judge did not rerun unit, build, or Cypress commands; residual risks rely on the implementation report until verify-change. Residual risks: test 2 at 1024-1279 does not prove drawer opacity/on-screen panel state until B1 is fixed; classic scrollbar behavior, physical touch scrolling, virtual keyboards, and manual drawer admin click remain unverified; spec line 65's left-edge wording is itself weak and needs updating with the test fix. Missing audits: none. What would raise confidence: apply B1 in the spec and test file, rerun repo checks and built-server Cypress public-shell, and complete manual QA at audit widths in a scrollbar-visible browser. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No critical finding, low confidence, missing audit, blocked review, fix-loop cap, or unresolved question. Revise routes accepted finding B1 (merged with T6) to write-spec, then implement-ticket, then a fresh review."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 2,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 1,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

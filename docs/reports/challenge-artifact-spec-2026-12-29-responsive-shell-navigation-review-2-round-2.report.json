@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af5646db1013f19afba9dce2497a9addb0d0a55664078bb00d1b9e549",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-29-responsive-shell-navigation-review-2.md (sha256 a37b9481c0c00b2ee2ec8c5e59fdd1b4228c354eada1bd01a9d9b174b2166347), approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active, sha256 d837d767a2fe44740de10c5ba11f41b923d608350db8cd91219fb0448667a4e1), review-change round 2 report (partial/revise, confidence 88, accepted low finding B1 merged with duplicate T6, disposition fix), review-1 spec and its round 2 pass report, and implementation review-1 report. Revision 2 is explicitly test-only and traces every change to B1: test 2 at 1024/1100/1200/1279 waits for .drawer-side computed visibility visible, opacity exactly 1, and child .drawer-side > ul rounded left 0 with rect inside clientWidth in one retrying callback, then scrolls the drawer to its end, asserts sign-out-mobile and refresh-movie-json-mobile visible with rects inside horizontal and vertical viewport bounds plus href/text, and closes; test 3 adds the same child .drawer-side > ul geometry inside the retrying callback and in the non-retrying geometry block, retaining opacity, top 64, bottom innerHeight, overflowY, scrollHeight relation, scrolled Sign Out bounds/href, and close. No approved plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision. Revision 2 only tightens existing Cypress drawer assertions per review finding B1. Source and non-test behavior remains review-fix revision 1: five responsive classes in src/layouts/default.vue, data-cy signed-in-brand, drawer admin Refresh Movie Json button using existing refresh(), @container and brand classes in PublicHeader.vue, and the release doc bullet. No API, DB, auth, dependency, copy, or feature-flag decision is introduced; finding B1 maps mechanically to test assertions within the approved plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified worktree HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 on branch fix/346-responsive-shell-nav-header; git status shows only untracked review-change round 2 report, review-2 spec, and the round 1 challenge report. The round 1 stale-line finding is resolved: src/layouts/default.vue current lines match the spec exactly (hamburger xl:hidden at 66, signed-in brand hidden xl:flex with data-cy signed-in-brand at 78-83, desktop menu hidden xl:flex at 87, verified spacing pt-16 xl:pt-20 at 183, drawer side xl:hidden top-16 h-[calc(100dvh-4rem)] at 233, admin li v-if=isAdmin(user) with existing refresh-movie-json-mobile button at 295-304), and the spec states no source changes and explicitly says not to add or modify source in this revision. PublicHeader.vue matches lines 16-19 with @container at 17 and brand link lines 73-79 with class at 75; docs/agents/release.md line 18 holds the approved shell responsiveness bullet. cypress/e2e/public-shell.cy.ts has adminSession fixture (:214), visitSignedInHome helper (:234), and the three responsive tests at :988, :1090, and :1152; all referenced selectors .drawer-side, .drawer-side > ul (direct child ul at default.vue:240), main-nav-drawer, nav-faq-desktop, signed-in-brand, sign-out-mobile, refresh-movie-json-mobile, home-hub, public-header, public-brand, public-mobile-menu, public-nav-menu, and public-nav-faq-desktop exist at HEAD."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, DB, schema, type, props, emits, composable, or generated-file changes. Selectors data-cy=signed-in-brand and data-cy=refresh-movie-json-mobile already exist on HEAD at src/layouts/default.vue:81 and :299. The spec consistently uses document.documentElement.clientWidth for horizontal bounds and window.innerHeight for vertical bounds across tests 2 and 3. Child .drawer-side > ul matches the direct ul child at default.vue:240; installed DaisyUI 5.8.3 drawer CSS in node_modules/daisyui/components/drawer.css confirms checked .drawer-side sets visibility visible, opacity 1, overflow-y auto, and translates .drawer-side > :not(.drawer-overlay) to 0% with opacity transition .2s ease-out .1s and translate transition .3s ease-out, both finishing at .3s. adminSession role ADMIN with emailVerified true renders the admin drawer action and Users link."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Both round 1 findings are resolved and B1 is fully covered. Test 2 requires a single retrying .should callback on .drawer-side asserting computed visibility visible, parseFloat(opacity) === 1, and child ul rounded left === 0 plus rect left >= 0 and right <= clientWidth before any non-retrying checks; then after that callback resolves it scrolls .drawer-side to scrollHeight, asserts sign-out-mobile and refresh-movie-json-mobile visible with rects in 0..clientWidth horizontally and 0..window.innerHeight vertically, asserts sign-out href prefix /api/auth/signout?callbackUrl= and Refresh Movie Json text, then closes and asserts .drawer-side not visible. Test 3 puts the same opacity === 1 and child ul left/rect assertions in one retrying callback, waits for both transitions, then runs non-retrying geometry (side top 64, bottom innerHeight, left/right bounds, overflowY auto or scroll, child ul rect inside clientWidth, scrollHeight relation) before scrolling and asserting Sign Out bounds/href and close. Strengthened opacity === 1 in the same retrying callback as the child ul left/rect assertion fully resolves the round 1 transition-timing concern: even if computed opacity rounds to 1 a frame before translate settles, Cypress retries the whole callback until child left rounds 0 and stays within bounds, and rect left >= 0 catches subpixel negative offsets; the strict opacity === 1 check also waits past the .3s transition end where both opacity and translate reach final values. Test cases explicitly name pre-fix and regression failure modes (T1, T2, T3, T4, T5, S1, B1). Test 1 and regression coverage stay as review-1. Public-shell remains 21 tests with the existing token-gated skip at :931."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts (test vitest run, typecheck nuxi typecheck, lint eslint ., build nuxt build) and review-1 verification: built server with AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101 node --env-file=.env .output/server/index.mjs on port 3101, then Cypress specs public-shell.cy.ts, install.cy.ts, faq.cy.ts, home.cy.ts; .env, node_modules, and .output workflow prerequisites exist in the worktree as before. Expected counts match current inventory and prior runs: unit 17 files/108 tests; public-shell 21 its = 20 passing plus 1 existing token-gated pending at :931; install 19 its; faq 11 its = 10 passing plus 1 existing token-gated pending at :414; home 15 its admin-gated pending. Manual QA retains original checks plus admin Refresh Movie Json visible and clickable in the drawer at 1024 and 1279px. Commands were not run in this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md line 18 already contains the approved shell responsiveness bullet and spec line 63 says keep it unchanged; line 96 keeps the same docs deliverable description and no generated or migration updates. Rollback partitions are precise: this revision reverts the tightened assertion callbacks in cypress/e2e/public-shell.cy.ts to review-1 behavior; prior partitions revert the drawer admin button plus its test assertions (S1/T1/T2 tests) or test-only hardening sections (T3/T4/T5); full rollback matches the verified diff a870c27..HEAD (five classes in src/layouts/default.vue, @container/brand classes in PublicHeader.vue, public-shell tests, release bullet, removal of data-cy=signed-in-brand and the drawer refresh-movie-json-mobile button). Stop points cover the opacity === 1 plus child ul left === 0 settle assertion, child ul width fitting clientWidth at 320px, and existing check regressions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is strictly test assertion updates in cypress/e2e/public-shell.cy.ts tests 2 and 3; the change summary states source and non-test changes are unchanged from review-fix revision 1 and this revision only tightens Cypress drawer assertions per B1. Code touchpoints explicitly state no source changes in src/layouts/default.vue and keep PublicHeader.vue and release.md unchanged. Within approved plan Slice 1 drawer/breakpoint coverage; no work beyond plan (#347 modals, auth cards, FABs, poster grids, new dependencies, components, or tests) and test count remains 21."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. Finding B1 (merged duplicate T6) maps mechanically to test 2 and test 3 assertion updates in scope with no hidden behavior choice or planning gap; test cases explicitly tie the new assertions to offscreen/low-opacity translated drawer child failures and the tautological .drawer-side left check."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching body and ticket, status draft for pre-approval, date 2026-12-29, Supersedes docs/specs/2026-12-29-responsive-shell-navigation-review-1.md. Review-1 remains active pending this revision's approval, matching prior review-fix precedent. Highest existing challenge report for key 2026-12-29-responsive-shell-navigation-review-2 is round 1 (partial/revise), so this is round 2; the previous round was revise and this pass ends the streak. docs/reports realpath is /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-346-responsive-shell-nav-header/docs/reports, a real directory with no symlink redirect, and the round 2 destination did not exist before writing. Only this report was added; spec, code, docs, and tracker state unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This check was static and read-only; pnpm test/typecheck/lint/build, the built server, and Cypress were not rerun, so expected counts come from the implementation report, current test inventory, and prior reports.",
+      "impact": "medium",
+      "validation": "Implement the tightened test 2 and test 3 assertions, rerun pnpm test/typecheck/lint/build and the four built-server Cypress specs, and record actual results."
+    },
+    {
+      "text": "Transition timing was verified from installed DaisyUI 5.8.3 CSS (opacity .2s ease-out .1s and translate .3s ease-out both ending at .3s) rather than measured in a running browser; putting strict opacity === 1 and child ul left/rect assertions in one retrying .should callback is expected to settle reliably because the callback retries until all conditions pass.",
+      "impact": "low",
+      "validation": "Run public-shell.cy.ts at 320/360/375/1024/1100/1200/1279 viewports after implementation and confirm the callback settles before timeout."
+    },
+    {
+      "text": "Review-1 spec remains active and review-2 stays draft until challenge passes and the spec is activated; no docs changes beyond evidence retention are required by this test-only revision.",
+      "impact": "low",
+      "validation": "Write/implement flow marks review-1 superseded and review-2 active after approval per repo precedent."
+    },
+    {
+      "text": "Classic scrollbar widths, physical touch scrolling, virtual keyboards, and clicking the drawer admin action remain manual QA or downstream validation items.",
+      "impact": "low",
+      "validation": "Manual QA at the listed widths in a scrollbar-visible browser and on touch hardware during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated fresh against docs/specs/2026-12-29-responsive-shell-navigation-review-2.md (sha256 a37b9481c0c00b2ee2ec8c5e59fdd1b4228c354eada1bd01a9d9b174b2166347), the approved plan, review-change round 2 report, review-1 spec and challenge report, current HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 files (default.vue, PublicHeader.vue, public-shell.cy.ts, release.md), package.json scripts, test inventory, and installed DaisyUI 5.8.3 drawer CSS. Both round 1 findings are resolved: default.vue line references match HEAD and the spec explicitly makes no source changes, while test 2 and test 3 place strict opacity === 1 and child .drawer-side > ul rounded left === 0 with rect bounds in the same retrying callback before non-retrying geometry checks. Missing audits: none. Risks left open: tightened tests are not implemented or run; transition timing is computed from CSS, not measured in a browser; classic scrollbar widths, physical touch, virtual keyboards, and manual drawer admin click remain unverified. What would raise confidence: implement the test assertions, rerun repo checks and built-server Cypress specs plus a fresh review, and complete manual QA at audit widths in a scrollbar-visible browser. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 91,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

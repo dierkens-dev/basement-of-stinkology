@@ -1,6 +1,6 @@
 ---
 title: Fix responsive app shell navigation and public header
-status: active
+status: superseded
 date: 2026-12-29
 Supersedes: docs/specs/2026-12-29-responsive-shell-navigation.md
 ---
