@@ -1115,17 +1115,50 @@ describe("Signed-out public shell and landing", () => {
         expect(root.scrollWidth).to.be.at.most(root.clientWidth);
       });
       cy.get('[data-cy="main-nav-drawer"]').click();
-      cy.get(".drawer-side").should("be.visible");
+      cy.get(".drawer-side").should(($side) => {
+        const side = $side[0] as HTMLElement;
+        const style = side.ownerDocument.defaultView?.getComputedStyle(side);
+        const panel = side.querySelector(":scope > ul") as HTMLElement;
+        const panelRect = panel.getBoundingClientRect();
+        const root = side.ownerDocument.documentElement;
+        expect(style?.visibility).to.eq("visible");
+        expect(Number.parseFloat(style?.opacity ?? "0")).to.eq(1);
+        expect(Math.round(panelRect.left)).to.eq(0);
+        expect(panelRect.left).to.be.at.least(0);
+        expect(panelRect.right).to.be.at.most(root.clientWidth);
+      });
+      cy.get(".drawer-side").then(($side) => {
+        const side = $side[0] as HTMLElement;
+        side.scrollTop = side.scrollHeight;
+      });
       cy.get('[data-cy="sign-out-mobile"]')
         .should("be.visible")
         .and(($link) => {
+          const link = $link[0];
+          const win = link.ownerDocument.defaultView;
+          const root = link.ownerDocument.documentElement;
+          const rect = link.getBoundingClientRect();
+          expect(rect.left).to.be.at.least(0);
+          expect(rect.right).to.be.at.most(root.clientWidth);
+          expect(rect.top).to.be.at.least(0);
+          expect(rect.bottom).to.be.at.most(win?.innerHeight ?? 0);
           expect($link.attr("href")).to.match(
             /^\/api\/auth\/signout\?callbackUrl=/,
           );
         });
       cy.get('[data-cy="refresh-movie-json-mobile"]')
         .should("be.visible")
-        .and("contain", "Refresh Movie Json");
+        .and("contain", "Refresh Movie Json")
+        .and(($button) => {
+          const button = $button[0];
+          const win = button.ownerDocument.defaultView;
+          const root = button.ownerDocument.documentElement;
+          const rect = button.getBoundingClientRect();
+          expect(rect.left).to.be.at.least(0);
+          expect(rect.right).to.be.at.most(root.clientWidth);
+          expect(rect.top).to.be.at.least(0);
+          expect(rect.bottom).to.be.at.most(win?.innerHeight ?? 0);
+        });
       cy.get('[data-cy="main-nav-drawer"]').click();
       cy.get(".drawer-side").should("not.be.visible");
     });
@@ -1163,26 +1196,31 @@ describe("Signed-out public shell and landing", () => {
     viewports.forEach((viewport) => {
       cy.viewport(viewport.width, viewport.height);
       cy.get('[data-cy="main-nav-drawer"]').click();
-      cy.get(".drawer-side")
-        .should("be.visible")
-        .and(($side) => {
-          const side = $side[0] as HTMLElement;
-          const style = side.ownerDocument.defaultView?.getComputedStyle(side);
-          expect(style?.visibility).to.eq("visible");
-          expect(Number.parseFloat(style?.opacity ?? "0")).to.be.greaterThan(
-            0.99,
-          );
-          expect(Math.round(side.getBoundingClientRect().left)).to.eq(0);
-        });
+      cy.get(".drawer-side").should(($side) => {
+        const side = $side[0] as HTMLElement;
+        const style = side.ownerDocument.defaultView?.getComputedStyle(side);
+        const panel = side.querySelector(":scope > ul") as HTMLElement;
+        const panelRect = panel.getBoundingClientRect();
+        const root = side.ownerDocument.documentElement;
+        expect(style?.visibility).to.eq("visible");
+        expect(Number.parseFloat(style?.opacity ?? "0")).to.eq(1);
+        expect(Math.round(panelRect.left)).to.eq(0);
+        expect(panelRect.left).to.be.at.least(0);
+        expect(panelRect.right).to.be.at.most(root.clientWidth);
+      });
       cy.window().then((win) => {
         const side = win.document.querySelector(".drawer-side") as HTMLElement;
         const rect = side.getBoundingClientRect();
         const style = win.getComputedStyle(side);
         const root = win.document.documentElement;
+        const panel = side.querySelector(":scope > ul") as HTMLElement;
+        const panelRect = panel.getBoundingClientRect();
         expect(Math.round(rect.top)).to.eq(64);
         expect(Math.round(rect.bottom)).to.eq(win.innerHeight);
         expect(rect.left).to.be.at.least(0);
         expect(rect.right).to.be.at.most(root.clientWidth);
+        expect(panelRect.left).to.be.at.least(0);
+        expect(panelRect.right).to.be.at.most(root.clientWidth);
         expect(["auto", "scroll"]).to.include(style.overflowY);
         if (viewport.height <= 667) {
           expect(side.scrollHeight).to.be.greaterThan(side.clientHeight);
