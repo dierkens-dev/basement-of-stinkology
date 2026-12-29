@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "9c4f04bd359060c10459a32ea98e1e633756ec6a4d446874f4f3e0b70ba6a2e7",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #346 via gh (OPEN, stage:spec, Worktree record branch fix/346-responsive-shell-nav-header path .worktrees/fix-346-responsive-shell-nav-header), approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active, approved 2026-12-29), GLOSSARY.md, docs/adr/0001-google-sign-in-via-nextauth-oauth.md (unrelated), and audit docs/reports/responsive-design-audit-2026-12-27.md. Current checkout is the recorded worktree on the recorded branch at a870c27. No existing spec for this plan/ticket."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2026-12-29-responsive-shell-navigation-round-3.report.json is pass/proceed, confidence 90, findings 0, missing audits 0. Plan has no blocking open questions and matches the approved decisions: xl signed-in nav breakpoint, public header compact full wordmark, container query for component-owned header, viewport media query for shell chrome."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified src/layouts/default.vue lines 66, 80, 86, 182, 232; src/components/PublicHeader.vue header line 16 and brand lines 70-75; src/assets/css/main.css .btn overrides lines 134-139; docs/agents/release.md post-release checks insertion point lines 16-20; cypress/e2e/public-shell.cy.ts helpers/fixtures at lines 1-230 and existing tests; install/faq/home specs; package.json ^4.3.5 tailwindcss and ^5.8.3 daisyui with pnpm-lock resolutions; matching Tailwind 4.3.5 and DaisyUI 5.8.3 CSS facts for @container, --container-sm 24rem, drawer fixed height 100dvh, dropdown position relative."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exact changes in four files: src/layouts/default.vue (five class line changes), src/components/PublicHeader.vue (@container on header, brand classes px-2 text-base @sm:px-4 @sm:text-xl, full-width wrapper fallback condition), cypress/e2e/public-shell.cy.ts (three new tests using existing helpers plus local adminSession fixture), and docs/agents/release.md (one new post-release shell responsiveness bullet with exact text). No changes to API/server/data/auth/dependencies."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Numbered tests cover exact assertions: public header compact widths 320/360/375 measured header width below 384 and computed font 16px (14px only for recorded px-2 text-sm fallback), no scrollWidth or brand overflow, mobile menu fits; full widths 420/640/1280 font 20px and desktop nav at 1280; signed-in nav mode at 1024/1100/1200/1279 drawer visible and desktop hidden, 1280 single row <=84px and home-hub top >= navbar bottom, Watch Lists dropdown visible; drawer reachability at 320x568/360x640/375x667/375x812 with drawer bottom in viewport and Sign Out visible after scroll with adminSession; regression coverage for existing specs. Each new test states how it fails before implementation."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Commands use repo scripts: pnpm install/test/typecheck/lint/build; built server PORT=3101 node .output/server/index.mjs; Cypress public-shell (expected 20 passing, 1 pending existing token-gated), install (19 passing), faq (10 passing, 1 pending), home (admin-gated skips allowed, no failures). Manual QA viewports include 320/360/375/384 scrollbar-visible/420/640/1280 public pages including /missing-public-shell-test, signed-in 1024/1100/1200/1279/1280, drawer 320x568/360x640/375x667/375x812."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec introduces no new behavior decisions: xl breakpoint, pt-16 xl:pt-20, top-16 h-[calc(100dvh-4rem)], @container/@sm 24rem threshold, compact/full classes, fallback wrapper preserving width, and final px-2 text-sm compact step all trace to approved plan or mechanical consequence. Round 1 spec findings were fixed in place; no plan gaps require routing back to planning."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Tailwind 4.3.5 generates the container utility and @sm container variant from the source classes, and Tailwind utility precedence overrides DaisyUI .btn font-size/padding as it already does for text-xl.",
+      "impact": "medium",
+      "validation": "Verified package source and existing project usage of text-xl on .btn; implementation must confirm built CSS and computed font sizes with the new Cypress assertions."
+    },
+    {
+      "text": "The default compact px-2 text-base style will fit the full public wordmark at 320px; if actual rendering still overflows, the approved plan's next compact step is applied as px-2 text-sm with matching 14px assertion and recorded.",
+      "impact": "medium",
+      "validation": "Computed width assertions in new public-shell test and manual QA at 320/360 with scrollbar-visible browser; stop if 14px still overflows."
+    },
+    {
+      "text": "Putting @container on <header> will not break DaisyUI mobile dropdown placement because .dropdown is already position: relative; if it does, the spec's full-width no-padding wrapper fallback preserves the 384px threshold.",
+      "impact": "medium",
+      "validation": "New Cypress public header test opens mobile menu at 320/360/375 and existing public menu tests run at 375; implementation must verify browser containment; stop if fallback also fails."
+    },
+    {
+      "text": "Baseline test counts from verify-change-308-help-faq.report.json still apply to a870c27 source content.",
+      "impact": "low",
+      "validation": "Spec challenge verified source parity over src, package.json, pnpm-lock.yaml, nuxt.config.ts, and cypress; implementation verification will rerun all suites."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context spec challenge round 2 passed all 10 spec checklist ids at confidence 90 with no findings and no missing audits after fixing three low round 1 findings (compact fallback wording, admin fixture for drawer test, manual QA route list). Spec is mechanically grounded in current worktree files, package/lock facts, and baseline tests. Main unverified items wait on implementation: no node_modules or commands run yet, browser containment/dropdown placement and computed font-size switching need built-server Cypress evidence, the 14px compact fallback is conditional on actual 320px measurement, and classic scrollbar/touch/keyboard/landscape checks remain manual QA. What would raise confidence: implement both slices, run full unit/typecheck/lint/build and four built-server Cypress specs, and complete manual QA including a scrollbar-visible browser. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implement-ticket; nothing enters implementation until the human approves.",
+      "Draft spec is still status: draft pending explicit human approval of exact touchpoints, tests, verification commands, and final compact fallback rule."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 4,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
