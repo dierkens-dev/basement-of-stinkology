@@ -78,6 +78,7 @@ const refresh = async () => {
           <NuxtLink
             to="/"
             class="btn btn-ghost normal-case text-xl hidden xl:flex"
+            data-cy="signed-in-brand"
             >Basement of Stinkology</NuxtLink
           >
         </div>
@@ -293,6 +294,13 @@ const refresh = async () => {
         <li v-if="user"><NuxtLink to="/users/me/profile">Profile</NuxtLink></li>
         <li v-if="isAdmin(user)">
           <NuxtLink to="/admin/users">Users</NuxtLink>
+          <button
+            type="button"
+            data-cy="refresh-movie-json-mobile"
+            @click="refresh"
+          >
+            <span>Refresh Movie Json</span>
+          </button>
         </li>
         <li v-if="user">
           <a
