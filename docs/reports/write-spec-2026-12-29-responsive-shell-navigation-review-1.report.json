@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "9c4f04bd359060c10459a32ea98e1e633756ec6a4d446874f4f3e0b70ba6a2e7",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix revision of approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (active), original spec superseded, ticket #346 stage:spec, review round 1 report docs/reports/review-change-346-responsive-shell-navigation-round-1.report.json partial/revise confidence 86 with accepted findings S1, T1, T2, T3, T4, T5. Worktree branch/path match ticket record; no new product decision needed because S1 restores existing admin Refresh Movie Json action in drawer where desktop menu is hidden, and T1-T5 are test hardening."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 90 findings 0 audits missing 0; original spec challenge round 2 pass/proceed confidence 90; review-fix spec challenge round 1 revise 86 with 3 low clarity fixes, round 2 pass confidence 90 findings 0 audits missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current worktree HEAD c86cd853e629c3c5496899fa9defe3bf71c09e60 lines in src/layouts/default.vue (brand 78-82, desktop admin refresh 160-165, drawer admin 294-296, refresh 48-57), src/components/PublicHeader.vue current lines 16-19/17 and 73-79/75, cypress/e2e/public-shell.cy.ts existing tests/helpers, docs/agents/release.md line 18, DaisyUI drawer CSS (fixed height 100dvh, overflow-y auto when checked), role helper admin checks."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Exact touchpoints: add data-cy signed-in-brand to layout brand; add drawer admin button type=button data-cy=refresh-movie-json-mobile @click=refresh with text Refresh Movie Json alongside Users; update three Cypress tests for admin drawer action, signed-in brand visibility, clientWidth overflow checks, six-route compact checks, drawer transition/overflow/scrollability/horizontal/viewport-bottom assertions. PublicHeader and release.md unchanged; no API/data changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Four numbered test sections map to S1/T1/T2/T3/T4/T5 with exact assertions: compact six public routes at 320/360/375 using clientWidth, brand 16px, menu bounds; full 420/640/1280 20px; signed-in admin drawer opened at 1024/1100/1200/1279 with sign-out and refresh-movie-json-mobile visible, signed-in brand hidden, closed each time; at 1280 brand visible single row <=84px, drawer hidden; short drawer tests wait transition, assert overflowY auto/scroll, scrollHeight relation per height, top 64/bottom innerHeight/horizontal bounds, sign-out bounds/href; regression coverage."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Repo commands exact: pnpm test (17 files/108 tests), typecheck, lint, build, built server with local env on port 3101, Cypress public-shell 20 pass/1 pending, install 19 pass, faq 10 pass/1 pending, home 15 admin-gated pending; manual QA adds clicking drawer admin action at 1024/1279."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "No new design decisions: S1 restores the existing admin action under the existing refresh() endpoint in the drawer; T1-T5 only strengthen assertions and selectors. Rollback partitions by fix and full rollback names new data-cy/button; open gaps none."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Restoring the existing admin Refresh Movie Json action in the drawer stays inside approved plan scope because the plan keeps existing navigation/actions unchanged while hiding the desktop menu below xl.",
+      "impact": "medium",
+      "validation": "Review finding S1 confirms this was the only UI trigger for GET /api/admin/sync/sync; revision calls existing refresh() unchanged."
+    },
+    {
+      "text": "Adding data-cy signed-in-brand and refresh-movie-json-mobile does not break existing tests; all existing selectors preserved.",
+      "impact": "low",
+      "validation": "Spec challenge round 2 verified current public-shell tests and line references; implementation verification will rerun all suites."
+    },
+    {
+      "text": "New drawer test geometry, timing, and scrollHeight relation will hold in browser after adding the drawer button; actual execution is required during implementation.",
+      "impact": "medium",
+      "validation": "Spec defines conditional scrollHeight relation (strict on heights <=667, non-strict at 812) and transition wait; implementation must run built-server Cypress and stop if geometry fails."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-fix spec challenge round 2 passed all 10 spec checklist ids at confidence 90 with no findings or missing audits. All six review findings map mechanically to current source/test lines; no new behavior decision beyond restoring existing admin action in drawer. Unverified until implementation: revised Cypress tests and drawer button not yet applied/run; drawer button click endpoint + transition timing/scrollHeight geometry need browser evidence; classic scrollbar/touch/virtual keyboard/manual QA remain. What would raise confidence: implement revision, rerun unit/typecheck/lint/build and built-server Cypress, manual QA drawer admin action, then fresh review. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Review-fix revision stays within approved plan behavior and scope; no new human approval required.",
+      "Implementation rerun and fresh review-change round 2 follow."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 4,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

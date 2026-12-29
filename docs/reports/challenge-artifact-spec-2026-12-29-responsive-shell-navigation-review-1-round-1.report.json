@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the review-fix spec docs/specs/2026-12-29-responsive-shell-navigation-review-1.md (sha256 efd3a713fadda7cd45042fa0212019f7c4461526c175518838c809c02ae07168), approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active, sha256 d837d767a2fe44740de10c5ba11f41b923d608350db8cd91219fb0448667a4e1), plan round 3 report (pass/proceed, confidence 90), original spec and spec round 2 report (pass/proceed 90), review-change round 1 report (partial/revise 86, findings S1/T1/T2/T3/T4/T5 accepted fix), and issue #346 via read-only gh. The revision keeps all original two-slice scope (default.vue 66/78-82/86/182/232, PublicHeader.vue @container and brand classes, release.md bullet, regression coverage) and maps every review finding: drawer admin Refresh Movie Json action (S1), drawer open/close plus sign-out/admin assertions at 1024/1100/1200/1279 (T1), signed-in-brand visibility across 1280 (T2), documentElement.clientWidth overflow comparisons (T3), six-route compact overflow coverage (T4), and transition/overflowY/scrollHeight/horizontal/bottom/sign-out assertions (T5)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product or behavior decision beyond the approved plan and recorded 2026-12-29 human decisions. The only behavior-adjacent addition is restoring the existing admin Refresh Movie Json action (existing refresh() at src/layouts/default.vue:48-57, GET /api/admin/sync/sync) to the drawer admin section below xl (S1), matching the review fix direction and plan no-link-loss intent. Button markup with type=button, data-cy, and span label is mechanical. All other changes are test assertions over existing responsive behavior; no auth, data, or UI copy decision is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified current worktree HEAD c86cd853e629c3c5496899fa9defe3bf71c09e60. src/layouts/default.vue matches the spec: line 66 flex-none xl:hidden, lines 78-82 signed-in brand NuxtLink with hidden xl:flex (no data-cy yet), line 86 hidden xl:flex, line 182 pt-16 / pt-20 ternary with xl:pt-20, line 232 drawer-side xl:hidden top-16 h-[calc(100dvh-4rem)], lines 294-296 drawer admin li with only Users link, desktop admin li lines 160-165 and refresh() lines 48-57. cypress/e2e/public-shell.cy.ts has adminSession (:214), visitSignedInHome (:234), existing three responsive tests at :988, :1076, :1122, and /missing-public-shell-test at :487. docs/agents/release.md line 18 holds the exact shell responsiveness bullet. PublicHeader.vue cites stale line ranges (see finding spec-touchpoints-publicheader-line-range)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, database, schema, type, props, emits, composable, or generated-file changes. Spec names the two new test hooks data-cy=signed-in-brand on the signed-in brand NuxtLink and data-cy=refresh-movie-json-mobile on the drawer admin button, and states horizontal checks use document.documentElement.clientWidth while vertical viewport checks use window.innerHeight (one contradictory menu-bottom line is recorded under spec-tests). Drawer button calls existing refresh() unchanged (GET /api/admin/sync/sync, server-gated). adminSession role ADMIN with emailVerified true satisfies isEditor/isAdmin role levels (src/services/prisma.client.ts:3-35), so Watch Lists and both admin controls render with that fixture. DaisyUI 5.8.3 drawer CSS in worktree node_modules confirms checked .drawer-side uses opacity 1, visibility visible, overflow-y auto, and translate 0% on the child, consistent with opacity/overflowY/left assertions."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "The three existing responsive test descriptions map all review assertions to concrete selectors and viewports: test 1 covers routes /, /faq, /privacy, /install, /sign-in, /missing-public-shell-test at 320x568/360x640/375x812 with failOnStatusCode false for 404 plus full 420/640/1280 widths, header width 384 boundary, 16px/20px brand, scrollWidth/clientWidth, brand and menu rect bounds, menu open/close; test 2 uses adminSession at 1024/1100/1200/1279 plus 1280 to assert drawer/hamburger/desktop switch, signed-in-brand visibility, hub offset, no scroll overflow, drawer open with sign-out href and refresh button text, and close; test 3 covers four drawer viewports, opacity/transition, top 64, bottom innerHeight, overflowY auto/scroll, scrollHeight relation, horizontal bounds, and scrolled sign-out bounds/href. Counts stay 20 passing + 1 pending in public-shell because only the three tests change. However test 1's menu-bottom assertion uses documentElement.clientHeight while the shapes section states vertical checks use window.innerHeight (see finding spec-tests-vertical-height-property)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts and worktree state: pnpm test/typecheck/lint/build, built server with AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101 node --env-file=.env .output/server/index.mjs (worktree .env exists and node_modules is installed), and built-server Cypress runs for public-shell, install, faq, and home. Expected outcomes match implementation report baseline and current suite counts: unit 17 files/108 tests, public-shell 20 passing + 1 pending token-gated, install 19 passing, faq 10 passing + 1 pending, home 15 admin-gated pending with 0 failures. Manual QA retains the original routes, signed-in widths, drawer sizes and menu checks and adds admin Refresh Movie Json visibility/clickability at 1024 and 1279. Verification commands were not run in this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "docs/agents/release.md line 18 already contains the exact approved shell responsiveness bullet and the spec leaves it unchanged; no generated files, migrations, release notes, glossary, or ADR updates are required, and review/spec evidence files are named correctly. Rollback/stop partitions are present and stop conditions cover admin behavior, container/drawer failures, and regressions. Full rollback omits removing the new signed-in-brand data-cy attribute (and does not explicitly include the drawer button in the full-revert sentence), see finding spec-docs-rollback-new-attributes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is limited to src/layouts/default.vue (add data-cy=signed-in-brand to existing brand link and the drawer admin button; keep all other classes/links/labels/data-cy/installed-mode/warning behavior), cypress/e2e/public-shell.cy.ts (update the three existing responsive tests only, reuse adminSession and visitSignedInHome), and unchanged PublicHeader.vue and release.md behaviors. No API, DB, schema, auth, email, dependency, feature flag, #347 modal, auth card, FAB, or poster work is added. Restoring the existing admin action addresses review S1 and stays within the approved plan's no-navigation-loss intent."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None; all six review findings S1, T1, T2, T3, T4, T5 map to concrete code or test changes in the revision, and no new behavior choice is hidden or unresolved. The only issues found are low traceability/clarity defects recorded as findings, not open behavior gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the body/ticket, status draft, date 2026-12-29, and Supersedes docs/specs/2026-12-29-responsive-shell-navigation.md. Original spec and approved plan are unmodified at HEAD; implementation HEAD c86cd853e629c3c5496899fa9defe3bf71c09e60 matches reviewed head; only untracked files are the review report and this review-1 spec before writing this report. No earlier challenge round exists for key 2026-12-29-responsive-shell-navigation-review-1, so this is round 1. docs/reports realpath is /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-346-responsive-shell-nav-header/docs/reports, a real directory with no symlink redirect, and the destination did not exist before writing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-touchpoints-publicheader-line-range",
+      "severity": "low",
+      "summary": "Location: spec Code touchpoints, src/components/PublicHeader.vue paragraph line 48. Trigger: an implementer or fresh reviewer checks the cited PublicHeader line numbers against current HEAD. Consequence: the spec says @container is on the header at line 16 and brand classes are at lines 70 to 75, but after the original @container edit the header spans lines 16-19 with @container on line 17 and the brand NuxtLink spans lines 73-79 with the class attribute on line 75; lines 70-72 are the closing ul/details and blank line. The touchpoint is unchanged and its class text is correct, but the stale range is inaccurate for the current file. Fix direction: cite header lines 16-19 (@container line 17) and brand link lines 73-79 (class line 75), or drop line ranges for the unchanged component and cite the element/classes only.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md:48; nl -ba src/components/PublicHeader.vue shows 16 <header, 17 class=\"@container ...\", 73 <NuxtLink, 75 class=\"btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl\". Original spec used pre-change lines 70-75; the @container edit shifted the block by three lines.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md Code touchpoints, PublicHeader.vue paragraph"
+    },
+    {
+      "id": "spec-tests-vertical-height-property",
+      "severity": "low",
+      "summary": "Location: spec test 1 line 55 versus Data and interface shapes line 76. Trigger: implementing the mobile menu bottom-bound assertion. Consequence: test 1 specifies bottom <= document.documentElement.clientHeight while line 76 states vertical viewport checks use window.innerHeight and the existing test uses win.innerHeight, so the specified assertion property conflicts with the spec's own rule and could cause implementation/review churn or a slightly different bound when scrollbars are present. Fix direction: use window.innerHeight for the menu ul bottom bound to match the stated vertical convention (and existing test), or explicitly state documentElement.clientHeight as the rule for that menu check and align line 76.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md:55 says menu ul rect bottom <= document.documentElement.clientHeight; line 76 says vertical viewport checks use window.innerHeight; cypress/e2e/public-shell.cy.ts:1035 currently checks menuRect.bottom against win.innerHeight.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md test 1 and Data and interface shapes"
+    },
+    {
+      "id": "spec-docs-rollback-new-attributes",
+      "severity": "low",
+      "summary": "Location: spec Rollback and stop points line 109 and code touchpoints lines 38 and 42-44. Trigger: executing the full rollback to revert the whole change. Consequence: the full-revert sentence says to revert the five default.vue classes, PublicHeader classes, public-shell tests, and release bullet, but does not include removing the new data-cy=signed-in-brand attribute from the brand NuxtLink (and does not state that the drawer admin button from the first partition is also removed in a full revert). Following it literally leaves new attributes or an unreferenced admin button behind. Fix direction: add removal of data-cy=signed-in-brand and the drawer refresh-movie-json-mobile button (and its data-cy attribute) to the full rollback, and state that the full rollback combines both fix partitions with the original spec rollback.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md:109 lists only the five classes, @container/brand classes, public-shell tests, and release doc bullet for full rollback; lines 38 and 42-44 add data-cy=signed-in-brand and the drawer button with data-cy=refresh-movie-json-mobile; current src/layouts/default.vue:78-82 and :294-296 do not have them yet.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation-review-1.md Rollback and stop points"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This check was static and read-only; pnpm test/typecheck/lint/build, the built server, and Cypress were not rerun, so passing counts come from the implementation report and current test inventory rather than an executed run.",
+      "impact": "medium",
+      "validation": "Rerun pnpm test/typecheck/lint/build and the four built-server Cypress specs after implementing the review-fix spec."
+    },
+    {
+      "text": "Reviewed Cypress assertion feasibility against current cypress/e2e/public-shell.cy.ts helpers (adminSession, visitSignedInHome, waitForHydration) and DaisyUI 5.8.3 drawer CSS in node_modules; actual timing of opacity/translate transitions and scrollHeight at the listed viewports is not empirically measured here.",
+      "impact": "medium",
+      "validation": "Cypress run of public-shell.cy.ts at 320/360/375/1024/1100/1200/1279/1280 viewports during implementation verification."
+    },
+    {
+      "text": "Physical devices, classic scrollbar widths, virtual keyboards, and touch scrolling remain outside automated Electron coverage and are covered only by manual QA.",
+      "impact": "low",
+      "validation": "Manual QA at the listed widths in a scrollbar-visible browser and on a real phone."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the review-1 spec (sha256 efd3a713fadda7cd45042fa0212019f7c4461526c175518838c809c02ae07168), approved plan, review-change round 1 report, issue #346, original spec and audit, current HEAD c86cd853e629c3c5496899fa9defe3bf71c09e60 source, cypress helpers, and DaisyUI 5.8.3 CSS. The six review findings S1 and T1-T5 are mechanically addressed with no new behavior decision; three low defects remain: stale PublicHeader line ranges, a vertical-height property contradiction between test 1 and the shapes section, and incomplete full-rollback wording for the new data-cy attributes/drawer button. Missing audits: none. Risks left open: the revised Cypress tests have not been implemented or rerun; assertion timing and geometry were not executed in a browser; classic scrollbars, physical touch, virtual keyboards, and manual QA remain unverified; the admin drawer button click endpoint behavior is covered by exact @click=refresh markup and manual QA rather than an automated click assertion. What would raise confidence: fix the three low findings, implement the spec, run the documented checks and built-server Cypress specs, then fresh challenge round 2. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 86,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
