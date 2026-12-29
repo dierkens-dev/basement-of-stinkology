@@ -211,6 +211,17 @@ const editorSession = {
   },
 };
 
+const adminSession = {
+  user: {
+    id: "test-admin",
+    email: "admin@example.com",
+    name: "Admin",
+    role: "ADMIN",
+    emailVerified: true,
+    avatar: null,
+  },
+};
+
 function activeEventResponse(name: string) {
   return {
     data: {
@@ -218,6 +229,25 @@ function activeEventResponse(name: string) {
       name,
     },
   };
+}
+
+function visitSignedInHome(session: Record<string, unknown> = editorSession) {
+  cy.intercept("GET", "/api/events/active*", {
+    body: activeEventFixture,
+  }).as("activeEvent");
+  cy.intercept("GET", "/api/watch-lists/movies*", {
+    body: { results: {} },
+  }).as("preview");
+  cy.visit("/");
+  waitForHydration();
+  cy.intercept("GET", "/api/auth/session*", {
+    statusCode: 200,
+    body: session,
+  }).as("session");
+  triggerVisibilityRefresh();
+  cy.wait("@session");
+  cy.wait("@activeEvent");
+  cy.get('[data-cy="home-hub"]').should("be.visible");
 }
 
 function assertSsrMobileMenuMarkup(body: string) {
@@ -953,5 +983,181 @@ describe("Signed-out public shell and landing", () => {
       }
     });
     cy.contains(".dropdown-content", "Shared Watch Event").should("be.visible");
+  });
+
+  it("keeps public header brand inside narrow viewports and switches container brand size", () => {
+    const compactViewports = [
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+      { width: 375, height: 812 },
+    ];
+    const fullViewports = [
+      { width: 420, height: 800 },
+      { width: 640, height: 812 },
+      { width: 1280, height: 800 },
+    ];
+
+    compactViewports.forEach((viewport) => {
+      cy.viewport(viewport.width, viewport.height);
+      cy.visit("/privacy");
+      waitForHydration();
+      cy.window().then((win) => {
+        const header = win.document.querySelector(
+          '[data-cy="public-header"]',
+        ) as HTMLElement;
+        const brand = win.document.querySelector(
+          '[data-cy="public-brand"]',
+        ) as HTMLElement;
+        const headerWidth = header.getBoundingClientRect().width;
+        const fontSize = Number.parseFloat(
+          win.getComputedStyle(brand).fontSize,
+        );
+        const brandRect = brand.getBoundingClientRect();
+
+        expect(headerWidth).to.be.lessThan(384);
+        expect(fontSize).to.eq(16);
+        expect(win.document.documentElement.scrollWidth).to.be.at.most(
+          win.innerWidth,
+        );
+        expect(brandRect.left).to.be.at.least(0);
+        expect(brandRect.right).to.be.at.most(win.innerWidth);
+      });
+
+      cy.get('[data-cy="public-nav-menu"]').click();
+      cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
+      cy.window().then((win) => {
+        const menu = win.document.querySelector(
+          '[data-cy="public-mobile-menu"] ul',
+        ) as HTMLElement;
+        const menuRect = menu.getBoundingClientRect();
+        expect(menuRect.left).to.be.at.least(0);
+        expect(menuRect.right).to.be.at.most(win.innerWidth);
+        expect(menuRect.bottom).to.be.at.most(win.innerHeight);
+      });
+      cy.get('[data-cy="public-nav-menu"]').click();
+      cy.get('[data-cy="public-mobile-menu"]').should("not.have.attr", "open");
+    });
+
+    fullViewports.forEach((viewport) => {
+      cy.viewport(viewport.width, viewport.height);
+      cy.visit("/privacy");
+      waitForHydration();
+      cy.window().then((win) => {
+        const header = win.document.querySelector(
+          '[data-cy="public-header"]',
+        ) as HTMLElement;
+        const brand = win.document.querySelector(
+          '[data-cy="public-brand"]',
+        ) as HTMLElement;
+        const headerWidth = header.getBoundingClientRect().width;
+        const fontSize = Number.parseFloat(
+          win.getComputedStyle(brand).fontSize,
+        );
+        const brandRect = brand.getBoundingClientRect();
+
+        expect(headerWidth).to.be.at.least(384);
+        expect(fontSize).to.eq(20);
+        expect(win.document.documentElement.scrollWidth).to.be.at.most(
+          win.innerWidth,
+        );
+        expect(brandRect.left).to.be.at.least(0);
+        expect(brandRect.right).to.be.at.most(win.innerWidth);
+      });
+
+      if (viewport.width >= 1024) {
+        cy.get('[data-cy="public-nav-faq-desktop"]').should("be.visible");
+        cy.get('[data-cy="public-mobile-menu"]').should("not.be.visible");
+      } else {
+        cy.get('[data-cy="public-nav-menu"]').should("be.visible");
+      }
+    });
+  });
+
+  it("keeps signed-in nav mode and content clear across breakpoint widths", () => {
+    cy.viewport(1280, 800);
+    visitSignedInHome(editorSession);
+
+    const drawerViewports = [
+      { width: 1024, height: 768 },
+      { width: 1100, height: 800 },
+      { width: 1200, height: 800 },
+      { width: 1279, height: 800 },
+    ];
+
+    drawerViewports.forEach((viewport) => {
+      cy.viewport(viewport.width, viewport.height);
+      cy.get('[data-cy="main-nav-drawer"]').should("be.visible");
+      cy.get('[data-cy="nav-faq-desktop"]').should("not.be.visible");
+      cy.window().then((win) => {
+        const navbar = win.document.querySelector(".navbar") as HTMLElement;
+        const hub = win.document.querySelector(
+          '[data-cy="home-hub"]',
+        ) as HTMLElement;
+        expect(hub.getBoundingClientRect().top).to.be.at.least(
+          navbar.getBoundingClientRect().bottom,
+        );
+        expect(win.document.documentElement.scrollWidth).to.be.at.most(
+          win.innerWidth,
+        );
+      });
+    });
+
+    cy.viewport(1280, 800);
+    cy.get('[data-cy="main-nav-drawer"]').should("not.be.visible");
+    cy.get('[data-cy="nav-faq-desktop"]').should("be.visible");
+    cy.window().then((win) => {
+      const navbar = win.document.querySelector(".navbar") as HTMLElement;
+      const hub = win.document.querySelector(
+        '[data-cy="home-hub"]',
+      ) as HTMLElement;
+      expect(navbar.getBoundingClientRect().height).to.be.at.most(84);
+      expect(hub.getBoundingClientRect().top).to.be.at.least(
+        navbar.getBoundingClientRect().bottom,
+      );
+    });
+    cy.contains("summary", "Watch Lists").click();
+    cy.contains(".dropdown-content", "Stinkfest 26").should("be.visible");
+  });
+
+  it("keeps signed-in drawer reachable on short viewports", () => {
+    cy.viewport(375, 812);
+    visitSignedInHome(adminSession);
+
+    const viewports = [
+      { width: 320, height: 568 },
+      { width: 360, height: 640 },
+      { width: 375, height: 667 },
+      { width: 375, height: 812 },
+    ];
+
+    viewports.forEach((viewport) => {
+      cy.viewport(viewport.width, viewport.height);
+      cy.get('[data-cy="main-nav-drawer"]').click();
+      cy.get(".drawer-side").should("be.visible");
+      cy.window().then((win) => {
+        const side = win.document.querySelector(".drawer-side") as HTMLElement;
+        const rect = side.getBoundingClientRect();
+        expect(rect.top).to.be.at.least(0);
+        expect(rect.bottom).to.be.at.most(win.innerHeight + 1);
+        expect(Math.round(rect.top)).to.eq(64);
+      });
+      cy.get(".drawer-side").then(($side) => {
+        const side = $side[0] as HTMLElement;
+        side.scrollTop = side.scrollHeight;
+      });
+      cy.window().then((win) => {
+        const signOut = win.document.querySelector(
+          '[data-cy="sign-out-mobile"]',
+        ) as HTMLElement;
+        const rect = signOut.getBoundingClientRect();
+        expect(rect.top).to.be.at.least(0);
+        expect(rect.bottom).to.be.at.most(win.innerHeight + 1);
+        expect(signOut.getAttribute("href")).to.match(
+          /^\/api\/auth\/signout\?callbackUrl=/,
+        );
+      });
+      cy.get('[data-cy="main-nav-drawer"]').click();
+      cy.get(".drawer-side").should("not.be.visible");
+    });
   });
 });
