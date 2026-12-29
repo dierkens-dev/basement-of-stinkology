@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "fix/346-responsive-shell-nav-header (de32c44b4ca31339a63dea2526943db30c68fdc0) round 3",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-346-responsive-shell-nav-header is on branch fix/346-responsive-shell-nav-header at HEAD de32c44b4ca31339a63dea2526943db30c68fdc0 matching the reviewed head; git status --porcelain --untracked-files=all is empty before writing this report. Ticket #346 Worktree record names the same branch and path based on a870c27e747b74dffc899f950bf18863e3e526c8. Diff a870c27..HEAD adds the shell source changes in src/layouts/default.vue and src/components/PublicHeader.vue, Cypress coverage and release-doc bullet, plus plan/spec/audit/report documents. Round 3 change since 808d7e5 is commit da71740 (test-only update to cypress/e2e/public-shell.cy.ts tests 2 and 3) plus docs evidence."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at de32c44: behavior-and-plan-conformance (0 findings), architecture-and-maintainability (0 findings), tests-and-edge-cases (0 findings), security-and-data-safety (0 findings). No risk-specific lens was required beyond these four."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read ticket #346 via read-only gh, plan docs/plans/2026-12-29-responsive-shell-navigation.md, active revision spec docs/specs/2026-12-29-responsive-shell-navigation-review-2.md, plan challenge round 3 report (pass/proceed, confidence 90, 0 findings), review-2 spec challenge round 2 report (pass/proceed, confidence 91, 0 findings), round 2 review report, review-2 implementation report, diff a870c27..HEAD, round 3 diff 808d7e5..HEAD, current src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and docs/agents/release.md. Judge confirmed finding B1 is fixed: test 2 and test 3 now share one retrying .should callback on .drawer-side asserting computed visibility visible, parseFloat(opacity) === 1, child .drawer-side > ul rounded left === 0 and child rect inside clientWidth; test 2 then scrolls and asserts sign-out-mobile and refresh-movie-json-mobile visible with rects inside clientWidth and innerHeight, href/text, before closing; test 3 adds the child ul geometry and keeps panel top 64/bottom innerHeight/overflowY/scrollHeight/scrolled Sign Out bounds. Judge accepted zero findings, rejected zero findings, and found no missing audits. Verdict pass/proceed at confidence 91."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was reported, so there was nothing to reject or merge; duplicate count is 0."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 90, 0 findings, 0 missing audits. Active review-2 spec challenge round 2 report pass/proceed, confidence 91, 0 findings, 0 missing audits. Both meet the repo threshold of 80 and show no missing audits."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Source behavior matches plan and spec: src/layouts/default.vue switches hamburger, desktop brand, desktop menu, and drawer side to xl (lines 66, 80, 87, 233), verified content uses pt-16 xl:pt-20 (line 183), drawer side uses top-16 h-[calc(100dvh-4rem)] (line 233), signed-in brand has data-cy signed-in-brand (line 81), and the admin drawer Refresh Movie Json button with data-cy refresh-movie-json-mobile sits inside v-if=isAdmin(user) calling existing refresh() (lines 295-304). PublicHeader.vue has @container on the header (line 17) and brand classes px-2 text-base @sm:px-4 @sm:text-xl (line 75), full wordmark and links unchanged. Release doc carries the approved shell responsiveness bullet (line 18). Round 3 test file matches active review-2 spec test 2 and test 3 wording, including transition settle ordering."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "No defects. Shell classes stay coherent (xl breakpoint, pt-16 xl:pt-20, fixed drawer top-16 h-[calc(100dvh-4rem)]) and the public brand uses Tailwind's 24rem @container threshold. The drawer admin item mirrors existing desktop refresh() markup under isAdmin(user), adding no abstraction, dependency, composable, or shared component. Existing session-stub, triggerVisibilityRefresh, and inline cy.viewport patterns are reused; adminSession fixture and visitSignedInHome helper are local to the spec."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Tests are meaningful and target the regression modes: compact six-route checks at 320/360/375 assert measured header width <384, computed font-size 16px, scrollWidth <= clientWidth, brand bounds, and mobile menu bounds; full checks at 420/640/1280 assert width >=384, font-size 20px, bounds, and desktop/mobile nav visibility; signed-in checks cover drawer mode at 1024/1100/1200/1279 with navbar/hub offset and drawer opacity/child geometry plus sign-out and admin refresh visibility/bounds/href/text, and 1280 single-row desktop nav with Watch Lists dropdown; short-viewport checks cover 320x568, 360x640, 375x667, 375x812 with retrying opacity === 1 and child ul geometry, then panel top 64/bottom innerHeight/overflowY/scrollHeight and scrolled Sign Out bounds/href. The tautological .drawer-side left check from round 2 is gone. Non-retrying geometry runs only after the retrying settle callback. Implementation report records public-shell 20 pass/1 pending, install 19, faq 10/1 pending, home 15 admin-gated pending, unit 108, typecheck/lint/build pass; test counts align with spec expectations."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "No defects. The drawer admin Refresh Movie Json button is rendered only inside v-if=isAdmin(user) and calls the unchanged refresh() endpoint /api/admin/sync/sync, which remains server-authorized for ADMIN. No API, schema, auth, dependency, secret, or data exposure change. Round 3 is test-only; tests use synthetic mocked sessions and add no tracked .env or secret material. Diff a870c27..HEAD touches only layout/header source, public-shell tests, release.md, and docs artifacts."
+    },
+    {
+      "id": "round-3-change-scope",
+      "status": "pass",
+      "evidence": "Commit da71740 changed only cypress/e2e/public-shell.cy.ts (+50/-14 in tests 2 and 3). No source, API, data, auth, dependency, or release-doc changes in review-fix round 2; docs commits add the review-2 spec revision and implementation/review reports as evidence. Rollback remains clean per spec."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation report verification counts for review-2 (public-shell 20 pass/1 pending, install 19 pass, faq 10 pass/1 pending, home 15 admin-gated pending, unit 17 files/108 tests pass, typecheck/lint/build pass) were not rerun by the judge; review relies on static inspection of source, spec, tests, installed DaisyUI CSS evidence from prior rounds, and the recorded runs.",
+      "impact": "low",
+      "validation": "verify-change reruns repo checks, built-server Cypress suites, and manual QA."
+    },
+    {
+      "text": "Cypress E2E is not run in PR CI (per docs/agents/release.md), and headless Electron geometry checks do not cover classic scrollbar widths, physical touch scrolling, or virtual keyboards; manual QA at audit widths in a scrollbar-visible browser and physical device remains downstream.",
+      "impact": "medium",
+      "validation": "Manual QA checklist on ticket #346 during verify-change/release."
+    },
+    {
+      "text": "Drawer tests use the short synthetic admin@example.com fixture; the plan's long-email short-drawer scenario and clicking the admin Refresh Movie Json button remain manual QA items rather than automated assertions.",
+      "impact": "low",
+      "validation": "Manual QA per plan risk section and spec manual QA note."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Independent judge verified ticket #346, plan, active review-2 spec, plan round 3 and review-2 spec round 2 challenge reports (pass/proceed, confidence 90 and 91, 0 findings, 0 missing audits), round 2 review report, review-2 implementation report, full diff a870c27..HEAD, round 3 diff 808d7e5..HEAD, current src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and docs/agents/release.md. All four lenses returned clean, finding B1 is resolved in both tests, the source and tests conform to plan and spec, and no new defect was found. Missing audits: none. Residual risks: judge did not rerun unit/typecheck/lint/build or Cypress; Cypress E2E is not in PR CI; classic scrollbar widths, physical touch, virtual keyboards, long-email short drawers, and manual drawer admin click remain unverified until manual QA/verify-change. What would raise confidence: rerun repo checks and built-server Cypress public-shell in verify-change and complete manual QA at audit widths in a scrollbar-visible browser and physical device. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No findings, no missing audits, confidence 91 is above the repo threshold of 80, and there are no unresolved questions. Pass hands off to verify-change."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 91,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

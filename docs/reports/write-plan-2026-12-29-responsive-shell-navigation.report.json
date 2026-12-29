@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "47dcf0e8ac4f3e1e39b1ef0c7731008283ff8b6513b1517937e3def05c85439e",
+  "subject": "docs/plans/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #346 via gh (OPEN, stage:plan, direct ticket with Source artifact None, problem, intended outcome, evidence, constraints/done criteria, manual QA, follow-up, Worktree record), docs/agents/issue-tracker.md, GLOSSARY.md, docs/adr/0001-google-sign-in-via-nextauth-oauth.md, the audit report docs/reports/responsive-design-audit-2026-12-27.md, and relevant source and Cypress files in worktree .worktrees/fix-346-responsive-shell-nav-header on branch fix/346-responsive-shell-nav-header at main a870c27. No prior plan exists for #346."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected src/layouts/default.vue (lg breakpoints at lines 66, 80, 86, 232; pt-16/pt-20 at 182; drawer-side mt-16 at 232), src/components/PublicHeader.vue (navbar and brand at 16-20 and 70-75), src/assets/css/main.css (btn size/uppercase at 134-139), package.json and pnpm-lock.yaml for Tailwind 4.3.5 and DaisyUI 5.8.3, matching dependency source for @container/container variants and --container-sm 24rem, DaisyUI drawer/navbar/dropdown CSS, cypress/e2e/public-shell.cy.ts (existing session stub, public menu, installed and SSR tests), install.cy.ts, faq.cy.ts, home.cy.ts, and baseline verify-change-308-help-faq.report.json (17 unit files/108 tests, typecheck/lint/build pass, public-shell 17 pass/1 pending, install 19 pass, FAQ 10 pass/1 pending)."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 on 2026-12-29 settled the two initial human-owned behavior choices: signed-in desktop navigation switches to xl (drawer below 1280px), and the public header keeps the full wordmark with smaller type/padding. In response to the container-query question, the human directed the long-run approach: container queries for component-owned layout, viewport media queries for page chrome and environment features, intrinsic layout for overflow. The revised plan applies that convention to the public header while keeping the signed-in shell breakpoint as a viewport media query. No frontier decisions remain; no glossary terms or ADRs apply."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-29-responsive-shell-navigation.md has frontmatter status draft and all required sections: Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, two vertical Slices with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Chosen approach is grounded in measured causes: switch signed-in nav/drawer breakpoint to xl, reserve 80px desktop navbar height with pt-16 xl:pt-20, trim fixed drawer side to top-16 h-[calc(100dvh-4rem)], mark the public header as a Tailwind @container and switch brand type/padding across the 24rem header-width threshold, with full-width no-padding wrapper fallback or recalculated threshold if containment affects dropdown placement. Tests use compact 320/360/375 and full 420/640 viewports against measured header width to avoid classic scrollbar ambiguity. Tradeoffs, rejected alternatives, failure paths, and stop points are recorded."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new domain terms resolve and no hard-to-reverse decision warrants an ADR; plan records existing Installed mode glossary unchanged, no glossary/ADR writes, and the responsive convention in plan decisions and release smoke docs."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The desktop navbar reaches its natural 80px height from DaisyUI navbar/menu padding plus the 3rem button size, so pt-16 xl:pt-20 aligns verified content below it while the drawer-side formula matches the 4rem mobile header.",
+      "impact": "medium",
+      "validation": "Round 1 verified against DaisyUI 5.8.3 CSS in the locked dependency and published audit measurements; implementation verification must confirm measured bounds at 1024, 1100, 1200, 1279, and 1280px."
+    },
+    {
+      "text": "Tailwind 4.3.5 implements @container with container-type inline-size and default container @sm at 24rem; at 384px header width the full 300px brand leaves 16px right breathing room, and the 420px full-style test stays above the threshold under classic scrollbars.",
+      "impact": "medium",
+      "validation": "Round 3 challenge verified package.json range, pnpm-lock.yaml resolution, matching Tailwind theme and utility source, and DaisyUI .dropdown position relative; implementation must verify built CSS, containment/dropdown behavior, and computed font sizes in Cypress."
+    },
+    {
+      "text": "Both human decisions and the long-run responsive convention are recorded in the draft plan and await plan approval; no code, spec, or production changes occur until approval.",
+      "impact": "medium",
+      "validation": "Plan Decisions section and human answers on 2026-12-29; ticket retains stage:plan until approval."
+    },
+    {
+      "text": "Built-server and Cypress verification was not run during planning because the fresh worktree has no node_modules; baseline from #308 verification report on the same source content is used instead.",
+      "impact": "low",
+      "validation": "Implementation stage will run pnpm install, test, typecheck, lint, build, and built-server Cypress; baseline report is recorded in plan Repo facts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge rounds progressed from pass confidence 89 (round 1), revise confidence 82 with three findings (round 2), to pass/proceed confidence 90 with no findings and no missing audits after all three fixes (round 3, docs/reports/challenge-artifact-plan-2026-12-29-responsive-shell-navigation-round-3.report.json). The behavior choices and long-run container-query convention were settled directly by the human. Repo facts, audit evidence, dependency source, and baseline tests were checked in the ticket worktree. Unverified until implementation: built-server and Cypress bounds after the class changes, header containment and dropdown placement, computed font-size switch across the 24rem container threshold, the tight 1280px desktop row with future nav items, and physical-device touch/keyboard behavior. What would raise confidence: run all planned pnpm and built-server Cypress commands post-implementation and complete manual QA including a scrollbar-visible browser. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; nothing enters specification or implementation until the human approves.",
+      "Draft plan is still status: draft pending explicit human approval of the responsive shell changes and container-query direction."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 2,
+    "plan.questions": 2,
+    "plan.rounds": 1,
+    "plan.confidence": 90,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

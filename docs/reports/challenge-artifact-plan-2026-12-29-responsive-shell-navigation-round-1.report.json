@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #346 via read-only gh (OPEN, label stage:plan, body and empty comments) and the plan in full. The plan covers all three ticket defects from the 2026-12-27 audit: signed-in navbar wrap and content overlap, signed-in drawer clipping on short viewports, and public header brand overflow at 320 and 360px. It keeps the ticket constraints and non-goals: no API, database, schema, auth, email, or dependency changes; existing links, labels, ordering, installed-mode hiding, and menu behavior preserved; #347 movie search overflow and other audit findings excluded. The drawer-below-1280 choice amends the ticket's original desktop-navbar-at-1024-to-1279 wording, and that amendment is recorded as the 2026-12-29 human decision in Decisions. Worktree branch fix/346-responsive-shell-nav-header is at a870c27e747b74dffc899f950bf18863e3e526c8 (parent 9c16f13), matching the plan's Worktree line."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Chosen approach is grounded in repo source and the installed DaisyUI 5.8.3 CSS from pnpm-lock.yaml: default.vue has the signed-in lg breakpoint at :66,:80,:86,:232, verified spacing pt-16 at :182, and drawer-side mt-16 at :232; PublicHeader brand is text-xl btn at :70-75. DaisyUI 5.8.3 drawer-side is fixed with top:0, height:100dvh, and overflow-y:auto when the toggle is checked, so top-16 h-[calc(100dvh-4rem)] starts the panel under the 4rem mobile navbar and preserves internal scrolling. DaisyUI navbar min-height is 4rem with .5rem padding; desktop .menu adds .5rem vertical padding around the 3rem .btn from main.css:134-139, giving 5rem=80px at 1280px while mobile stays 4rem=64px, matching the audit measurements (navbar 129px at 1024-1200, 80px at 1279/1280, mobile 64px). At 1280+ the desktop markup and dropdown geometry are unchanged; at 1024-1279 those controls are hidden and the existing drawer links provide reachability. Main.css has no sticky alert or offset rule that conflicts, and the only layout alert remains inside the padded pt-20 branch. Tradeoffs and rejected alternatives are explicit and match the human decisions."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All Repo facts citations resolve against the worktree: default.vue:61-64 drawer plus fixed navbar, :66 lg:hidden hamburger wrapper, :80 hidden lg:flex brand, :86 hidden lg:flex menu wrapper, :87 ul.menu.menu-horizontal, :182 pt-16/pt-20 wrapper, :232 drawer-side lg:hidden mt-16; PublicHeader.vue:16-20 header/navbar/start, :21 lg:hidden details, :70-75 brand btn classes, :79 hidden lg:flex desktop nav; main.css:134-139 .btn size/uppercase, :154-159 .input 16px; public-shell.cy.ts tests at :237-513 cover exact links, mobile menu, no-JS details, installed-mode hiding and desktop nav, session-stub pattern at :645-652 with triggerVisibilityRefresh at :79-87, and session/transition tests through :957; install.cy.ts:589-640 covers signed-in install link visibility; faq.cy.ts covers public and signed-in shell links; audit lines 16-53 and 24-37 match all reported measurements; baseline report records 17 files/108 tests, passing typecheck/lint/build, public-shell 17 passing plus 1 pending, install 19 passing, FAQ 10 passing plus 1 pending. Minor wording nuances only: the file uses inline cy.viewport(...) calls rather than a named viewport helper, and the baseline report subject commit 67e7203 differs from a870c27 only by later release/report docs while source content is identical; neither changes a plan fact or decision."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions record both settled human answers from 2026-12-29: signed-in desktop navigation starts at xl (drawer below 1280px), and the public header keeps the full wordmark with smaller type and horizontal padding below sm. Agent decisions (pt-16 xl:pt-20 instead of menu padding changes, top-16 h-[calc(100dvh-4rem)] instead of bottom padding or markup changes, asserting in existing public-shell spec) include reasons and do not contradict settled answers. Glossary and ADR decision is recorded: no new term resolves, existing Installed mode definition stays unchanged, and the change is easily reversible and not surprising enough for an ADR."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Both product and behavior choices (signed-in drawer below 1280px; full public wordmark compacted below sm rather than truncated) are recorded as human decisions dated 2026-12-29 in Decisions and repeated in Rejected alternatives and Open questions. No open product branch remains: Open questions is None, and the prompt-supplied human answers match the plan text. Remaining choices are routine implementation details with stated reasons and low reverse cost."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior covers below-1280 hamburger plus left drawer starting at 64px with height calc(100dvh - 4rem), reachable Events, What to Watch, FAQ, Add to Home Screen when not installed, Watch Lists for editors, Profile, Users for admins, and Sign Out; 1280+ single-row desktop navbar with full brand, Watch Lists, links, install when not installed, and avatar dropdown; verified content pt-16 below xl and pt-20 at xl; unverified branch keeps pt-20 banner behavior, which remains at or below the 64px/80px navbar and was the prior accepted desktop/mobile spacing; resizing across 1280 switches visibility via existing CSS sets; dropdowns and alert remain usable because desktop markup/stacking is unchanged and no sticky elements exist in src; PublicHeader below-sm compact brand keeps full text/href and native details menu open/close; loading, empty, error states unchanged; overflow failure fallback steps and stop points are stated."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical outcome slices: Slice 1 changes signed-in shell breakpoint, offset and drawer sizing with public-shell Cypress geometry/reachability coverage; Slice 2 changes public brand classes with public-shell fit/menu coverage and the release post-release check. Each has observable value, explicit scope, behavior/failure paths, acceptance criteria, verification commands, docs update (Slice 1 none, Slice 2 release.md), depends None, and rollback/stop conditions. The slices are independently verifiable and can land in either order despite sharing public-shell.cy.ts; home.cy.ts is included in Slice 1 verification and public-shell tests cover the shared public shell changed by Slice 2."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Verification names pnpm install, pnpm test, pnpm typecheck, pnpm lint, pnpm build, built server on port 3101, and Cypress public-shell, install, faq, and home specs plus manual QA at audit widths. The listed viewports are feasible with the existing Cypress patterns: cy.viewport(...) is already used inline, session stubbing via intercept GET /api/auth/session* plus triggerVisibilityRefresh() is proven at 375x812 and 1280x800 in public-shell.cy.ts and faq.cy.ts, and layout assertions (documentElement.scrollWidth <= innerWidth, brand/navbar/getBoundingClientRect bounds, drawer scroll and sign-out visibility) can run from cy.window()/cy.get().flush assertions. Public acceptance names /, /faq, /privacy, /install, /sign-in and 404 shell pages at 320 and 360px. Baseline counts match the prior verify report; worktree has no node_modules so these commands are planned post-implementation checks, not missing plan evidence."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover the main tradeoffs and failure modes: accepted 1024-1279 drawer replacement with stop if any link missing/unreachable; 1280 row growth or overlap with stop to adjust offset/layout and verify avatar and Watch Lists dropdowns; short drawer with long emails at 360x640 and 375x667; Electron geometry/manual QA limitation for touch; explicit #347 and other audit scope boundary. Each slice has revert-based rollback with no data, schema, or migration state. Residual risk that test execution itself has not run in this read-only check is recorded as a post-implementation verification step, not an unexamined plan risk."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan updates docs/agents/release.md:16-21 post-release checks with a short shell viewport check for public brand fit and signed-in navbar/drawer bounds, matching the ticket follow-up and release contract. No glossary update is needed because GLOSSARY.md:3-5 already defines Installed mode and behavior is unchanged; no new domain term resolves. No ADR is needed for reversible class and breakpoint changes with the decision recorded in plan Decisions. No API/schema/migration/generated-file changes are proposed and no earlier dated artifact is contradicted."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present and selects the UI lens with trigger paths (src/layouts/default.vue and src/components/PublicHeader.vue layout classes and responsive states) and reasons; API and data lenses are explicitly not triggered by the no-API/data scope and non-goals. Reused pieces resolve: default.vue existing DaisyUI drawer, fixed navbar, menus and data-cy hooks; PublicHeader.vue existing details menu and brand link; main.css existing button/theme styles; public-shell.cy.ts existing session-stub pattern and triggerVisibilityRefresh() helper plus direct cy.viewport calls. Missing shared pieces is None; no new shared component, composable, token, contract, or dependency is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches the filename/date 2026-12-29, status: draft matches the pre-approval plan state, and worktree HEAD is a870c27e747b74dffc899f950bf18863e3e526c8 on branch fix/346-responsive-shell-nav-header as recorded. The plan file is untracked/new in the worktree, no earlier dated record was rewritten, and no existing report for artifact key 2026-12-29-responsive-shell-navigation exists; this round-1 report path is new and will not overwrite an earlier round."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-29 human answers (signed-in desktop nav switches to xl with drawer below 1280px; public header keeps full wordmark with smaller type/padding below sm) are valid recorded decisions and supersede the issue's original desktop-navbar-at-1024-to-1279 wording; the tracker body itself was not edited.",
+      "impact": "medium",
+      "validation": "Human plan approval at the plan gate before write-spec."
+    },
+    {
+      "text": "DaisyUI 5.8.3 drawer-side and navbar CSS behavior was verified from the locked daisyui@5.8.3 package CSS because node_modules is absent in the worktree; Tailwind utilities in src/layouts/default.vue already override DaisyUI display utilities (lg:hidden), and top-16/h-[calc(100dvh-4rem)] follow the same utility override pattern.",
+      "impact": "low",
+      "validation": "Run pnpm install and verify computed drawer/navbar geometry in the built-server Cypress checks during Slice 1."
+    },
+    {
+      "text": "The verify-change-308 baseline (17 test files, 108 tests, typecheck/lint/build pass, Cypress counts) was not rerun in this read-only challenge; the report subject commit 67e7203 differs from worktree main a870c27 only by later docs/reports/releases files, while source trees are identical, and the worktree has no node_modules.",
+      "impact": "low",
+      "validation": "Run pnpm install, pnpm test, pnpm typecheck, pnpm lint, pnpm build and built-server Cypress during implementation verification."
+    },
+    {
+      "text": "Live browser, physical touch-device, virtual keyboard, and landscape-phone behavior are not exercised by this read-only plan check.",
+      "impact": "low",
+      "validation": "Built-server Cypress geometry checks plus manual QA at the audit widths after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the plan, issue #346 via read-only gh, the audit report, cited repo files, DaisyUI 5.8.3 package CSS matching pnpm-lock.yaml, Cypress specs and baseline report, and git/worktree state. No supported finding remains: the proposed pt-16 xl:pt-20 matches the verified 64px mobile and 80px desktop navbar heights; top-16 h-[calc(100dvh-4rem)] matches DaisyUI's fixed top:0 height:100dvh drawer-side with checked overflow-y:auto; dropdowns are unchanged at xl and no sticky alert conflicts exist; Cypress session stubbing and direct viewport calls can exercise the signed-in variants. Missing audits: none. Risks left open: post-implementation pnpm/Cypress and built-server checks have not run in this worktree (no node_modules); the 1280px desktop row fits closely today and future link additions could wrap; short drawers with long emails or larger admin content still need targeted verification; physical touch, virtual keyboard, older dvh browsers, and landscape phone heights are only covered by geometry/manual QA, not a real device. What would raise confidence: implement Slice 1 and Slice 2, run the listed unit/typecheck/lint/build and built-server Cypress specs at all named viewports, add a short landscape-height manual check, and record manual QA on the deployed app. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 89,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

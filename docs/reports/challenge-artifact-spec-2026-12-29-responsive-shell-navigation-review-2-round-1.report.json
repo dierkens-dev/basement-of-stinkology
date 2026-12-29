@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af5646db1013f19afba9dce2497a9addb0d0a55664078bb00d1b9e549",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-29-responsive-shell-navigation-review-2.md (sha256 569b0836b9e7acc64712010577781b4e0ce210d2a22932add9d8ad1dfd9a579c), approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active, sha256 d837d767a2fe44740de10c5ba11f41b923d608350db8cd91219fb0448667a4e1), review-change round 2 report (partial/revise, confidence 88, accepted low finding B1 merged from duplicate T6), review-1 spec and its round 2 pass report, and implementation review-1 report. Revision 2 is explicitly test-only and addresses B1: test 2 at 1024/1100/1200/1279 waits for .drawer-side opacity >0.99, asserts child .drawer-side > ul left===0 and rect inside clientWidth, scrolls drawer to end, asserts sign-out-mobile and refresh-movie-json-mobile visible with rects inside horizontal and vertical viewport bounds and href/text, then closes; test 3 asserts child .drawer-side > ul left===0 and rect inside clientWidth in addition to existing opacity/overflow/scrollHeight/horizontal/bottom/Sign Out assertions. This keeps the full approved two-slice scope and only tightens existing responsive tests; no required scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision. Revision 2 only makes existing drawer geometry assertions stricter per review finding B1. Source and non-test behavior remains review-fix revision 1: five responsive classes, data-cy signed-in-brand, drawer admin Refresh Movie Json button using existing refresh(), @container brand classes, and release doc bullet. No API, DB, auth, dependency, or copy decision is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified worktree HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 on branch fix/346-responsive-shell-nav-header; git status shows only untracked review-change round 2 report and review-2 spec. cypress/e2e/public-shell.cy.ts still has adminSession (:214), visitSignedInHome (:234), 21 tests total including the three responsive tests at :988/:1090/:1152; the spec's test 2/test 3 selectors .drawer-side, .drawer-side > ul, sign-out-mobile, refresh-movie-json-mobile all exist in current markup. However the Code touchpoints line references carried from review-1 are now stale against HEAD after data-cy=signed-in-brand shifted default.vue: line 86 is navbar-end div while hidden xl:flex is line 87; line 182 is blank and the spacing ternary is line 183; line 232 is blank and drawer-side is line 233; lines 294-296 describe adding the drawer admin button that already exists at lines 295-304. See finding spec-touchpoints-stale-head-lines. PublicHeader.vue header lines 16-19 with @container on 17 and brand lines 73-79 with class on 75 match; docs/agents/release.md line 18 holds the approved shell bullet."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, DB, schema, type, props, emits, composable, or generated-file changes. New selectors data-cy=signed-in-brand and data-cy=refresh-movie-json-mobile already exist on HEAD in src/layouts/default.vue:81 and :299. Spec consistently uses document.documentElement.clientWidth for horizontal bounds and window.innerHeight for vertical bounds across tests 2 and 3. Child .drawer-side > ul selector matches the direct ul child at src/layouts/default.vue:240; DaisyUI 5.8.3 drawer CSS in node_modules/daisyui/components/drawer.css confirms checked .drawer-side sets visibility visible, opacity 1, overflow-y auto, and translates .drawer-side > :not(.drawer-overlay) to 0%. adminSession role ADMIN with emailVerified true renders admin drawer action and Users link."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test 2 and test 3 now cover B1: test 2 checks opacity >0.99, child ul rounded left 0 and rect inside clientWidth before scrolling, then sign-out-mobile and refresh-movie-json-mobile visible and inside 0..clientWidth and 0..window.innerHeight with href /api/auth/signout?callbackUrl= and Refresh Movie Json text before close; test 3 checks child ul rounded left 0 and rect inside clientWidth in addition to existing opacity, top 64, bottom innerHeight, overflowY, scrollHeight relation, scrolled Sign Out bounds/href, and close. Test 1 and regression coverage stay as review-1. Updating existing tests keeps public-shell at 20 passing plus 1 pending (21 tests in file, the token-gated skip at :931 unchanged). However the settle condition is ambiguous against DaisyUI's transition timing: opacity >0.99 can pass while the translated child still rounds to -1, and test 3 places the child assertion in non-retrying cy.window(). See finding spec-tests-drawer-settle-vs-translate."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts (test vitest run, typecheck nuxi typecheck, lint eslint ., build nuxt build) and worktree state (.env and node_modules present; built output command matches review-1 verification). Cypress specs public-shell.cy.ts, install.cy.ts, faq.cy.ts, home.cy.ts exist. Expected counts match current inventory and implementation report: unit 17 files/108 tests; public-shell 21 tests = 20 passing plus 1 existing token-gated pending at :931; install 19 tests; faq 11 tests = 10 passing plus 1 existing token-gated pending at :414; home 15 admin-gated pending. Manual QA retains original checks plus admin Refresh Movie Json visible and clickable in drawer at 1024 and 1279px. Commands were not run in this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md line 18 already contains the approved shell responsiveness bullet and spec keeps it unchanged. This revision touches tests only and correctly states no generated or migration updates, keeps review report and this revision for evidence, and partitions rollback: revert tightened assertion callbacks to review-1 behavior, or revert drawer admin button plus its assertions (S1/T1/T2 tests), or test-only hardening (T3/T4/T5); full rollback names five default.vue classes, PublicHeader @container/brand classes, public-shell tests, release bullet, and removal of data-cy=signed-in-brand and drawer refresh-movie-json-mobile button. Stop points cover drawer transition failure, child ul width at 320 not fitting clientWidth, and existing check regressions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is strictly test assertion updates in cypress/e2e/public-shell.cy.ts tests 2 and 3; change summary states source and non-test changes are unchanged from review-fix revision 1 and this revision only tightens Cypress assertions per B1. Within approved plan Slice 1 drawer/breakpoint coverage and no work beyond plan (#347 modals, auth cards, FABs, poster grids, new dependencies or components). Existing tests remain 21 total."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None; B1 (merged duplicate T6) maps mechanically to test 2 and test 3 assertion updates in scope, with no hidden behavior choice or planning gap. Remaining issues are low/medium traceability and assertion-settle clarity defects listed as findings, not unratified behavior gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching body/ticket, status draft for pre-approval, date 2026-12-29, Supersedes docs/specs/2026-12-29-responsive-shell-navigation-review-1.md. Review-1 remains active with original spec superseded pending this revision's approval, matching prior review-fix precedent. No earlier challenge report exists for key 2026-12-29-responsive-shell-navigation-review-2, so this is round 1. docs/reports realpath is /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-346-responsive-shell-nav-header/docs/reports, a real directory with no symlink redirect, and the round 1 destination did not exist before writing. Only this report was added; spec, code, docs, and tracker state unchanged."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-touchpoints-stale-head-lines",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-29-responsive-shell-navigation-review-2.md Code touchpoints, src/layouts/default.vue bullets lines 37-44. Trigger: an implementer or fresh reviewer checks cited line numbers or action wording against current HEAD 808d7e5 after review-fix revision 1. Consequence: cited lines 86, 182, 232, and 294-296 are stale by one line or more (actual hidden xl:flex is line 87, spacing ternary line 183, drawer-side line 233, admin li lines 295-304), and the bullet says to add refresh-movie-json-mobile inside isAdmin(user) after Users even though that button already exists at lines 297-303 on HEAD, which can misdirect an implementer into touching source or duplicating the button despite the test-only scope. Fix direction: update the cited ranges to current HEAD lines or state explicitly that review-1 changes in default.vue, PublicHeader.vue, and release.md are already present at HEAD and this revision edits only cypress/e2e/public-shell.cy.ts.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md:37-44; nl -ba src/layouts/default.vue shows 87 <div class=\"hidden xl:flex\">, 183 <div :class=\"user && !user.emailVerified ? 'pt-20' : 'pt-16 xl:pt-20'\">, 233 <div class=\"drawer-side xl:hidden top-16 h-[calc(100dvh-4rem)]\">, 295-304 admin li with existing button data-cy=\"refresh-movie-json-mobile\"; HEAD 808d7e5 already contains review-1 commit 65d518e.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md Code touchpoints, src/layouts/default.vue"
+    },
+    {
+      "id": "spec-tests-drawer-settle-vs-translate",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-29-responsive-shell-navigation-review-2.md test 2 line 60 and test 3 line 65. Trigger: implementing the opacity >0.99 wait then asserting child .drawer-side > ul rounded left === 0, especially where test 3 places the child assertion in a non-retrying cy.window() after the transition wait. Consequence: DaisyUI 5.8.3 transitions .drawer-side opacity .2s ease-out .1s (finishes at .3s) and child translate .3s ease-out (also finishes at .3s) with different curves; at 320px panel width opacity can exceed 0.99 around .285s while translate still leaves about -1.4px, so Math.round(left) is -1. A literal implementation that checks the child outside the retrying assertion can fail or flake intermittently and trip the stop condition even though the drawer settles correctly a few milliseconds later. Fix direction: require the child ul left/rect assertions to run in the same retrying .should/.and callback as the opacity check, or wait until opacity is 1 and child computed translate is 0px/identity transform before non-retrying geometry checks.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md:60,65; node_modules/daisyui/components/drawer.css (daisyUI 5.8.3) defines .drawer-side transition opacity .2s ease-out .1s and .drawer-side > :not(.drawer-overlay) transition translate .3s ease-out with checked translate 0%; at 320px width cubic-bezier(0.58,1) ease-out gives opacity 0.9902 while translate progress is 0.99553, leaving left about -1.43px and Math.round(left) -1, whereas opacity reaching near 1 a few ms later yields left rounding 0. Current cypress/e2e/public-shell.cy.ts:1166-1176 uses a retrying .and callback for opacity and side left, then non-retrying cy.window() at :1177 for geometry, matching the pattern the spec wording preserves.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md test 2 and test 3"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This check was static and read-only; pnpm test/typecheck/lint/build, the built server, and Cypress were not rerun, so expected counts come from the implementation report, current test inventory (public-shell 21 with 1 skip, install 19, faq 11 with 1 skip, home 15 gated), and prior reports.",
+      "impact": "medium",
+      "validation": "Implement the two assertion updates, rerun pnpm test/typecheck/lint/build and the four built-server Cypress specs, and record actual results."
+    },
+    {
+      "text": "Transition timing was computed from installed DaisyUI 5.8.3 CSS and CSS easing interpolation rather than measured in a running Cypress browser; Cypress's retry cadence may mask or expose the gap depending on how the implementer structures the assertion callback.",
+      "impact": "medium",
+      "validation": "Run public-shell.cy.ts at 320/360/375/1024/1100/1200/1279 viewports after implementation and ensure child ul assertions are inside retrying callbacks or wait for settled translate."
+    },
+    {
+      "text": "Review-1 spec remains active and review-2 stays draft until challenge passes and the spec is activated; no docs changes beyond evidence retention are required by this test-only revision.",
+      "impact": "low",
+      "validation": "Write/implement flow marks review-1 superseded and review-2 active after approval per repo precedent."
+    },
+    {
+      "text": "Classic scrollbar widths, physical touch scrolling, virtual keyboards, and drawer admin click endpoint behavior remain manual QA or downstream validation items.",
+      "impact": "low",
+      "validation": "Manual QA at listed widths in a scrollbar-visible browser and on touch hardware during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against docs/specs/2026-12-29-responsive-shell-navigation-review-2.md (sha256 569b0836b9e7acc64712010577781b4e0ce210d2a22932add9d8ad1dfd9a579c), approved plan, review-change round 2 report, review-1 spec and challenge report, current HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 files (default.vue, PublicHeader.vue, public-shell.cy.ts, release.md), package.json scripts, test inventory, and installed DaisyUI 5.8.3 CSS. Revision 2 stays test-only within plan scope and covers B1's missing opacity/panel-child geometry and scrolled admin/sign-out bounds; two findings remain: stale default.vue line references/action wording for already-applied changes and an ambiguous opacity-vs-translate settle condition that can flake child left===0 assertions if not kept in retrying assertions or waited to settled translate. Missing audits: none. Risks left open: tightened tests are not implemented or run; transition timing is computed, not measured; classic scrollbars, physical touch, virtual keyboards, and manual drawer admin click remain unverified. What would raise confidence: fix both findings, implement the test assertions with retrying settle checks, rerun built-server public-shell and regression specs plus repo checks, then fresh review round 3. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No critical or high finding, blocked check, missing audit, round cap, or unresolved question. Revise routes two low/medium clarity findings back to write-spec for a fresh challenge round."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 85,
+      "findings_total": 2,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

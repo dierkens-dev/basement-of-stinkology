@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-29",
+  "subject": "#346 review-fix round 2: Fix responsive app shell navigation and public header",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #346, approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (active), active review-fix revision 2 spec docs/specs/2026-12-29-responsive-shell-navigation-review-2.md (Supersedes review-1; original and review-1 superseded). Review round 2 report docs/reports/review-change-346-responsive-shell-navigation-round-2.report.json partial/revise confidence 88 finding B1 (merged T6, low severity, fix). Worktree on recorded branch/path; clean before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 90 findings 0 audits_missing 0; review-2 spec challenge round 1 revise 85 with 2 low findings (stale layout lines/already-present source; opacity vs translate settle) fixed, round 2 pass/proceed confidence 91 findings 0 audits_missing 0 (docs/reports/challenge-artifact-spec-2026-12-29-responsive-shell-navigation-review-2-round-2.report.json)."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review-2 is a test-only revision; no production source changes were needed because the current implementation already satisfies the behavior. Updated cypress/e2e/public-shell.cy.ts first: both test 2 and test 3 now use one retrying .should callback on .drawer-side asserting visibility visible, parseFloat(opacity) === 1, child .drawer-side > ul rounded left === 0 and child rect inside clientWidth, then assert sign-out/refresh controls and bounds. Ran against existing built server before commit; all 20 public-shell tests passed (1 pending), confirming the existing code meets the stronger contract."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Built-server Cypress after test updates: public-shell.cy.ts 20 passing, 1 pending existing token-gated, 0 failing; install.cy.ts 19 passing; faq.cy.ts 10 passing, 1 pending; home.cy.ts 15 admin-gated pending, 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 17 files/108 tests passed; pnpm typecheck exit 0; pnpm lint exit 0; built server reused from current source on port 3101 with local ignored .env and AUTH_ORIGIN worked for all four Cypress specs."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only cypress/e2e/public-shell.cy.ts changed in commit da71740; no source, API, data, auth, dependency, or release-doc changes. Transition settle and translated child geometry assertions match review-2 spec; helper/fixture code unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "No production code change was required for review round 2 finding B1; stronger test assertions pass against current implementation and close the test-contract gap.",
+      "impact": "low",
+      "validation": "public-shell 20 passing/1 pending with new retrying opacity===1 and child ul geometry assertions; all other suites pass."
+    },
+    {
+      "text": "Test-only revision; no failing test before fix is expected because source already conformed to behavior and only assertion strength increased.",
+      "impact": "low",
+      "validation": "Spec review-2 is test-only and prior review confirmed implementation behavior correct; fresh assertions passed in browser."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-2 spec challenge round 2 passed confidence 91 with no findings/missing audits. Updated tests pass against built server (public-shell 20/1 pending), unit 108, typecheck/lint, install 19, faq 10/1 pending, home 15 gated. Residual risk: manual QA/scrollbar/device checks and fresh review round 3 remain; no source changes in this revision. What would raise confidence: fresh multi-lens review round 3 and verify-change/manual QA. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 49,
+    "implement.files_changed": 1,
+    "implement.fix_round": 2,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

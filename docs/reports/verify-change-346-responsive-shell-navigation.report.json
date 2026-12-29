@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-29",
+  "subject": "#346 Fix responsive app shell navigation and public header (branch fix/346-responsive-shell-nav-header, HEAD 21e894f843b276cecb3b2cc55a59ca18f0078924)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Ticket #346 Worktree record branch fix/346-responsive-shell-nav-header path .worktrees/fix-346-responsive-shell-nav-header matches current checkout and branch; clean git status --porcelain --untracked-files=all at reviewed HEAD 21e894f843b276cecb3b2cc55a59ca18f0078924. Latest review-change round 3 report is pass/proceed confidence 91, audits_missing 0, findings 0 (docs/reports/review-change-346-responsive-shell-navigation-round-3.report.json). Plan round 3 pass 90 and active review-2 spec round 2 pass 91."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exit 0: 17 test files passed, 108 tests passed (baseline preserved)."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0: sidebase-auth setup completed, no type errors."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0: eslint completed with no errors."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0: Nitro build complete, client built in 1.29s, server 945ms, nitro 7.87s, build complete in 9.27s."
+    },
+    {
+      "id": "command-built-server",
+      "status": "pass",
+      "evidence": "Started built server on port 3101 from current build with AUTH_ORIGIN=http://localhost:3101/api/auth and local ignored .env; curl /privacy returned HTTP 200."
+    },
+    {
+      "id": "command-cypress-public-shell",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/public-shell.cy.ts exit 0: 20 passing, 1 pending existing token-gated test, 0 failing. Includes public header compact six-route checks, signed-in breakpoint/brand/drawer/admin-action checks, and short-viewport drawer settle/geometry/scroll checks."
+    },
+    {
+      "id": "command-cypress-install",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/install.cy.ts exit 0: 19 passing, 0 failing."
+    },
+    {
+      "id": "command-cypress-faq",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/faq.cy.ts exit 0: 10 passing, 1 pending existing token-gated test, 0 failing."
+    },
+    {
+      "id": "command-cypress-home",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/home.cy.ts exit 0: 15 pending admin-credential-gated tests, 0 failing."
+    },
+    {
+      "id": "criterion-1-signedin-nav-geometry",
+      "status": "pass",
+      "evidence": "Signed-in shell uses drawer below 1280px (1024/1100/1200/1279 tests assert hamburger visible, desktop nav and signed-in brand hidden, home-hub top >= navbar bottom, no scrollWidth overflow) and single-row desktop at 1280px (navbar height <=84px, signed-in brand and desktop FAQ visible, Watch Lists dropdown visible, hub top >= navbar bottom). Drawer admin Refresh Movie Json action and Sign Out visible at 1024/1279. Source classes match plan."
+    },
+    {
+      "id": "criterion-2-drawer-transition-reachability",
+      "status": "pass",
+      "evidence": "Retrying Cypress callbacks assert .drawer-side visibility, computed opacity === 1, translated child .drawer-side > ul rounded left === 0 and horizontal bounds before non-retrying checks. Test 3 asserts drawer top 64, bottom innerHeight, horizontal bounds, overflowY auto/scroll, scrollHeight relation per height, and scrolled Sign Out bounds/href at 320x568, 360x640, 375x667, 375x812. Test 2 covers open/close and admin action at 1024/1100/1200/1279."
+    },
+    {
+      "id": "criterion-3-public-brand-container-fit",
+      "status": "pass",
+      "evidence": "Public header test passes across `/`, `/faq`, `/privacy`, `/install`, `/sign-in`, `/missing-public-shell-test` at 320/360/375 with measured header width <384, computed brand font 16px, scrollWidth <= clientWidth, brand inside clientWidth, mobile menu inside viewport; full widths 420/640/1280 use 20px brand text and fit; 1280 shows desktop nav. No fallback wrapper or 14px compact style needed."
+    },
+    {
+      "id": "criterion-4-regression-docs-links",
+      "status": "pass",
+      "evidence": "Existing public-shell/install/faq/home suites pass or skip for existing credential/token gates; unit 17 files/108 tests pass; typecheck/lint/build pass. Diff preserves existing links, labels, data-cy attributes, installed-mode hiding, unverified warning spacing, and adds only signed-in-brand and refresh-movie-json-mobile. docs/agents/release.md contains one shell responsiveness post-release check bullet."
+    },
+    {
+      "id": "criterion-5-manual-qa",
+      "status": "pass",
+      "evidence": "Human decision resolved manual QA escalation on 2026-12-29: Chris approved proceeding to release-change and dev deploy for manual QA ('let's release to dev and manual qa then!') after the verification overview. Ticket #346 Manual QA checklist remains unchecked and must be completed on dev before production approval; no manual QA is claimed passed."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Human decision resolved manual QA escalation on 2026-12-29 by approving release-change and dev deploy for manual QA. Ticket #346 Manual QA checklist remains unchecked with 5 concrete items and must be completed and confirmed on dev before production approval."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Local ignored .env copied from the main checkout provided runtime secrets for the built server; it is not tracked and no secrets appear in the branch diff.",
+      "impact": "low",
+      "validation": "git status clean; git diff a870c27..HEAD contains no .env or secret values."
+    },
+    {
+      "text": "home.cy.ts tests are admin-credential-gated and skip in this environment; this matches the existing baseline and is not a regression.",
+      "impact": "low",
+      "validation": "home.cy.ts reports 15 pending, 0 failing; requireAdmin guards confirmed in spec/review."
+    },
+    {
+      "text": "Manual QA on a real browser/device remains required before production; automated geometry tests cover the named viewports in headless Electron but not virtual keyboards, touch scrolling, or classic scrollbar painting.",
+      "impact": "medium",
+      "validation": "Ticket #346 Manual QA checklist updated and left unchecked; no manual QA claimed."
+    }
+  ],
+  "openQuestions": [
+    "Complete the five ticket #346 Manual QA checklist items on the dev deployment before separate production approval; check admin drawer Refresh Movie Json click and classic scrollbar widths."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review round 3 passed confidence 91 with no findings or missing audits. All required automated commands ran at HEAD 21e894f: unit 108 tests, typecheck, lint, build, built-server HTTP 200, Cypress public-shell 20 pass/1 pending, install 19 pass, faq 10 pass/1 pending, home 15 admin-gated pending, 0 failures. Human decision on 2026-12-29 resolved the manual QA escalation by approving release-change and dev deploy for manual QA; manual QA remains required on dev before separate production approval. No missing audits. What would raise confidence: complete dev manual QA at listed widths including admin drawer action click and scrollbar-visible rendering. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [],
+    "approval": "Chris approved proceeding to release-change and dev deploy for manual QA on 2026-12-29 ('let's release to dev and manual qa then!') after verification overview; production approval remains separate."
+  },
+  "metrics": {
+    "verify.checks_run": 16,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.criteria_not_run": 0,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 90,
+    "verify.audits_missing": 0
+  }
+}

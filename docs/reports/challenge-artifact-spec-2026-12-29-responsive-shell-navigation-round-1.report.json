@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read the spec, approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active), plan round 3 report (pass/proceed, confidence 90, findings 0, audits_missing 0), and issue #346 via read-only gh (OPEN, stage:spec, plan approval 'approve!' comment). The spec traces both slices, the exact class changes in default.vue and PublicHeader.vue, the three Cypress cases, the release.md bullet, and the human decisions (xl drawer breakpoint, full wordmark with compact type/padding, container-query convention). One failure path diverges from the approved plan: the plan says an overflowing full wordmark at 320px falls back to the next compact type step (plan line 133), while the spec turns that case into a stop-and-return-to-planning condition without noting the change (spec line 140). See finding spec-plan-fit-320-overflow-fallback."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec introduces no new product, scope, or behavior decision beyond the approved plan and recorded 2026-12-29 human decisions. Signed-in drawer below 1280px and desktop nav at xl, verified content offset pt-16 xl:pt-20 with unverified pt-20 unchanged, drawer top-16 h-[calc(100dvh-4rem)], 24rem @sm container threshold with px-2/text-base compact and px-4/text-xl full, full-width no-padding containment fallback or stop, and exact release bullet all trace to the plan. The containment fallback stops for planning instead of recalculating the threshold ad hoc, which routes a design choice rather than sneaking one in."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against current worktree files at branch fix/346-responsive-shell-nav-header, head a870c27e747b74dffc899f950bf18863e3e526c8. src/layouts/default.vue line 66 has flex-none lg:hidden, line 80 btn btn-ghost normal-case text-xl hidden lg:flex, line 86 hidden lg:flex, line 182 the unverified pt-20 versus verified pt-16 ternary, line 232 drawer-side lg:hidden mt-16. src/components/PublicHeader.vue line 16 has header with border-b border-base-300 bg-base-100 and data-cy public-header, lines 70-75 have the brand btn btn-ghost normal-case text-xl with to /, data-cy public-brand, @click closeMenu; mobile details at line 19-68, desktop nav at 79. src/assets/css/main.css lines 134-139 keep .btn --size 3rem, gap 0.5rem, line-height 1em, uppercase and do not set font-size, so text-base/text-xl utilities control computed size. cypress/e2e/public-shell.cy.ts has waitForHydration, triggerVisibilityRefresh, activeEventFixture, editorSession and the existing signed-in stub pattern; install.cy.ts, faq.cy.ts, home.cy.ts exist unchanged. docs/agents/release.md line 16 is the Post-release checks heading and line 17 is the existing landing/FAQ bullet. No missing file or caller is required for the specified behavior."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes and layout facts were checked statically. package.json declares tailwindcss ^4.3.5 and daisyui ^5.8.3; pnpm-lock.yaml resolves tailwindcss@4.3.5 (lines 10672, 19110) and daisyui@5.8.3 (lines 6085, 16140). Matching pnpm store package source contains Tailwind 4.3.5 theme.css --container-sm: 24rem, the @container functional utility emitting container-type: inline-size, and DaisyUI 5.8.3 drawer.css .drawer-side position fixed top 0 height 100dvh with overflow-y auto when checked, dropdown.css .dropdown position relative, and button.css .btn default --btn-p 1rem and font-size var(--fontsize,.875rem) inside the daisyui utilities sublayer, overridden by direct Tailwind utilities. main.css leaves font-size unset on .btn. The spec's breakpoint (xl 80rem/1280px), offsets (64px below xl, 80px at xl), drawer geometry (top 64px, height calc(100dvh - 4rem)), 24rem measured container threshold, and 16px/20px font sizes match. No API, database, schema, type, props, emits, or generated file shape changes exist."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "All three tests name exact viewports, selectors, and assertions: measured header width versus 384px and 16px/20px computed font sizes plus scrollWidth and brand bounds on /privacy; signed-in drawer versus desktop nav and home-hub top against .navbar bottom at 1024/1100/1200/1279/1280 plus 1280 single-row height and Watch Lists dropdown; drawer rect bounds, drawer scrollTop, and sign-out-mobile bounds and href at 320x568/360x640/375x667/375x812. Counts match the baseline: public-shell has 18 its (17 passing plus 1 hasSessionToken-gated pending), install 19, faq 11 (10 passing plus 1 pending), home 15 all requireAdmin-gated. However test 3's helper uses editorSession (role EDITOR, no Users link in the drawer), while its stated pre-fix failure numbers come from the audit's temporary verified ADMIN drawer with the extra admin Users link, so the Sign Out position claim does not match the chosen fixture. See finding spec-tests-drawer-fixture-evidence."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands match repo scripts and the verify-change-308 baseline: pnpm install, pnpm test (baseline 17 files and 108 tests confirmed in docs/reports/verify-change-308-help-faq.report.json), pnpm typecheck, pnpm lint, pnpm build, built server PORT=3101 node .output/server/index.mjs, and built-server Cypress runs for public-shell, install, faq, and home. Expected counts are correct against current test counts and the baseline report; home skip behavior matches requireAdmin and Cypress expose hasAdminCredentials in cypress.config.ts. The manual QA route list on spec line 129 repeats '/' twice and omits the 404 public shell route required by the plan acceptance criteria (plan line 134), so one required manual verification target is dropped by a typo. See finding spec-verification-manual-route-list."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md currently has the exact line 16 heading and line 17 landing/FAQ bullet; the spec gives the exact one-bullet text to insert after that bullet and says to keep all other release contract text unchanged. The spec states no generated files, migrations, release notes, glossary, or ADR updates; GLOSSARY.md Installed mode is unchanged and the only ADR is unrelated. Rollback covers reverting default.vue's five class changes (lines 66, 80, 86, 182, 232), the two signed-in tests and public header test, PublicHeader.vue @container and brand classes, and the release bullet, with no database or API rollback. Stop points cover 1280 row wrap or covered content, missing container query/font switch, containment dropdown break with failed full-width no-padding wrapper fallback, 320 overflow, and unrelated existing test failures. Migration and generated-file docs are correctly absent because no schema or generated change exists."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The spec limits changes to src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and docs/agents/release.md, matching the approved plan slices and non-goals. It keeps links, labels, data-cy attributes, installed-mode v-if hiding, warning banner markup, dropdowns, and sign-out URLs unchanged and explicitly excludes #347 movie search, auth cards, floating action buttons, poster grids, and other audit findings. No dependency, API, database, schema, auth, email, or feature-flag work is added. The extra 1280x800 public-header test viewport stays within the plan's '420px and wider' full-state criteria."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and the plan's Open questions is None; both behavior choices and the responsive convention were settled by the recorded 2026-12-29 human decisions. The containment fallback and stop conditions are stated rather than left implicit. The remaining defects are a plan wording divergence, an inaccurate failure fixture claim, and a manual QA route typo, all recorded as findings under their matching checklist ids rather than hidden open gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter has title matching the body, status: draft, and date 2026-12-29 matching the filename docs/specs/2026-12-29-responsive-shell-navigation.md. The plan it cites is status: active and approved. No earlier challenge-artifact-spec report exists for key 2026-12-29-responsive-shell-navigation, so this is round 1 and no earlier report was overwritten. docs/reports resolved to the real directory /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-346-responsive-shell-nav-header/docs/reports with no symlink redirect, and the round-1 destination did not exist before writing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-plan-fit-320-overflow-fallback",
+      "severity": "low",
+      "summary": "Location: spec Rollback and stop points line 140 versus approved plan Slice 2 Behavior and failure paths line 133 and Rollback/stop line 138. Trigger: the compact brand at text-base and px-2 still overflows a 320px viewport. Consequence: the spec instructs stopping and returning to planning, while the approved plan instructs reducing to the next compact type step without removing or truncating copy; an implementer following the plan and one following the spec would diverge on a failure path, and the spec locks tests to 16px while the plan allowed a smaller step. Fix direction: either carry the plan fallback into the spec with an explicit permitted type step and updated compact test expectation, or explicitly record in the spec that the plan fallback is narrowed to stop-for-planning because the next compact step was not settled; do not leave the two documents contradictory.",
+      "evidence": "docs/plans/2026-12-29-responsive-shell-navigation.md:133 says 'If the full wordmark still overflows at 320px, reduce to the next compact type step rather than removing or truncating the wordmark.' docs/plans/2026-12-29-responsive-shell-navigation.md:138 says stop if it cannot fit at a readable type size and ask the human before shortening copy. docs/specs/2026-12-29-responsive-shell-navigation.md:140 says 'Stop and return to planning if ... the full wordmark still overflows at 320px at `text-base` and `px-2`'. The spec's compact test assertions at lines 76 and 78 require computed font size 16px, which leaves no smaller compact step defined.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation.md Rollback and stop points"
+    },
+    {
+      "id": "spec-tests-drawer-fixture-evidence",
+      "severity": "low",
+      "summary": "Location: spec Test cases item 3 lines 85-87 and signed-in helper line 48. Trigger: test 3 establishes the signed-in shell with editorSession (role EDITOR), while the audit measurements quoted as the pre-implementation failure evidence come from a temporary verified ADMIN account whose drawer also renders the admin-only Users link. Consequence: with editorSession the drawer has one fewer menu item, so Sign Out sits roughly one item higher than the quoted 647-680px span; at 375x667, and likely 360x640, Sign Out is already inside the viewport before the fix. Test 3 would still fail before implementation on the drawer-side bottom bound, but its stated Sign Out failure evidence is unsupported for the chosen fixture and the Sign Out regression assertion is weaker at those two viewports. Fix direction: use an admin session fixture for test 3 (for example let the helper accept a session fixture or define a local admin stub with role ADMIN) so drawer content matches the audit, or keep editorSession and correct the failure rationale to rely on the drawer-side bottom bound and state which viewports still require scrolling to Sign Out.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation.md:48 uses editorSession; cypress/e2e/public-shell.cy.ts:203-212 defines editorSession with role EDITOR. The drawer template hides the Users link at src/layouts/default.vue:294 behind isAdmin(user), so editor drawers omit that item. docs/reports/responsive-design-audit-2026-12-27.md:8 records that signed-in routes were measured as a temporary verified ADMIN, and lines 28-31 plus ticket #346 body give drawer bottom 632px and Sign Out bottom 616px at 320x568 and Sign Out 647 to 680px at 360x640. Spec line 87 repeats those numbers as the failure of the editor-fixture test.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation.md Test cases item 3 and public-shell helper instructions"
+    },
+    {
+      "id": "spec-verification-manual-route-list",
+      "severity": "low",
+      "summary": "Location: spec Manual QA line 129. Trigger: manual verification of public pages at the named widths. Consequence: the route list repeats '/' twice and omits the 404 public shell page, so the plan's required 404 shell viewport check is missing from the spec's manual QA and an implementer could skip it. Fix direction: replace the second '/' with the explicit 404 shell route used by the suite (for example /missing-public-shell-test) so the manual pass covers /, /faq, /privacy, /install, /sign-in, and the 404 shell at all listed widths.",
+      "evidence": "docs/specs/2026-12-29-responsive-shell-navigation.md:129 lists '(`/`, `/faq`, `/privacy`, `/install`, `/sign-in`, `/`)'. The approved plan acceptance criteria at docs/plans/2026-12-29-responsive-shell-navigation.md:134 requires '/', '/faq', '/privacy', '/install', '/sign-in', and 404 shell pages to remain within viewport width at 320 and 360px. cypress/e2e/public-shell.cy.ts:443 uses /missing-public-shell-test as the 404 route.",
+      "location": "docs/specs/2026-12-29-responsive-shell-navigation.md Manual QA paragraph"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The recorded 2026-12-29 human decisions (xl drawer breakpoint, full wordmark with compact type/padding, container-query convention) are valid and supersede the older stale issue comment describing a below-sm brand.",
+      "impact": "medium",
+      "validation": "Plan approval comment on issue #346 and active plan Decisions section; tracker state was not modified."
+    },
+    {
+      "text": "Tailwind 4.3.5 and DaisyUI 5.8.3 package CSS was read from the pnpm store index matching pnpm-lock.yaml because the worktree has no node_modules; browser rendering, containment stacking, and computed styles were not executed.",
+      "impact": "medium",
+      "validation": "Run pnpm install, build, and built-server Cypress tests at the named viewports plus manual browser QA."
+    },
+    {
+      "text": "The verify-change-308 baseline counts (17 unit files/108 tests, public-shell 17 passing plus 1 pending, install 19 passing, faq 10 passing plus 1 pending) were not rerun in this read-only check; git diff between 67e7203 and a870c27 over src, package.json, pnpm-lock.yaml, nuxt.config.ts, and cypress is empty.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, and the four built-server Cypress specs during implementation verification."
+    },
+    {
+      "text": "Physical phones, classic scrollbar widths, virtual keyboards, older dvh fallback, and real touch behavior are not exercised by this static check.",
+      "impact": "low",
+      "validation": "Manual QA at 320/360/375/384 in a scrollbar-visible browser and the ticket manual QA checklist."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against docs/specs/2026-12-29-responsive-shell-navigation.md, the approved plan, plan round 3 pass report, issue #346 via read-only gh, the 2026-12-27 audit, current worktree source and Cypress specs, the verify-change-308 baseline, and matching Tailwind 4.3.5 and DaisyUI 5.8.3 package CSS from the pnpm store. Three low findings remain: the spec's 320px overflow stop path diverges from the plan's next-compact-step fallback, test 3's pre-fix Sign Out evidence comes from an ADMIN audit drawer while the test uses the editorSession fixture with role EDITOR (one fewer menu item), and manual QA repeats '/' and omits the 404 public shell route. Missing audits: none. Risks left open: pnpm/Cypress/built-server and baseline commands were not run because the worktree has no node_modules; browser containment, dropdown placement, and computed font-size switching at measured header width need built-server evidence; verified drawer content with an admin or long email and desktop row wrapping with future links remain unverified; classic scrollbar widths, physical touch, virtual keyboard, and older dvh behavior remain covered only by geometry assertions and manual QA. What would raise confidence: fix the three findings, then implement both slices, run pnpm install/test/typecheck/lint/build and built-server Cypress at all named viewports, and complete manual QA including a scrollbar-visible browser and the 404 shell route. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 82,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

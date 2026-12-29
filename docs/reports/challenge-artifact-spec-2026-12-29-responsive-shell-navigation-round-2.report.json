@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revised spec (sha256 cd92491da18a17c9d8f7423bb36154f0b0363171e1dbdfcd7b8cfad5f38ed0dd), approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (sha256 d837d767a2fe44740de10c5ba11f41b923d608350db8cd91219fb0448667a4e1, status active, approved 2026-12-29 in issue #346), and plan round 3 report (pass/proceed, confidence 90, findings 0, audits_missing 0). The spec traces both slices: the five default.vue class changes, PublicHeader @container and brand classes, three Cypress cases, the exact release.md bullet, rollback, and stop points. Round 1 finding spec-plan-fit-320-overflow-fallback is resolved: spec lines 70 and 140 now define primary compact px-2 text-base (16px), a final compact fallback px-2 text-sm (14px) with compact test expectation updated to 14px and the fallback recorded, and stop-for-planning only if 14px still overflows at 320px. That matches plan line 133 (reduce to next compact type step) and plan line 138 (stop only when not at a readable type size), with no dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The spec adds no product, scope, or behavior decision beyond the approved plan and recorded 2026-12-29 human decisions (signed-in drawer below 1280px, full wordmark with compact type and padding below 384px header width, container queries for component-owned layout and media queries for page chrome). The 14px text-sm fallback is the mechanical next Tailwind type step from the plan's next compact type step, and the spec requires recording it and updating the compact assertion if used. The containment fallback stays the plan's full-width no-padding wrapper preserving the 384px threshold, and any different wrapper routes back to planning instead of recalculating ad hoc. No unapproved behavior is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against the worktree at branch fix/346-responsive-shell-nav-header, head a870c27e747b74dffc899f950bf18863e3e526c8. src/layouts/default.vue line 66 has flex-none lg:hidden, line 80 has btn btn-ghost normal-case text-xl hidden lg:flex, line 86 has hidden lg:flex, line 182 has the user && !user.emailVerified ? pt-20 : pt-16 ternary, and line 232 has drawer-side lg:hidden mt-16. src/components/PublicHeader.vue line 16 has the header classes and data-cy public-header, lines 70-75 have the brand link with to /, data-cy public-brand, and @click closeMenu, lines 19-68 hold the mobile details menu, and line 79 holds the desktop navbar-end. cypress/e2e/public-shell.cy.ts defines waitForHydration (:70), triggerVisibilityRefresh (:79), activeEventFixture (:192), editorSession (:203), uses inline cy.viewport, has the session-stub pattern at :675-713, and uses /missing-public-shell-test (:443). docs/agents/release.md line 16 is the Post-release checks heading and line 17 is the existing landing and FAQ bullet. install.cy.ts, faq.cy.ts, and home.cy.ts exist. Existing signed-in Cypress tests use 1280 or 375 viewports, so the lg to xl switch does not invalidate them. No missing file, caller, or touchpoint."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Static shapes match the repo and resolved versions. package.json declares tailwindcss ^4.3.5 and daisyui ^5.8.3; pnpm-lock.yaml resolves tailwindcss@4.3.5 (:10672, :19110) and daisyui@5.8.3 (:6085, :16140), consistent with the plan round 3 verification. Tailwind 4 @container sets container-type inline-size; @sm is 24rem (384px); text-base is 16px, text-sm 14px, text-xl 20px; px-2 is 8px, px-4 16px; xl is 80rem (1280px); top-16 is 64px; xl:pt-20 is 80px; h-[calc(100dvh-4rem)] trims DaisyUI's fixed 100dvh drawer-side height with overflow-y auto. src/assets/css/main.css lines 134-144 set .btn --size 3rem, gap, line-height, uppercase and .btn-sm --fontsize 0.875rem without a .btn font-size, so text-base/text-xl control computed brand size. isAdmin and isEditor require emailVerified plus role level, so the specified adminSession fixture (role ADMIN, emailVerified true, avatar null) matches editorSession's shape and renders the Users drawer link. No API, database, schema, type, props, emits, or generated file shape changes exist."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "All three Cypress cases name exact viewports, selectors, assertions, and pre-fix failure evidence. Test 1 covers compact 320x568, 360x640, 375x812 (header width below 384px, computed brand 16px or recorded 14px fallback, scrollWidth <= innerWidth, brand left >= 0 and right <= innerWidth, mobile menu opens with open attribute and ul inside viewport, then closes) and full 420x800, 640x812, 1280x800 (header width at least 384px, 20px brand, no scroll width overflow, brand inside viewport, plus 1280 desktop FAQ visible and mobile menu not visible); pre-fix 368px scrollWidth/right edge and 20px brand match audit lines 47-53. Test 2 covers 1024x768, 1100x800, 1200x800, 1279x800 drawer mode and home-hub top >= .navbar bottom, plus 1280x800 desktop mode, navbar height <= 84px, home-hub top >= navbar bottom, and Watch Lists Stinkfest 26 dropdown; pre-fix 129px height covering 53px at 1024-1200 and 76px content top vs 80px navbar bottom at 1280 match audit line 18. Test 3 specifies the local adminSession fixture for the drawer test, resolving round 1 finding spec-tests-drawer-fixture-evidence, and checks .drawer-side top/bottom bounds, 64px top under header, scrollTop to scrollHeight, and sign-out-mobile bounds and /api/auth/signout?callbackUrl= href at 320x568, 360x640, 375x667, 375x812; pre-fix panel bottoms 632, 704, 731 (and 876 at 375x812) fail the bottom bound, and the audit's 647-680 long-email Sign Out numbers are explicitly separated from the shorter admin fixture assertion. Helper reuses the existing active/preview/session intercept and triggerVisibilityRefresh pattern with editorSession default. Counts verified: public-shell currently has 18 tests (17 pass + 1 hasSessionToken pending at :900-901), so 3 new gives 20 passing + 1 pending; install has 19; faq has 11 (10 pass + 1 pending at :413-414); home has 15 all requireAdmin-gated. No changes needed to those specs."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts and the verify-change-308 baseline: pnpm install, pnpm test (17 files, 108 tests confirmed in docs/reports/verify-change-308-help-faq.report.json), pnpm typecheck, pnpm lint, pnpm build, built server on PORT=3101 with node .output/server/index.mjs, and built-server Cypress runs for public-shell, install, faq, and home. Expected counts match the current test counts and baseline report, and home skip behavior matches requireAdmin and Cypress expose hasAdminCredentials in cypress.config.ts. Worktree branch and head match. Round 1 finding spec-verification-manual-route-list is resolved: manual QA now lists /, /faq, /privacy, /install, /sign-in, and /missing-public-shell-test at 320, 360, 375, 384 with a scrollbar-visible browser, 420, 640, and 1280px, plus signed-in and drawer checks, covering the plan's 404 public shell acceptance target."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "docs/agents/release.md lines 16-17 hold the exact Post-release checks heading and landing/FAQ bullet; the spec supplies the exact one-bullet shell responsiveness text to insert after it and requires all other release contract text unchanged. The spec states no generated files, migrations, release notes, glossary, or ADR updates; GLOSSARY.md has the existing Installed mode term and docs/adr/0001-google-sign-in-via-nextauth-oauth.md exists and is unrelated. Rollback reverts Slice 1's five default.vue class changes plus the two signed-in tests and Slice 2's @container and brand classes, public header test, and release bullet, with no database or API rollback. Stop points cover 1280 wrap or covered content, missing container query or font-size switch, containment dropdown break with failed full-width wrapper fallback, 320 overflow after the primary and 14px compact styles, and unrelated existing test failures."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and docs/agents/release.md, matching the approved plan slices and non-goals. The spec keeps links, labels, ordering, data-cy attributes, installed-mode v-if hiding, unverified warning markup, dropdowns, and sign-out URLs unchanged and excludes #347 movie search, auth cards, floating action buttons, poster grids, and other audit findings. No dependency, API, database, schema, auth, email, or feature-flag work is added. The extra 1280x800 public-header Cypress viewport stays within the plan's full-state criteria at or above 420px."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and the plan's Open questions is None; both behavior choices and the responsive convention are settled by the recorded 2026-12-29 human decisions. The compact fallback, containment fallback, and stop conditions are explicit rather than hidden. All three round 1 findings are fixed in the spec text and no new gap is left implicit."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter has title matching the body and ticket, status: draft, and date 2026-12-29 matching docs/specs/2026-12-29-responsive-shell-navigation.md. The cited plan is status: active and approved. Issue #346 read via read-only gh is OPEN with label stage:spec and the 2026-12-29 approve! comment. Round 1 spec report exists unchanged and this round 2 destination did not exist before writing. docs/reports resolved by realpath to /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-346-responsive-shell-nav-header/docs/reports, matching the exact expected path with no symlink redirect."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-29 human decisions recorded on issue #346 and in the approved plan (xl drawer breakpoint, full wordmark with compact type and padding, container-query convention) are valid; tracker state was read only and not modified.",
+      "impact": "medium",
+      "validation": "Plan approval comment on issue #346 and active plan Decisions section."
+    },
+    {
+      "text": "Tailwind 4.3.5 and DaisyUI 5.8.3 behavior and package CSS were not executed in this worktree because it has no node_modules; verification relies on the lockfile resolutions, plan round 3 static package-source checks, and known Tailwind 4 and DaisyUI 5 behavior.",
+      "impact": "medium",
+      "validation": "pnpm install, pnpm build, built-server Cypress at all named viewports, and manual browser QA including a scrollbar-visible browser."
+    },
+    {
+      "text": "The verify-change-308 baseline counts (17 unit files and 108 tests, public-shell 17 passing plus 1 pending, install 19 passing, faq 10 passing plus 1 pending) were not rerun in this read-only check; git diff 67e7203db45fee547cdc7ab6465384be7914f002..a870c27e747b74dffc899f950bf18863e3e526c8 over src, package.json, pnpm-lock.yaml, nuxt.config.ts, and cypress is empty.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, and the four built-server Cypress specs during implementation verification."
+    },
+    {
+      "text": "The text-sm 14px compact fallback remains conditional on actual 320px measurement; if triggered, the spec requires updating the compact test expectation and recording the fallback before continuing.",
+      "impact": "low",
+      "validation": "Built-server Cypress compact brand test at 320x568 and manual QA at 320px."
+    },
+    {
+      "text": "Physical phones, classic scrollbar widths, virtual keyboards, older dvh fallback, landscape phone heights, and real touch behavior are not exercised by this static check.",
+      "impact": "low",
+      "validation": "Manual QA at 320/360/375/384 in a scrollbar-visible browser and the ticket manual QA checklist."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against docs/specs/2026-12-29-responsive-shell-navigation.md (sha256 cd92491da18a17c9d8f7423bb36154f0b0363171e1dbdfcd7b8cfad5f38ed0dd), the approved plan (sha256 d837d767a2fe44740de10c5ba11f41b923d608350db8cd91219fb0448667a4e1), plan round 3 pass report, issue #346 via read-only gh, the 2026-12-27 audit, current worktree source and Cypress specs, the verify-change-308 baseline, and pnpm-lock resolved Tailwind 4.3.5 and DaisyUI 5.8.3 facts. All three round 1 low findings are resolved: the 320px overflow fallback now matches the plan with a defined 14px final step and updated assertion, test 3 uses a local adminSession fixture matching the audited admin drawer with failure rationale based on drawer bounds and separated audit numbers, and manual QA includes /missing-public-shell-test. No new contradiction or missing touchpoint found. Missing audits: none. Risks left open: worktree has no node_modules so pnpm install/test/typecheck/lint/build and built-server Cypress have not run; browser containment, mobile dropdown placement, utility override of DaisyUI drawer height, and computed font-size switching at measured header width need built-server evidence; the 14px fallback depends on actual 320px measurement; existing spec regressions remain unrun; classic scrollbar widths, physical touch, virtual keyboard, older dvh behavior, and landscape heights remain covered only by geometry assertions and manual QA. What would raise confidence: implement both slices, run pnpm install/test/typecheck/lint/build and the four built-server Cypress specs at the named viewports, and complete manual QA including a scrollbar-visible browser and the 404 shell route. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

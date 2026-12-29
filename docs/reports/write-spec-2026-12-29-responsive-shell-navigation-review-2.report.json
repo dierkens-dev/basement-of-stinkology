@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "9c4f04bd359060c10459a32ea98e1e633756ec6a4d446874f4f3e0b70ba6a2e7",
+  "subject": "docs/specs/2026-12-29-responsive-shell-navigation-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix revision 2 of approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (active), review-1 spec superseded, ticket #346 stage:spec, review-change round 2 report `docs/reports/review-change-346-responsive-shell-navigation-round-2.report.json` partial/revise confidence 88 with accepted finding B1 merged from T6 (low severity, fix). Test-only revision within approved plan scope."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 90; review-1 spec challenge round 2 pass confidence 90; review-2 spec challenge round 1 revise 85 with 2 low findings fixed (stale layout line refs/already present source, drawer opacity vs translate settle), round 2 pass/proceed confidence 91 findings 0 missing audits 0 (`docs/reports/challenge-artifact-spec-2026-12-29-responsive-shell-navigation-review-2-round-2.report.json`)."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current HEAD 808d7e5238b1c7ad2e7c684cc5fcb846d29c7437 source: default.vue lines 66 xl:hidden hamburger, 78-83 signed-in brand with signed-in-brand, 87 desktop menu xl:flex, 183 pt-16 xl:pt-20, 233 drawer side xl:hidden top-16 h-[calc(100dvh-4rem)], 295-304 drawer admin li with refresh-movie-json-mobile; PublicHeader lines 16-19/17 and 73-79/75; release.md line 18; DaisyUI 5.8.3 opacity .2s+.1s and translate .3s both end 0.3s; public-shell current 21 tests (20 pass/1 pending), install 19, faq 11 (10/1), home 15 gated."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Test-only touchpoint cypress/e2e/public-shell.cy.ts: test 2 and test 3 use single retrying .should callback on .drawer-side asserting visibility visible, parseFloat(opacity) === 1, child .drawer-side > ul rounded left === 0 and child rect left>=0/right<=documentElement.clientWidth before non-retrying geometry checks; test 2 then scrolls drawer to end and asserts sign-out and refresh-movie-json-mobile visible/href/text/rect bounds; test 3 then asserts drawer side top/bottom/left/right/overflowY/child rect/scrollHeight relation and sign-out bounds. src/layouts/default.vue and PublicHeader.vue no changes; release.md unchanged."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Four numbered test cases updated for B1/T6: test 2 covers transition settle + translated child ul/buttons at 1024/1100/1200/1279 and signed-in brand/desktop at 1280; test 3 covers short viewport transition settle + child ul geometry + scrollability + Sign Out bounds; public header container and regression tests unchanged. Failure modes documented."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Same commands: pnpm test (17 files/108), typecheck, lint, build, built server port 3101 with local env, Cypress public-shell 20 pass/1 pending, install 19, faq 10 pass/1 pending, home 15 admin-gated; no new counts since test count unchanged."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "No new behavior/design decisions: only strengthens Cypress assertions for existing drawer transition/child geometry; rollback is test-only plus prior partitions; open gaps none."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Waiting for computed opacity exactly 1 and child ul left edge 0 in the same retrying Cypress callback settles both DaisyUI transitions before non-retrying geometry assertions.",
+      "impact": "low",
+      "validation": "Spec challenge round 2 verified DaisyUI 5.8.3 opacity and translate durations both finish at 0.3s; implementation must run built-server Cypress and stop if transition does not settle."
+    },
+    {
+      "text": "Current review-1 source changes already satisfy revised tests; review-2 only changes cypress/e2e/public-shell.cy.ts.",
+      "impact": "low",
+      "validation": "Current lines verified in worktree HEAD; implementation will run public-shell and other suites."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-2 spec challenge round 2 passed all 10 spec checklist ids at confidence 91 with no findings or missing audits after fixing stale line refs and transition settle issue. Spec is test-only within approved plan. Unverified until implementation: updated Cypress assertions not yet run; browser transition timing/geometry must be confirmed; classic scrollbar/touch/manual QA remain. What would raise confidence: implement test updates, rerun unit/typecheck/lint/build and built-server Cypress specs, then fresh review round 3. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Test-only review-fix revision 2 within approved plan behavior and scope; no new human approval required.",
+      "Implementation rerun and fresh review round 3 follow."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 2,
+    "spec.confidence": 91,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

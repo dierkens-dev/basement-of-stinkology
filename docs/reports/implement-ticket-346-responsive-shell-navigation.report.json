@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-29",
+  "subject": "#346 Fix responsive app shell navigation and public header",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #346 via gh (OPEN, stage:implement, Worktree record branch fix/346-responsive-shell-nav-header path .worktrees/fix-346-responsive-shell-nav-header), AGENTS.md, docs/agents/issue-tracker.md, approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (status active), and approved spec docs/specs/2026-12-29-responsive-shell-navigation.md (status active). Worktree HEAD a870c27 on recorded branch; working tree contained only the approved plan/spec/audit/check report docs and no unrelated source changes before implementation."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report docs/reports/challenge-artifact-plan-2026-12-29-responsive-shell-navigation-round-3.report.json: pass/proceed, confidence 90, findings 0, missing audits 0. Spec challenge round 2 report docs/reports/challenge-artifact-spec-2026-12-29-responsive-shell-navigation-round-2.report.json: pass/proceed, confidence 90, findings 0, missing audits 0. Plan and spec active; no open questions."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added three Cypress tests to cypress/e2e/public-shell.cy.ts (public header container brand fit/switch; signed-in nav mode and content offset; signed-in drawer reachability) plus local adminSession fixture and visitSignedInHome helper, committed in d293fa5 before source edits. Ran public-shell against built server before code changes: 17 passing/1 pending/3 failing for expected reasons: public brand computed font-size 20 instead of 16 at 320; signed-in hamburger not visible at 1024 drawer-mode assertion; drawer side bottom 632px exceeded viewport 568 at 320x568."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Applied exact spec changes in src/layouts/default.vue, src/components/PublicHeader.vue, and docs/agents/release.md (commit c639860). Rebuilt and reran built-server Cypress: public-shell.cy.ts 20 passing, 1 pending existing token-gated test, 0 failing (all 3 new tests passed with primary px-2 text-base compact style; no text-sm fallback needed); install.cy.ts 19 passing; faq.cy.ts 10 passing, 1 pending existing token-gated; home.cy.ts 0 passing, 15 pending admin-credential-gated, 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test: 17 files passed, 108 tests passed. pnpm typecheck: exit 0. pnpm lint: exit 0. pnpm build: exit 0 before and after changes. Built server on port 3101 started with local ignored .env and AUTH_ORIGIN=http://localhost:3101/api/auth (env file not committed). Existing test baseline matched: public-shell 17 pass +1 pending before new tests, install 19 pass, faq 10 pass +1 pending, home all 15 requireAdmin-gated."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed exactly four spec files across commits: src/layouts/default.vue (lg->xl breakpoints, pt-16 xl:pt-20, drawer top-16 h-[calc(100dvh-4rem)]), src/components/PublicHeader.vue (@container header, brand px-2 text-base @sm:px-4 @sm:text-xl), cypress/e2e/public-shell.cy.ts (three new tests/fixtures/helper), docs/agents/release.md (one shell responsiveness post-release bullet). No API, schema, auth, dependency, or unrelated code changes. No fallback wrapper or text-sm step was needed; container query with header @container passed browser assertions including dropdown behavior."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The built server needs local env values and AUTH_ORIGIN for local verification; .env was copied from the main checkout as an ignored local file and is not tracked.",
+      "impact": "low",
+      "validation": "git status has no .env entry; tests ran against PORT=3101 built server with AUTH_ORIGIN=http://localhost:3101/api/auth."
+    },
+    {
+      "text": "The primary compact brand style px-2 text-base fit all tested compact widths, so the conditional px-2 text-sm fallback from the spec was not applied.",
+      "impact": "low",
+      "validation": "New public-shell test asserted 16px computed brand font at measured header widths below 384px and 20px above 384px at 420/640/1280; manual scrollbar-visible browser and physical device checks remain for verification/QA."
+    },
+    {
+      "text": "Cypress runs in headless Electron here; manual QA at physical phone/tablet widths, classic scrollbar visibility, and landscape heights is not executed in this implementation step.",
+      "impact": "medium",
+      "validation": "All plan/spec automated viewport assertions pass; verify-change/manual QA remains required before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Approved plan and spec checkers passed at confidence 90 with no findings or missing audits. Three spec tests failed before implementation for the expected responsive reasons and all passed after the exact 4-file changes. Unit tests (17 files, 108 tests), typecheck, lint, build, and four built-server Cypress specs passed (public-shell 20 pass +1 pending; install 19 pass; faq 10 pass +1 pending; home 15 admin-gated pending, no failures). Remaining untested outside implementation: physical device/browser manual QA, production deployment, and independent code review. What would raise confidence: review-change and verify-change passes plus deployed manual QA at the named widths. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 3,
+    "implement.tests_passed": 49,
+    "implement.files_changed": 4,
+    "implement.fix_round": 0,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

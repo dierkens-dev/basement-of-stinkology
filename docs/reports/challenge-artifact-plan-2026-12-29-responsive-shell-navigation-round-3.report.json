@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #346 via read-only gh (OPEN, label stage:plan, body plus one stale round-1 summary comment) and the plan in full. The plan covers all three ticket defects from the 2026-12-27 audit: signed-in navbar wrap/overlap at 1024/1100/1200/1279/1280, signed-in drawer Sign Out reachability at 320x568/360x640/375x667/375x812, and public brand overflow at 320/360. Done criteria now require compact brand tests at 320/360/375 and full at 420px and wider with measured header widths, plus signed-in drawer/desktop bounds at the audit viewports. Ticket non-goals stay intact: no API/data/schema/auth/email/dependency changes, #347 and other audit findings out of scope, links/labels/ordering/installed-mode hiding/menu behavior unchanged. The ticket's original desktop-navbar-at-1024-to-1279 wording is amended to drawer below 1280 by the recorded 2026-12-29 human decision. Worktree branch fix/346-responsive-shell-nav-header is at a870c27e747b74dffc899f950bf18863e3e526c8. The stale tracker comment still describes the earlier below-sm brand wording; the tracker was not edited."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is grounded in source and package CSS. default.vue has lg breakpoints at :66,:80,:86,:232, pt-16 at :182, and drawer-side mt-16 at :232; moving shell switches to xl and verified content to pt-16 xl:pt-20 matches the measured 64px mobile and 80px desktop (lg one-row) navbar heights. DaisyUI 5.8.3 drawer-side in a matched package source is fixed top:0 height:100dvh with checked overflow-y:auto; top-16 h-[calc(100dvh-4rem)] trims the off-screen 64px. PublicHeader.vue:16-17 has header > div.navbar.container.mx-auto.px-4, brand at :70-75 is btn btn-ghost normal-case text-xl; Tailwind 4.3.5 built-in @container (container-type: inline-size) and @sm container variants with --container-sm: 24rem support compact px-2/text-base and full @sm:px-4/@sm:text-xl on the brand descendant. Threshold math checks: audit brand is 300px wide starting at x=68, so at 384px header width it ends at 368 leaving 16px. Containment fallback now requires a full-width wrapper inside the header with no horizontal padding or width constraint, or threshold recalculation and retesting. Human direction on container queries for component-owned layout, viewport media queries for chrome/environment, and intrinsic layout for overflow is reflected. Tradeoffs and rejected alternatives are explicit."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All Repo facts resolve in the worktree and lockfile. default.vue citations :61-64,:66,:80,:86,:87,:182,:232 match source; PublicHeader.vue :16-20,:21,:70-75,:79 match source; main.css .btn overrides --size 3rem, gap, line-height, uppercase at :134-139 and .btn-sm at :141-144; nuxt.config.ts imports @tailwindcss/vite and loads it in vite.plugins at :69-71. package.json declares tailwindcss ^4.3.5 and daisyui ^5.8.3; pnpm-lock.yaml resolves tailwindcss@4.3.5 (lines 10672,19110) and daisyui@5.8.3 (lines 6085,16140). Worktree has no node_modules. Verified in a separate checkout matching those resolved versions: tailwindcss 4.3.5 theme.css defines --container-3xs 16rem through --container-sm 24rem and --container-md 28rem; Tailwind implements the @/container-size variant syntax; daisyui 5.8.3 dropdown.css sets .dropdown position: relative (with .dropdown-content position: absolute), and drawer/navbar CSS matches the stated geometry. Revised provenance no longer claims installed-in-worktree or a docs convention: it says lockfile-resolved and read from the matching 4.3.5 package source. Audit measurements and Cypress pattern citations match public-shell.cy.ts (inline cy.viewport, session intercept/triggerVisibilityRefresh at :645-652, tests through :957), install.cy.ts :589-640, faq.cy.ts. Baseline verify-change-308 counts match its report and git diff 67e7203..a870c27 over src/package.json/pnpm-lock.yaml/nuxt.config.ts/cypress is empty."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions record all three 2026-12-29 human decisions: signed-in desktop nav starts xl with drawer below 1280; public header keeps full wordmark with smaller type/padding below threshold; long-run convention uses container queries for component-owned layout, viewport media queries for page chrome/environment, intrinsic layout for overflow. Agent decisions (pt-16 xl:pt-20 instead of changing menu padding; top-16 h-[calc(100dvh-4rem)] instead of bottom padding or markup; 24rem container threshold with text-base/px-2 compact and text-xl/px-4 full; regression assertions in existing public-shell spec) include reasons, do not contradict settled answers, and keep the signed-in shell breakpoint a media query with rationale. Glossary/ADR decision recorded: existing Installed mode term unchanged, no new term resolves, no ADR needed."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, and hard-to-reverse behavior choices tie to the dated 2026-12-29 human answers: drawer below 1280 over keeping desktop links at 1024, full wordmark with compact type/padding over shortening copy, and the container-query convention. The 24rem threshold, sizing values, fallback wrapper constraint, and test viewports are recorded agent decisions with reasons and low reversal cost. Open questions is None and no open product branch remains. Stale tracker comment predates the human direction and the plan records it without editing tracker state."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Normal and edge paths are specified: below 1280 hamburger plus left drawer at 64px with calc(100dvh - 4rem) and internal scroll to all items including Sign Out; 1280+ single-row desktop navbar with 80px reserved offset; unverified-warning branch unchanged; resize across 1280 swaps existing navigation sets without link loss; public compact brand below 24rem header width and full at/above, native details menu open/close, link and route close, dropdown positioning under containment, installed-mode hiding unchanged; loading/empty/error states unchanged. Round-2 gap is resolved: containment fallback at lines 74,133,138,144 requires a full-width wrapper inside the header with no horizontal padding or width constraint preserving the 384px threshold, or explicit recalculation and retesting of any padded/constrained container, with stop-and-ask if no clean fix exists. Threshold test expectation now keys off measured header width rather than viewport width."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical outcome slices with observable value, explicit scope, behavior/failure paths, acceptance criteria, verification commands, docs updates, dependencies None, and revert-based rollback/stop. Slice 1 changes signed-in default.vue breakpoint, content offset, and drawer geometry with session-stubbed public-shell geometry/reachability tests at 1024/1100/1200/1279/1280 and short phone viewports. Slice 2 changes PublicHeader container/brand classes, adds public-shell fit and computed font-size tests at 320/360/375/420/640 with measured header width, and updates docs/agents/release.md post-release checks. Both are independently verifiable and can land in either order despite sharing public-shell.cy.ts; Slice 1 verification includes home, Slice 2 reruns public-shell/faq/install."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Verification lists pnpm install, test, typecheck, lint, build, built server on port 3101, Cypress public-shell/install/faq/home, and manual QA at 320/360/375/384 (including scrollbar-visible browser)/420/640/1280. Round-2 finding is resolved: compact assertions use 320x568, 360x640, 375x812 and full assertions use 420x800 and 640x812, explicitly with measured header width (header inline/client width) and computed brand font size rather than assuming 384px viewport equals 384px container; at 420px even a classic 15-17px scrollbar leaves header width above 384px. Public routes named for overflow checks (/, /faq, /privacy, /install, /sign-in, 404) and computed styles are feasible with existing Cypress patterns. Baseline counts cited from verify-change-308; not rerun in this read-only check because worktree has no node_modules."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover 1024-1279 drawer replacement and link reachability, 1280 desktop row height/offset and avatar/Watch Lists dropdowns, container containment placement, threshold/font drift with scrollbar-visible retest using measured header width, short drawers with long emails, Electron touch limitation, and #347 scope boundary; each slice has revert-based rollback and stop condition. Round-2 fallback risk is resolved: full-width wrapper requirement with no padding/width constraint and recalculated-threshold alternative replaces the inconsistent inner-wrapper suggestion, and rollback/stop says to ask the human if no clean fix preserves the threshold. Residual implementation browser checks are recorded as validation risks, not unexamined plan defects."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slice 2 updates docs/agents/release.md post-release checks (lines 16-21 hold current post-release checks) with a short shell viewport smoke check for public brand fit and signed-in navbar/drawer bounds, matching the ticket follow-up. No glossary change: GLOSSARY.md already defines Installed mode and behavior is unchanged; no new domain term resolves. No ADR needed for reversible class/breakpoint changes with decisions recorded. No API, schema, migration, or generated-file updates proposed and no earlier dated artifact rewritten."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses present, selects UI lens with trigger paths (src/layouts/default.vue, src/components/PublicHeader.vue layout classes, container context, responsive visual states) and reasons. Reused pieces resolve: existing DaisyUI drawer/navbar/menus/data-cy hooks in default.vue; existing details menu, brand link, data-cy hooks in PublicHeader.vue; existing .btn overrides in src/assets/css/main.css; Tailwind 4 built-in @container and @sm variants verified in Tailwind 4.3.5; existing session-stub/triggerVisibilityRefresh helpers and inline cy.viewport in public-shell.cy.ts. Missing shared pieces None; no new component, composable, token, schema, or handler proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches dated filename 2026-12-29, status draft matches pre-approval state, worktree branch fix/346-responsive-shell-nav-header is at a870c27e747b74dffc899f950bf18863e3e526c8. Plan file is the current worktree draft (sha256 fae66605064702063b95f9f07b36d218b53d951086217debee2b8d0c30e8630f); earlier round-1 and round-2 reports for artifact key 2026-12-29-responsive-shell-navigation exist and are unchanged; round-3 destination did not exist before writing and docs/reports resolves as a real directory inside the worktree with no symlink redirect."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-29 human decisions quoted by the caller are valid and supersede the earlier plan and stale issue comment that says the public brand shrinks below sm; tracker state was not edited.",
+      "impact": "medium",
+      "validation": "Human approval of the plan at the plan gate and updating the ticket plan summary if desired."
+    },
+    {
+      "text": "DaisyUI 5.8.3 and Tailwind 4.3.5 package CSS were inspected from a separate checkout matching pnpm-lock.yaml because this worktree has no node_modules; actual computed layout and stacking under header containment were not run in a browser.",
+      "impact": "medium",
+      "validation": "pnpm install, built-server Cypress checks at named viewports, and manual browser QA during Slice 1 and Slice 2."
+    },
+    {
+      "text": "The verify-change-308 baseline counts were not rerun because this worktree has no node_modules; source parity with a870c27 was confirmed by an empty git diff over src, package.json, pnpm-lock.yaml, nuxt.config.ts, and cypress between 67e7203 and a870c27.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, and built-server Cypress during implementation verification."
+    },
+    {
+      "text": "Physical phones, virtual keyboards, older dvh behavior, landscape phone heights, and real non-overlay scrollbar widths are not exercised by this read-only check.",
+      "impact": "low",
+      "validation": "Built-server Cypress geometry checks using measured header width, manual QA at audit widths, and a scrollbar-visible browser check after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the revised plan (sha256 fae66605064702063b95f9f07b36d218b53d951086217debee2b8d0c30e8630f), issue #346 via read-only gh including its comment, the 2026-12-27 audit, cited repo files and Cypress specs, worktree/git state, verify-change-308 baseline, and Tailwind 4.3.5 / DaisyUI 5.8.3 package CSS matched to pnpm-lock.yaml. All three round-2 findings are genuinely resolved: threshold tests now use 320/360/375 compact and 420/640 full with measured header width; containment fallback requires a full-width unpadded/unconstrained wrapper or threshold recalculation and retesting; dependency provenance cites package.json ranges, pnpm-lock resolutions, and matching package source without claiming node_modules in the worktree. No new contradiction found. Missing audits: none. Risks left open: pnpm/Cypress/built-server and baseline commands have not run in this worktree; containment stacking and dropdown placement need browser evidence; the 1280px desktop row fits closely and future links could wrap; short drawers with long emails or larger admin content need targeted checks; physical touch, virtual keyboard, older dvh behavior, landscape heights, and classic scrollbar widths remain covered only by geometry assertions and manual QA. What would raise confidence: implement Slice 1 and Slice 2, run unit/typecheck/lint/build and built-server Cypress at all named viewports including measured-header font-size assertions, and complete manual QA including a classic-scrollbar browser and short-height drawer with long email. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

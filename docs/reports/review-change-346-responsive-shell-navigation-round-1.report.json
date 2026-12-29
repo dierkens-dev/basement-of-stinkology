@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "9e19e2f3b78a0a193843ba55e242c776684a6bbe30639b11e27b0e7c133cd26d",
+  "subject": "fix/346-responsive-shell-nav-header (c86cd853e629c3c5496899fa9defe3bf71c09e60) round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-346-responsive-shell-nav-header is on branch fix/346-responsive-shell-nav-header at HEAD c86cd853e629c3c5496899fa9defe3bf71c09e60 matching the reviewed head; git status --porcelain --untracked-files=all is empty (report file not yet written). Ticket #346 Worktree record names the same branch and path, based on a870c27e747b74dffc899f950bf18863e3e526c8. Diff a870c27..HEAD touches four implementation files (src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, docs/agents/release.md) plus plan/spec/audit/report documents."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at c86cd85: behavior-and-plan-conformance (0 findings), architecture-and-maintainability (0 findings), tests-and-edge-cases (5 findings T1-T5), security-and-data-safety (1 finding S1). Six reported findings, no missing lens."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #346 via read-only gh, plan, spec, plan challenge round 3 report (pass/proceed, confidence 90, 0 findings), spec challenge round 2 report (pass/proceed, confidence 90, 0 findings), implementation report, full diff a870c27..HEAD, current src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and the 2026-12-27 audit. Judge accepted 6 of 6 findings (S1 and T1, T2, T4 medium fix; T3 and T5 low fix), rejected 0, merged 0 duplicates. Verdict partial/revise at confidence 86 because S1 is a real admin navigation regression and T1-T5 leave required shell acceptance criteria under-covered."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected. No findings duplicated each other; T1 (untested drawer reachability at 1024-1279) and S1 (missing admin Refresh Movie Json action in the drawer at 1024-1279) share the width range but describe distinct test-coverage and behavior defects."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "Behavior lens returned no findings, but judge accepted S1: at 1024-1279px the desktop menu is hidden while the drawer admin section (src/layouts/default.vue:294-296) has Users only, so the admin-only Refresh Movie Json button (src/layouts/default.vue:160-165, calling refresh() at :48-57 for GET /api/admin/sync/sync) is unreachable. Plan line 50 states no link loss occurs because both navigation sets exist, which is false for this action. The other four class changes, PublicHeader @container and brand classes, release.md bullet, and drawer geometry match the approved plan and spec."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens returned no defects; judge confirmed viewport media queries remain on signed-in shell chrome, Tailwind 4 @container/@sm is used for the component-owned public header, no new dependency or shared abstraction was introduced, and the spec's narrow single-breakpoint change stays local to existing files."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Tests lens reported T1-T5 and judge accepted all five: T1 drawer reachability never asserted at 1024-1279 (hamburger selector is the label, not the drawer panel), T2 signed-in desktop brand visibility unasserted at both sides of 1280, T3 overflow checks compare against window.innerWidth instead of documentElement.clientWidth, T4 narrow public overflow only checked on /privacy rather than the six plan acceptance routes, T5 drawer test proves geometry and programmatic scrollTop rather than user-reachable overflow. Implementation report records all repo checks and built-server Cypress green (public-shell 20 pass + 1 pending, install 19 pass, faq 10 pass + 1 pending, home 15 admin-gated pending), so baseline regressions were checked, but these new gaps remain."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "fail",
+      "evidence": "Security lens reported S1, accepted by judge: auth-gated admin action visibility regression at 1024-1279px. No data exposure or authorization bypass: /api/admin/sync/sync remains server-gated and the Users admin link remains present; impact is loss of the only UI trigger for that admin action at those widths."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Admin-only Refresh Movie Json becomes unreachable at 1024-1279px. Location: src/layouts/default.vue:86,160-165,294-296 (refresh() at :48-57). Trigger: signed-in admin at 1024-1279px after the lg-to-xl breakpoint change; the desktop menu is hidden xl:flex and the drawer admin section renders only the Users link, with no Refresh Movie Json button. Consequence: admins in that width range lose the only UI trigger for GET /api/admin/sync/sync (auth-gated; no data exposure or bypass), contradicting the plan statement that no link loss occurs because both navigation sets exist. Fix: add an admin Refresh Movie Json button calling refresh() to the drawer admin section alongside Users (or otherwise keep the action reachable below xl) and assert it at 1024 and 1279px.",
+      "evidence": "src/layouts/default.vue:86 hides the desktop menu below xl; :160-165 is the only Refresh Movie Json button; :294-296 drawer admin section contains only Users; grep for Refresh Movie Json and sync/sync across src finds only default.vue:50,163. Spec test 3 uses adminSession at 1024-1279 loop but never checks admin actions.",
+      "location": "src/layouts/default.vue:86,160-165,294-296"
+    },
+    {
+      "id": "T1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Drawer reachability is never checked at 1024-1279px. Location: cypress/e2e/public-shell.cy.ts:1076-1103 (drawerViewports loop at :1080-1100) and src/layouts/default.vue:232. Trigger: .drawer-side keeps lg:hidden instead of xl:hidden, or the drawer fails to render at 1024-1279. Consequence: hamburger is visible and desktop links are hidden, so users at those widths have no navigation, yet the test passes because data-cy main-nav-drawer sits on the hamburger label (default.vue:67-75) rather than the drawer panel; the loop never clicks the label or checks .drawer-side. Fix: open the drawer in the 1024/1100/1200/1279 loop, assert .drawer-side is visible and at least one drawer link or Sign Out is reachable, and assert .drawer-side is not visible at 1280.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:1087-1101 asserts only main-nav-drawer label visible, nav-faq-desktop not visible, home-hub offset, and scrollWidth; src/layouts/default.vue:67-75 places main-nav-drawer on the label inside .flex-none.xl:hidden; :232 has the only .drawer-side xl:hidden state.",
+      "location": "cypress/e2e/public-shell.cy.ts:1076-1103; src/layouts/default.vue:232"
+    },
+    {
+      "id": "T2",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Signed-in desktop brand visibility is unasserted across the 1280px boundary. Location: cypress/e2e/public-shell.cy.ts:1076-1120 and src/layouts/default.vue:78-82. Trigger: the signed-in brand keeps hidden lg:flex instead of hidden xl:flex, or loses xl:flex at 1280. Consequence: the brand renders beside the hamburger at 1024-1279 or disappears entirely at 1280+, and the tests still pass because they never select the brand. Fix: add a selector or data-cy to the signed-in brand and assert it is not visible at 1024 and 1279 and visible at 1280.",
+      "evidence": "src/layouts/default.vue:78-82 brand NuxtLink has class hidden xl:flex and no data-cy; cypress/e2e/public-shell.cy.ts checks only main-nav-drawer, nav-faq-desktop, navbar height, home-hub offset, and Watch Lists dropdown.",
+      "location": "cypress/e2e/public-shell.cy.ts:1076-1120; src/layouts/default.vue:78-82"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Overflow assertions compare against window.innerWidth, which includes a classic vertical scrollbar. Location: cypress/e2e/public-shell.cy.ts:1020-1023,1034,1061-1064,1099-1100. Trigger: a non-overlay scrollbar where usable layout width is document.documentElement.clientWidth. Consequence: content that overflows into the scrollbar gutter passes because scrollWidth and right edges can sit between clientWidth and innerWidth, hiding a horizontal page scroll or brand overlap. Fix: compare document.documentElement.scrollWidth and brand/menu/drawer right edges against document.documentElement.clientWidth at every overflow assertion site.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:1019-1023,1033-1035,1060-1064,1099-1101 use win.innerWidth; headless Electron hides the difference with overlay scrollbars.",
+      "location": "cypress/e2e/public-shell.cy.ts:1020-1023,1034,1061-1064,1099-1100"
+    },
+    {
+      "id": "T4",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Narrow-width public overflow coverage visits only /privacy. Location: cypress/e2e/public-shell.cy.ts:988-1074 vs the route loop at :268-345. Trigger: page-level horizontal overflow on /, /faq, /install, /sign-in, or the 404 shell at 320/360 while /privacy is clean. Consequence: plan Slice 2 acceptance criteria require all six public routes within viewport width at 320 and 360px, but the route loop runs only at the default Cypress viewport and the new compact assertion hardcodes /privacy. Fix: run the compact overflow and brand-fit assertions across /, /faq, /privacy, /install, /sign-in, and /missing-public-shell-test at 320 and 360px.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:988-1074 calls cy.visit(\"/privacy\") in both loops; :271 route loop has no cy.viewport; plan line 134 lists six public routes for 320/360 acceptance; spec manual QA lists them but automated test 1 does not.",
+      "location": "cypress/e2e/public-shell.cy.ts:988-1074,268-345"
+    },
+    {
+      "id": "T5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 85,
+      "summary": "fix: Drawer reachability test proves geometry and programmatic scrolling, not user-reachable scrolling. Location: cypress/e2e/public-shell.cy.ts:1122-1158. Trigger: overflow-y becomes hidden or the menu stays translated offscreen while .drawer-side remains visible. Consequence: setting scrollTop programmatically still scrolls an overflow:hidden container, so the test can pass while touch and wheel users cannot reach Sign Out; it also accepts a panel shorter than the viewport because it asserts only bottom <= innerHeight + 1 and omits horizontal bounds. Fix: assert computed overflowY is auto or scroll, assert scrollHeight > clientHeight on short viewports, assert horizontal bounds and that the panel bottom reaches the viewport bottom, and wait for the drawer transition to finish before measuring.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:1139-1146 measure rect top/bottom and assign side.scrollTop = side.scrollHeight; :1148-1157 assert sign-out rect and href only; no getComputedStyle overflowY, scrollHeight/clientHeight, horizontal bounds, or bottom-reaches-viewport assertion.",
+      "location": "cypress/e2e/public-shell.cy.ts:1122-1158"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Implementation report verification counts (pnpm test 17 files/108 tests, typecheck, lint, build, public-shell 20 pass + 1 pending, install 19 pass, faq 10 pass + 1 pending, home 15 admin-gated pending) were not rerun by the judge; review relies on static source and test inspection matching those reported runs.",
+      "impact": "low",
+      "validation": "verify-change reruns repo checks, built-server Cypress suites, and manual QA."
+    },
+    {
+      "text": "Adding Refresh Movie Json to the drawer admin section restores existing behavior and fits the plan intent of no navigation loss; final fix location and markup are for write-spec and implement-ticket to settle.",
+      "impact": "medium",
+      "validation": "Spec revision names the drawer action and Cypress assertions for admins at 1024-1279; fresh review checks the result."
+    },
+    {
+      "text": "Cypress runs in headless Electron with overlay scrollbars; classic scrollbar width behavior and physical touch scrolling remain manual QA items.",
+      "impact": "medium",
+      "validation": "T3 test change to documentElement.clientWidth plus manual QA at 320/360/375/384 in a scrollbar-visible browser and on touch hardware during verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge verified ticket #346, plan, spec, plan round 3 and spec round 2 challenge reports (pass/proceed, confidence 90, 0 findings, 0 missing audits), implementation report, diff a870c27..HEAD, and current source and Cypress tests. All six lens findings were checked against source and accepted (S1 and T1, T2, T4 medium fix; T3, T5 low fix), none rejected. The implementation matches the approved plan and spec mechanically and recorded passing unit/typecheck/lint/build and built-server Cypress runs; the judge did not rerun those commands. Residual risks: ledger of fixed shell behavior relies on implementation report until verify-change reruns; classic scrollbar, touch scrolling, physical devices, and virtual keyboards are unverified; the admin drawer addition is a markup change for the spec fix loop. Missing audits: none. What would raise confidence: apply S1 and T1-T5 in the spec and implementation, rerun repo checks and built-server Cypress with the strengthened assertions, and complete manual QA at audit widths in a scrollbar-visible browser. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No critical finding, low confidence, missing audit, blocked review, fix-loop cap, or unresolved question. Revise routes accepted findings T1-T5 and S1 to write-spec, then implement-ticket, then a fresh review."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 6,
+    "review.findings_accepted": 6,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

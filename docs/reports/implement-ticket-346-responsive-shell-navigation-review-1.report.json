@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-29",
+  "subject": "#346 review-fix round 1: Fix responsive app shell navigation and public header",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #346, approved plan docs/plans/2026-12-29-responsive-shell-navigation.md (active), superseded original spec, and active review-fix spec docs/specs/2026-12-29-responsive-shell-navigation-review-1.md (Supersedes original). Review round 1 report docs/reports/review-change-346-responsive-shell-navigation-round-1.report.json partial/revise confidence 86 findings S1,T1-T5 accepted fix. Worktree on recorded branch/path; clean before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 90 findings 0 audits_missing 0; review-fix spec challenge round 1 revise 86 (3 low clarity fixes) then round 2 pass/proceed confidence 90 findings 0 audits_missing 0 (docs/reports/challenge-artifact-spec-2026-12-29-responsive-shell-navigation-review-1-round-2.report.json)."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated cypress/e2e/public-shell.cy.ts per review-fix spec before source changes. Ran public-shell against built server: 19 passing, 1 pending, 1 failing on missing [data-cy=\"signed-in-brand\"] selector in signed-in nav test. New assertions cover drawer open/close + admin action at 1024/1100/1200/1279, signed-in brand visibility, clientWidth overflow bounds, six public routes at compact widths, and drawer transition/overflow/scrollability/horizontal/bottom bounds."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Restored existing admin Refresh Movie Json action to drawer (data-cy refresh-movie-json-mobile calling refresh()) and added data-cy signed-in-brand in src/layouts/default.vue. Rebuilt and reran built-server Cypress: public-shell 20 passing, 1 pending existing token-gated, 0 failing; install 19 passing; faq 10 passing, 1 pending; home 15 admin-gated pending, 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test: 17 files/108 tests passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; built server on port 3101 with local ignored .env and AUTH_ORIGIN worked for Cypress suites."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-fix changes touch only src/layouts/default.vue (add signed-in-brand data-cy, add drawer admin Refresh Movie Json button matching desktop refresh()) and cypress/e2e/public-shell.cy.ts (T1-T5 test hardening). PublicHeader.vue and release.md unchanged; no API/data/auth/dependency changes. No extra fallback needed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Adding the existing admin Refresh Movie Json action to the drawer restores prior admin capability at 1024-1279px within approved plan scope; it uses the same refresh() behavior and auth-gated endpoint as desktop.",
+      "impact": "medium",
+      "validation": "Review finding S1 and new Cypress assertion at 1024/1100/1200/1279; manual click remains verify/manual QA."
+    },
+    {
+      "text": "New assertions intentionally compare overflow bounds to documentElement.clientWidth and vertical bounds to window.innerHeight, matching classic-scrollbar semantics.",
+      "impact": "low",
+      "validation": "Updated public-shell test passed at 320/360/375/420/640/1280 and 1024/1100/1200/1279/1280; manual scrollbar-visible browser remains verify QA."
+    },
+    {
+      "text": "Home Cypress tests remain admin-credential-gated and therefore pending in this environment; no failures observed.",
+      "impact": "low",
+      "validation": "home.cy.ts 15 pending, 0 failing; unchanged baseline."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-fix spec challenge round 2 passed at confidence 90 with no findings/missing audits. Updated tests failed before source edits on missing signed-in-brand selector and all passed after the two-file fix (public-shell 20 pass/1 pending). Repo unit/typecheck/lint/build and install/faq/home Cypress passed. Remaining unverified: physical device/scrollbar manual QA, actual admin button click endpoint check in browser (markup calls existing refresh()), production deployment, and fresh review. What would raise confidence: fresh review round 2, verify-change, manual QA drawer admin click at 1024/1279. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 49,
+    "implement.files_changed": 2,
+    "implement.fix_round": 1,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

@@ -63,7 +63,7 @@ const refresh = async () => {
     <div class="drawer-content flex flex-col min-h-full">
       <div v-if="user" class="navbar shadow bg-base-100 fixed z-10">
         <div class="navbar-start">
-          <div class="flex-none lg:hidden">
+          <div class="flex-none xl:hidden">
             <label
               for="main-nav-drawer"
               aria-label="open sidebar"
@@ -77,13 +77,14 @@ const refresh = async () => {
 
           <NuxtLink
             to="/"
-            class="btn btn-ghost normal-case text-xl hidden lg:flex"
+            class="btn btn-ghost normal-case text-xl hidden xl:flex"
+            data-cy="signed-in-brand"
             >Basement of Stinkology</NuxtLink
           >
         </div>
 
         <div class="navbar-end gap-2">
-          <div class="hidden lg:flex">
+          <div class="hidden xl:flex">
             <ul class="menu menu-horizontal px-1 items-center gap-2">
               <li v-if="isEditor(user)">
                 <details class="dropdown">
@@ -179,7 +180,7 @@ const refresh = async () => {
         </div>
       </div>
 
-      <div :class="user && !user.emailVerified ? 'pt-20' : 'pt-16'">
+      <div :class="user && !user.emailVerified ? 'pt-20' : 'pt-16 xl:pt-20'">
         <div
           v-if="user && !user.emailVerified"
           class="alert alert-warning w-full flex justify-center"
@@ -229,7 +230,7 @@ const refresh = async () => {
       </footer>
     </div>
 
-    <div class="drawer-side lg:hidden mt-16">
+    <div class="drawer-side xl:hidden top-16 h-[calc(100dvh-4rem)]">
       <label
         for="main-nav-drawer"
         aria-label="close sidebar"
@@ -293,6 +294,13 @@ const refresh = async () => {
         <li v-if="user"><NuxtLink to="/users/me/profile">Profile</NuxtLink></li>
         <li v-if="isAdmin(user)">
           <NuxtLink to="/admin/users">Users</NuxtLink>
+          <button
+            type="button"
+            data-cy="refresh-movie-json-mobile"
+            @click="refresh"
+          >
+            <span>Refresh Movie Json</span>
+          </button>
         </li>
         <li v-if="user">
           <a
