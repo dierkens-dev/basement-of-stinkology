@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-29-responsive-shell-navigation.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "fail",
+      "evidence": "Read docs/releases/2026-12-29-responsive-shell-navigation.md in full (lines 1-74), docs/agents/release.md (lines 1-22), and .github/workflows/main.yml, pull_request.yml, version_tag.yml. Workflow facts match the plan: main.yml runs Test then Deploy Development (needs: test, Pulumi up stack dev) on push to main; pull_request.yml runs Test and Preview Development (Pulumi preview stack dev); version_tag.yml matches tags v[12].[0-9]+.[0-9]+ (v1.5.25 matches) and runs Migrate Production (mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy) before Deploy Production (needs: migrate, Pulumi up stack production). docs/agents/release.md names the actual files main.yml, version_tag.yml, and pull_request.yml, and its AUTH_ORIGIN file infrastructure/app/compute/web-cloud-run.ts exists with dev/prod values. Rollback (line 38 matches release.md:14), observability, release-notes, and follow-up substance match the contract except F2: line 74 cites docs/agents/release.md:21 for the 24-hour post-deploy window, but line 21 is the Development URL bullet and the Follow-up window is line 22 because this branch inserted the shell responsiveness bullet at line 18."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #346 via read-only gh (OPEN, label stage:release, body, all comments, Manual QA checklist all 5 items unchecked plus 1 post-production follow-up item, Worktree branch fix/346-responsive-shell-nav-header path .worktrees/fix-346-responsive-shell-nav-header, Status active, Reviewed head none, Cleanup none, Updated 2026-12-29T02:45:17Z). Plan docs/plans/2026-12-29-responsive-shell-navigation.md is active approved 2026-12-29; plan challenge round 3 is pass/proceed confidence 90, findings 0, audits_missing 0. Active spec docs/specs/2026-12-29-responsive-shell-navigation-review-2.md is active and supersedes review-1/original; review-2 spec challenge round 2 is pass/proceed confidence 91, findings 0, audits_missing 0. Review docs/reports/review-change-346-responsive-shell-navigation-round-3.report.json is pass/proceed confidence 91, four lenses clean, findings 0, missing audits 0. Verification docs/reports/verify-change-346-responsive-shell-navigation.report.json is pass/proceed confidence 90, audits_missing 0, and humanReview.approval plus ticket comment record Chris's 2026-12-29 approval ('let's release to dev and manual qa then!') for release-change, dev deploy, and manual QA while keeping production tag/deploy gated on confirmed dev manual QA and separate explicit approval. No prerequisite is missing for the staged dev gate."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status origin/main..HEAD (base a870c27e747b74dffc899f950bf18863e3e526c8) lists only cypress/e2e/public-shell.cy.ts, docs/agents/release.md, docs/plans/2026-12-29-responsive-shell-navigation.md, docs/specs/*, docs/reports/*, src/components/PublicHeader.vue, and src/layouts/default.vue. git diff --name-only origin/main..HEAD filtered for prisma/, infrastructure/, .github/, nuxt.config, package.json, pnpm-lock, and .env returns none. No schema, migration, seed, backfill, or data change exists; Version Tag Migrate Production for the later patch tag is an expected no-op. Plan requires no temp records for static shell readbacks and limits any future temp smoke to approved cleanup with zero readback. Rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No .github/workflows, infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, secret, permission, or feature-flag file changed in origin/main..HEAD. The source diff is limited to src/layouts/default.vue, src/components/PublicHeader.vue, cypress/e2e/public-shell.cy.ts, and docs/agents/release.md line 18. Plan reuses existing AUTH_ORIGIN, Firebase, Mailjet, Cloud SQL, and storage config; infrastructure/app/compute/web-cloud-run.ts:145-150 defines AUTH_ORIGIN as https://dev.basementofstinkology.app/api/auth for non-production and https://basementofstinkology.app/api/auth for production. Main/Pull Request/Version Tag workflows retain existing secrets GCP_CREDENTIAL and BOS_DATABASE_URL and stacks dev/production. No feature flags or canary; no hidden config or secret requirement found."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan rollout matches the repo contract and workflows: normal PR checks Test and Preview Development, squash merge PR to main with --match-head-commit on the post-docs branch SHA, Main workflow Test then Deploy Development to Pulumi stack dev, dev URL https://dev.basementofstinkology.app; production remains on v1.5.24 until later separate explicit approval and tag (example v1.5.25). Verified anchors: origin/main is a870c27e747b74dffc899f950bf18863e3e526c8 and tag v1.5.24 peels to that same commit; tag v1.5.25 is absent (gh api 404); no PR exists for fix/346-responsive-shell-nav-header (gh pr list --state all empty); worktree path .worktrees/fix-346-responsive-shell-nav-header exists on branch fix/346-responsive-shell-nav-header at fa09d5eb1c83ff57654c39fa7915033c8f59defe. No feature flag system exists and no flag or traffic-splitting config is in the repo; disable path is the documented rollback (dev revert on main; production revert plus next patch tag or Cloud Run previous-revision routing after owner confirmation)."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 38 states dev rollback reverts the squash merge commit on main and lets Main redeploy dev, matching docs/agents/release.md:14; production rollback later reverts the release commit on main and pushes the next patch tag (for example v1.5.25) or routes Cloud Run production traffic to the previous revision after owner confirmation. Plan line 73 repeats the split and forbids force push or bypassing protections. No migrations, schema, seed, data, env, secret, config, dependency, or flag changes exist, so rollback loses no data and no migration compatibility issue. Production rollback is deferred and gated, not part of this dev release."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan covers GitHub Actions PR Test/Preview Development and Main Test/Deploy Development conclusions; dev readbacks for /, /faq, /privacy, /sign-in, /sign-up, /install returning 200, /missing-public-shell-test returning 404 public shell, /privacy HTML @container header and compact/full brand class markers, /api/auth/providers listing credentials/email/google, /users/profile/action?mode=signIn&oobCode=test returning 302 to /sign-in-with-email, and POST /api/auth/sign-up returning 403; Cloud Run dev logs for errors/5xx and leaked action links/tokens; and ticket manual QA shell width/drawer/admin-action checks. Source/verify evidence confirms src/server/api/auth/[...].ts configures credentials and Google, src/server/routes/users/profile/action.get.ts redirects to /sign-in-with-email, and src/server/api/auth/sign-up.post.ts throws 403; src/error.vue renders through NuxtLayout so the 404 public shell is exercised. Production later repeats readbacks/logs and states no in-repo dashboards or alerts, matching docs/agents/release.md:15. The Refresh Movie Json click caveat is tracked under release-actions as F1."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md requires no separate release-notes file and repo precedent records release evidence on the ticket and in docs/reports. Plan says no separate release-notes file is required, notes the shell responsiveness post-release check bullet added at docs/agents/release.md:18 (confirmed in git diff), records readiness/approval/dev release results/report links/manual QA status on #346, writes docs/reports/release-change-2026-12-29-responsive-shell-navigation.report.json after the dev readback (not in the pre-push docs commit), and keeps the production tag/follow-up gated on explicit production approval and manual QA confirmation. No user-facing release document is required by contract."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified anchors: branch fix/346-responsive-shell-nav-header at fa09d5eb1c83ff57654c39fa7915033c8f59defe; origin/main and tag v1.5.24 at a870c27e747b74dffc899f950bf18863e3e526c8; v1.5.25 absent (gh api 404); no PR for branch; worktree path exists; commit de32c44..HEAD is docs-only (review round 3 and verify reports); skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs exists and its parser supports worktree --remove <branch> --merged-head <sha> (confirmed by grep). Plan correctly includes release plan and challenge report in the pre-push docs commit while excluding the release report until after dev readback; records post-docs branch SHA for PR merge --match-head-commit and cleanup --merged-head; creates PR titled 'Fix responsive app shell navigation and public header (#346)' with Refs #346 and no closing keyword; watches PR Test/Preview Development and Main Test/Deploy Development; runs listed dev readbacks and Cloud Run log checks; checks worktree absence before cleanup and records removed vs cleanup-pending per release-change semantics; updates #346 to stage:follow-up only after dev readback; gates production tag/deploy on confirmed dev manual QA and separate explicit approval; verifies peeled tag equals main. One finding remains: F1, plan line 57 says admin Refresh Movie Json is 'visible/clickable at 1024/1279' but omits ticket #346's 'click only if dev sync is safe' condition for a button whose handler mutates dev data and calls TMDB for all movies."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:22 sets the follow-up window to 24 hours after the production deploy, with a check immediately after deploy and again before the window closes. Plan step 4 line 61 defers production to separate explicit approval and schedules the 24h production follow-up window after Deploy Production/readbacks/logs; line 74 states no production action occurs in this dev release. Window length and start are present and suitable, production deploy/follow-up are explicitly deferred, and the dev release does not start the production follow-up window. The stale line citation docs/agents/release.md:21 is tracked as F2 under release-contract; the substantive window requirement matches line 22."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/releases/2026-12-29-responsive-shell-navigation.md line 57 (also line 39). Trigger: operator runs the dev manual QA item for the admin Refresh Movie Json button at 1024/1279. The plan summarizes the check as 'admin Refresh Movie Json visible/clickable at 1024/1279' and drops ticket #346's condition 'click only if dev sync is safe'. Clicking calls refresh() in src/layouts/default.vue, which issues GET /api/admin/sync/sync; src/server/api/admin/sync/sync.get.ts fetches TMDB movieDetails for every movie in the database and updates moviedbJson for each success. Consequence: manual QA could unintentionally mutate dev data and make many external TMDB calls, causing dev state drift or QA rework. Fix direction: restore the ticket caveat in step 3, stating to verify visibility/wiring or click only after confirming dev sync is safe (or with owner confirmation), and align the line 39 summary.",
+      "evidence": "docs/releases/2026-12-29-responsive-shell-navigation.md:57 'admin Refresh Movie Json visible/clickable at 1024/1279'; docs/releases/2026-12-29-responsive-shell-navigation.md:39 'ticket manual QA shell width/drawer/admin-action checks'; ticket #346 Manual QA item 3 'admin sees Refresh Movie Json next to Users at 1024/1279px with the same action as desktop (click only if dev sync is safe)'; src/layouts/default.vue refresh() calls useFetch('/api/admin/sync/sync', { method: 'GET' }); src/server/api/admin/sync/sync.get.ts:5-45 maps all prisma movies through movieDbClient.default.movieDetails and calls prisma.movie.update for each success.",
+      "location": "docs/releases/2026-12-29-responsive-shell-navigation.md:39,57"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/releases/2026-12-29-responsive-shell-navigation.md line 74. Trigger: operator follows the cited contract line for the 24-hour production follow-up window. The plan cites docs/agents/release.md:21, but line 21 is the Development URL verification bullet; this branch inserts the shell responsiveness bullet at line 18, shifting the Follow-up window section to line 22. Consequence: the traceability reference points at the wrong contract requirement and can obscure the window length/start rule (24 hours after production deploy, check immediately and before close). Fix direction: update the citation to docs/agents/release.md:22 or drop the line number.",
+      "evidence": "docs/releases/2026-12-29-responsive-shell-navigation.md:74 'Production follows the 24-hour post-deploy window in docs/agents/release.md:21'; docs/agents/release.md line 18 is the new shell responsiveness bullet, line 21 is '- Development URL ... verified live (observed 2026-12-24)', and line 22 is '- **Follow-up window:** 24 hours after the production deploy...'; git diff origin/main..HEAD -- docs/agents/release.md adds only line 18.",
+      "location": "docs/releases/2026-12-29-responsive-shell-navigation.md:74"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-29 human decision ('let's release to dev and manual qa then!') recorded in docs/reports/verify-change-346-responsive-shell-navigation.report.json and on #346 is the staged approval for release-change, dev deploy, and manual QA only; separate explicit production approval is still required before creating or pushing the production tag.",
+      "impact": "medium",
+      "validation": "Release-change still presents its release overview and records explicit human approval before push/merge/dev deploy; do not treat production deploy as approved. Ticket #346 Manual QA checklist remains unchecked until completed on dev."
+    },
+    {
+      "text": "The pre-push docs commit contains only the release plan and release challenge report on top of fa09d5e (existing review/verify docs already committed), so the source head remains unchanged from reviewed de32c44/verified 21e894f and the post-docs branch SHA is used for gh pr merge --match-head-commit and cleanup --merged-head.",
+      "impact": "medium",
+      "validation": "After committing, inspect git diff --name-status fa09d5e..HEAD and confirm only release plan and challenge report are added, then capture the full 40-character post-docs branch SHA."
+    },
+    {
+      "text": "Deployed dev readbacks and manual QA, and the later production tag/deploy/readback/follow-up, are intentionally unexecuted at this readiness gate; production stays on v1.5.24 and ticket #346 Manual QA stays unchecked pending dev verification and human confirmation.",
+      "impact": "medium",
+      "validation": "After merge/Main deploy, execute dev readbacks, check Cloud Run dev logs, complete and record manual QA results on #346, then obtain separate explicit production approval before tag v1.5.25 and follow the 24h production window."
+    },
+    {
+      "text": "The local main checkout /Users/chris/Code/Personal/basement-of-stinkology is currently at 9d40945 (behind origin/main a870c27) with unrelated uncommitted changes, while the skills CLI worktree removal must run from that main checkout; cleanup outcome may be affected by worktree/CLI behavior but must not touch unrelated files.",
+      "impact": "low",
+      "validation": "Check git worktree list and path existence before/after cleanup, run the skills CLI from the main checkout without modifying unrelated files, record removed when absent/success, and use cleanup-pending only if an active worktree remains after failure or skip; never roll back the release for cleanup failure."
+    },
+    {
+      "text": "Cypress E2E is not run in PR or Main CI (docs/agents/release.md:12); local verification evidence (public-shell 20 pass/1 pending, install 19 pass, faq 10 pass/1 pending, home 15 admin-gated pending, unit 108 pass, typecheck/lint/build pass) covers automated geometry without classic scrollbar/real-device rendering.",
+      "impact": "low",
+      "validation": "Complete ticket #346 manual QA on dev at the listed widths in a scrollbar-visible browser and physical/mobile view, including the admin drawer action guard from F1."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read the release plan in full, docs/agents/release.md and its diff, ticket #346 body/comments/labels/Manual QA/Worktree via read-only gh, active plan and review-2 spec, plan round 3 and spec round 2 challenge reports, review round 3 and verification reports, implementation evidence in ticket comments, all three GitHub workflows, git diff --name-status/stat origin/main..HEAD and protected paths, branch/PR/tag/main/worktree state via git and gh api, source refresh/sync hander, source auth action/sign-up/providers files, src/error.vue, skills CLI worktree parser, and prior release report precedent. All ten release checklist ids evaluated; F1 is a medium missing side-effect guard in manual QA and F2 is a low stale contract line reference. No critical or high finding, no check not_run, and no required audit missing. Risks left open: dev deploy/readbacks and Cloud Run log checks not yet executed; dev manual QA still pending and required before production; Cypress E2E not in CI and classic scrollbar/real-device behavior unverified; production tag/deploy/follow-up deferred pending separate explicit approval and manual QA confirmation; worktree cleanup outcome and dirty/stale local main checkout; unexecuted production follow-up window. What would raise confidence: fix F1/F2 (restore safe-click caveat, correct citation to release.md:22) and run a fresh release challenge round 2; then execute dev PR/merge/Main deploy readbacks, record confirmed dev manual QA on #346, and later verify production tag/readbacks/follow-up after separate explicit approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Outcome is partial/revise with one medium finding (F1) and one low finding (F2); all ten release checklist ids were evaluated, no check is not_run, and no required audit is missing.",
+      "Confidence 84 is above the default repo threshold of 80 and uncertainty is medium; no high or critical finding exists.",
+      "Producer should fix F1/F2 and run a fresh challenge round 2; release-change still requires explicit human release approval before branch push, PR merge, dev deploy, and separate explicit production approval before the production tag."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 84,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
