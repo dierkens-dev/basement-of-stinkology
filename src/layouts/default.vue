@@ -222,6 +222,14 @@ const refresh = async () => {
         <span aria-hidden="true"> · </span>
         <NuxtLink
           class="link link-hover"
+          to="/changelog"
+          data-cy="signed-in-footer-changelog"
+        >
+          Release notes
+        </NuxtLink>
+        <span aria-hidden="true"> · </span>
+        <NuxtLink
+          class="link link-hover"
           to="/privacy"
           data-cy="signed-in-footer-privacy"
         >

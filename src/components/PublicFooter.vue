@@ -13,6 +13,13 @@
     <span aria-hidden="true"> · </span>
     <NuxtLink
       class="link link-hover"
+      to="/changelog"
+      data-cy="public-footer-changelog"
+      >Release notes</NuxtLink
+    >
+    <span aria-hidden="true"> · </span>
+    <NuxtLink
+      class="link link-hover"
       to="/privacy"
       data-cy="public-footer-privacy"
     >

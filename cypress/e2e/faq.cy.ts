@@ -232,6 +232,9 @@ describe("Help/FAQ page", () => {
     cy.get('[data-cy="faq-section-privacy"] a[href="mailto:help@dierkens.dev"]')
       .should("exist")
       .and("have.text", "help@dierkens.dev");
+    cy.get('[data-cy="faq-changelog-link"]')
+      .should("have.attr", "href", "/changelog")
+      .and("have.text", "Release Notes");
   });
 
   it("resolves anchor hashes and contents navigation", () => {
@@ -350,6 +353,11 @@ describe("Help/FAQ page", () => {
       "have.attr",
       "href",
       "/privacy",
+    );
+    cy.get('[data-cy="signed-in-footer-changelog"]').should(
+      "have.attr",
+      "href",
+      "/changelog",
     );
     waitForHydration();
     assertNoHydrationOrConsoleErrors();
