@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "fix/349-zoomed-viewport-shell (93e8b0d2a75f6063dabb52d6df6f670f279b8e12) round 2",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-349-zoomed-viewport-shell is on branch fix/349-zoomed-viewport-shell at HEAD 93e8b0d2a75f6063dabb52d6df6f670f279b8e12 matching the reviewed head; git status --porcelain --untracked-files=all is empty before writing this report. Ticket #349 Worktree record names the same branch and path. Diff ebd2bac..HEAD adds commits 38450b5 (plan/spec), cf39078 (public-shell tests), f3d159d (PublicHeader.vue brand class line and default.vue drawer ul plus brand link), 8cb3b37 (implementation report), 128be2c (review-fix spec), 920944b (test-only hardening of cypress/e2e/public-shell.cy.ts), and 93e8b0d (review-1 implementation report). Only PublicHeader.vue, default.vue, public-shell.cy.ts, and docs plan/spec/reports changed; no source change after round 1."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 93e8b0d2: behavior-and-plan-conformance (0 findings, confidence 88), architecture-and-maintainability (0 findings), tests-and-edge-cases (0 findings), security-and-data-safety (0 findings). All four default lenses evaluated, no missing lens, 0 findings reported."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read ticket #349 via read-only gh, plan docs/plans/2026-12-29-zoomed-viewport-shell.md, active spec docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md, plan challenge round 3 report (pass/proceed, confidence 88, 0 findings, 0 missing audits), original spec challenge round 2 report (pass/proceed, confidence 88, 0 findings, 0 missing audits), review-1 spec challenge round 1 report (pass/proceed, confidence 89, 0 findings, 0 missing audits), round 1 review report, both implementation reports, full diff ebd2bac..93e8b0d, current PublicHeader.vue, default.vue, and public-shell.cy.ts. Judge confirmed each round 1 finding is addressed: F1/T1 visibility plus nonzero rects and drawer scrollport-relative bounds for mobile menu, Sign Out, and Refresh Movie Json; T2 full public wordmark text plus one-line Range inside brand box and viewport; T3 303x560/304x560 boundary cases pin public 12/16px and drawer 14/20px with panel width pinned to Math.min(320, clientWidth). The documented 1px tolerance at the 304px public brand right edge follows measured 304.21px Chromium subpixel layout while scrollWidth <= clientWidth and the 303/304 font switch still pins the threshold. No defects remain; verdict pass/proceed at confidence 91."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings were reported in round 2, so there was nothing to merge, reject, or downgrade. Round 1 F1/T1, T2, and T3 were verified resolved in the current diff and test file; the 304px 1px subpixel tolerance was inspected and judged appropriate rather than a defect because it applies only at the boundary right-edge geometry check and the 303/304 font and scrollWidth assertions still hold."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 88, 0 findings, 0 missing audits. Original spec challenge round 2 report pass/proceed, confidence 88, 0 findings, 0 missing audits. Active review-1 spec challenge round 1 report pass/proceed, confidence 89, 0 findings, 0 missing audits. All meet the repo threshold of 80."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens clean at confidence 88. Source matches plan and spec unchanged since round 1: PublicHeader.vue:75 keeps full wordmark with @max-[19rem]:px-1 @max-[19rem]:text-xs below 304px header width and existing compact/full styles; default.vue:240-245 adds @container and max-w-full to the w-80 drawer ul and @max-[17rem]:px-2 @max-[17rem]:text-sm to the drawer brand link; no API, auth, data, dependency, or navigation-link changes. The review-1 spec is test-only and fully applied in cypress/e2e/public-shell.cy.ts: public brand text equality plus one-line Range checks at compact widths (:1030-1046), visible and nonzero mobile menu ul (:1057-1070), 303/304 public boundary font 12/16 and header width checks (:1107-1138), visible and nonzero Sign Out and Refresh Movie Json with drawer scrollport-relative bounds (:1337-1384), 303/304 drawer viewports, panel width pin Math.min(320, clientWidth), drawer brand 14/20 expectations and one-line Range below 272 content width, li/next-row containment (:1248-1323). All existing 320+ viewports and tests remain."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Lens clean. Changes remain limited to the three class lines in PublicHeader.vue and default.vue plus in-place Cypress assertions; no new abstraction, component, dependency, or shared state. Container threshold placement and content-box math (header width directly, drawer ul content box minus 16px padding each side yielding 220/271/272/288px at 252/303/304/320 viewports) match compiled Tailwind order and the approved responsive convention. Test helper code stays inline in the existing two tests."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Lens clean. Visibility/nonzero/scrollport assertions, Range one-line checks with positive-size rect filtering, exact 303/304 boundary cases for both header and drawer, panel width pin, and brand box/li containment all fail for the regressions identified in round 1 and pass for the approved layout. Tests run against a built server at 252, 303, 304, 320, 360, 375, 420, 640, 1280 widths per implementation report. No flakiness or pass-for-wrong-reason path found; the 1px tolerance is scoped and documented."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Lens clean. No API, auth, data, schema, permission, secrets, migration, or concurrency changes. Drawer admin Refresh Movie Json stays behind the existing isAdmin(user) gate and server-authorized refresh action; Sign Out href and auth routes are unchanged; test assertions and adminSession fixture are synthetic; no tracked env or secret files added. Working tree clean."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation report verification counts (unit 17 files/108 tests, typecheck/lint/build pass, built-server Cypress public-shell 20 pass + 1 pending, install 19, faq 10 + 1 pending, home 15 admin-gated pending) were not rerun by the judge; review relies on static inspection of source, spec, tests, checkers, and the implementation reports matching those recorded runs.",
+      "impact": "low",
+      "validation": "verify-change reruns repo checks and built-server Cypress suites, then release manual QA covers the 252x560 dev screenshot recheck."
+    },
+    {
+      "text": "The 1px tolerance applied to the 304px public brand right edge reflects measured Chromium subpixel rounding (304.21px) while scrollWidth <= clientWidth and the 303/304 font switch still pin the container threshold; the compact loop keeps strict right-edge bounds.",
+      "impact": "low",
+      "validation": "Fresh review and verify-change can confirm the body does not scroll horizontally at the boundary, and dev manual QA rechecks 320/360/384/390/430/1280px."
+    },
+    {
+      "text": "The dev 252x560 screenshot recheck and public/signed-in shell regression sweep at 320, 360, 384, 390, 430, 1280px remain manual QA items in ticket #349 and were not performed by this review.",
+      "impact": "low",
+      "validation": "Release follow-up records the dev screenshot QA pass."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Independent judge verified ticket #349, approved plan, active review-1 spec, plan round 3 and spec challenge reports (original round 2 and review-1 round 1, all pass/proceed with 0 findings and 0 missing audits), round 1 review report, both implementation reports, full diff ebd2bac..93e8b0d, and current PublicHeader.vue, default.vue, and public-shell.cy.ts. All three round 1 findings are resolved by test-only changes at 920944b; four fresh lenses at 93e8b0d returned zero findings; production source and scope are unchanged. The judge did not rerun unit, build, or Cypress commands. Residual risks: test runs and built-server results rely on implementation reports; dev 252x560 visual QA and the wider regression sweep remain manual; Chromium subpixel rounding at the 304px boundary is covered by a 1px geometry tolerance and does not affect scrollWidth. Missing audits: none. What would raise confidence: verify-change rerunning repo checks and built-server Cypress suites and dev manual QA screenshots at 252x560 and 320+ widths. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No findings, critical finding, low confidence, missing audit, blocked review, fix-loop cap, or unresolved question. Pass hands off to verify-change."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 91,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

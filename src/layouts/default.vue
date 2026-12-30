@@ -237,9 +237,11 @@ const refresh = async () => {
         class="drawer-overlay"
       ></label>
 
-      <ul class="menu p-4 w-80 min-h-full bg-base-200">
+      <ul class="@container menu p-4 w-80 max-w-full min-h-full bg-base-200">
         <li>
-          <NuxtLink to="/" class="btn btn-ghost normal-case text-xl"
+          <NuxtLink
+            to="/"
+            class="btn btn-ghost normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-sm"
             >Basement of Stinkology</NuxtLink
           >
         </li>

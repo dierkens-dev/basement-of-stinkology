@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-29",
+  "subject": "#349 Fit public brand and signed-in drawer at the 252px zoomed viewport",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #349, approved active plan and spec docs/plans/2026-12-29-zoomed-viewport-shell.md and docs/specs/2026-12-29-zoomed-viewport-shell.md; Worktree branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell at base ebd2bacd1df962289c12dba9214e01171d354964. Worktree clean before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 88; spec challenge round 2 pass/proceed confidence 88; both findings 0 missing audits 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Extended cypress/e2e/public-shell.cy.ts first. Built server and ran public-shell before source edits: 18 pass, 1 pending, 2 failing for expected reasons: public brand font 16 vs expected 12 at 252; drawer panel width 320 vs expected 252 at 252 viewport."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Applied PublicHeader brand @max-[19rem]:px-1 @max-[19rem]:text-xs and default.vue drawer ul @container max-w-full + drawer brand @max-[17rem]:px-2 @max-[17rem]:text-sm. Rebuilt and reran built-server Cypress: public-shell 20 passing, 1 pending token-gated, 0 failing; install 19 passing; faq 10 passing, 1 pending; home 15 admin-gated pending, 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 17 files/108 tests passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; built server on port 3101 with local ignored .env ran all Cypress suites."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only src/components/PublicHeader.vue (one brand class line), src/layouts/default.vue (drawer ul and brand link), and cypress/e2e/public-shell.cy.ts changed; docs plan/spec/reports committed. No API/data/auth/dependency or release-doc changes. 320px+ tests unchanged and pass."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Primary compact steps fit as measured: public brand 12px at 252 header width; drawer brand 14px single line at 252 content width 220; 320px drawer stays 320px with 20px brand.",
+      "impact": "medium",
+      "validation": "New public-shell assertions passed against built server at 252, 320, 360, 375, 420, 640, 1280; dev screenshot recheck remains."
+    },
+    {
+      "text": "Local .env copied from main is ignored and not committed; home tests remain admin-gated pending.",
+      "impact": "low",
+      "validation": "git status clean after commits; home 15 pending, 0 failing."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Approved plan/spec checkers passed confidence 88; tests failed before code for expected reasons and all passed after; unit 108, typecheck/lint/build pass; Cypress public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending, 0 failures. Remaining: review-change, verify-change, dev screenshot recheck/manual QA, and release approval. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 2,
+    "implement.tests_passed": 49,
+    "implement.files_changed": 3,
+    "implement.fix_round": 0,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

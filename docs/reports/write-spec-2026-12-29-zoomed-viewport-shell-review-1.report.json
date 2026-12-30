@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "9c4f04bd359060c10459a32ea98e1e633756ec6a4d446874f4f3e0b70ba6a2e7",
+  "subject": "docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Review-fix revision 1 of approved plan docs/plans/2026-12-29-zoomed-viewport-shell.md (active), original spec superseded; ticket #349 stage:spec; review round 1 report partial/revise 88 findings F1 merged T1, T2, T3 all fix; test-only within plan scope."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass 88; original spec round 2 pass 88; review-1 spec challenge round 1 pass/proceed confidence 89 findings 0 audits_missing 0 (`docs/reports/challenge-artifact-spec-2026-12-29-zoomed-viewport-shell-review-1-round-1.report.json`)."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified HEAD 8cb3b37e3d3d3c6873e2e1cb45d24a9f4fc3e71a PublicHeader.vue:75 and default.vue:240-244 classes; public-shell.cy.ts public header compact/full loops, mobile menu bounds, drawer viewports/locals/scroll assertions; compiled CSS threshold facts; baseline test counts."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Test-only changes to cypress/e2e/public-shell.cy.ts: visibility/nonzero/scrollport checks for menu/Sign Out/Refresh Movie Json; public brand full text + one-line Range inside brand box/viewport; explicit 303/304 public boundary checks and 303/304 drawer viewports pinning 12/16 and 14/20. No source changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Test cases map F1/T1, T2, T3 and regression; expected failures/edge cases documented; test counts remain public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending, unit 108."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Exact pnpm test/typecheck/lint/build, built-server port 3101, Cypress public-shell/install/faq/home commands and expected outcomes."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Revision only hardens tests per accepted review findings; source classes and behavior unchanged; rollback/stop points and open gaps none."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "303/304 boundary cases will compute public fonts 12/16 and drawer content widths 271/272 -> 14/20 in the built server, with 304 drawer brand allowed to wrap 20px but staying inside li/next-row bounds.",
+      "impact": "medium",
+      "validation": "Spec challenge round 1 verified against CSS/harness/history; implementation will run built-server Cypress and stop if 304 geometry fails."
+    },
+    {
+      "text": "Visibility and scrollport assertions catch hidden/zero-size/scroll-clipped controls without requiring source changes.",
+      "impact": "low",
+      "validation": "Implementation runs public-shell against built server."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-1 spec challenge round 1 passed confidence 89 with no findings or missing audits. Test-only revision within approved plan scope. Unverified until implementation: new assertions/commands not run yet; 303/304 geometry and visibility checks require built-server Cypress; physical zoomed Android Firefox remains manual QA. What raises confidence: implement test updates, run all checks/Cypress, fresh review round 2. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Test-only review-fix revision within approved plan behavior and scope; no new human approval required.",
+      "Implementation rerun and fresh review round 2 follow."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 4,
+    "spec.touchpoints": 1,
+    "spec.confidence": 89,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
