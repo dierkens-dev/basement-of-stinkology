@@ -1,6 +1,6 @@
 ---
 title: Fit public brand and signed-in drawer at the 252px zoomed viewport
-status: active
+status: superseded
 date: 2026-12-29
 ---
 

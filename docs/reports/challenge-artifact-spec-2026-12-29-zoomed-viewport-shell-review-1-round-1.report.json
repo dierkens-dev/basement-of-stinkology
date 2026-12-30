@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af5646db1013f19afba9dce2497a9addb0d0a55664078bb00d1b9e549",
+  "subject": "docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the review-1 spec in full (sha256 33e9016e74a2ed6d1dd9cf98de7b981478bbad62bb226e4cabc0480365e17d9a), plan docs/plans/2026-12-29-zoomed-viewport-shell.md (active, approved 2026-12-29, sha256 222997c60e9f7f89b82f0de09bd9ef76027022db8224e663d30e23332295ad90), plan challenge round 3 report (pass/proceed, confidence 88), original spec and its round 2 pass report (confidence 88), review-change round 1 report (partial/revise, confidence 88; F1 merged T1, T2, T3), and issue #349. Revision 1 is explicitly test-only and maps every accepted finding to a concrete change in cypress/e2e/public-shell.cy.ts: F1/T1 visibility, nonzero rects, and drawer scrollport bounds; T2 full-wordmark text equality plus one positive-size Range line rect inside brand and viewport; T3 303x560/304x560 boundary viewports and assertions. The original plan scope remains intact and no required scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision. Thresholds are unchanged from the approved plan and original spec: public brand 12px below 304px header width, 16px at 304-383px, 20px at >=384px; drawer brand 14px below 272px content width and 20px at >=272px; panel width min(320, clientWidth). The spec keeps the original source classes unchanged at HEAD 8cb3b37 and adds only assertions. The possible 304px drawer brand two-line height issue is handled as an explicit stop point rather than a new behavior choice, and no truncation, hiding, source change, or 320px+ behavior change is introduced."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified current worktree HEAD 8cb3b37e3d3d3c6873e2e1cb45d24a9f4fc3e71a source and tests. src/components/PublicHeader.vue line 75 has btn btn-ghost normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl and data-cy public-brand at line 76; header container is unchanged. src/layouts/default.vue line 240 has @container menu p-4 w-80 max-w-full min-h-full bg-base-200 and line 244 brand link has btn btn-ghost normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-sm; drawer-side at line 233 is top-16 h-[calc(100dvh-4rem)]; sign-out-mobile and refresh-movie-json-mobile exist in the admin drawer. cypress/e2e/public-shell.cy.ts has the public header test at line 988 with compactViewports at 989 and the signed-in drawer test at line 1187 with viewports at 1189; selectors and callback patterns named by the spec match existing code. Spec line 37 says no production changes in this revision and preserves the original approved classes."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, database, schema, type, prop, emit, or generated-file changes. Test data shapes are explicit: page text equality uses brand.textContent.replace(/\\s+/g,\" \").trim() === \"Basement of Stinkology\"; Range over selectNodeContents(brand) filters rects with width>0 && height>0; drawer callback resolves side via link.closest('.drawer-side') and compares control rects to sideRect and root.clientWidth; contentWidth stays panel.clientWidth minus horizontal padding. Strict threshold math matches prior plan/spec verification and review finding T3: public header width 303 <304 ->12px and 304 not <304 ->16px; drawer panel 303 wide yields content 271 (<272) ->14px and panel 304 wide yields content 272 (not <272) ->20px; panel width Math.min(320, clientWidth) gives 303 and 304 at those boundaries."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "All three review findings have exact, failing-before-fix-capable assertions. F1/T1 (spec lines 27, 44, 48-49): mobile menu ul gets should('be.visible') before measuring plus nonzero width/height and horizontal/innerHeight bounds; Sign Out and Refresh Movie Json use cy.get(...).should('be.visible') and nonzero width/height, sideRect scrollport bounds top>=sideRect.top and bottom<=sideRect.bottom, horizontal root bounds, Sign Out href regex, and Refresh text contain. A hidden, zero-size, or above-scrollport control would fail. T2 (line 42): full wordmark text equality, Range over brand contents with exactly one positive-size text rect, rect inside brandRect and viewport. A wrapped or CSS-truncated wordmark would fail. T3 (lines 29, 43, 47, 50): explicit 303x560 and 304x560 public boundary checks assert header width relation, font 12 then 16, one line rect, no horizontal scroll, brand inside clientWidth; drawer viewports add 303x560 and 304x560 before 320x568, pinning content 271/272 to 14/20 via existing conditional font and panel-width assertions. Existing scrollHeight, brand-inside-li, and next-li non-overlap checks catch a 304px two-line height overflow, and spec line 89 names that as a stop point. Test cases name failure paths and regression counts: public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending, unit 17 files/108 tests. Additions stay inside existing it blocks, so counts do not change."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match package.json scripts and the original approved spec workflow: pnpm test, pnpm typecheck, pnpm lint, pnpm build, built server with AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101 node --env-file=.env .output/server/index.mjs, then Cypress public-shell, install, faq, home specs against baseUrl http://localhost:3101. Expected outcomes match the current test inventory and prior implementation report: unit 108 pass, typecheck/lint/build exit 0, public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending, 0 failing. Manual QA remains the original 252x560 checks plus width rechecks. Commands were not run in this static challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates says None, appropriate for reversible Cypress assertion changes with no source, API, migration, dependency, glossary, or release-doc change; only this spec and challenge report are added to records. Rollback and stop points at spec lines 87-89 revert only the test assertion changes to restore original spec behavior while source classes remain, and stop on 303/304 boundary size mismatch, 304 drawer brand two-line height exceeding li/bounds, visibility/scrollport bounds revealing real clipping, or existing suite regressions."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is limited to cypress/e2e/public-shell.cy.ts assertion hardening; spec line 31 explicitly excludes production source, API, data, auth, dependency, and release-doc changes, and line 52 keeps install/faq/home specs unchanged. The listed source classes in line 22-23 match current HEAD classes from the original approved scope and are explicitly not modified. No extra tests, components, helpers outside the named assertions, or unrelated audit work are smuggled in."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None, and all accepted review findings F1/T1, T2, T3 are routed mechanically to test assertions within the approved plan and ticket #349. Thresholds and behavior are already settled by the approved plan and human direction; no new design choice is hidden. The 304px drawer brand two-line height concern is surfaced explicitly in rollback/stop points and covered by existing scrollHeight, brand-inside-li, and next-li non-overlap assertions, so it is not a hidden gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the ticket and body, date 2026-12-29 matching the review-1 filename, status draft for pre-approval, and Supersedes docs/specs/2026-12-29-zoomed-viewport-shell.md; the original spec remains active until this revision is approved, following repo precedent, and no dated record was rewritten. Artifact key 2026-12-29-zoomed-viewport-shell-review-1 has no earlier challenge reports, so round 1 is correct. docs/reports resolves to the real directory /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-349-zoomed-viewport-shell/docs/reports inside the worktree with no symlink redirect, the round 1 destination did not exist and is not a symlink, and the report is written via a new temporary file renamed into place without overwriting any earlier round."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This check was static and read-only; pnpm test/typecheck/lint/build, the built server, and Cypress were not rerun, so expected counts and behavior come from the current test inventory, source inspection, prior implementation report, and prior plan/spec/harness evidence.",
+      "impact": "medium",
+      "validation": "Implement the assertion hardening and rerun pnpm test/typecheck/lint/build and the four built-server Cypress specs; confirm public-shell remains 20 passing with 1 pending and 0 failing."
+    },
+    {
+      "text": "The 303/304 threshold predictions assume the Cypress viewport content width equals the requested viewport width (overlay scrollbars as in the prior headless Chrome harness and existing 252px assertions); a classic scrollbar would reduce the header/content width and trigger the spec's stop point rather than silently passing.",
+      "impact": "low",
+      "validation": "Run the new 303x560 and 304x560 Cypress cases on the built server and confirm header widths 303/304 and drawer content widths 271/272."
+    },
+    {
+      "text": "At 304px the drawer brand uses 20px text at content width 272px; prior evidence shows the same 20px style already wraps to two lines at 320px, and the spec's existing scrollHeight, li containment, next-li non-overlap checks plus stop point bound any height overflow at 304px without changing source behavior.",
+      "impact": "medium",
+      "validation": "Run the 304x560 drawer case in built-server Cypress; if the brand exceeds li/button bounds, stop and return to planning as the spec requires."
+    },
+    {
+      "text": "The review-fix revision remains test-only and does not require source changes beyond the classes already committed at HEAD 8cb3b37; no API, data, auth, dependency, or release-doc changes are needed.",
+      "impact": "low",
+      "validation": "Confirm the implementation diff touches only cypress/e2e/public-shell.cy.ts plus docs records."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md (sha256 33e9016e74a2ed6d1dd9cf98de7b981478bbad62bb226e4cabc0480365e17d9a), the active approved plan (sha256 222997c60e9f7f89b82f0de09bd9ef76027022db8224e663d30e23332295ad90), plan round 3 and original spec round 2 pass reports (confidence 88), review-change round 1 report (partial/revise 88; F1/T1, T2, T3), issue #349, and current HEAD 8cb3b37 source and cypress/e2e/public-shell.cy.ts. All three accepted findings are mechanically covered: F1/T1 visibility, nonzero rects, drawer scrollport bounds, and mobile-menu visibility; T2 full-wordmark text equality and one-line Range inside brand and viewport; T3 exact 303/304 public and drawer thresholds plus regression checks. No supported finding remains. Missing audits: none. Risks left open (3): new assertions are not implemented or run, so counts and browser behavior remain unverified; 303/304 boundary math assumes overlay scrollbars matching prior harness; 304 drawer brand 20px at content 272px may wrap to two lines and violate height/li bounds, which the spec explicitly routes to a stop point. What would raise confidence: implement the test-only revision, run pnpm test/typecheck/lint/build and built-server Cypress public-shell/install/faq/home, confirm 303/304 assertions and 304 drawer geometry, then fresh review and verify-change. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 89,
+      "findings_total": 0,
+      "risks_open": 3,
+      "audits_missing": 0
+    }
+  }
+}
