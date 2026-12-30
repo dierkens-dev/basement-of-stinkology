@@ -1034,6 +1034,19 @@ describe("Signed-out public shell and landing", () => {
           expect(root.scrollWidth).to.be.at.most(root.clientWidth);
           expect(brandRect.left).to.be.at.least(0);
           expect(brandRect.right).to.be.at.most(root.clientWidth);
+          expect(brand.textContent?.replace(/\s+/g, " ").trim()).to.eq(
+            "Basement of Stinkology",
+          );
+          const range = win.document.createRange();
+          range.selectNodeContents(brand);
+          const lineRects = Array.from(range.getClientRects()).filter(
+            (line) => line.width > 0 && line.height > 0,
+          );
+          expect(lineRects).to.have.length(1);
+          expect(lineRects[0].left).to.be.at.least(brandRect.left - 1);
+          expect(lineRects[0].right).to.be.at.most(brandRect.right + 1);
+          expect(lineRects[0].left).to.be.at.least(0);
+          expect(lineRects[0].right).to.be.at.most(root.clientWidth);
         });
       });
 
@@ -1041,12 +1054,15 @@ describe("Signed-out public shell and landing", () => {
       waitForHydration();
       cy.get('[data-cy="public-nav-menu"]').click();
       cy.get('[data-cy="public-mobile-menu"]').should("have.attr", "open");
+      cy.get('[data-cy="public-mobile-menu"] ul').should("be.visible");
       cy.window().then((win) => {
         const menu = win.document.querySelector(
           '[data-cy="public-mobile-menu"] ul',
         ) as HTMLElement;
         const menuRect = menu.getBoundingClientRect();
         const root = win.document.documentElement;
+        expect(menuRect.width).to.be.greaterThan(0);
+        expect(menuRect.height).to.be.greaterThan(0);
         expect(menuRect.left).to.be.at.least(0);
         expect(menuRect.right).to.be.at.most(root.clientWidth);
         expect(menuRect.bottom).to.be.at.most(win.innerHeight);
@@ -1087,6 +1103,46 @@ describe("Signed-out public shell and landing", () => {
         cy.get('[data-cy="public-nav-menu"]').should("be.visible");
       }
     });
+
+    for (const boundary of [
+      { width: 303, expectedFontSize: 12 },
+      { width: 304, expectedFontSize: 16 },
+    ]) {
+      cy.viewport(boundary.width, 560);
+      cy.visit("/privacy");
+      waitForHydration();
+      cy.window().then((win) => {
+        const header = win.document.querySelector(
+          '[data-cy="public-header"]',
+        ) as HTMLElement;
+        const brand = win.document.querySelector(
+          '[data-cy="public-brand"]',
+        ) as HTMLElement;
+        const root = win.document.documentElement;
+        const headerWidth = header.getBoundingClientRect().width;
+        const fontSize = Number.parseFloat(
+          win.getComputedStyle(brand).fontSize,
+        );
+        const brandRect = brand.getBoundingClientRect();
+        if (boundary.width === 303) {
+          expect(headerWidth).to.be.lessThan(304);
+        } else {
+          expect(headerWidth).to.be.at.least(304);
+        }
+        expect(fontSize).to.eq(boundary.expectedFontSize);
+        expect(root.scrollWidth).to.be.at.most(root.clientWidth);
+        expect(brandRect.left).to.be.at.least(0);
+        expect(brandRect.right).to.be.at.most(root.clientWidth + 1);
+        const range = win.document.createRange();
+        range.selectNodeContents(brand);
+        const lineRects = Array.from(range.getClientRects()).filter(
+          (line) => line.width > 0 && line.height > 0,
+        );
+        expect(lineRects).to.have.length(1);
+        expect(lineRects[0].left).to.be.at.least(brandRect.left - 1);
+        expect(lineRects[0].right).to.be.at.most(brandRect.right + 1);
+      });
+    }
   });
 
   it("keeps signed-in nav mode and content clear across breakpoint widths", () => {
@@ -1190,6 +1246,8 @@ describe("Signed-out public shell and landing", () => {
 
     const viewports = [
       { width: 252, height: 560 },
+      { width: 303, height: 560 },
+      { width: 304, height: 560 },
       { width: 320, height: 568 },
       { width: 360, height: 640 },
       { width: 375, height: 667 },
@@ -1276,28 +1334,40 @@ describe("Signed-out public shell and landing", () => {
         const side = $side[0] as HTMLElement;
         side.scrollTop = side.scrollHeight;
       });
-      cy.window().then((win) => {
-        const signOut = win.document.querySelector(
-          '[data-cy="sign-out-mobile"]',
-        ) as HTMLElement;
-        const rect = signOut.getBoundingClientRect();
-        const root = win.document.documentElement;
-        expect(rect.top).to.be.at.least(0);
-        expect(rect.bottom).to.be.at.most(win.innerHeight);
-        expect(rect.left).to.be.at.least(0);
-        expect(rect.right).to.be.at.most(root.clientWidth);
-        expect(signOut.getAttribute("href")).to.match(
-          /^\/api\/auth\/signout\?callbackUrl=/,
-        );
-        const refresh = win.document.querySelector(
-          '[data-cy="refresh-movie-json-mobile"]',
-        ) as HTMLElement;
-        const refreshRect = refresh.getBoundingClientRect();
-        expect(refreshRect.top).to.be.at.least(0);
-        expect(refreshRect.bottom).to.be.at.most(win.innerHeight);
-        expect(refreshRect.left).to.be.at.least(0);
-        expect(refreshRect.right).to.be.at.most(root.clientWidth);
-      });
+      cy.get('[data-cy="sign-out-mobile"]')
+        .should("be.visible")
+        .and(($link) => {
+          const link = $link[0] as HTMLElement;
+          const side = link.closest(".drawer-side") as HTMLElement;
+          const sideRect = side.getBoundingClientRect();
+          const root = link.ownerDocument.documentElement;
+          const rect = link.getBoundingClientRect();
+          expect(rect.width).to.be.greaterThan(0);
+          expect(rect.height).to.be.greaterThan(0);
+          expect(rect.top).to.be.at.least(sideRect.top);
+          expect(rect.bottom).to.be.at.most(sideRect.bottom);
+          expect(rect.left).to.be.at.least(0);
+          expect(rect.right).to.be.at.most(root.clientWidth);
+          expect($link.attr("href")).to.match(
+            /^\/api\/auth\/signout\?callbackUrl=/,
+          );
+        });
+      cy.get('[data-cy="refresh-movie-json-mobile"]')
+        .should("be.visible")
+        .and("contain", "Refresh Movie Json")
+        .and(($button) => {
+          const button = $button[0] as HTMLElement;
+          const side = button.closest(".drawer-side") as HTMLElement;
+          const sideRect = side.getBoundingClientRect();
+          const root = button.ownerDocument.documentElement;
+          const rect = button.getBoundingClientRect();
+          expect(rect.width).to.be.greaterThan(0);
+          expect(rect.height).to.be.greaterThan(0);
+          expect(rect.top).to.be.at.least(sideRect.top);
+          expect(rect.bottom).to.be.at.most(sideRect.bottom);
+          expect(rect.left).to.be.at.least(0);
+          expect(rect.right).to.be.at.most(root.clientWidth);
+        });
       cy.get('[data-cy="main-nav-drawer"]').click();
       cy.get(".drawer-side").should("not.be.visible");
     });
