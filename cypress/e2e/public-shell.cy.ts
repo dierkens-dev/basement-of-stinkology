@@ -987,6 +987,7 @@ describe("Signed-out public shell and landing", () => {
 
   it("keeps public header brand inside narrow viewports and switches container brand size", () => {
     const compactViewports = [
+      { width: 252, height: 560 },
       { width: 320, height: 568 },
       { width: 360, height: 640 },
       { width: 375, height: 812 },
@@ -1026,9 +1027,10 @@ describe("Signed-out public shell and landing", () => {
             win.getComputedStyle(brand).fontSize,
           );
           const brandRect = brand.getBoundingClientRect();
+          const expectedFontSize = headerWidth < 304 ? 12 : 16;
 
           expect(headerWidth).to.be.lessThan(384);
-          expect(fontSize).to.eq(16);
+          expect(fontSize).to.eq(expectedFontSize);
           expect(root.scrollWidth).to.be.at.most(root.clientWidth);
           expect(brandRect.left).to.be.at.least(0);
           expect(brandRect.right).to.be.at.most(root.clientWidth);
@@ -1187,6 +1189,7 @@ describe("Signed-out public shell and landing", () => {
     visitSignedInHome(adminSession);
 
     const viewports = [
+      { width: 252, height: 560 },
       { width: 320, height: 568 },
       { width: 360, height: 640 },
       { width: 375, height: 667 },
@@ -1215,12 +1218,53 @@ describe("Signed-out public shell and landing", () => {
         const root = win.document.documentElement;
         const panel = side.querySelector(":scope > ul") as HTMLElement;
         const panelRect = panel.getBoundingClientRect();
+        const panelStyle = win.getComputedStyle(panel);
+        const contentWidth =
+          panel.clientWidth -
+          parseFloat(panelStyle.paddingLeft) -
+          parseFloat(panelStyle.paddingRight);
+        const drawerBrand = panel.querySelector(
+          "li:first-child a",
+        ) as HTMLElement;
+        const brandRect = drawerBrand.getBoundingClientRect();
+        const brandLi = drawerBrand.closest("li") as HTMLElement;
+        const liRect = brandLi.getBoundingClientRect();
         expect(Math.round(rect.top)).to.eq(64);
         expect(Math.round(rect.bottom)).to.eq(win.innerHeight);
         expect(rect.left).to.be.at.least(0);
         expect(rect.right).to.be.at.most(root.clientWidth);
         expect(panelRect.left).to.be.at.least(0);
         expect(panelRect.right).to.be.at.most(root.clientWidth);
+        expect(Math.round(panelRect.width)).to.eq(
+          Math.min(320, root.clientWidth),
+        );
+        expect(
+          Number.parseFloat(win.getComputedStyle(drawerBrand).fontSize),
+        ).to.eq(contentWidth < 272 ? 14 : 20);
+        expect(drawerBrand.scrollHeight).to.be.at.most(
+          drawerBrand.clientHeight + 1,
+        );
+        expect(brandRect.left).to.be.at.least(0);
+        expect(brandRect.right).to.be.at.most(root.clientWidth);
+        expect(brandRect.top).to.be.at.least(64);
+        expect(brandRect.top).to.be.at.least(liRect.top - 1);
+        expect(brandRect.bottom).to.be.at.most(liRect.bottom + 1);
+        expect(brandRect.left).to.be.at.least(liRect.left - 1);
+        expect(brandRect.right).to.be.at.most(liRect.right + 1);
+        if (contentWidth < 272) {
+          const range = win.document.createRange();
+          range.selectNodeContents(drawerBrand);
+          const lineCount = Array.from(range.getClientRects()).filter(
+            (line) => line.width > 0 && line.height > 0,
+          ).length;
+          expect(lineCount).to.eq(1);
+        }
+        const nextLi = brandLi.nextElementSibling as HTMLElement | null;
+        if (nextLi) {
+          expect(brandLi.getBoundingClientRect().bottom).to.be.at.most(
+            nextLi.getBoundingClientRect().top + 1,
+          );
+        }
         expect(["auto", "scroll"]).to.include(style.overflowY);
         if (viewport.height <= 667) {
           expect(side.scrollHeight).to.be.greaterThan(side.clientHeight);
@@ -1245,6 +1289,14 @@ describe("Signed-out public shell and landing", () => {
         expect(signOut.getAttribute("href")).to.match(
           /^\/api\/auth\/signout\?callbackUrl=/,
         );
+        const refresh = win.document.querySelector(
+          '[data-cy="refresh-movie-json-mobile"]',
+        ) as HTMLElement;
+        const refreshRect = refresh.getBoundingClientRect();
+        expect(refreshRect.top).to.be.at.least(0);
+        expect(refreshRect.bottom).to.be.at.most(win.innerHeight);
+        expect(refreshRect.left).to.be.at.least(0);
+        expect(refreshRect.right).to.be.at.most(root.clientWidth);
       });
       cy.get('[data-cy="main-nav-drawer"]').click();
       cy.get(".drawer-side").should("not.be.visible");
