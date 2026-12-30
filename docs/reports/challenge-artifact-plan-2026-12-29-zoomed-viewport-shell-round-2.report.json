@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #349 via read-only gh (OPEN, labels stage:plan) and the plan in full. Plan matches the ticket problem, intended outcome, constraints, and done criteria: 252x560 public /faq keeps the full wordmark on one line with scrollWidth <= clientWidth and mobile menu fit; signed-in drawer at 252x560 has side and child panel inside clientWidth, Sign Out reachable after scroll, and admin Refresh Movie Json visible (now asserted in slice lines 79-80); existing 320px+ tests stay green; non-goals match no API/data/auth/dependency/nav-link changes and keep the full wordmark. The drawer brand threshold problem is an approach/behavior contradiction recorded as F1, not a ticket scope mismatch."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "Public header approach is grounded: PublicHeader.vue:16-19 has @container, brand at :73-79 uses btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl; Tailwind 4.3.5 arbitrary @max container variants compile as @container (width < 19rem) ordered before @sm per round 1 package inspection, and the header has no horizontal padding so its content box matches the header width (12px applies at 252, 16px at 304-383, 20px at 384+). Drawer approach is not grounded: the plan adds @container to the padded ul (default.vue:240 has p-4 and will also have w-80 max-w-full) and applies @max-[19rem] to the brand link. Container size queries evaluate the query container content box, so at a 320px viewport the ul content box is 288px (320 minus 32px p-4 padding), below 304px. Verified in read-only headless Chrome with a border-box 320px wide block, padding 16px, container-type:inline-size: @container (width < 304px) matched and the child computed font-size was 14px. This makes the drawer brand compact from 252px through 335px viewports, contradicting plan lines 35, 40, 51, and 80. Recorded as F1."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All Repo facts citations resolve now: PublicHeader.vue:16-19 has @container on the header and :73-79 has the brand classes; default.vue:240 (corrected from :239) has ul class menu p-4 w-80 min-h-full bg-base-200 and :242 brand link class btn btn-ghost normal-case text-xl; public-shell.cy.ts has 21 tests with one this.skip() token-gated, matching 20 pass/1 pending, install.cy.ts 19, faq.cy.ts 11 with one skip (10 pass/1 pending), home.cy.ts 15 with one admin skip; verify-change-346 and implement-346 reports match 17 unit files/108 tests, typecheck/lint/build, and Cypress counts; package.json declares tailwindcss ^4.3.5 and pnpm-lock resolves 4.3.5; src/assets/css/main.css overrides .btn --size 3rem (48px); ticket #346 and #349 Manual QA list 252x560. The wrong 320px+ drawer brand behavior claim comes from the approach error F1, not a citation mismatch."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions record the narrow public brand step and Tailwind 4.3.5 verification, the drawer @container/max-w-full plus compact brand step (agent decision line 51), the 2026-12-29 human direction to keep the full wordmark and 320px+ behavior, and the glossary/ADR choice. The choice to make the drawer brand one line at 14px at 252 is recorded rather than hidden. Its stated 320px+ text-xl expectation is factually wrong due to F1; the decision record itself and the human direction are intact."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product choices (keep full wordmark, add a narrower brand step, cap drawer width without changing 320px+ width, admin Refresh Movie Json visible at 252) match ticket #349 constraints and the recorded 2026-12-29 human direction. The drawer brand compact step is a routine implementation choice recorded as an agent decision; no product branch is left open. Round 1 open question about an acceptable wrapped two-line drawer brand was resolved by choosing a single-line 14px compact brand at 252."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "252 behavior paths are now specified: public 12px brand at header width <304, 16px at 304-383, 20px at >=384; drawer brand 14px at 252 with scrollHeight <= clientHeight and rect inside bounds; admin Refresh Movie Json visible and inside viewport bounds after scroll; Sign Out and close work; stop points for overflow, overlap, and clipping. Failure F1: plan lines 35 and 80 state the drawer keeps the existing text-xl brand at 320px and wider, but with @container on the p-4 ul the content box at 320px is 288px, so the compact rule applies at viewport widths 320 through 335 (compact content box <304). The planned 320px text-xl expectation would fail or reveal an unplanned 320px brand style change."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 is a single vertical outcome with observable 252px value, explicit scope (PublicHeader brand classes, default.vue drawer ul and brand link, Cypress 252 checks plus admin Refresh Movie Json assertion), behavior and failure paths, acceptance, verification commands, docs note, dependency, and rollback/stop. Round 1 F4 wording is fixed: scope line 79 names two tests updated (public compact checks and drawer reachability/bounds checks), acceptance line 81 says those two are expanded in place and the signed-in nav-mode test is unchanged, with the suite staying 20 pass/1 pending; counts align with 21 public-shell tests including 1 pending. The 320px text-xl expectation in slice line 80 is wrong per F1, captured under plan-approach and plan-behavior-paths."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Verification names pnpm test, typecheck, lint, build, built server on port 3101, Cypress public-shell/install/faq/home, and dev screenshot recheck at 252x560. Slice adds 252x560 public compact checks with expected font keyed to measured header width (<304 = 12px, else 16px), 252 drawer brand 14px with scrollHeight <= clientHeight and rect bounds, Sign Out and admin Refresh Movie Json visible and bounded after scroll, close works, and retains 320/360/375 compact and 420/640/1280 full checks. Drawer test already uses adminSession at public-shell.cy.ts:1187, so Refresh Movie Json renders. Baseline counts match specs and verify-change-346. The planned 320px text-xl expectation would fail against the current class plan per F1, but verification coverage itself is complete."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points are present: 12px/14px readability accepted for the zoomed layout, drawer inner link wrapping risk with brand scrollHeight/rect and Refresh Movie Json bounds verification, conditional Cypress font expectation keyed to measured header width, and stop points for 252 overflow, wrap overlap, and drawer clipping (return to planning rather than truncate or hide). Rollback is revert of the Tailwind class additions and Cypress expectation updates with no data/API rollback. The unlisted 320-335px brand style change caused by the padded container is F1's consequence; risk bookkeeping is otherwise complete."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Docs updates says none required because ticket #346/#349 Manual QA already lists 252x560. Verified #349 body Manual QA lists 252x560 public /faq and signed-in drawer checks plus recheck at 320/360/384/390/430/1280, and #346 Manual QA records the observed 252x560 zoomed Android Firefox viewport edge case. A reversible CSS and Cypress change needs no glossary term, ADR, migration, or generated-file update."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "Planning lenses are present and the UI lens is triggered with reasons: Tailwind class changes in PublicHeader.vue and default.vue plus responsive Cypress assertions. Cited reuse resolves for PublicHeader.vue @container header and brand classes (:16-19, :73-79), the w-80 drawer list at default.vue:240, and public-shell.cy.ts public header test :988 and drawer test :1185; no new component or token. Low defect F2: plan line 71 cites 'existing w-80 drawer list and max-w-full intrinsic width utility in src/layouts/default.vue', but grep shows max-w-full is absent from default.vue (only w-80 at :240); scope line 79 correctly says the ul adds max-w-full. The container placement also does not follow the #346 plan warning against putting a container on a padded or width-constrained inner block without recalculating the threshold (F1)."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches dated filename 2026-12-29-zoomed-viewport-shell.md and status draft matches the pre-approval state. Worktree branch fix/349-zoomed-viewport-shell and HEAD ebd2bacd1df962289c12dba9214e01171d354964 match the plan Worktree base. Earlier dated plans and reports remain unchanged. Only round 1 existed for this key; docs/reports resolves to a real directory inside the worktree, the round 2 destination did not exist and is not a symlink, and this report was written via a new temporary file renamed into place without overwriting round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "plan-approach-drawer-container-threshold",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md lines 30, 35, 40, 51, 80. Trigger: the plan puts @container on the padded drawer ul (default.vue:240 p-4 w-80 max-w-full) and applies @max-[19rem] (304px) to the drawer brand link. CSS container size queries evaluate the query container content box, so at a 320px viewport the ul content box is 288px, below 304px, and the compact px-2 text-sm rule applies at viewport widths 320 through 335px, not only below 304px. Consequence: the plan's claim that 320px and wider keeps the existing text-xl style is false, the non-goal of unchanged 320px+ layout behavior is violated, and the planned 320px text-xl assertion would fail or force an unplanned style change; without that assertion, the existing 320px drawer brand shrinks from 20px to 14px. Fix direction: put @container on an unpadded full-width wrapper (or move p-4 to an inner element) so the container width matches the drawer width, or recalculate the threshold for the padded ul content box (viewport <304px corresponds to content <272px, for example @max-[17rem]), state the measured container width, and add a 320px drawer brand assertion for computed 20px/text-xl alongside the 252px 14px assertion.",
+      "evidence": "src/layouts/default.vue:240 ul class menu p-4 w-80 min-h-full bg-base-200; :242 brand link class btn btn-ghost normal-case text-xl; src/assets/css/main.css .btn --size 3rem (48px). Read-only headless Chrome check of a border-box 320px wide block with padding 16px and container-type:inline-size: offsetWidth 320, clientWidth 320, child matched @container (width < 304px), computed font-size 14px. CSS container size queries evaluate content box per CSS Containment. Prior approved plan docs/plans/2026-12-29-responsive-shell-navigation.md line 74 warns not to put a container on a padded or width-constrained inner block without recalculating and retesting the threshold. Plan lines 35, 40, 51, and 80 claim 320px+ keeps text-xl.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:30,35,40,51,80"
+    },
+    {
+      "id": "plan-reuse-max-w-full-citation",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md line 71. Trigger: Planning lenses Reused pieces says 'existing w-80 drawer list and max-w-full intrinsic width utility in src/layouts/default.vue', but max-w-full is not present in default.vue; scope line 79 adds it to the drawer ul. Consequence: a spec writer or implementer looking for an existing utility usage in default.vue finds none, and the reuse citation does not resolve to the repo piece. Fix direction: reword to cite the existing w-80 drawer list at default.vue:240 and Tailwind's built-in max-w-full utility added in Slice 1, or drop max-w-full from the reused pieces list.",
+      "evidence": "grep -n 'max-w-full' src/layouts/default.vue returns no matches; only w-80 at :240 (grep across src/ also returns no max-w-full). Plan line 71 lists max-w-full under existing reused pieces; plan line 79 lists max-w-full as an addition to the drawer ul.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:71"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 1 252px layout measurements remain representative of built app font metrics and DaisyUI 5.8.3 plus main.css overrides; the new headless Chrome check only validates CSS container content-box semantics, not full app rendering.",
+      "impact": "medium",
+      "validation": "Run built-server Cypress and browser inspection at 252x560 and 320x568 after implementation."
+    },
+    {
+      "text": "The plan treats 320px as the regression baseline because ticket #349 and existing public-shell drawer viewports start at 320px; 252-319px only requires 252 fit.",
+      "impact": "low",
+      "validation": "Existing ticket done criteria and the planned 320/360/375/420/640/1280 assertions."
+    },
+    {
+      "text": "Tailwind 4.3.5 @max variant syntax and ordering from round 1 package inspection still hold for the locked version; this worktree has no node_modules and the local pnpm store exposed 4.2.2 and 4.3.3, so built CSS was not regenerated here.",
+      "impact": "low",
+      "validation": "Run pnpm install/build and the listed Cypress specs during Slice 1."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, issue #349, cited repo files, public-shell.cy.ts, verify-change-346 baseline report, the prior #346 plan warning, main.css, pnpm-lock, and a read-only headless Chrome container query check. Round 1 findings F1-F4 are resolved: the drawer brand step and 252 assertions (14px, scrollHeight <= clientHeight, rect bounds, admin Refresh Movie Json after scroll) are in the plan; default.vue:240 citation is corrected; scope and acceptance wording align on two expanded tests and 20 pass/1 pending. One medium finding remains: @container on the p-4 ul with @max-[19rem] makes the compact drawer brand apply at 320-335px viewports, contradicting the 320px+ unchanged behavior and planned text-xl expectation. One low finding: max-w-full is listed as existing in default.vue though it is added in scope. Missing audits: none. Risks left open: built app and new Cypress assertions have not been run (worktree has no node_modules); the headless Chrome check used a minimal HTML harness; physical zoomed Android Firefox and dev screenshot recheck remain manual QA after release. What would raise confidence: revise the drawer container placement or threshold with explicit measured content widths and add a 320px drawer brand 20px/text-xl assertion, fix the reuse wording, then implement and run pnpm test/typecheck/lint/build and built-server Cypress. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1 requires revising the drawer container placement or threshold so 320px and wider keeps the text-xl drawer brand, and adding a 320px brand assertion.",
+      "Low finding F2 corrects the reused pieces wording for max-w-full.",
+      "Confidence 72 is below the 80 automatic-progression threshold and plan approval is the human gate after this revise round."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 72,
+      "findings_total": 2,
+      "risks_open": 3,
+      "audits_missing": 0
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the spec, approved plan docs/plans/2026-12-29-zoomed-viewport-shell.md (status active, approved 2026-12-29), plan challenge round 3 report (pass/proceed, confidence 88, findings 0, audits_missing 0), issue #349 via read-only gh (OPEN, stage:spec, plan approval comment, 2 comments), and cited repo files at worktree HEAD ebd2bacd1df962289c12dba9214e01171d354964. Spec source, change summary, three code touchpoints, CSS thresholds, both in-place Cypress test expansions, 20 passing/1 pending count, rollback/stop points, and docs-none section all trace to plan lines 13-15, 22-36, 43-53, 63-66, 79-85. No required plan scope is dropped. Spec test assertion precision gaps are recorded under spec-tests rather than a missing scope item."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision beyond the approved plan and recorded 2026-12-29 human direction. The spec uses exactly the plan's public @max-[19rem]:px-1 @max-[19rem]:text-xs step, original compact/full classes, drawer @container plus max-w-full, @max-[17rem]:px-2 @max-[17rem]:text-sm brand step, and unchanged 320px+ classes. Thresholds in spec lines 58-59 match plan lines 34-35, 50-51, and 65: below 304px header 12px/8px total padding, 304-383px compact 16px/16px total, >=384px full 20px/32px total; drawer content below 272px 14px/16px total, >=272px 20px. Test selector and top>=64 bounds are mechanical test details, though assertion weakness is a spec-tests finding. No hidden decision to truncate/hide the wordmark, alter menu size, change drawer behavior at 320px+, or edit unrelated specs."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified current worktree source: src/components/PublicHeader.vue:16-19 header has @container and no horizontal padding, brand at line 75 is btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl, full text/data-cy/to/closeMenu unchanged. src/layouts/default.vue:240 ul is menu p-4 w-80 min-h-full bg-base-200; line 242 brand link is btn btn-ghost normal-case text-xl; drawer-side at line 233 is xl:hidden top-16 h-[calc(100dvh-4rem)]; admin refresh-movie-json-mobile button is lines 295-304; sign-out-mobile lines 305-313. cypress/e2e/public-shell.cy.ts public header test is line 988 with compactViewports lines 989-993, compactRoutes six entries lines 994-1001, full viewports lines 1002-1006, current expect(fontSize).to.eq(16) line 1031, full expect 20 line 1075; signed-in drawer test line 1185 uses adminSession line 1187, viewports lines 1189-1194, post-open cy.window block lines 1211-1230, scroll/Sign Out block lines 1231-1248. Current block already declares const panel and root at lines 1215-1216; the spec's redeclaration wording is recorded as finding F3 under spec-tests. No missing file, caller, type, or generated file."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "No API, database, schema, type, prop, emit, or generated-file shape changes. Static version and CSS facts match: package.json declares tailwindcss ^4.3.5 and daisyui ^5.8.3; pnpm-lock resolves 4.3.5 and 5.8.3; extracted tailwindcss@4.3.5 theme.css has --container-sm 24rem (384px) and extracted daisyui-5.8.3.css .btn has height var(--size), padding-inline var(--btn-p) 1rem, font-size var(--fontsize,.875rem), flex-wrap nowrap display inline-flex; src/assets/css/main.css lines 134-139 override .btn --size 3rem (48px), line-height 1em, uppercase and do not set font-size, so text-xs/text-sm/text-base/text-xl control computed size. Drawer ul p-4 is 16px each side; list width w-80 320px capped by max-w-full gives 252px panel and 220px content at 252 viewport, 320px panel and 288px content at 320+ viewport; 17rem = 272px strict < matches 220 and not 288. Public header container width is the header width (252px measured; no header padding), 19rem = 304px strict < matches 252 and not 320/360/375; @sm 24rem = 384px gives 20px at 420/640/1280. Tailwind 4.3.5 @max arbitrary container variant compilation to @container (width < 19rem)/(width < 17rem) ordered before @sm was verified in plan round 3 against locked package source; local harness results at /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/harness/results.json confirm 252 public brand 12px right 246.81 and one-line drawer brand 14px, 320 drawer brand 20px, 303/304 strict shell and drawer thresholds."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test inventory and pre-fix failure rationale mostly check out: public-shell.cy.ts has 21 tests with one hasSessionToken skip at :931 (20 pass/1 pending), install 19, faq 11 with one skip at :414 (10 pass/1 pending), home 15 requireAdmin-gated; unit test files in test/unit are 17 matching prior 108-test baseline. Public header test additions are exact: add 252x560 before 320, conditional expected font headerWidth < 304 ? 12 : 16 matches 252/320/360/375, six compact routes and full 420/640/1280 remain; pre-fix at 252 fontSize 16 vs expected 12 and brand overflow fail. Drawer test additions use correct selectors (:scope > ul > li:first-child a, :scope > ul), correct contentWidth math, expected 14 at 220 vs 20 at 288, and admin refresh/sign-out bounds after scroll; pre-fix at 252 ul width 320 >252 and font 20 vs 14 fail. Three concrete test-spec gaps remain: F1 no assertion that 320px drawer width stays 320px despite spec line 65 claiming it is expected, with expected font derived from measured contentWidth so a narrowed 320px drawer can pass; F2 no one-line/non-overlap or li/button-box containment assertion, and scrollHeight <= clientHeight + 1 passes a measured two-line drawer brand at 320 (46 <= 46) and would also pass wrapped 14px text at 252; F3 duplicate const panel declaration instruction in a block that already declares it at public-shell.cy.ts:1216."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match repo package.json scripts: pnpm test (vitest run), pnpm typecheck (nuxi typecheck), pnpm lint (eslint .), pnpm build (nuxt build), pnpm install --frozen-lockfile, built server AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101 node --env-file=.env .output/server/index.mjs (same pattern as accepted #346 spec and implementation report), and built-server Cypress runs for public-shell, install, faq, and home specs that exist. Expected counts match current test files and verify-change-346 report: unit 17 files/108 tests, public-shell 20 passing/1 pending, install 19 passing, faq 10 passing/1 pending, home 15 admin-gated pending, typecheck/lint/build exit 0. Manual QA line 87 matches ticket #349 Manual QA: public /faq 252x560, signed-in drawer 252x560 with brand one line and Refresh Movie Json/Sign Out after scroll, 320px brand 20px and width 320px, recheck 320/360/384/390/430/1280, dev recheck after release. Worktree currently has no node_modules and no .env while main checkout has .env; command assumes local ignored .env or exported env; spec notes .env stays ignored/do not commit. Commands not run in this static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates says None and matches plan line 83; ticket #349 Manual QA already lists 252x560 public /faq and signed-in drawer plus 320/360/384/390/430/1280 rechecks and dev follow-up. No glossary term, ADR, migration, generated file, or release-doc change is required for reversible Tailwind classes and Cypress assertions. Rollback lists reverting default.vue drawer ul and brand class lines, PublicHeader.vue brand class, and Cypress 252/expectation changes, with no data/API rollback. Stop-and-return-to-planning points cover 12px public brand overflow at 252, drawer clipping/overlap after max-w-full and compact brand, 320px drawer brand not 20px/320px wide, and existing suite regressions; this matches plan failure paths and risk controls."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/components/PublicHeader.vue line 75, src/layouts/default.vue lines 240 and 242, and cypress/e2e/public-shell.cy.ts test additions, matching plan Slice 1 lines 76-85 and non-goals lines 26-30. No API, database, auth, server, dependency, navigation-link, menu-size, installed-mode, transition/scroll, or unrelated audit work is added; existing install/faq/home specs explicitly unchanged; all data-cy values, full wordmark, links, admin actions, installed conditions, and 320px+ classes preserved. Mechanical scope is clear except the test assertion precision findings recorded under spec-tests."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and plan Open questions is None; plan round 3 and human approval settle thresholds and behavior. Spec states stop points and rollback rather than leaving failure handling implicit. Findings F1-F3 are concrete spec-test precision defects routed to revision, not hidden open design questions; no unanswered behavior or scope decision remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title 'Fit public brand and signed-in drawer at the 252px zoomed viewport' matches body and ticket; date 2026-12-29 matches filename docs/specs/2026-12-29-zoomed-viewport-shell.md; status draft matches pre-spec-approval state while cited plan is active/approved 2026-12-29. No earlier challenge-artifact-spec report exists for key 2026-12-29-zoomed-viewport-shell, so this is round 1. docs/reports resolves to the real path /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/fix-349-zoomed-viewport-shell/docs/reports with no symlink redirect, and the round-1 destination did not exist and is not a symlink; report written through a new temporary file renamed into place without overwriting earlier rounds."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-tests-320-drawer-width",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-29-zoomed-viewport-shell.md lines 45-50 and line 65. Trigger: the spec says the 320px case 'expects 20px drawer brand and unchanged 320px width', but the listed assertions only check fontSize against contentWidth < 272 ? 14 : 20, scrollHeight, brand viewport bounds, and existing side/panel left >= 0 and right <= clientWidth. They never assert panel width equals 320px at 320. Consequence: because expectedFontSize is derived from measured contentWidth and @max-[17rem] follows the same 272px threshold, a regression that narrows the 320px drawer (for example to 252px or 300px, content 220/268) still passes the test while violating the plan's non-goal of unchanged 320px+ drawer width and plan acceptance '320px drawer remains 320px wide'. Fix direction: add an explicit panel width assertion at 320 (for example Math.round(panelRect.width) equals Math.min(320, root.clientWidth), giving 252 at 252 and 320 at 320/360/375, or assert 320 at 320) and/or key the expected brand font to the expected content width from the viewport (288 at 320+) rather than only the measured panel width.",
+      "evidence": "Spec line 65: 'At 320px content width 288px expects 20px drawer brand and unchanged 320px width.' Spec lines 45-48 list only fontSize equality, scrollHeight <= clientHeight + 1, and drawerBrand rect left/right/top bounds; existing test at cypress/e2e/public-shell.cy.ts:1199-1230 asserts side/panel left >= 0, right <= root.clientWidth, top 64, bottom innerHeight, overflowY, scrollHeight, not panel width == 320. Plan lines 15, 29-30, 35, and 80 require 320px+ width unchanged and '320px drawer remains 320px wide'. With panel width 300 at viewport 320, contentWidth 268 < 272 makes expected font 14 and the @max-[17rem] class also yields 14; panel rect left 0 and right 300 <= 320 pass, so the suite passes despite changed 320px layout.",
+      "location": "docs/specs/2026-12-29-zoomed-viewport-shell.md:45-50,65"
+    },
+    {
+      "id": "spec-tests-drawer-brand-one-line-bounds",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-29-zoomed-viewport-shell.md lines 47-48. Trigger: the approved plan requires the 252 drawer brand to be 'one-line 14px with scrollHeight <= clientHeight and rect inside its li/button box' with no vertical overflow/overlap, but the spec replaces that with scrollHeight <= clientHeight + 1 and viewport bounds left >= 0, right <= clientWidth, top >= 64 only. Consequence: scrollHeight <= clientHeight + 1 does not distinguish one-line from two-line wrapped text because the DaisyUI .btn box has fixed 48px height and main.css line-height 1em; a measured 20px two-line brand at 320 has scrollHeight 46 and clientHeight 46, and a wrapped 14px brand at 252 similarly fits 46px clientHeight, while viewport bounds also pass. A test can therefore pass with a wrapped two-line brand and no assertion that the brand rect stays inside its li, leaving the plan's one-line/non-overlap acceptance and manual QA 'brand one line' unverified by automation. Fix direction: add an explicit one-line assertion on the brand text (for example Range.getClientRects().length === 1 on drawerBrand contents) and compare the brand rect against its li rect (left >= li.left, right <= li.right, top >= li.top, bottom <= li.bottom) in addition to the viewport bounds and scrollHeight check.",
+      "evidence": "Plan line 80: 'drawer brand one-line 14px with scrollHeight <= clientHeight and rect inside its li/button box'; plan line 90: 'verify brand scrollHeight/rect and Refresh Movie Json bounds ... and stop if it still wraps/overlaps'. Spec lines 47-48 assert only scrollHeight <= clientHeight + 1 and viewport left/right/top >=64. Local read-only headless Chrome harness results /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/harness/results.json at 320x568 show dBrand fontSize 20px with textRects length 2 (t 82-105 and t 102-125) while scrollHeight 46 and clientHeight 46; extracted daisyui-5.8.3.css .btn has height var(--size) and main.css lines 134-139 set --size 3rem (48px) and line-height 1em, so two 14px lines at 252 also fit within the 46px client height and pass scrollHeight <= clientHeight + 1.",
+      "location": "docs/specs/2026-12-29-zoomed-viewport-shell.md:47-48"
+    },
+    {
+      "id": "spec-tests-duplicate-panel-declaration",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-29-zoomed-viewport-shell.md line 45. Trigger: the spec instructs adding 'const panel = side.querySelector(\":scope > ul\") as HTMLElement' in the post-open cy.window() check, but that block already declares const panel at cypress/e2e/public-shell.cy.ts:1216 (and const root at :1215). Consequence: a literal implementation creates a duplicate const panel in the same block, a JavaScript/TypeScript syntax error that prevents the Cypress spec from loading; an implementer must notice and deviate from the written instruction. Fix direction: state that the existing panel and root locals are reused and list only the new drawerBrand, panelStyle, and contentWidth declarations plus assertions, or show the merged block snippet.",
+      "evidence": "docs/specs/2026-12-29-zoomed-viewport-shell.md line 45: 'select `const drawerBrand = ...`, read `const panel = side.querySelector(\":scope > ul\") as HTMLElement` and `panelStyle = win.getComputedStyle(panel)`, compute `contentWidth = ...`'. cypress/e2e/public-shell.cy.ts lines 1211-1218 already contain: cy.window().then((win) => { const side = ...; const rect = ...; const style = ...; const root = win.document.documentElement; const panel = side.querySelector(\":scope > ul\") as HTMLElement; const panelRect = panel.getBoundingClientRect(); ... });",
+      "location": "docs/specs/2026-12-29-zoomed-viewport-shell.md:45"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The worktree has no node_modules, so Tailwind 4.3.5 container variant and DaisyUI 5.8.3 layout facts were verified statically from locked package sources and the existing local headless Chrome harness measurements rather than built app output.",
+      "impact": "medium",
+      "validation": "Run pnpm install --frozen-lockfile, pnpm build, and built-server Cypress at 252x560 and existing viewports during implementation verification."
+    },
+    {
+      "text": "The built-server verification command uses node --env-file=.env, but this worktree currently has no .env while the main checkout has one; an implementer must supply the local ignored .env or export needed env vars without committing it.",
+      "impact": "low",
+      "validation": "Copy or create the ignored local .env only outside git or export env vars, confirm git status stays clean of .env, and start the built server on port 3101."
+    },
+    {
+      "text": "Headless Chrome/macOS font metrics approximate Android Firefox at 252x560; measured margins are about 5px for the 12px public brand (right 246.81 of 252) and about 10px for the 14px drawer brand (text right 222.8 of 236 content edge), so real font variation could wrap the drawer brand while the proposed scrollHeight check still passes.",
+      "impact": "medium",
+      "validation": "Built-server Cypress at 252x560 plus dev screenshot recheck after release."
+    },
+    {
+      "text": "Baseline counts (unit 17 files/108 tests, public-shell 20 passing/1 pending, install 19, faq 10 passing/1 pending, home 15 admin-gated pending) come from file inventory and the prior verify-change-346 report and were not rerun in this static check.",
+      "impact": "low",
+      "validation": "Run the listed pnpm commands and four built-server Cypress specs; expect the spec's stated counts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against docs/specs/2026-12-29-zoomed-viewport-shell.md (sha256 f4279f29103409dec1c33a528dd395c321bc65b860e280dd0d33d7920bc10450), approved plan docs/plans/2026-12-29-zoomed-viewport-shell.md (sha256 222997c60e9f7f89b82f0de09bd9ef76027022db8224e663d30e23332295ad90), plan round 3 pass report, issue #349 read-only, current worktree source and public-shell.cy.ts at HEAD ebd2bac, prior verify-change-346 baseline, extracted tailwindcss 4.3.5 and daisyui 5.8.3 CSS, and local harness results. Three findings remain: two medium test-assertion gaps (no exact 320px drawer width assertion despite the spec test-case claim and plan non-goal; no one-line/li-containment assertion because scrollHeight passes measured two-line brand text) and one low duplicate const panel declaration instruction. Missing audits: none. Risks left open: worktree has no node_modules or .env so pnpm install/test/typecheck/lint/build and built-server Cypress were not run; browser/font metrics on Android Firefox remain unverified; baseline counts rely on prior report/file inventory. What would raise confidence: add explicit 320px width and one-line/li-containment assertions and reuse existing panel/root locals, then implement Slice 1 and run pnpm test/typecheck/lint/build plus the four built-server Cypress specs and dev manual QA at 252x560 and recheck widths. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 82,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "9c4f04bd359060c10459a32ea98e1e633756ec6a4d446874f4f3e0b70ba6a2e7",
+  "subject": "docs/specs/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #349, approved active plan docs/plans/2026-12-29-zoomed-viewport-shell.md, GLOSSARY.md unchanged, worktree branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell at main ebd2bac; no existing spec for plan."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 88 findings 0 missing audits 0; plan active; no open questions."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified PublicHeader.vue:75 brand class, header @container :16-19; default.vue drawer ul :240 and brand :242; public-shell.cy.ts public header test :988 and drawer test :1185 with existing panel/root locals; Tailwind 4.3.5 compile behavior for @max-[19rem]/@max-[17rem]; DaisyUI button/drawer CSS; baseline test counts."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec exact classes: public brand add @max-[19rem]:px-1 @max-[19rem]:text-xs; drawer ul add @container max-w-full; drawer brand add @max-[17rem]:px-2 @max-[17rem]:text-sm; Cypress test updates for 252 public font 12 below 304 and drawer 252/320 assertions, Refresh Movie Json bounds, drawer brand one-line/li/next-row bounds, panel width Math.min(320, clientWidth)."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Numbered tests map to plan criteria; public header 252 expected 12px, no overflow, brand/menu inside clientWidth; drawer 252 panel width 252, content 220, brand 14px one line scrollHeight/rect/li/next-row checks, admin refresh/sign out bounds after scroll; 320 panel width 320 brand 20px; existing suites regression; pre-implementation failure rationale included."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Commands include pnpm install --frozen-lockfile, test/typecheck/lint/build, built server port 3101, Cypress public-shell/install/faq/home; expected counts public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending; manual QA 252/320+ rechecks."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanically applies approved plan thresholds/classes with no new behavior decisions; rollback/stop points and open gaps none."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "At 252px public brand 12px and drawer brand 14px fit one line within the 48px button and 220px content width; 320px keeps 16px public and 20px drawer brand and 320px drawer width.",
+      "impact": "medium",
+      "validation": "Spec challenge round 2 verified static/harness geometry and Tailwind container thresholds; built-server Cypress will verify actual compiled CSS."
+    },
+    {
+      "text": "Built-server and repo commands were not run in planning because worktree has no node_modules; baseline counts come from prior #346 reports.",
+      "impact": "low",
+      "validation": "Implementation/verification will run pnpm install/test/typecheck/lint/build and four Cypress specs."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 2 passed all spec checklist ids at confidence 88 with no findings/missing audits after fixing panel width pin, one-line/li/next-row checks, and duplicate local declarations. Unverified until implementation: compiled Tailwind output, built-server Cypress, actual dev screenshots at 252x560; physical Android Firefox font metrics remain manual QA. What would raise confidence: implement, run all checks, dev screenshot recheck. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implementation.",
+      "Draft spec is status draft pending explicit human approval."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 3,
+    "spec.touchpoints": 3,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

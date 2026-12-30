@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "47dcf0e8ac4f3e1e39b1ef0c7731008283ff8b6513b1517937e3def05c85439e",
+  "subject": "docs/plans/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #349 via gh (OPEN, stage:plan, direct ticket Source artifact None, problem/intended outcome/constraints/done criteria, manual QA, follow-up, Worktree record branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell). Worktree based on main ebd2bacd1df962289c12dba9214e01171d354964. No prior plan for #349."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected PublicHeader.vue header @container lines 16-19 and brand lines 73-79; default.vue drawer side/list lines 233-243; public-shell.cy.ts public header/drawer tests and counts; Tailwind 4.3.5 package source confirms @max-[19rem] and @max-[17rem] compile as @container width < N rem before @sm; DaisyUI 5.8.3 drawer/btn CSS; verify-change-346 baseline 17 files/108 tests, public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Scope settled by human direction on 2026-12-29 to do the small follow-up for the 252x560 zoomed viewport; agent decisions use public brand @max-[19rem]:px-1 text-xs and drawer ul @container max-w-full with brand @max-[17rem]:px-2 text-sm; no new glossary terms or ADRs."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan has frontmatter status draft and all required sections: Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, one vertical Slice with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Plan matches observed 252x560 overflow causes with bounded container-query steps and intrinsic max-width; records 12px/14px readability tradeoff, 304px content-box threshold math, rejected hide/truncate/w-full/menu-button alternatives, stop points, and preserves 320px+ behavior."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new domain term or hard-to-reverse decision; no glossary/ADR updates."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "At 252px header width the public brand with px-1 text-xs fits within 252px and the menu button; at 304px and above current compact px-2 text-base stays unchanged.",
+      "impact": "medium",
+      "validation": "Challenge round 3 measured 12px brand right edge 246.81 within 252 and no horizontal scroll using reconstructed Tailwind utilities; built-server Cypress must verify actual compiled CSS."
+    },
+    {
+      "text": "Drawer ul content box is 220px at 252 viewport and 288px at 320 viewport (32px p-4 padding); @max-[17rem] selects compact 14px drawer brand only at 252 and preserves 20px at 320+.",
+      "impact": "medium",
+      "validation": "Challenge round 3 measured 252 drawer brand 14px single line inside 48px button, Refresh Movie Json and Sign Out in bounds; implementation Cypress asserts 252 and 320."
+    },
+    {
+      "text": "Built-server Cypress, unit/typecheck/lint/build, and dev 252x560 screenshot recheck were not run in planning because worktree has no node_modules.",
+      "impact": "low",
+      "validation": "Implementation/verification stages will run all commands and dev screenshot recheck."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh plan challenge round 3 passed all plan checks at confidence 88 with no findings and no missing audits after rounds 1-2 fixed drawer brand wrap/overlap, admin action assertion, line references, wording, and padded-container threshold math. Plan scope is small and tied to #346 dev screenshot finding. Unverified until implementation/verification: actual compiled Tailwind classes, built-server Cypress, dev 252x560 screenshot; physical zoomed Android Firefox manual QA remains. What would raise confidence: implement and run all repo/Cypress checks plus dev screenshot recheck. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec.",
+      "Plan covers only the accepted 252x560 follow-up; 320px+ behavior must remain unchanged."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 0,
+    "plan.rounds": 1,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

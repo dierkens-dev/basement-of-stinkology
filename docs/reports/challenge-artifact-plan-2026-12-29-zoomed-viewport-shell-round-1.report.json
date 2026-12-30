@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #349 via read-only gh (OPEN, labels stage:plan, body, empty comments) and the plan in full. The plan matches the ticket problem, intended outcome, constraints, and done criteria: at 252x560 public /faq keeps the full wordmark with no horizontal page scroll, mobile menu fits, signed-in drawer side and child panel fit clientWidth, Sign Out is reachable after scroll, and existing 320px+ checks stay green. Non-goals match the ticket: no API/data/auth/dependency/nav-link changes, keep full wordmark, keep 320px+ drawer width. Worktree record branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell matches worktree branch and HEAD ebd2bacd1df962289c12dba9214e01171d354964, the base recorded in the plan. Ticket intended outcome also names admin Refresh Movie Json visible at 252; the plan's slice verification omits an explicit 252 assertion for it, recorded as a separate plan-verification finding rather than a scope contradiction."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Chosen approach is grounded in cited source and package behavior. PublicHeader.vue:16-19 makes the header a Tailwind @container context; brand at :73-79 is btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl. Inspected tailwindcss 4.3.5 package source (matching package.json ^4.3.5 and pnpm-lock.yaml resolution at lines 10672 and 19110): the @max functional variant emits @container (width < value) in the @max group sorted before the @min/@ group, and @sm emits @container (width >= 24rem), so @max-[19rem]:px-1 @max-[19rem]:text-xs applies below 304px after base utilities and does not overlap the @sm 384px state. A read-only headless Chrome measurement at a forced 252px header width using daisyui@5.8.3 CSS gave a 12px brand with right edge about 218px, inside the 252px viewport and within the 68px left offset plus available width; base 16px and full 20px states at wider widths remain unchanged. default.vue:233 drawer-side is fixed width 100% and the drawer ul at :240 has w-80; adding max-w-full caps the 320px list to 252px at 252 viewport while leaving it 320px at 320px+. Tradeoffs and rejected alternatives are explicit and grounded. The inner drawer brand wrap consequence is a behavior-path gap recorded in F1."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most repo facts resolve: PublicHeader.vue header lines 16-19 and brand lines 73-79 match; PublicHeader line 75 contains the stated classes; default.vue drawer-side is line 233 and drawer ul is line 240 with classes menu p-4 w-80 min-h-full bg-base-200; public-shell.cy.ts has 21 tests, 1 token-skipped at :930-931, matching 20 passing/1 pending; install.cy.ts 19 tests, faq.cy.ts 11 tests with 1 skip, home.cy.ts 15 tests with admin gate; verify-change-346 report records 17 unit files/108 tests and those Cypress counts; ticket #346 and #349 Manual QA both mention 252x560. However Repo facts line 64 cites src/layouts/default.vue:239 for the drawer list, which is a blank line; the ul is line 240. Recorded as low finding F3."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions record the narrow @max-[19rem] brand step and its Tailwind 4.3.5 verification, the max-w-full drawer cap with inner markup untouched, the 2026-12-29 human direction to keep full wordmark and 320px+ behavior, and the glossary/ADR choice. Verified decisions do not contradict settled answers or each other: the threshold 304px sits below the 320px regression baseline; max-w-full only caps below 320px in the normal drawer-side width; no new glossary term or ADR is needed for reversible class changes. F1 notes an unrecorded decision about whether drawer brand wrapping at 252 is acceptable."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "The product choices in the plan (keep full wordmark, shrink compact step only below 304px, cap drawer to viewport without changing 320px+) match the ticket #349 constraints and the recorded 2026-12-29 human direction. Ticket comments are empty and Source artifact is None, so the dated direction is validated by the matching ticket constraints and the human plan gate; no open product branch remains besides the drawer inner-brand wrap behavior raised in F1."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Normal and failure paths are mostly specified: 12px brand at header width <304, 16px at 304-383, 20px at >=384; public menu fit; drawer width, scroll, close; stop and return to planning if 12px overflows or drawer content clips horizontally. Gap F1: the plan does not define acceptable behavior for the drawer's inner brand link at 252. In the read-only 252px measurement with daisyui@5.8.3 CSS, the max-w-full ul is 252px with 220px content width, and the 20px text-xl drawer brand button is constrained to 220px wide by 40px tall; its text wraps to two lines spanning roughly y 74-125 while the list row/button box is y 80-120 and the next menu row starts at y 120, producing vertical overflow/overlap. Plan lines 35-36, 79-80, 85, and 90 only call out horizontal overflow and Sign Out reachability, and the stop point triggers on horizontal clipping, so an implementation could pass the stated checks with an overlapping wrapped drawer brand."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Slice 1 is a single vertical outcome with observable 252px value, explicit scope, behavior and failure paths, acceptance criteria, verification commands, docs note, no dependency, and rollback/stop. It is independently verifiable. Low defect F4: Scope line 79 names two test updates (public compact checks plus drawer reachability/bounds checks), while Acceptance criteria line 81 says the baseline 20 pass/1 pending becomes 20 pass/1 pending with 'same three tests expanded' without naming a third test or adding it to scope."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Verification names pnpm test, typecheck, lint, build, built server on port 3101, Cypress public-shell/install/faq/home, and dev screenshot recheck at 252x560; baseline counts match existing specs and verify-change-346 report. Threshold expectation is properly keyed to measured header width (<304 = 12px, otherwise 16px) and existing 320/360/375 compact and 420/640/1280 full checks stay in place. Gap F2: ticket #349 intended outcome explicitly requires admin Refresh Movie Json visible at 252x560, but the 252px coverage the plan adds is only the short-viewport drawer test (public-shell.cy.ts:1185-1250 checks side, panel, overflow, Sign Out) while refresh-movie-json-mobile bounds are asserted only in the 1024-1279 loop at :1128-1155. Without an assertion, horizontal or vertical clipping of the admin row at 252 would not be caught. The brand wrap issue in F1 also lacks a non-overlap assertion, covered by F1."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points are present: 12px readability accepted for zoomed layout, drawer inner link wrapping risk recorded with verification and stop, Cypress conditional font expectation to avoid false failures, and 12px overflow or drawer content clipping stop point with return to planning rather than truncating/hiding the wordmark. Rollback is revert of two class additions and Cypress updates with no data/API migration. The incomplete handling of vertical brand wrap consequence is recorded as behavior-path finding F1."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Docs updates says none required because ticket #346/#349 Manual QA already lists 252x560. Verified #346 Manual QA includes the observed 252x560 Android Firefox zoomed viewport text-zoom edge case and #349 Manual QA lists public /faq and signed-in drawer 252x560 checks plus 320/360/384/390/430/1280 regression widths. No glossary change is needed for a reversible CSS step; no ADR needed; no API/schema/migration/generated-file changes."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present and selects the UI lens with trigger paths and reasons: Tailwind class changes in src/components/PublicHeader.vue and src/layouts/default.vue plus responsive Cypress assertions. Reused pieces resolve: existing @container header and brand classes at PublicHeader.vue:16-19 and :73-79; existing w-80 drawer list at default.vue:240 and max-w-full intrinsic width utility; existing public-shell.cy.ts public header test at :988 and drawer reachability test at :1185. Missing shared pieces is None; no new component, token, composable, schema, or dependency proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename date 2026-12-29 and status draft matches pre-approval state. Worktree is branch fix/349-zoomed-viewport-shell at HEAD ebd2bacd1df962289c12dba9214e01171d354964 matching the plan Worktree base. Plan file is a new untracked draft; no earlier dated record rewritten. No existing challenge report exists for artifact key 2026-12-29-zoomed-viewport-shell; this round-1 report destination did not exist, docs/reports resolves as a real directory inside the worktree with no symlink redirect, and no earlier report is overwritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "plan-behavior-paths-drawer-inner-brand-wrap",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md lines 35-36, 79-80, 85, 90. Trigger: the plan adds only max-w-full to the drawer ul and treats inner wrapping solely as a horizontal-overflow and Sign Out reachability risk. At 252px the ul becomes 252px with 220px content width, and the existing 20px text-xl drawer brand btn ('Basement of Stinkology') wraps to two lines inside its fixed 40px-tall button, overflowing vertically and overlapping the next menu row starting at the 40px button bottom. Consequence: an implementation can satisfy every stated 252px assertion while showing overlapping wrapped drawer brand text at the target viewport, or need unplanned extra scope. Fix direction: decide and specify the narrow-width drawer brand behavior (for example a smaller narrow brand step, allowing the button height to grow cleanly, or explicitly accepting wrapping with spacing), and add a Cypress assertion that the drawer brand and admin row do not vertically or horizontally clip or overlap at 252px, or extend the stop point to trigger on wrap overlap and return to planning.",
+      "evidence": "Plan line 35 says the drawer list becomes w-80 max-w-full and inner markup unchanged; line 36 stops only if drawer content clips horizontally; line 79 scopes only the ul class addition; line 90 says wrapping may occur and asks to verify no horizontal overflow and Sign Out reachable. src/layouts/default.vue:240-244 has the drawer ul with p-4 and the brand NuxtLink class btn btn-ghost normal-case text-xl; DaisyUI 5.8.3 .btn has fixed height var(--size) 2.5rem (40px) and padding-inline 1rem; .menu li is flex column. Read-only headless Chrome measurement at forced 252px width with daisyui-5.8.3.css: ul width 252, content width 220, drawer brand box 220x40 at y 80-120, Range text rects two lines y 74-125, next row top y 120. public-shell.cy.ts:1185-1250 asserts side/panel bounds and Sign Out only, not inner brand text overlap.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:35-36,79-80,85,90"
+    },
+    {
+      "id": "plan-verification-admin-refresh-252",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md lines 14-15, 79-81, 90. Trigger: issue #349 intended outcome requires admin Refresh Movie Json visible in the signed-in drawer at 252x560, but the plan adds 252 only to the short-viewport drawer test, which asserts side, panel, overflow, and Sign Out bounds; refresh-movie-json-mobile bounds are checked only in the separate 1024-1279 viewport test. Consequence: clipping or unreachability of the admin action row at 252 could pass the planned tests and only surface in manual QA or release recheck required by the ticket. Fix direction: extend the 252 drawer assertions and acceptance criteria to include the admin Refresh Movie Json control (and the Users/admin row containing it) visible and inside viewport bounds, or explicitly explain and record how the existing assertions cover it.",
+      "evidence": "Ticket #349 body Intended outcome: 'signed-in drawer fits within the viewport width with all items including Sign Out reachable and admin Refresh Movie Json visible.' Plan line 14 repeats 'Sign Out and admin actions reachable'; line 15 and slice lines 79-81 omit an admin action assertion at 252. src/layouts/default.vue:295-304 renders Users plus refresh-movie-json-mobile; public-shell.cy.ts:1128-1155 asserts refresh-movie-json-mobile visibility and bounds only inside the drawerViewports 1024/1100/1200/1279 loop; public-shell.cy.ts:1185-1250 short-viewport drawer test uses adminSession but checks only side, panel, overflow, Sign Out, and close. Read-only 252px measurement showed the refresh button currently fits at 220px wide, so add the assertion rather than assuming it.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:14-15,79-81,90"
+    },
+    {
+      "id": "plan-evidence-drawer-ul-line",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md line 64. Trigger: Repo facts cites src/layouts/default.vue:239 for the drawer list, but line 239 is blank; the ul with menu p-4 w-80 min-h-full bg-base-200 is line 240. Consequence: a spec writer or implementer following the citation lands on the wrong line and must search for the element. Fix direction: update the citation to src/layouts/default.vue:240 (and line 233 for drawer-side if cited).",
+      "evidence": "nl -ba src/layouts/default.vue shows line 233 drawer-side div, line 239 blank, line 240 ul class menu p-4 w-80 min-h-full bg-base-200. Plan line 64 cites :239.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:64"
+    },
+    {
+      "id": "plan-slices-expanded-test-count",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-29-zoomed-viewport-shell.md line 81 (Slice 1 Acceptance criteria) versus line 79 (Slice 1 Scope). Trigger: Scope names two test updates (public compact checks and drawer reachability/bounds checks), while Acceptance says 'same three tests expanded' without naming the third test or adding it to scope. Consequence: an implementer or verifier cannot tell which third test is expected to change, causing either unnecessary edits or ambiguity in acceptance review. Fix direction: align the acceptance wording with the two named tests, or explicitly name the third test and add it to Scope.",
+      "evidence": "Plan line 79 names public compact checks and drawer reachability/bounds checks. Plan line 81 says 'existing public-shell 20 pass/1 pending becomes 20 pass/1 pending (same three tests expanded) with no failures'. public-shell.cy.ts has three relevant shell tests at :988 (public header), :1090 (signed-in nav mode across 1024-1279), and :1185 (short drawer); plan scope only adds 252 to the first and third.",
+      "location": "docs/plans/2026-12-29-zoomed-viewport-shell.md:79,81"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-29 human direction recorded in the plan is valid even though issue #349 has no comments; it matches the ticket constraints to keep the full wordmark and bound the drawer without changing 320px+ behavior.",
+      "impact": "low",
+      "validation": "Human approval at the plan gate before write-spec."
+    },
+    {
+      "text": "The 252px measurement used a temporary HTML/CSS harness outside the repo with daisyui@5.8.3 CSS and simplified Tailwind utility rules, not the built app. It proves the structural 220px content width and fixed 40px button height behavior, but real font metrics and exact overlap amount can vary slightly.",
+      "impact": "medium",
+      "validation": "After plan revision, verify with built-server Cypress and browser inspection at 252x560 during implementation."
+    },
+    {
+      "text": "Tailwind 4.3.5 compile behavior was verified from the matching 4.3.5 package source and lockfile resolution; worktree has no node_modules, so built CSS and baseline commands were not rerun here.",
+      "impact": "low",
+      "validation": "Run pnpm install, pnpm test, pnpm typecheck, pnpm lint, pnpm build, and built-server Cypress during Slice 1."
+    }
+  ],
+  "openQuestions": [
+    "Should the signed-in drawer brand stay one line at 252x560 by shrinking, or is a controlled two-line wrap acceptable as long as the button height and following row spacing adjust so text does not overlap?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, issue #349 via read-only gh, cited repo files, public-shell.cy.ts, verify-change-346 baseline report, tailwindcss 4.3.5 package source matching pnpm-lock.yaml, daisyui 5.8.3 CSS, and a read-only headless Chrome layout measurement at 252px. Two medium findings remain: the drawer max-w-full fix leaves the existing 20px drawer brand wrapping inside a fixed 40px button and overlapping the next row at 252px without an acceptance decision or assertion, and the planned 252 verification omits the ticket's named admin Refresh Movie Json visibility check. Two low findings cover the default.vue line citation and the slice's three-versus-two expanded test wording. Missing audits: none. Risks left open: the new Cypress tests and built app have not been run in this worktree (no node_modules); the temp measurement approximates built CSS and font metrics; physical zoomed Android Firefox and dev screenshot recheck remain post-implementation/manual QA; the admin row and drawer brand need explicit 252 bounds assertions. What would raise confidence: revise the plan to specify drawer brand behavior at 252 and add 252 assertions for the brand, admin Refresh Movie Json, and non-overlap, correct the citation and test-count wording, then implement and run the listed unit/typecheck/lint/build and built-server Cypress checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium findings F1 and F2 require plan revisions: decide or constrain drawer brand behavior at 252px so wrapping does not overlap the next menu row, and add the ticket's admin Refresh Movie Json visibility assertion at 252px.",
+      "Low findings F3 and F4 correct the default.vue drawer list line citation and align Slice 1 acceptance with the two named expanded tests.",
+      "Confidence 74 is below the 80 automatic-progression threshold, and plan approval is the required human gate after this revise round.",
+      "Open question remains on whether a wrapped two-line drawer brand is acceptable at 252px or the drawer brand needs a narrow step."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 4,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
