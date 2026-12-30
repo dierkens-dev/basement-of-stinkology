@@ -52,3 +52,31 @@ jobs:
           refresh: true
           stack-name: production
           work-dir: infrastructure/app
+  release:
+    name: Publish Release Notes
+    runs-on: ubuntu-24.04
+    needs: deploy
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4.3.0
+      - name: Publish GitHub release from CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          notes_file="${RUNNER_TEMP}/release-notes.md"
+          awk -v tag="$TAG" '
+            $0 == "## " tag || index($0, "## " tag " ") == 1 { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > "$notes_file"
+          if ! grep -q '[^[:space:]]' "$notes_file"; then
+            echo "No user-facing release notes in CHANGELOG.md for $TAG; skipping GitHub Release." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$notes_file"
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$notes_file"
+          fi
