@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-30-changelog-page.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/releases/2026-12-30-changelog-page.md lines 1-49, docs/agents/release.md lines 1-24, docs/agents/issue-tracker.md, and .github/workflows/version_tag.yml, main.yml, pull_request.yml. Plan matches the contract: version_tag.yml triggers on v[12].[0-9]+.[0-9]+ (v1.5.26 matches), runs Migrate Production (pnpm prisma migrate deploy), then Deploy Production (needs: migrate, Pulumi stack production), then Publish Release Notes (needs: deploy, permissions contents: write, extracts the ## v1.5.26 section from CHANGELOG.md with awk and creates or edits the GitHub Release via GH_TOKEN); main.yml runs Test then Deploy Development on push to main; pull_request.yml runs Test and Preview Development; release.md:13 requires a user-facing ## vX.Y.Z section before tagging; release.md:24 sets the 24h follow-up window. Plan lines 34 and 42 now cover the contract post-release checks from release.md:18-22, resolving round 1 F2."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Verified via read-only gh: PR #352 MERGED at 2026-12-30T22:50:43Z with merge commit 0dc1b53fc97e6a996c9e8b29424ed4058932c34e; checks Test SUCCESS and Preview Development SUCCESS (Main run 52856528443 success: Test 22:50:49Z-22:51:31Z, Deploy Development 22:51:35Z-22:57:34Z). PR #351 MERGED with merge commit 266e06d5d693c1939754d2fbfc7918c967f3ad68; checks Test SUCCESS and Preview Development SUCCESS (Main run 52677100236 success: Test 04:12:55Z-04:13:31Z, Deploy Development 04:13:34Z-04:17:33Z). Plan lines 19-22 match. Live dev readback confirmed https://dev.basementofstinkology.app/changelog renders changelog-release-v1.5.22 through v1.5.25, and /faq and /privacy return 200. Round 1 F1 is resolved: worktree CHANGELOG.md has 5 entries (v1.5.26 at line 5 down to v1.5.22) and cypress/e2e/changelog.cy.ts now requires at least v1.5.26..v1.5.22, enforces newest-first semver ordering, asserts v1.5.26 date and content, and checks SSR body contains v1.5.26; static inspection confirms the assertions match the rendered markup. Producer reports local built-server Cypress rerun 3/3 passing on the 5-entry tree; not independently rerun here to avoid modifying the worktree. Plan lines 23 and 40 require local built-server Cypress and the post-merge dev changelog Cypress rerun before tagging. Plan line 25 records Chris's 'Ship it!' approval on 2026-12-30 after the dev URL and summary; no GitHub issue ticket exists and plan line 25 records that release evidence lives in docs/releases and docs/reports."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only 2560b2eb2dbeaabbffab09849ef0271708f23e36..0dc1b53fc97e6a996c9e8b29424ed4058932c34e lists only .github/workflows/version_tag.yml, CHANGELOG.md, cypress/e2e/changelog.cy.ts, cypress/e2e/faq.cy.ts, cypress/e2e/public-shell.cy.ts, docs/agents/release.md, src/components/PublicFooter.vue, src/layouts/default.vue, src/pages/changelog.vue, src/pages/faq.vue, src/raw.d.ts, src/utils/changelog.util.ts, test/unit/changelog.util.spec.ts. The uncommitted release PR changes only CHANGELOG.md, cypress/e2e/changelog.cy.ts, and docs. No prisma/, schema, migration, seed, backfill, or data change; Migrate Production is an expected no-op and rollback loses no data. No temp records needed."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Diff contains no infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, .env, secret, or feature-flag changes. The only workflow change is Publish Release Notes from #351 already on main, adding job-level permissions contents: write and GH_TOKEN: ${{ github.token }}; no new secrets or environments. Repo default workflow permissions are read (gh api repos/dierkens-dev/basement-of-stinkology/actions/permissions/workflow), and job-level contents: write overrides the default unless org policy blocks it, which stays an open risk with manual fallback. No feature flag or canary config exists in the repo; disable path is rollback."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 29-32 match contract and workflows: annotated tag v1.5.26 on verified post-docs main triggers Migrate Production -> Deploy Production -> Publish Release Notes; production traffic moves on successful deploy; dev already runs the same source. Preflight anchors verified via gh api and git: origin/main and remote main at 0dc1b53fc97e6a996c9e8b29424ed4058932c34e; local v1.5.25 tag annotated object peels to 2560b2eb2dbeaabbffab09849ef0271708f23e36; remote v1.5.25 annotated object 52ba1625093dc95fb8edefbdbefe32f954edfc90 peels to 2560b2eb2dbeaabbffab09849ef0271708f23e36; remote refs/tags/v1.5.26 returns 404; no open PRs. No flag system; disable path documented via rollback."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan lines 33, 47-49 and release.md:15 give the rollback path: revert release commits on main and push next patch tag (for example v1.5.27), or route Cloud Run production traffic to previous revision after owner confirmation. No migrations/data/config/flags changed, so rollback loses no data and has no migration compatibility concern. Stop points cover main/tag mismatch, existing v1.5.26, unexpected diff, open blocking production workflow, failed checks/deploy, migration/deploy/release-notes failure, and failed readbacks/logs with human decision for retry/rollback."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan lines 34 and 42 now include every release.md:18-22 post-release check: /changelog readback (title, entries including v1.5.26, footer/FAQ links, no API/auth markers), /faq, /privacy, /, /sign-in, exact /api/auth/providers, action 302, sign-up 403, public header brand fit at 320 and 360px, signed-in home hub, signed-in navbar at 1024 and 1280px, signed-in drawer reaching Sign Out at 360x640, FAQ links from public and signed-in shells, changelog links in public and signed-in footers, GitHub Release v1.5.26, Cloud Run production ERROR/5xx logs since deploy, and 24h follow-up. F1 is resolved: cypress/e2e/changelog.cy.ts checks at least known versions v1.5.26..v1.5.22, enforces newest-first semver order, asserts v1.5.26 date and content and v1.5.25..v1.5.22 content, and checks SSR body contains v1.5.26; plan line 40 requires local built-server Cypress on the 5-entry tree and dev rerun before tag; line 42 runs changelog.cy.ts against production expecting 3 passing. F2 is resolved by the explicit signed-in, responsive, FAQ/footer, and exact auth-provider readbacks in lines 34 and 42."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md lines 5-7 contain '## v1.5.26 - 2026-12-30' at the top newest-first with a user-facing bullet describing the Release Notes page and its footer and FAQ links, with no internal/security detail, matching release.md:13. Worktree CHANGELOG has 5 '## v' headings (v1.5.26 line 5, v1.5.25 line 9, v1.5.24 line 14, v1.5.23 line 19, v1.5.22 line 24). version_tag.yml awk extraction matches the heading and stops at the next ## section; Publish Release Notes will create GitHub Release v1.5.26 from it. Existing GitHub releases list has v1.5.22-v1.5.25 backfilled with v1.5.25 marked Latest, matching plan line 20."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Plan release actions order matches repo workflows and issue-tracker.md: step 1 preflight checks main 0dc1b53, v1.5.26 absent, v1.5.25 present, no open PR, plan/readiness pass; step 2 commits CHANGELOG.md, cypress/e2e/changelog.cy.ts, release plan, challenge report, runs local built-server Cypress changelog against the 5-entry tree, pushes branch, opens PR, waits Test + Preview Development, squash merges with match-head-commit, watches Main Test + Deploy Development, reruns changelog Cypress against dev expecting 3 passing with v1.5.26; step 3 verifies merged main and tag absent, creates and pushes annotated tag v1.5.26, watches Migrate/Deploy/Publish Release Notes and stops on failure; step 4 runs production readbacks, GitHub Release check, production changelog Cypress, and Cloud Run revision/traffic/log check; step 5 writes release report, schedules +23h follow-up reminder, removes worktree/branch. Issue-tracker merge command is gh pr merge --squash --delete-branch --match-head-commit <sha>. Preflight anchors verified remotely: v1.5.26 absent, v1.5.25 present and peeled, no open PR. F1's test update is now part of the release PR rather than omitted."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "release.md:24 sets the follow-up window at 24 hours after production deploy with immediate post-deploy check and repeat before window closes. Plan line 34 includes immediate post-deploy readbacks and logs plus 24h follow-up; line 35 and line 43 schedule the reminder at +23h from Deploy Production completion; line 42 runs the immediate checks. Window length, start, immediate check, and before-close repeat are present and suitable."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris's 'Ship it!' approval on 2026-12-30 after the dev URL and summary were shared is recorded in plan line 25 and the caller prompt; no external approval message is stored in the repo to verify independently.",
+      "impact": "medium",
+      "validation": "Confirm the approval covered production release of /changelog as v1.5.26 before tagging; the plan records that scope."
+    },
+    {
+      "text": "The producer reports the rebuilt local server passed changelog Cypress 3/3 with 5 entries; this check verified the test source, CHANGELOG entries, and rendering logic statically but did not rebuild or rerun Cypress to avoid modifying the worktree.",
+      "impact": "low",
+      "validation": "Plan step 2 requires rerunning built-server changelog Cypress on the 5-entry tree before push and dev Cypress after Main deploy before tag; confirm both pass."
+    },
+    {
+      "text": "Job-level permissions contents: write in version_tag.yml will grant GITHUB_TOKEN release creation rights despite repository default_workflow_permissions=read; GitHub job-level permissions override repo default unless an organization policy restricts them.",
+      "impact": "medium",
+      "validation": "Watch the first live Publish Release Notes job and confirm GitHub Release v1.5.26 is created; if blocked, create the release manually with gh release create v1.5.26 --verify-tag using the CHANGELOG notes."
+    },
+    {
+      "text": "Dev changelog Cypress rerun after the release PR merges, production deploy/readbacks, and 24h follow-up are planned post-plan actions and have not yet been executed.",
+      "impact": "low",
+      "validation": "Execute plan steps 2-5 in order and record results in docs/reports/release-change-2026-12-30-changelog-page.report.json."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan lines 1-49, docs/agents/release.md lines 1-24, docs/agents/issue-tracker.md, .github/workflows version_tag.yml/main.yml/pull_request.yml, CHANGELOG.md, cypress/e2e/changelog.cy.ts, src/utils/changelog.util.ts, src/pages/changelog.vue, PublicFooter/default layout links, source diff 2560b2eb..0dc1b53, PR #352 and #351 metadata/checks via read-only gh, Main runs 52856528443 and 52677100236 job timestamps, remote main and tags via gh api (v1.5.25 annotated object peels to 2560b2eb, v1.5.26 404, no open PRs), GitHub releases v1.5.22-v1.5.25 with v1.5.25 Latest, repo workflow permissions read, and live dev /changelog entries v1.5.22-v1.5.25 with /faq and /privacy 200. Both round 1 findings are resolved: F1 test now accepts the 5-entry changelog with newest-first semver ordering, asserts v1.5.26 date/content and SSR output, and is included in the release PR with reruns required before tag; F2 plan lines 34 and 42 now include the contract signed-in, responsive, FAQ/footer, and exact /api/auth/providers readbacks. Risks left open: local rebuilt-server Cypress 3/3 was not independently rerun; first live Publish Release Notes job is unverified against repo default read permissions; dev rerun, production deploy/readbacks, and 24h follow-up are unexecuted; approval message is not stored in the repo. Missing audits: none required by the release checklist, though a review-change/verify-change report and GitHub issue ticket do not exist for this change (plan line 25 records no ticket). What would raise confidence: execute the planned pre-tag dev rerun and local built-server Cypress, observe Publish Release Notes succeed live, and complete production readbacks and the 24h follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 91,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

@@ -2,6 +2,10 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.26 - 2026-12-30
+
+- New Release Notes page at `/changelog` collects notable app changes in one place. It is linked from the public footer, signed-in footer, and Help & FAQ page.
+
 ## v1.5.25 - 2026-12-30
 
 - Navigation now fits on every screen size. The public header keeps the full site name on narrow screens, signed-in navigation uses a drawer below 1280px with every item reachable, and very narrow zoomed views no longer clip the header or drawer.

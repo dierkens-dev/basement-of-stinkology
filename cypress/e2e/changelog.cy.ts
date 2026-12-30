@@ -92,15 +92,41 @@ describe("Release notes page", () => {
       '[data-cy="main-nav-drawer"], [data-cy="sign-out"], [data-cy="sign-out-mobile"], [data-cy="public-header"] a[href="/users/me/profile"], [data-cy="public-header"] a[href="/admin/users"], [data-cy="public-header"] a[href^="/api/auth"]',
     ).should("not.exist");
 
-    const versions = ["v1.5.25", "v1.5.24", "v1.5.23", "v1.5.22"];
-    cy.get('[data-cy^="changelog-release-"]').should("have.length", 4);
-    versions.forEach((version, index) => {
-      cy.get('[data-cy^="changelog-release-"]')
-        .eq(index)
-        .should("have.attr", "data-cy", `changelog-release-${version}`)
-        .and("be.visible");
+    const knownVersions = [
+      "v1.5.26",
+      "v1.5.25",
+      "v1.5.24",
+      "v1.5.23",
+      "v1.5.22",
+    ];
+    cy.get('[data-cy^="changelog-release-"]').should(($sections) => {
+      expect($sections.length).to.be.at.least(knownVersions.length);
+      const versions = Array.from($sections, (section) =>
+        (section.getAttribute("data-cy") ?? "").replace(
+          "changelog-release-",
+          "",
+        ),
+      );
+      expect(versions).to.include.members(knownVersions);
+      const sorted = [...versions].sort((left, right) => {
+        const leftParts = left.replace(/^v/, "").split(".").map(Number);
+        const rightParts = right.replace(/^v/, "").split(".").map(Number);
+        return (
+          (rightParts[0] ?? 0) - (leftParts[0] ?? 0) ||
+          (rightParts[1] ?? 0) - (leftParts[1] ?? 0) ||
+          (rightParts[2] ?? 0) - (leftParts[2] ?? 0)
+        );
+      });
+      expect(versions).to.deep.eq(sorted);
+    });
+    knownVersions.forEach((version) => {
+      cy.get(`[data-cy="changelog-release-${version}"]`).should("be.visible");
     });
 
+    cy.get('[data-cy="changelog-release-v1.5.26"]')
+      .should("contain", "December 30, 2026")
+      .and("contain", "New Release Notes page at")
+      .and("contain", "/changelog");
     cy.get('[data-cy="changelog-release-v1.5.25"]')
       .should("contain", "December 30, 2026")
       .and("contain", "Navigation now fits on every screen size.");
@@ -131,6 +157,7 @@ describe("Release notes page", () => {
         'data-cy="changelog-page"',
         'data-cy="public-footer"',
         'data-cy="public-footer-changelog"',
+        "v1.5.26",
         "v1.5.25",
         "v1.5.22",
       ].forEach((text) => {
