@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-29",
+  "subject": "#349 review-fix round 1: Fit public brand and signed-in drawer at the 252px zoomed viewport",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #349, approved plan, active review-fix spec docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md (Supersedes original; review round 1 partial/revise 88 findings F1/T1,T2,T3 fix). Worktree branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell; clean before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan round 3 pass 88; original spec round 2 pass 88; review-1 spec challenge round 1 pass/proceed confidence 89 findings 0 audits_missing 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated cypress/e2e/public-shell.cy.ts test-only: visibility/nonzero/scrollport checks for menu/Sign Out/Refresh Movie Json; public brand full text + one-line Range; 303/304 boundary viewports for public and drawer. First run exposed 304px public brand right edge 304.21 vs strict 304; added 1px subpixel tolerance consistent with geometry checks; reran built-server public-shell 20 pass/1 pending."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Built-server Cypress after hardening: public-shell 20 passing, 1 pending existing token-gated, 0 failing; install 19 passing; faq 10 passing, 1 pending; home 15 admin-gated pending, 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 17 files/108 tests passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Test-only commit 920944b updates only cypress/e2e/public-shell.cy.ts; docs commit 128be2c adds review-fix spec/reports. Source classes from original spec unchanged; no API/data/auth/dependency changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "304px public brand right edge is 304.21px in Chromium subpixel layout while scrollWidth <= clientWidth; 1px geometry tolerance is appropriate and boundary still pins font 16px vs 12px at 303.",
+      "impact": "low",
+      "validation": "Public-shell test passed after tolerance; CSS threshold unchanged; review can inspect test."
+    },
+    {
+      "text": "303/304 drawer viewports verify 14/20px brand, panel widths 303/304, one-line at 303, li/next-row containment, and admin/Sign Out bounds after scroll.",
+      "impact": "medium",
+      "validation": "Public-shell built-server test passed all 7 drawer viewports."
+    },
+    {
+      "text": "Local .env ignored; home remains admin-gated pending; dev screenshot recheck after release still needed.",
+      "impact": "low",
+      "validation": "git clean after commits; home 15 pending; manual QA not claimed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-1 spec challenge pass 89; test-only changes pass public-shell 20/1 pending and all suites; unit 108, typecheck/lint/build pass. Remaining: fresh review round 2, verify-change, dev release/screenshot recheck/manual QA. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 49,
+    "implement.files_changed": 1,
+    "implement.fix_round": 1,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
