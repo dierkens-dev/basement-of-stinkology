@@ -1,6 +1,6 @@
 # Release Notes
 
-Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed.
+Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
 ## v1.5.25 - 2026-12-30
 

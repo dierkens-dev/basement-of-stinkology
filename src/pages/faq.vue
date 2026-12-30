@@ -30,6 +30,13 @@ const { installed } = useInstalledMode();
         Short answers about Basement of Stinkology, our private movie club for
         friends.
       </p>
+      <p>
+        See the
+        <NuxtLink to="/changelog" data-cy="faq-changelog-link"
+          >Release Notes</NuxtLink
+        >
+        for notable changes.
+      </p>
 
       <nav aria-label="On this page" data-cy="faq-contents">
         <ul>

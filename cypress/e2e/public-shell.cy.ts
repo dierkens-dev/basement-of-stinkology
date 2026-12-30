@@ -187,6 +187,13 @@ const publicShellRoutes = [
       cy.get("article.prose h1").should("contain", "Privacy notice");
     },
   },
+  {
+    path: "/changelog",
+    assertContent: () => {
+      cy.get('[data-cy="changelog-page"]').should("be.visible");
+      cy.get("article.prose h1").should("contain", "Release Notes");
+    },
+  },
 ];
 
 const activeEventFixture = {
@@ -310,6 +317,9 @@ describe("Signed-out public shell and landing", () => {
       cy.get('[data-cy="public-footer-faq"]')
         .should("have.attr", "href", "/faq")
         .and("have.text", "FAQ");
+      cy.get('[data-cy="public-footer-changelog"]')
+        .should("have.attr", "href", "/changelog")
+        .and("have.text", "Release notes");
       cy.get('[data-cy="nav-install-desktop"]').should(
         "have.attr",
         "href",
@@ -326,7 +336,7 @@ describe("Signed-out public shell and landing", () => {
       assertNoForbiddenShellLinks();
       assertUniqueHrefs(
         '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-        ["/", "/faq", "/install", "/privacy", "/sign-in"],
+        ["/", "/changelog", "/faq", "/install", "/privacy", "/sign-in"],
       );
       cy.get("@activeEvent.all").should("have.length", 0);
       cy.request({
@@ -514,7 +524,7 @@ describe("Signed-out public shell and landing", () => {
     );
     assertUniqueHrefs(
       '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-      ["/", "/faq", "/privacy", "/sign-in"],
+      ["/", "/changelog", "/faq", "/privacy", "/sign-in"],
     );
 
     cy.visit("/", {
@@ -575,7 +585,7 @@ describe("Signed-out public shell and landing", () => {
     assertUniqueHrefs('[data-cy="public-landing"] a', ["/install", "/sign-in"]);
     assertUniqueHrefs(
       '[data-cy="public-header"] a, [data-cy="public-footer"] a',
-      ["/", "/faq", "/install", "/privacy", "/sign-in"],
+      ["/", "/changelog", "/faq", "/install", "/privacy", "/sign-in"],
     );
 
     cy.get('[data-cy="public-landing-step"]').should("have.length", 3);
@@ -645,7 +655,7 @@ describe("Signed-out public shell and landing", () => {
   });
 
   it("renders signed-out public pages without hydration warnings or console errors", () => {
-    ["/", "/sign-in", "/install", "/privacy"].forEach((route) => {
+    ["/", "/sign-in", "/install", "/privacy", "/changelog"].forEach((route) => {
       cy.visit(route, {
         onBeforeLoad(win) {
           captureConsole(win);
@@ -996,6 +1006,7 @@ describe("Signed-out public shell and landing", () => {
       "/",
       "/faq",
       "/privacy",
+      "/changelog",
       "/install",
       "/sign-in",
       "/missing-public-shell-test",
