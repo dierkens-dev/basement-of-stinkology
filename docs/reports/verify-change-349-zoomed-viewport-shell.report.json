@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-29",
+  "subject": "#349 Fit public brand and signed-in drawer at the 252px zoomed viewport (branch fix/349-zoomed-viewport-shell, HEAD c159e0b3371fdb251a991d9c476847b0ba2bb628)",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Ticket #349 Worktree branch fix/349-zoomed-viewport-shell path .worktrees/fix-349-zoomed-viewport-shell matches checkout; clean git status at HEAD c159e0b3371fdb251a991d9c476847b0ba2bb628. Latest review-change round 2 report pass/proceed confidence 91 findings 0 audits_missing 0; plan round 3 pass 88; review-1 spec round 1 pass 89."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exit 0: 17 test files passed, 108 tests passed."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0: sidebase-auth setup completed with no type errors."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0: eslint completed with no errors."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0: Nitro build complete in 7.93s."
+    },
+    {
+      "id": "command-built-server",
+      "status": "pass",
+      "evidence": "Built server on port 3101 with AUTH_ORIGIN=http://localhost:3101/api/auth and ignored local .env; GET /faq returned 200 and all Cypress specs ran against it."
+    },
+    {
+      "id": "command-cypress-public-shell",
+      "status": "pass",
+      "evidence": "pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/public-shell.cy.ts exit 0: 20 passing, 1 pending existing token-gated test, 0 failing. Includes 252/303/304 public and drawer assertions."
+    },
+    {
+      "id": "command-cypress-install",
+      "status": "pass",
+      "evidence": "install.cy.ts exit 0: 19 passing, 0 failing."
+    },
+    {
+      "id": "command-cypress-faq",
+      "status": "pass",
+      "evidence": "faq.cy.ts exit 0: 10 passing, 1 pending existing token-gated test, 0 failing."
+    },
+    {
+      "id": "command-cypress-home",
+      "status": "pass",
+      "evidence": "home.cy.ts exit 0: 15 pending admin-credential-gated tests, 0 failing."
+    },
+    {
+      "id": "criterion-1-public-brand-252",
+      "status": "pass",
+      "evidence": "Public header tests pass at 252x560 across six routes: header width <384, computed brand font 12px because header width <304, full brand text present, one positive-size Range line rect inside brand box/viewport, root.scrollWidth <= clientWidth, brand rect inside viewport, mobile menu visible/nonzero/fits. 303/304 boundary cases pin 12px/16px threshold; 320/360/375 remain 16px and 420/640/1280 20px."
+    },
+    {
+      "id": "criterion-2-drawer-252",
+      "status": "pass",
+      "evidence": "Signed-in drawer tests pass at 252x560 and 303/304/320/360/375 viewports: panel width equals Math.min(320, clientWidth), drawer brand font 14px when content width <272 (252/303 content 220/271) and 20px at 304/320+ content 272/288; drawer brand one line and within li/next row at 252/303; Sign Out and admin Refresh Movie Json visible/nonzero/inside drawer scrollport and clientWidth after scroll; transitions/overflowY/scrollHeight/Sign Out close assertions intact."
+    },
+    {
+      "id": "criterion-3-regression-scope",
+      "status": "pass",
+      "evidence": "Existing public-shell/install/faq/home suites pass or skip as before; unit 108, typecheck/lint/build pass; only PublicHeader.vue brand class, default.vue drawer classes, and public-shell.cy.ts changed in code/tests; no API/data/auth/dependency changes; 320px+ behavior pinned unchanged."
+    },
+    {
+      "id": "criterion-4-manual-qa",
+      "status": "not_run",
+      "evidence": "Ticket #349 Manual QA checklist remains unchecked: 252x560 public and signed-in drawer browser/device checks, 320px width/brand regression recheck, and dev screenshot recheck happen after dev release/human QA. No manual QA claimed passed."
+    },
+    {
+      "id": "manual-qa",
+      "status": "not_run",
+      "evidence": "Manual QA checklist has 3 unchecked concrete items on #349; physical zoomed Android Firefox rendering and dev 252x560 screenshot recheck remain pending."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Local ignored .env supplied built-server runtime env and is not tracked.",
+      "impact": "low",
+      "validation": "git status clean; diff has no env/secrets."
+    },
+    {
+      "text": "304px public brand right edge is 304.21px subpixel in Chromium while root scrollWidth stays within clientWidth; 1px boundary tolerance is intentional and documented.",
+      "impact": "low",
+      "validation": "Review round 2 accepted tolerance; public-shell test passes strict scrollWidth and threshold fonts."
+    },
+    {
+      "text": "Manual QA on dev/browser and zoomed Android Firefox remains pending before production; no manual QA is claimed passed.",
+      "impact": "medium",
+      "validation": "Ticket #349 Manual QA checklist remains unchecked."
+    }
+  ],
+  "openQuestions": [
+    "Approve release-change/dev deploy for manual QA and screenshot recheck at 252x560, or provide QA results directly."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review round 2 pass confidence 91 with no findings/missing audits. All required automated commands at HEAD c159e0b passed: unit 108, typecheck/lint/build, built-server 200, public-shell 20 pass/1 pending, install 19, faq 10+1, home 15 pending, 0 failures. Criteria 1-3 verified; criterion 4 manual QA not_run, making outcome partial. No missing audits. What raises confidence: dev deploy, 252x560 screenshot recheck/human manual QA and 320+ regression sweep. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA checklist on ticket #349 is unchecked and required before production approval.",
+      "Approve proceeding to release-change/dev deploy for manual QA or provide manual QA results."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 15,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 4,
+    "verify.criteria_verified": 3,
+    "verify.criteria_not_run": 1,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 90,
+    "verify.audits_missing": 0
+  }
+}
