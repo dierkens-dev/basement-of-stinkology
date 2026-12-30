@@ -1,0 +1,22 @@
+# Release Notes
+
+Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed.
+
+## v1.5.25 - 2026-12-30
+
+- Navigation now fits on every screen size. The public header keeps the full site name on narrow screens, signed-in navigation uses a drawer below 1280px with every item reachable, and very narrow zoomed views no longer clip the header or drawer.
+- The signed-in desktop navigation stays on one row and no longer covers page content.
+
+## v1.5.24 - 2026-12-27
+
+- New Help & FAQ page at `/faq` explains what the site is, how to get an account, how to sign in, how to install the app, and how events and watch lists work.
+- Help links are available from the public pages, sign-in and sign-up pages, and signed-in navigation.
+
+## v1.5.23 - 2026-12-26
+
+- Sign in with Google, an emailed sign-in link, or your existing email and password.
+- Invited members can use their invite link to sign in, and password reset emails lead to the right page.
+
+## v1.5.22 - 2026-12-25
+
+- Access is now invite-only. New accounts need an invitation from an admin, existing accounts keep working, and the sign-in and sign-up pages explain the invite-only policy.
