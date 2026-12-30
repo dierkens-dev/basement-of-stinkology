@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-29-zoomed-viewport-shell.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/releases/2026-12-29-zoomed-viewport-shell.md lines 1-59 in full, docs/agents/release.md lines 1-22, and .github/workflows/main.yml, pull_request.yml, and version_tag.yml. Workflow facts match the plan: main.yml runs Test (pnpm test/typecheck/lint) then Deploy Development (needs: test; Pulumi up stack dev) on push to main; pull_request.yml runs Test and Preview Development (Pulumi preview stack dev); version_tag.yml matches v[12].[0-9]+.[0-9]+ (v1.5.25 matches) and runs Migrate Production (mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy) before Deploy Production (needs: migrate; Pulumi stack production). Plan lines 30-39 align with the contract on dev deploy, production tag path, no-op migration, reused config, no flags, rollback, observability, release notes, and 24h production follow-up (release.md:22). Plan line 38 and 45 readback checks now match the built source: public /faq HTML checks header @container and brand @max-[19rem] classes, while drawer coverage is verified from the deployed CSS asset (verified locally in .output/public/_nuxt/entry.fGjnA4zV.css: @container not (width>=17rem) rule, .max-w-full, .w-80, and escaped \\@max-\\[17rem\\] class selectors). No contract disagreement found."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-29-zoomed-viewport-shell.md is active and approved 2026-12-29; plan challenge round 3 report is pass/proceed confidence 88, findings 0, audits_missing 0. Active spec docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md is active and supersedes the original spec; review-1 spec challenge round 1 report is pass/proceed confidence 89, findings 0, audits_missing 0. Review docs/reports/review-change-349-zoomed-viewport-shell-round-2.report.json is pass/proceed confidence 91, 4 lenses, findings 0, audits_missing 0, subject head 93e8b0d2a75f6063dabb52d6df6f670f279b8e12 matching plan line 14. Verification docs/reports/verify-change-349-zoomed-viewport-shell.report.json is pass/proceed confidence 90, findings 0, audits_missing 0, 15 checks pass, 4 criteria verified, subject HEAD c159e0b3371fdb251a991d9c476847b0ba2bb628 matching plan line 15; commit af6f1f3 diff records Chris's 2026-12-29 'approved' decision for release-change and dev deploy for manual QA while keeping production gated and ticket #349 Manual QA 3 items unchecked. Ticket #349 via gh issue view is OPEN with label stage:release, worktree Branch fix/349-zoomed-viewport-shell / Path .worktrees/fix-349-zoomed-viewport-shell, Manual QA 3 unchecked concrete items and Follow-up 1 unchecked dev/production recheck; latest 2026-12-29 comment records approval for release-change and dev deploy for manual QA only. No prerequisite is missing for the staged dev gate."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status ebd2bacd1df962289c12dba9214e01171d354964..HEAD lists 20 files limited to src/components/PublicHeader.vue, src/layouts/default.vue, cypress/e2e/public-shell.cy.ts, docs/plans/2026-12-29-zoomed-viewport-shell.md, docs/specs/*, and docs/reports/*; untracked files are only the draft release plan and release challenge round 1 report. A path filter for prisma/, infrastructure/, .github/, nuxt.config, package.json, pnpm-lock, and .env returns none. No schema, migration, seed, backfill, or data change exists; Version Tag Migrate Production for the later patch tag is an expected no-op. Plan line 34 requires no temp records for static shell readbacks; rollback loses no data."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "No .github/workflows, infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, secret, permission, or feature-flag file changed in origin/main..HEAD. The source diff is limited to PublicHeader.vue brand classes (@max-[19rem]:px-1 @max-[19rem]:text-xs), default.vue drawer classes (ul @container max-w-full, drawer brand @max-[17rem]:px-2 @max-[17rem]:text-sm), and public-shell.cy.ts tests, plus plans/specs/reports docs. Plan line 35 reuses existing AUTH_ORIGIN, Firebase, Mailjet, Cloud SQL, and storage config; Main, Pull Request, and Version Tag workflows retain existing GCP_CREDENTIAL and BOS_DATABASE_URL secrets and dev/production stacks. No feature flags, canary, or traffic-splitting config exists in the repo; no hidden config or secret requirement found."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan rollout matches the repo contract and workflows: PR checks Test and Preview Development, squash merge to main with --match-head-commit on the post-docs branch SHA deleting the branch, Main workflow Test then Deploy Development to Pulumi stack dev, dev URL https://dev.basementofstinkology.app; production remains v1.5.24 until later separate explicit approval and tag (example v1.5.25). Verified anchors: origin/main and gh api refs/heads/main are ebd2bacd1df962289c12dba9214e01171d354964; annotated tag v1.5.24 object d27250fed89c1e82bba4f6c05be8ae39a1b91188 peels to a870c27e747b74dffc899f950bf18863e3e526c8; matching-refs tags v1.5.* highest is v1.5.24 and v1.5.25 returns 404; no PR exists for fix/349-zoomed-viewport-shell (gh pr list --state all empty); worktree .worktrees/fix-349-zoomed-viewport-shell exists on branch fix/349-zoomed-viewport-shell at af6f1f3. No feature flag system exists; disable path is the documented rollback (dev revert on main; production revert plus next patch tag or Cloud Run previous-revision routing after owner confirmation)."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan lines 37 and 51 state dev rollback reverts the squash merge commit on main and lets Main redeploy dev, matching docs/agents/release.md:14; production rollback later reverts the release commit on main and pushes the next patch tag or routes Cloud Run production traffic to the previous revision after owner confirmation. No migrations, schema, seed, data, env, secret, config, dependency, or flag changes exist, so rollback loses no data and creates no migration compatibility issue. Production rollback is deferred and gated, not part of this dev release. Stop points cover dirty tree, base/reviewed head mismatch, unexpected PR/tag state, failed checks/deploy, and contract mismatch."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Round 1 finding F1 is fixed: plan lines 38 and 45 no longer expect signed-in drawer markers in public /faq HTML. Step 3 line 45 now checks public /faq HTML for header @container and brand @max-[19rem] classes, and checks the CSS asset linked from /faq HTML for the drawer @max-[17rem] container rule plus max-w-full/w-80 drawer classes, explicitly noting drawer markup is signed-in only. Source confirms PublicHeader.vue has @container header and @max-[19rem] brand classes and is rendered in default.vue's unauthenticated v-else branch, while the drawer ul in default.vue has @container menu p-4 w-80 max-w-full and @max-[17rem] brand classes only under v-if user. Built output confirms the marker class strings are present in SSR server chunks and the linked Nuxt CSS asset contains @container not (width>=17rem), .max-w-full, .w-80, and the escaped @max-[17rem] selectors. Other observability coverage is present: PR/Main workflow conclusions; /, /privacy, /sign-in, /sign-up, /install 200; 404 public shell; auth routes unchanged; Cloud Run dev logs for errors/5xx; ticket manual QA 252/320+ checks; production later repeats readbacks/logs. No in-repo dashboards or alerts matches release.md:15."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "docs/agents/release.md requires no separate release-notes file and repo precedent records release evidence on the ticket and in docs/reports. Plan line 39 notes docs/agents/release.md already has the shell responsiveness bullet from #346 (confirmed at release.md:18), records readiness/approval/dev results/report links/manual QA on #349, writes docs/reports/release-change-2026-12-29-zoomed-viewport-shell.report.json after the dev readback (plan lines 16 and 43 keep it out of the pre-push docs commit), and keeps production tag/follow-up gated on explicit production approval and manual QA confirmation. No user-facing release document is required by contract."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Round 1 finding F2 is fixed: plan line 47 now runs cleanup from the main checkout /Users/chris/Code/Personal/basement-of-stinkology using node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove fix/349-zoomed-viewport-shell --merged-head <full post-docs branch SHA>, explicitly warns not to use pnpm dev worktree because pnpm dev is nuxt dev with predev TMDB codegen, and records Status/Cleanup removed when absent or successful versus cleanup-pending with one-line evidence on failure without rolling back release. Verified /Users/chris/Code/Personal/skills/dist/cli.mjs exists; its parseRemoveArgs/removeWorktree accepts worktree --remove <branch> --merged-head <sha>, requires a full 40-character SHA, and the main checkout path exists on main. Verified action anchors: branch fix/349-zoomed-viewport-shell at af6f1f3 with only untracked release plan and release challenge round 1 report; origin/main ebd2bac; tag v1.5.24 peels to a870c27; v1.5.25 absent; no PR for branch; reviewed head 93e8b0d and verification head c159e0b; commit 2052e30 and af6f1f3 are docs-only after c159e0b. Plan step 1 commits release plan and challenge report before push and excludes the release-change report; step 2 matches issue-tracker.md (PR title Fit zoomed viewport shell layout (#349), body Refs #349 with no closing keyword, squash merge with --match-head-commit, no force/admin bypass, watch PR Test/Preview Development and Main Test/Deploy Development); step 3 lists corrected dev readbacks and Cloud Run log checks; step 4 gates production tag/deploy on confirmed #346/#349 manual QA and separate explicit production approval; step 5 updates stage:follow-up after dev readback and records release report/manual QA state/production gate/cleanup outcome. No production action occurs now."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:22 sets the Follow-up window to 24 hours after the production deploy, with a check immediately after deploy and again before the window closes; line 18 is the shell responsiveness bullet and line 21 is the Development URL bullet. Plan line 33 runs production readbacks and 24h follow-up after Deploy Production; line 46 starts and closes the 24h production follow-up after Migrate/Deploy Production, readbacks, and logs. Production is explicitly deferred to separate explicit approval and confirmed dev manual QA, so the dev release does not start the production follow-up window. Window length and start are present, accurate, and suitable."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris's 2026-12-29 'approved' reply recorded in docs/reports/verify-change-349-zoomed-viewport-shell.report.json and ticket #349 comment authorizes proceeding to release-change and dev deploy for manual QA only; release-change must still present its release overview and obtain explicit human release approval before push/merge/dev deploy, and separate explicit production approval is required after dev manual QA.",
+      "impact": "medium",
+      "validation": "Record explicit release approval before outward actions; do not treat the verification approval as production approval; leave ticket #349 Manual QA items unchecked until completed on dev."
+    },
+    {
+      "text": "The pre-push docs commit will contain the release plan and release challenge report(s) (round 1 and round 2) only on top of af6f1f3; source head remains reviewed 93e8b0d and verified c159e0b, and the full 40-character post-docs branch SHA is used for gh pr merge --match-head-commit and worktree cleanup --merged-head.",
+      "impact": "medium",
+      "validation": "After committing, inspect git diff --name-status af6f1f3..HEAD and confirm only docs/releases and docs/reports files were added; capture the full post-docs branch SHA; keep the release-change report out of the pre-push docs commit."
+    },
+    {
+      "text": "Dev readbacks, Cloud Run log review, manual QA, and the later production tag/deploy/readback/follow-up are intentionally unexecuted at this readiness gate; production stays at tag v1.5.24 and ticket #349 Manual QA stays unchecked pending dev verification and human confirmation.",
+      "impact": "medium",
+      "validation": "After merge/Main deploy, execute the corrected dev readbacks and Cloud Run log checks, complete and record confirmed manual QA on #349 (and #346 still pending), then obtain separate explicit production approval before tag v1.5.25 and follow the 24h production window."
+    },
+    {
+      "text": "In the production CSS asset, Tailwind escapes the container-query class selector as \\@max-\\[17rem\\] and emits the rule as @container not (width>=17rem); the plan's 'drawer @max-[17rem] container rule' check should therefore match the 17rem container rule (and escaped selector if desired), plus max-w-full and w-80, rather than a literal @max-[17rem] substring in the CSS file.",
+      "impact": "low",
+      "validation": "During dev readback, grep the linked CSS asset for the 17rem @container rule and .max-w-full/.w-80 classes, or inspect the escaped selector \\@max-\\[17rem\\], alongside public /faq HTML markers @container and @max-[19rem]."
+    },
+    {
+      "text": "The local main checkout /Users/chris/Code/Personal/basement-of-stinkology is at 9d40945 behind origin/main ebd2bac with modified src/features/movies/lib/moviedb/services/DefaultService.ts and unrelated untracked files; skills CLI worktree removal must run from that main checkout without touching unrelated files and may legitimately end in cleanup-pending.",
+      "impact": "low",
+      "validation": "Use the exact skills CLI path from the main checkout, verify worktree state before/after, record removed when absent/success or cleanup-pending on failure in ticket and release report, and never roll back the release for cleanup failure."
+    },
+    {
+      "text": "Cypress E2E is not run in PR or Main CI (docs/agents/release.md:12); local verification evidence (public-shell 20 pass/1 pending, install 19 pass, faq 10 pass/1 pending, home 15 admin-gated pending, unit 108 pass, typecheck/lint/build pass) relies on the verification report and does not cover classic scrollbar or real-device rendering.",
+      "impact": "low",
+      "validation": "Complete ticket #349 manual QA on dev at 252x560 and 320/360/384/390/430/1280px in a real/scrollbar-visible browser, with screenshots reviewed before production approval."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read docs/releases/2026-12-29-zoomed-viewport-shell.md lines 1-59 in full, docs/agents/release.md lines 1-22, issue-tracker.md, ticket #349 body/comments/labels/Manual QA/Worktree via read-only gh, active plan and active review-1 spec, plan round 3 and spec round 1 challenge reports, review round 2 and verification reports, commit af6f1f3 approval diff, all three GitHub workflows, git diff --name-status origin/main..HEAD and protected-path filter, built SSR chunk and linked CSS asset markers, branch/PR/tag/main/worktree state via git and gh api (including peeled v1.5.24 and matching-refs v1.5.*), source PublicHeader.vue and default.vue template branches/classes, package.json scripts, skills CLI worktree remove parser/implementation, and prior release plan/report precedent. Both round 1 findings are fixed: F1 is resolved by public /faq header/brand HTML checks plus deployed CSS asset checks for the 17rem drawer container rule and max-w-full/w-80 classes; F2 is resolved by the exact runnable skills CLI path from the main checkout with post-docs full SHA and removed/cleanup-pending recording. All ten release checklist ids were evaluated; no supported finding remains, no check is not_run, and no required audit is missing. Risks left open: dev deploy/readbacks and Cloud Run log checks are not yet executed; dev manual QA is pending and required before production; Cypress E2E is not in CI and classic scrollbar or real-device rendering is unverified; CSS class names are escaped in built CSS so the readback should match the 17rem container rule rather than literal @max-[17rem]; production tag/deploy/follow-up is deferred pending separate explicit approval and manual QA confirmation; worktree cleanup outcome is affected by the dirty/stale local main checkout and must not touch unrelated files; production follow-up window is unexecuted. What would raise confidence: execute the PR/merge/Main deploy and corrected dev readbacks plus Cloud Run log checks, complete and record confirmed #349/#346 manual QA on dev, capture the post-docs branch SHA and finish cleanup, and later verify the production tag/readbacks/follow-up after separate explicit approval. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Outcome is pass/proceed with findings 0; all ten release checklist ids were evaluated and pass, no check is not_run, no required audit is missing, and confidence 88 is above the default repo threshold of 80.",
+      "No critical, high, medium, or low finding remains; round 1 F1 and F2 fixes were verified against the plan, source, built CSS output, ticket #349, docs/agents/release.md, workflows, and skills CLI.",
+      "Uncertainty is medium because dev readbacks/manual QA, production deployment/follow-up, and worktree cleanup are unexecuted at this readiness gate; release-change still requires explicit human release approval before push/merge/dev deploy and separate explicit production approval later."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
