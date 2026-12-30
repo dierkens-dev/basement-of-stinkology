@@ -72,7 +72,7 @@ watch(() => route.fullPath, closeMenu);
 
         <NuxtLink
           to="/"
-          class="btn btn-ghost normal-case px-2 text-base @sm:px-4 @sm:text-xl"
+          class="btn btn-ghost normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl"
           data-cy="public-brand"
           @click="closeMenu"
           >Basement of Stinkology</NuxtLink
