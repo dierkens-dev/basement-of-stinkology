@@ -1,6 +1,11 @@
 import type { Prisma } from "~/generated/prisma/client";
+import {
+  parseWatchProvidersCache,
+  type MovieWatchProvidersDto,
+  type WatchProviderCategory,
+} from "./watch-providers";
 
-export type MovieImageSize = "w185" | "w342" | "w780";
+export type MovieImageSize = "w45" | "w92" | "w185" | "w342" | "w780";
 
 export type MovieSearchResult = {
   tmdbId: number;
@@ -31,6 +36,7 @@ export type MovieSummaryWithCount = MovieSummary & {
     movieViewing: number;
     watchListMovies: number;
   };
+  watchProviders: MovieWatchProvidersDto;
 };
 
 export type MovieRefreshFailureReason =
@@ -41,11 +47,19 @@ export type MovieRefreshFailure = {
   reason: MovieRefreshFailureReason;
 };
 
+export type WatchProvidersRefreshResult = {
+  checked: number;
+  updated: number;
+  failed: MovieRefreshFailure[];
+  deferred: number;
+};
+
 export type MovieRefreshResult = {
   checked: number;
   updated: number;
   failed: MovieRefreshFailure[];
   deferred: number;
+  watchProviders: WatchProvidersRefreshResult;
 };
 
 export function movieImageUrl(
@@ -73,6 +87,9 @@ export const movieSummarySelect = {
 
 export const movieSummaryWithCountSelect = {
   ...movieSummarySelect,
+  watchProvidersJson: true,
+  watchProvidersRegion: true,
+  watchProvidersFetchedAt: true,
   _count: true,
 } satisfies Prisma.MovieSelect;
 
@@ -93,6 +110,9 @@ type MovieSummaryRow = {
 };
 
 type MovieSummaryWithCountRow = MovieSummaryRow & {
+  watchProvidersJson?: unknown;
+  watchProvidersRegion?: string | null;
+  watchProvidersFetchedAt?: Date | null;
   _count: {
     movieViewing: number;
     watchListMovies: number;
@@ -117,11 +137,63 @@ export function toMovieSummary(row: MovieSummaryRow): MovieSummary {
   };
 }
 
+export function toMovieWatchProvidersDto(
+  row: Pick<
+    MovieSummaryWithCountRow,
+    "watchProvidersJson" | "watchProvidersRegion" | "watchProvidersFetchedAt"
+  >,
+  region: string,
+): MovieWatchProvidersDto {
+  const fetchedAt = row.watchProvidersFetchedAt;
+  if (
+    !(fetchedAt instanceof Date) ||
+    Number.isNaN(fetchedAt.getTime()) ||
+    row.watchProvidersRegion !== region
+  ) {
+    return { status: "unknown", region, link: null, groups: [] };
+  }
+
+  const parsed = parseWatchProvidersCache(row.watchProvidersJson);
+  if (!parsed) {
+    return { status: "unknown", region, link: null, groups: [] };
+  }
+
+  const groups = parsed.groups
+    .filter((group) => group.providers.length > 0)
+    .map((group) => ({
+      category: group.category,
+      providers: group.providers.map((provider) => ({
+        id: provider.id,
+        name: provider.name,
+        logo: movieImageUrl(provider.logoPath, "w92"),
+        displayPriority: provider.displayPriority,
+      })),
+    }));
+  if (groups.length === 0) {
+    return {
+      status: "unavailable",
+      region,
+      link: null,
+      groups: [],
+    };
+  }
+  return {
+    status: "available",
+    region,
+    link: parsed.link,
+    groups,
+  };
+}
+
 export function toMovieSummaryWithCount(
   row: MovieSummaryWithCountRow,
+  region: string,
 ): MovieSummaryWithCount {
   return {
     ...toMovieSummary(row),
     _count: row._count,
+    watchProviders: toMovieWatchProvidersDto(row, region),
   };
 }
+
+export type { WatchProviderCategory };

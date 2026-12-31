@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { movieSummarySelect, toMovieSummary } from "~/features/movies";
 import { ensureMovie } from "~/server/utils/movie-catalog.server";
+import { ensureMovieWatchProviders } from "~/server/utils/watch-providers.server";
 import { prisma } from "~/services/prisma.server";
 
 const movieLogPostBodySchema = z.object({
@@ -26,6 +27,7 @@ export default defineValidatedEventHandler(
     }
 
     const movie = await ensureMovie(moviedbId);
+    await ensureMovieWatchProviders(movie);
 
     // Check if the movie is already in user's watch list for this event
     const existingWatchListItem = await prisma.userWatchListMovie.findFirst({

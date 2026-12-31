@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/specs/2026-12-31-watch-providers.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read the draft spec in full, active approved plan docs/plans/2026-12-31-watch-providers.md, issue #355 via read-only gh (stage:spec, plan approved after round 3 cap), audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, ADR 0002, and cited repo files. The spec carries the plan's fixed US region, four Movie columns/migration, gateway method, 7-day TTL, best-effort add/log seed, What to Watch-only DTO/component/attribution, and admin refresh rotation. But spec lines 42 and 68 put provider refresh under its own concurrency-3 promise-limit and only 'share the deadline' with details refresh, while plan lines 62, 144, and 158 require shared concurrency 3 and a 120s wall budget alongside details refresh (F2). Spec line 35 also requires the shared DTO mapper to compare against the server-only region constant, contradicting plan lines 46, 69, and 95 (F1)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is smuggled in at spec stage. Region US, typed JSON columns, 7-day TTL, 5s single-attempt add/log fetch, What to Watch-only surface, w92 logo size, error kind mapping, and attribution wording/links trace to the approved plan or existing #354 conventions. The toast/helper wording and undefined-payload handling in F4/F5 are mechanical specification gaps, not new product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited touchpoints resolve: prisma/schema.prisma:69-92 Movie, latest migration 20261231020000_add_movie_details_columns, src/server/lib/tmdb.server.ts requestJson/createTmdbGateway, src/server/utils/movie-catalog.server.ts ensureMovie/refreshMoviesBatch, src/server/api/users/me/watch-list.post.ts:28, src/server/api/movies/log.post.ts:31, src/server/api/watch-lists/movies.get.ts:22, src/server/api/admin/movies/refresh.post.ts, src/layouts/default.vue:51-103 refreshMovies and buttons at 211-215/360-364, src/features/movies/movie-response.ts, src/pages/movies/what-to-watch.vue, test/unit/*.spec.ts, cypress/e2e/what-to-watch.cy.ts and movie-refresh.cy.ts. However, the spec places toMovieWatchProvidersDto in shared src/features/movies/movie-response.ts while requiring comparison to WATCH_PROVIDERS_REGION from server-only src/server/utils/watch-providers.server.ts (F1); that shared file is imported by client components/pages (AddMovie.vue:2, Card.vue:2, HomeHub.vue:7, layouts/default.vue:5, edit-movie.vue:8). Existing Cypress fixtures that the spec says stay green (cypress/e2e/member-page-fixtures.ts:118-152 and cypress/e2e/movie-refresh.cy.ts:68-108) are not listed as touchpoints and omit the new required fields (F4/F5)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Column names/migration SQL, cache shape, DTO status precedence, gateway endpoint/query, link/logo sanitization on write, and refresh result shapes largely align. Gaps: line 35 accepts 'valid parsed JSON object with non-empty groups' without defining validation of cached nested providers/categories/link/logo on read, while line 75 promises link is https-only or null and authorizes no raw fields (F3). The Prisma selection predicate at line 42 uses watchProvidersRegion: { not: 'US' }, which excludes NULL region rows in SQL, so the query does not exactly mirror isWatchProvidersDue's region !== US rule (F8). Test 2's 'array wrong type -> invalid_response' at line 85 contradicts line 52's drop-malformed-entry mapping and plan line 154's lenient optional arrays (F7)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1-8 cover gateway mapping/sanitization/errors, DTO states, service TTL/failure/rotation, add/log route wiring, refresh extension, and endpoint DTO/no-raw-columns. Test 12 (line 101) requires missing/undefined watchProviders in older payloads to render without error, but the required component prop and template access in lines 58-61 have no fallback specified (F4). Test 7 (line 94) expects toast/helper provider counts while line 69 leaves copy non-exact ('e.g.', '(or ...)') and the helper optional ('can be tested if extracted') (F5). Test 2's invalid_response expectation conflicts with lenient provider mapping (F7). No test defines cache read validation for malformed nested JSON/unsafe cached links (F3) or query parity for null region (F8)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Spec lines 103-109 list pnpm test/typecheck/lint/build and Cypress/Playwright checks, but the Cypress UI cases are assigned to cypress/e2e/what-to-watch.cy.ts, whose existing tests call requireSessionToken (cypress/e2e/what-to-watch.cy.ts:51-53) and cypress.config.ts:11 only exposes hasSessionToken when BOS_TEST_SESSION_TOKEN is set; the #354 release note records what-to-watch as credential/session-gated and not runnable without an admin session token, while movie-refresh.cy.ts and movie-dto-ui.cy.ts use mocked-session patterns. Verification also lacks concrete built-server start/baseUrl commands, marks movie-refresh.cy.ts as 'if touched' despite the layout touchpoint, makes responsive checks conditional ('if pattern present'), and gives only prose for disposable Postgres migration deploy without setup/assertion commands (F6)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec records additive migration/schema changes, pnpm prisma generate for the ignored generated client, no env/Pulumi change, release plan note for post-deploy admin refresh and region/attribution, CHANGELOG decision deferred to release stage, and rollback/stop points. Docs issues are limited to clarifying that pnpm prisma generate is required after schema edit; no accepted doc is contradicted."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan Slices 1-2 and non-goals: fixed US region, typed JSON cache, gateway method, add/log seed, admin refresh extension, What to Watch component and single page-level attribution, tests, and operational note. No normalized offer table, region selector, other card surfaces, per-card TMDB fetch, background queue, or unrelated auth/event changes."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps says none; the remaining contradictions and ambiguities are mechanical spec-completeness defects fixable in place and do not require a new product or behavior decision from planning. No hidden plan-level question remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec is new and untracked at docs/specs/2026-12-31-watch-providers.md; frontmatter title matches the plan/ticket slug, date 2026-12-31 matches filename and plan, status draft is appropriate before human spec approval, and no earlier dated record was rewritten. Ticket #355 carries stage:spec and the plan is active. No prior spec report exists for key 2026-12-31-watch-providers, so this is round 1; docs/reports resolves to the real directory inside the worktree with no symlink redirect, destination was absent, and the report is written through an exclusive new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-31-watch-providers.md:35-46",
+      "summary": "Location: spec lines 35, 37, 46. Trigger: implement toMovieWatchProvidersDto in src/features/movies/movie-response.ts and compare against WATCH_PROVIDERS_REGION as written. That constant is defined in server-only src/server/utils/watch-providers.server.ts and the spec forbids client imports, but movie-response.ts is shared and imported by client components/pages (AddMovie.vue, Card.vue, HomeHub.vue, layouts/default.vue, edit-movie.vue). Consequence: importing the server module into shared code breaks the server-only boundary and the explicit plan requirement that UI/shared code never import the server module, or forces a duplicate region literal that defeats the single-source rule. Fix direction: pass region into toMovieWatchProvidersDto(row, region) from the server route/service, or move the DTO mapper and cache validation into a server-only module while keeping only pure types and movieImageUrl in shared features; update touchpoints and tests accordingly.",
+      "evidence": "Spec lines 35, 37, 46; plan lines 46, 69, 95; src/features/movies/index.ts:5-11 re-exports movie-response helpers; client imports at src/components/movie/AddMovie.vue:2, src/components/movie/Card.vue:2, src/components/HomeHub.vue:7, src/layouts/default.vue:5, src/pages/events/[slug]/edit-movie.vue:8."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/specs/2026-12-31-watch-providers.md:42,68,78",
+      "summary": "Location: spec lines 42, 68, 78. Trigger: implement refreshMoviesBatch by running details refresh and refreshWatchProvidersBatch with separate promise-limit(3) limiters that share only a deadline, as the spec describes. Consequence: running them concurrently allows up to 6 in-flight TMDB requests, violating plan lines 62, 144, and 158's shared concurrency-3 bound; running details first can consume the 120s budget and defer every provider backfill row, defeating the backfill acceptance criterion. Fix direction: specify exact execution model, preferably one shared concurrency-3 limiter and deadline for both candidate streams (or explicit sequential scheduling with bounded budget), and add tests asserting total concurrency never exceeds 3 and both streams progress under the shared budget.",
+      "evidence": "Spec lines 42 and 68 define refreshWatchProvidersBatch with promise-limit concurrency 3 and refreshMoviesBatch passing only a shared deadline; plan lines 62, 144, 158 require shared concurrency 3/120s wall budget alongside details refresh; existing src/server/utils/movie-catalog.server.ts:17,157-187 uses MOVIE_REFRESH_CONCURRENCY=3 and one limiter for details."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers.md:35,75,87",
+      "summary": "Location: spec lines 35, 75, 87. Trigger: cached watchProvidersJson contains malformed nested groups/providers, an unexpected category, non-array providers, or a non-https link from legacy/manual/corrupt data. Spec line 35 only says valid parsed JSON object with non-empty groups and line 75 promises link is https-only/null and logo is a w92 TMDB URL, without defining read-time validation or sanitization. Consequence: toMovieWatchProvidersDto can throw, emit unsafe links, or expose malformed DTOs instead of mapping unknown, violating plan line 64 and the https-only link requirement. Fix direction: define a Zod/guard schema for the cache payload (or validate parsed JSON against the cache type), validate category enum and provider fields, enforce https-only link and safe logoPath at read, map any invalid shape to unknown, and add unit tests for malformed nested JSON and unsafe cached links/logos.",
+      "evidence": "Spec lines 35, 75, 87; plan lines 55, 64, 96; existing DTO mapper src/features/movies/movie-response.ts has no Zod dependency imported yet; repo uses zod 4.6.7 in package.json."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers.md:58-61,101",
+      "summary": "Location: spec lines 58-61 and test 12 line 101. Trigger: older or partial client payload lacks movie.watchProviders, as in all existing member-page-fixtures.ts movies, and WatchProviders receives undefined. The spec types props as required MovieWatchProvidersDto and templates branch on providers.status/region, but test 12 requires missing/undefined to render unknown without error. Consequence: Vue render throws on undefined providers or implementation invents an unspecified fallback, breaking existing what-to-watch Cypress tests. Fix direction: specify component prop optionality/default (e.g. default unknown DTO with region US or guard rendering unknown) and state whether existing fixtures are updated; add explicit unit/Cypress assertion for undefined payload.",
+      "evidence": "Spec lines 58-61, 97-101; cypress/e2e/member-page-fixtures.ts:118-152 baseMovie/whatToWatchSuccessFixture lack watchProviders; src/pages/movies/what-to-watch.vue:178 renders movie cards from fixture shape."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers.md:67-69,94",
+      "summary": "Location: spec lines 67-69 and test 7 line 94. Trigger: implement the admin toast/helper from non-exact copy ('e.g.', '(or ...)'), leave helper extraction optional ('can be tested if extracted'), and read result.watchProviders when existing Cypress movie-refresh intercept bodies omit it. Consequence: wording/behavior varies across implementations, tests cannot assert exact output, and existing movie-refresh.cy.ts success/partial/up-to-date fixtures can throw or show wrong toast. Fix direction: pin exact title/message strings for all combinations (core-only zero, provider-only nonzero, combined success/failure/deferred), name and locate the pure formatting helper with an exact signature, specify missing watchProviders defaults to zero counts, and list movie-refresh.cy.ts fixture updates or compatibility handling.",
+      "evidence": "Spec lines 67-69, 94; plan line 63; existing cypress/e2e/movie-refresh.cy.ts:68-82,90-108 mock bodies [{checked,updated,failed,deferred}] without watchProviders; src/layouts/default.vue:58-94 reads result fields directly."
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers.md:97-109",
+      "summary": "Location: spec lines 97-109. Trigger: run verification as written. New UI tests are placed in cypress/e2e/what-to-watch.cy.ts, whose existing tests skip unless BOS_TEST_SESSION_TOKEN is set (requireSessionToken and hasSessionToken), and the prior #354 release recorded what-to-watch as credential-gated; movie-refresh.cy.ts is marked 'if touched' although the layout toast is touched; built-server start/baseUrl commands are absent; migration verification is prose without container/setup/assertion command; responsive assertions are conditional. Consequence: acceptance can appear green while new UI states are skipped, or checks fail for lack of runnable setup. Fix direction: give exact built-server Cypress commands and specs (including movie-refresh.cy.ts), place new What to Watch UI state tests in a mocked-session spec like movie-dto-ui/movie-refresh or document token setup, add concrete disposable Postgres migration commands/assertions, and make responsive checks mandatory at 320/375/768/1280.",
+      "evidence": "Spec lines 97-109; cypress/e2e/what-to-watch.cy.ts:21-35,51-53 calls requireSessionToken; cypress.config.ts:11 exposes hasSessionToken from BOS_TEST_SESSION_TOKEN; docs/releases/2026-12-31-tmdb-gateway-movie-cache.md:20 records what-to-watch as credential-gated; cypress/e2e/movie-refresh.cy.ts uses intercepted session and no requireSessionToken; cypress/e2e/movie-dto-ui.cy.ts:34-51 defines 320/375/768/1280 layoutViewports."
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers.md:51-53,85",
+      "summary": "Location: spec lines 51-53 and test 2 line 85. Trigger: TMDB returns an unexpected non-array category field such as flatrate: 'bad' or malformed provider entries. Mapping line 52 says drop malformed provider entries rather than failing the response and plan line 154 requires lenient validation of optional arrays, while test 2 expects 'array wrong type -> invalid_response'. Consequence: implementation either rejects valid-but-drifted optional fields with invalid_response or fails the stated test, and unclear whether missing/null results or category fields are errors. Fix direction: state the exact validation table: envelope id mismatch or non-object results is invalid_response; missing region results or non-array category fields map to empty groups; malformed provider entries are dropped; align test 2 and add explicit assertions for each malformed case.",
+      "evidence": "Spec lines 51-53, 85; plan line 154; existing gateway wraps envelope parse separately from mapping in src/server/lib/tmdb.server.ts:282-338."
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-watch-providers.md:39,42",
+      "summary": "Location: spec lines 39 and 42. Trigger: a row has null watchProvidersRegion with non-null watchProvidersFetchedAt (corrupt/legacy/manually edited) or a test compares isWatchProvidersDue with the Prisma where predicate. In SQL/Prisma, { watchProvidersRegion: { not: 'US' } } excludes NULL rows, whereas isWatchProvidersDue treats region !== US as due. Consequence: the batch selection query and due helper disagree on null region rows, and a malformed row could stay unknown forever without being refreshed. Fix direction: express the query predicate with an explicit OR including watchProvidersRegion: null (or document the invariant and mirror it in the helper), and test that query and isWatchProvidersDue select the same null/mismatch/stale/fresh cases.",
+      "evidence": "Spec lines 39, 42, 89; Prisma filter pattern in src/server/utils/movie-catalog.server.ts:168-179 uses explicit OR clauses for nullable timestamps."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Issue #355 stage:spec, the approved active plan, and ADR 0002 remain the source of truth; the spec is an untracked draft and no implementation code exists yet for watch providers.",
+      "impact": "medium",
+      "validation": "Confirmed via read-only gh issue view, worktree git status/log, and repository file reads."
+    },
+    {
+      "text": "Baseline unit suite was not run during this challenge; the plan records 26 files/176 tests at base ebde266 and test/unit contains 26 spec files. Typecheck, lint, build, Cypress, Playwright, and database migration checks were not executed because the spec precedes implementation and this check must not mutate code or worktree state.",
+      "impact": "low",
+      "validation": "Run the full verification commands during implementation and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the draft spec, approved plan, issue #355 via read-only gh, audit, ADR 0002, and cited repo files. Supported findings F1-F8 remain: server-only region vs shared DTO mapper, shared concurrency/execution ambiguity, missing cache read validation, undefined watchProviders/layout payload compatibility, non-exact toast/helper spec, incomplete and token-gated verification commands, malformed category validation contradiction, and Prisma null region predicate mismatch. Risks left open: live TMDB watch-provider payload drift including ads category handling; TMDB/JustWatch attribution wording confirmation; add/log up to 5s latency during provider outage; behavior of stale available data after failed refresh; migration/backfill operational visibility. Missing audits: none required for spec stage. What would raise confidence: fix F1-F8 in the spec, then run a fresh challenge round; during implementation run unit/route tests for cache validation, concurrency bound, undefined payloads, toast formatting, then full pnpm test/typecheck/lint/build, disposable migration, and runnable Cypress UI states. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Two high findings F1 and F2: shared DTO mapper conflicts with server-only region constant, and admin refresh provider concurrency/execution model can exceed the plan's shared concurrency-3 bound or starve backfill.",
+      "Six additional medium/low findings F3-F8 remain on cache validation, undefined payload compatibility, exact toast/helper behavior, verification runnability, malformed-array mapping, and null-region query parity.",
+      "Confidence 74 is below the 80 automatic-progression threshold."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 8,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

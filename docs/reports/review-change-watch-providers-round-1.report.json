@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "2026-12-31",
+  "subject": "feat/355-watch-providers (2e3fcd53acf0646920c3993a699aceca2bb44dec) round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-355-watch-providers is on branch feat/355-watch-providers; reviewed code/test head 2e3fcd53acf0646920c3993a699aceca2bb44dec (plan/spec/challenge artifacts in 95d3422, implementation report in f510fff79b04531a14858f173cf0118e7af9af44). Working tree was clean before writing this report. Diff 95d3422..2e3fcd5 is 27 files of migration, source, unit tests, Cypress updates, Playwright spec/mapping, and count script."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Read active plan docs/plans/2026-12-31-watch-providers.md and active spec docs/specs/2026-12-31-watch-providers.md. Plan and spec challenge rounds were capped at 3 with remaining low findings fixed mechanically; Chris explicitly approved both plans after being shown the capped results, recorded on ticket #355. No missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior-and-plan-conformance (2 raw findings), architecture-and-maintainability (4 raw findings), tests-and-edge-cases (3 raw findings), security-and-data-safety (0 findings). 9 raw findings were adjudicated into 5 accepted low fix findings (F1-F5), 2 rejected findings (R1-R2), and 3 duplicate merges."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Judge read ticket #355, plan, spec, ADR 0002, implementation report, and reviewed diff/source. Verdict revise, confidence 86. Runtime behavior is mostly conformant and security is clean, but F1 (empty provider groups available), F2 (timestamps record request start not completion), F4 (provider parser bypasses required Zod gateway pattern), and test gaps F3/F5 need fixes before pass. Judge did not rerun tests; implementation report evidence was 213 unit, 17 Playwright, 25 built-server Cypress, migration, typecheck, lint, build."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "R1 rejected: shared error-classification and batch-runner duplication is a refactor preference; provider and details flows intentionally differ in retry options, ensure vs batch semantics, and 404 mapping, and both currently map errors to the same kinds. R2 rejected: provider shape mapping/sanitization across gateway, cache, parser, and DTO are separate typed boundaries; read-time parser sanitization is spec-required and extra service sanitization is harmless. F1 merged behavior #1, architecture #3, tests #1; F2 merged architecture #2 timestamp portion and behavior #2."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "Accepted F1 (empty provider groups map available with empty group and non-null link instead of unavailable), F2 (fetchedAt/attemptedAt use pre-fetch start time rather than completion), and F4 (provider validation does not use Zod despite plan/ADR). Core add/log, admin refresh, DTO states, and UI flows otherwise match plan/spec."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Accepted F4 (watch-provider gateway uses hand-written validation instead of the gateway's Zod/safeParse pattern) and F2 (timestamp semantics differ from details completion-time stamping). Rejected R1/R2 as refactor preferences; shared cache types are client-safe and server-only region constant boundary is respected."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted F3 (route tests do not prove awaiting/ordering, create-path provider failure, or no provider call on GET) and F5 (missing store-backed provider failure/save_failed rotation test and reject-update ensure test). Accepted F1 also lacks zero-provider-group unit/UI coverage; existing unit/E2E/Cypress tests pass."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens found no issues: validation/sanitization bounds external link/logo values, admin/add/log authorization unchanged, logging omits tokens/bodies, migration is additive nullable, concurrency and deadlines bounded by shared limiter, no raw provider fields exposed in DTOs."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "fix: cached groups with zero providers map to available instead of unavailable. parseWatchProvidersCache accepts empty providers arrays and toMovieWatchProvidersDto checks parsed.groups.length > 0, so { link: null, groups: [{ category: \"stream\", providers: [] }] } with US and fetchedAt returns available and renders a bare Stream label; the same path keeps a non-null link when groups are empty. Fix: filter zero-provider groups before status calculation, map all-empty groups to unavailable with link null and empty groups, and add unit/UI coverage for zero-provider and mixed empty/populated groups.",
+      "evidence": "src/features/movies/movie-response.ts:161-175 checks parsed.groups.length; src/features/movies/watch-providers.ts:106-147 only checks Array.isArray(providers); WatchProviders.vue:35-75 renders groups without provider count guard; test/unit/watch-providers.spec.ts covers only groups: [].",
+      "location": "src/features/movies/movie-response.ts:161-175; src/features/movies/watch-providers.ts:106-147; src/components/movie/WatchProviders.vue:35-75"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "fix: provider fetchedAt and attemptedAt record request start rather than completion. refreshMovieWatchProviders captures now before calling the gateway and writes that time to fetchedAt/attemptedAt on success, failure, and save failure; ensureMovieWatchProviders passes a pre-fetch now snapshot into refresh. Slow fetches shift TTL boundaries and rotation order up to 5s add/log or roughly 16s admin retries. Fix: capture completion timestamps after the gateway settles for all writes, keeping pre-fetch snapshots only for due/deadline checks, and avoid forcing refresh completion timestamps to ensure's snapshot.",
+      "evidence": "src/server/utils/watch-providers.server.ts:133 assigns now before await gateway call, reused at :155, :167-168, :179; ensureMovieWatchProviders passes now: () => now at :212-222 while details refresh stamps nowFn() after fetch.",
+      "location": "src/server/utils/watch-providers.server.ts:133,147-181,212-222; src/server/utils/movie-catalog.server.ts:184,200"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "fix: add/log route tests do not prove awaiting, ordering, create-path provider failure, or no provider call on GET. Mocks resolve immediately and only assert toHaveBeenCalledWith; removing await or moving the provider call after the watch-list/viewing write would still pass, provider-failure coverage exercises only the existing-watch branch, and watch-lists GET does not explicitly assert no ensure/provider gateway call. Fix: use a deferred ensureMovieWatchProviders promise to prove DB write/response wait, add create-path provider-failure coverage, and assert no provider ensure/gateway call on GET.",
+      "evidence": "test/unit/movie-routes.spec.ts:190-307,375-455; tests use immediate mock resolutions and call assertions; provider failure branch only existing-watch path; GET test checks mapping/raw-field absence only.",
+      "location": "test/unit/movie-routes.spec.ts:190-307,375-455"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: watch-provider gateway bypasses required Zod validation pattern. Search/details use Zod schemas and safeParse, while getMovieWatchProviders uses roughly 200 lines of hand-written envelope/region/category/provider checks. Behavior matches the validation table but plan/ADR require Zod reuse and consistent validation style. Fix: define Zod schemas for envelope, region, category arrays, and lenient per-entry provider entries; keep mapping/dedupe/sorting in a pure helper beside schema; route failures through safeParse/logFailure flow.",
+      "evidence": "src/server/lib/tmdb.server.ts:289-307,397-508; search/details safeParse named schemas; plan lines 25,47,96,125,133 and ADR 0002 line 14 describe Zod gateway validation.",
+      "location": "src/server/lib/tmdb.server.ts:397-508"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 82,
+      "summary": "fix: provider failure/save_failed rotation and ensure persistence-failure coverage are missing. No store-backed repeated-batch test proves failed or save_failed provider rows rotate behind unattempted rows, and the ensure persistence failure test never rejects prisma.movie.update. Fix: add a store-backed provider rotation test with batch limit 1 across repeated batches covering fetch failure and save_failed, and an ensure test where cache update rejects and ensure resolves save_failed without throwing.",
+      "evidence": "test/unit/watch-provider-service.spec.ts:170-305 only tests lookup rejection/gateway failure; test/unit/movie-catalog.spec.ts:618-825 has no repeated-batch provider rotation; direct save_failed coverage only single refresh.",
+      "location": "test/unit/watch-provider-service.spec.ts:170-305; test/unit/movie-catalog.spec.ts:618-825"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "F1-F5 are low severity and keep the change inside the approved plan/spec behavior; fixes can proceed through spec revision and implementation without new plan grilling.",
+      "impact": "low",
+      "validation": "Fresh review round 2 after fixes and tests."
+    },
+    {
+      "text": "Live TMDB payload/terms confirmation and token-gated what-to-watch Cypress remain release/validation checks, not review blockers.",
+      "impact": "medium",
+      "validation": "Verify during verify-change/release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh four-lens review and judge evaluated full diff, source, tests, plan, spec, and ADR. All local checks from implementation report passed; accepted low findings are conformance/test gaps. Missing audits: none. Residual: live TMDB/terms confirmation, token-gated Cypress baseline, post-deploy backfill. What raises confidence: fix F1-F5, rerun checks, and fresh review round 2.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 9,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 2,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

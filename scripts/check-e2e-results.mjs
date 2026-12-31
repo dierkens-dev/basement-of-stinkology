@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const EXPECTED_TESTS = 12;
+const EXPECTED_TESTS = 17;
 const resultsPath = ".e2e/results.json";
 
 if (!fs.existsSync(resultsPath)) {

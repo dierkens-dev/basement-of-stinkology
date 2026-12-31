@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/specs/2026-12-31-watch-providers-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revision spec in full, approved active plan docs/plans/2026-12-31-watch-providers.md, ticket #355 via read-only gh (stage:spec), original spec, review report, and cited code/tests at HEAD 0e1d376. Scope traces to plan Slices 1-2 and carries review findings F1-F5: zero-provider normalization/unavailable link null, completion timestamps, route await/order/create-path/GET tests, Zod gateway schemas/safeParse with validation table, and rotation/ensure persistence tests. No scope dropped from the plan."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior choice is introduced at spec stage. F1 matches plan line 55 (empty/no-provider groups unavailable); F2/F4/F5 are mechanical fixes to existing behavior/test coverage; F3 adds tests only. Region, TTL, storage, surfaces, and attribution remain approved plan decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Cited touchpoints resolve against current code at 0e1d376: src/features/movies/watch-providers.ts (parse/sanitize), movie-response.ts (toMovieWatchProvidersDto/movieSummaryWithCountSelect), src/server/utils/watch-providers.server.ts (refresh/ensure/candidates/process), movie-catalog.server.ts (refreshMoviesBatch), tmdb.server.ts schemas/requestJson, both add/log routes, watch-lists/movies.get.ts, WatchProviders.vue, what-to-watch.vue, movie-refresh.ts, layouts/default.vue, test/unit/movie-routes.spec.ts, watch-provider-service.spec.ts, movie-catalog.spec.ts, tmdb.spec.ts, test/e2e/watch-providers.spec.ts, scripts/check-e2e-results.mjs, and cypress/e2e/movie-refresh.cy.ts. F4's 'shared invalid-response helper' is slightly loose because the current helper is method-local, but existing logFailure/invalid_response pattern is identifiable and not decision-changing."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "F1 DTO shape is exact: filter zero-provider groups; available only with at least one normalized provider; unavailable with link null and groups [] for empty-only groups; unknown else; mixed groups omit empty groups. F2 specifies post-fetch/post-rejection timestamps for success, fetch failure, and save failure, and ensure's dueNow snapshot only for isWatchProvidersDue. F4 specifies envelope/region/provider-entry Zod schemas, safeParse drop rules, validation table, and pure mapping helper matching current gateway behavior. F5 rotation order and attemptedAt preservation match selector ordering and persistence semantics."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "F1-F5 unit/Playwright test additions are present and aligned, including mixed/zero-provider DTO cases, zero-provider UI reload, completion-clock timestamp assertions, ensure due snapshot vs post-fetch clock, deferred route awaits plus create-path provider failures and GET no-call assertions, store-backed provider rotation [fetch-failed, save-failed, success, fetch-failed], and ensure update-rejection save_failed. However test 5 line 101 still says 'exact cutoff boundary is stale (`< cutoff`)' while line 42 and plan line 60 define stale as fetchedAt < now - TTL and current test watch-provider-service.spec.ts:80-86 expects the exact cutoff to be fresh/not due. This is a concrete contradictory test expectation (R1-F1)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification retains all required repo checks: prisma validate, disposable Postgres migration deploy/column assertion, pnpm test with the new F1-F5 coverage called out, typecheck/lint/build, pnpm test:e2e with exact EXPECTED_TESTS 17 (5 Playwright file tests plus existing 12 including auth.setup), required uncredentialed built-server movie-refresh Cypress expecting 6 passing/0 pending plus movie-dto-ui, conditional token-gated what-to-watch Cypress baseline, and static client/server boundary checks. Counts match scripts/check-e2e-results.mjs and cypress/e2e/movie-refresh.cy.ts."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Docs section line 131 only says to update plan/spec/challenge/implementation/validation reports; Source line 10-16 does not state that original docs/specs/2026-12-31-watch-providers.md must become status: superseded when this revision becomes active, unlike the repo review-fix convention (docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md:15, 'Original spec ... superseded after this revision passes'). Original spec is currently status: active; without an explicit transition step two active specs can coexist after approval (R1-F2). Migration/schema note, no env/Pulumi change, CHANGELOG deferral, and rollback/stop points remain intact."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan Slices 1-2 and accepted review F1-F5 fixes: no normalized offer table, region selector, other card surfaces, per-card fetch, background queue, or unrelated auth/event/schema change. Revision only tightens normalization, timestamps, validation implementation style, docs, and required tests."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps remains None and no hidden product or behavior question is deferred. R1-F1 is a mechanical test-boundary wording contradiction and R1-F2 is a mechanical docs status transition; neither reopens planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "New file docs/specs/2026-12-31-watch-providers-review-1.md is untracked; frontmatter date 2026-12-31 matches filename and plan, status draft is appropriate before challenge pass/approval, and Supersedes points to the earlier spec without rewriting it. Ticket #355 carries stage:spec and plan is active. This is a new artifact key, so no prior challenge reports exist for 2026-12-31-watch-providers-review-1; this is round 1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-watch-providers-review-1.md:42,101",
+      "summary": "Location: spec line 101 (test 5 isWatchProvidersDue), contradicting line 42 and plan line 60. Trigger: implement or run the exact-boundary test as written. Line 101 says 'exact cutoff boundary is stale (`< cutoff`)'; with the specified predicate fetchedAt < now - TTL, fetchedAt === cutoff evaluates false (fresh/not due), while current watch-provider-service.spec.ts:80-86 asserts exact cutoff is not stale. Consequence: an implementer must either write a test that fails against the exact predicate/current passing suite or change the comparison to <=, diverging from line 42 and the Prisma query { lt: cutoff }. Fix direction: state that fetchedAt exactly equal to now - TTL is fresh/not due and only strictly older fetchedAt < now - TTL is stale, or if inclusive staleness is intended change line 42 and the selector/query consistently to <= and state the new expected boundary.",
+      "evidence": "docs/specs/2026-12-31-watch-providers-review-1.md:42,101; docs/plans/2026-12-31-watch-providers.md:60; docs/specs/2026-12-31-watch-providers-review-1.md:45; src/server/utils/watch-providers.server.ts:101-104,238-245; test/unit/watch-provider-service.spec.ts:80-95."
+    },
+    {
+      "id": "R1-F2",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-watch-providers-review-1.md:10-16,129-133",
+      "summary": "Location: spec Source lines 10-16 and Docs section lines 129-133. Trigger: approve/implement this revision without an explicit supersession update step. The original docs/specs/2026-12-31-watch-providers.md is currently active, and this revision's frontmatter says Supersedes, but the Source section does not note the original becomes superseded when this revision passes and Docs only generically says 'Update plan/spec/challenge/implementation/validation reports'. Consequence: after approval the original can remain status: active alongside the new active spec, leaving two active specs and stale guidance for implementers/reviewers. Fix direction: add an explicit docs update to mark docs/specs/2026-12-31-watch-providers.md status: superseded (and point Superseded by to this file) and set this revision active after challenge pass/approval, following the review-fix convention in docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md:15.",
+      "evidence": "docs/specs/2026-12-31-watch-providers-review-1.md:5,10-16,129-133; docs/specs/2026-12-31-watch-providers.md:3 (status: active); docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md:15; docs/specs/2026-12-31-watch-providers.md:15 (original spec predecessor pattern)."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 1 findings F1-F5 are the accepted review-fix scope; the approved active plan and ticket #355 source/scope remain authoritative and no new plan grilling is required.",
+      "impact": "low",
+      "validation": "Fresh review round 2 after the spec fixes and implementation updates."
+    },
+    {
+      "text": "This challenge is static read-only against HEAD 0e1d376; unit, Playwright, Cypress, migration, typecheck, lint, and build commands were not rerun here.",
+      "impact": "medium",
+      "validation": "Run the full required verification list during implementation and validation after the spec revision is approved."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the revision spec, approved plan, issue #355 via read-only gh, original spec, review round 1 report, and cited implementation/tests at 0e1d376. F1-F5 are mechanically translated: zero-provider filtering/unavailable link null and mixed/zero-provider DTO+Playwright tests; post-settle completion timestamps with completion clock and ensure due snapshot tests; deferred route await/order, create-path provider failure and GET no-provider-call tests; Zod envelope/region/provider-entry schemas with safeParse, pure helper, and validation table; store-backed fetch/save_failed rotation and ensure update-rejection tests. Two defects remain: R1-F1 medium contradictory TTL boundary test wording and R1-F2 low missing explicit original-spec supersession step. Risks left open: live TMDB watch-provider payload drift, TMDB/JustWatch attribution terms confirmation before merge, add/log up to 5s latency during provider outage, stale availability after failed refresh, post-deploy backfill visibility, and unexecuted runtime verification in this static check. Missing audits: none. What would raise confidence: correct R1-F1 boundary wording, add R1-F2 supersession update, then run required unit/migration/Playwright/Cypress/typecheck/lint/build checks and a fresh review. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 82,
+      "findings_total": 2,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

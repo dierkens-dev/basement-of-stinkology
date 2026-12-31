@@ -2,6 +2,7 @@ import {
   movieSummaryWithCountSelect,
   toMovieSummaryWithCount,
 } from "~/features/movies";
+import { WATCH_PROVIDERS_REGION } from "~/server/utils/watch-providers.server";
 import { prisma } from "~/services/prisma.server";
 import {
   loadWatchListMovies,
@@ -32,7 +33,7 @@ export default defineEventHandler(async () => {
 
       return rows.map((row) => ({
         ...row,
-        movie: toMovieSummaryWithCount(row.movie),
+        movie: toMovieSummaryWithCount(row.movie, WATCH_PROVIDERS_REGION),
       }));
     },
   );

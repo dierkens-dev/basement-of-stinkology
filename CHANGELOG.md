@@ -2,6 +2,11 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.30 - 2026-12-31
+
+- What to Watch cards now show streaming, rent, buy, and free viewing options in the US, with provider logos, a JustWatch link, and TMDB/JustWatch attribution.
+- The admin movie refresh button now also updates streaming availability data for existing movies.
+
 ## v1.5.28 - 2026-12-31
 
 - Movie search results now fit inside the Add Movie and Log Movie modals on every screen size, with titles, release years, and overviews staying readable.

@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "2026-12-31",
+  "subject": "#355 Add cached where-to-watch provider data for movies",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #355 via gh (stage:implement, Source artifact None, audit context docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md), active plan docs/plans/2026-12-31-watch-providers.md, active spec docs/specs/2026-12-31-watch-providers.md (git blob c12fa2f815ff7fc606631f7ab88313593ae22350), AGENTS.md, issue-tracker config. Current checkout is worktree branch feat/355-watch-providers at .worktrees/feat-355-watch-providers. Plan and spec were explicitly approved by Chris on 2026-12-31."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1 revise 74, 2 revise 79, 3 cap fail/escalate 78 only on two stale Approach lines, fixed and human-approved by Chris. Spec challenge rounds 1 revise 74, 2 revise 79, 3 cap fail/escalate 84 only on missing hidden-attribution empty-state assertion, fixed (required Playwright count raised to 17) and human-approved by Chris. No missing audits; human approval is the recorded waiver for the capped challenge reports."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote new unit tests for gateway watch-provider mapping/validation/sanitization/overrides, shared cache parser and DTO, provider service due/TTL/refresh/persistence/failure/ensure/candidate processing, refresh toast helper, and updated existing catalog/route/response tests before source changes. First targeted vitest run failed 25 tests across 4 files on missing functions/methods; then implemented source and all passed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 29 files / 213 tests passed (baseline 26/176). pnpm test:e2e with build: 17 passed / 0 skipped, exact count check ok (12 existing + 5 new watch-provider Playwright tests; available labels/logos/link/single attribution, unavailable, malformed unknown, legacy missing providers plus responsive widths, hidden attribution empty state) and movie add persists route provider cache with WireMock stub. Built-server Cypress: movie-refresh.cy.ts 6 passing / 0 pending / 0 failing; movie-dto-ui.cy.ts 19 passing / 0 pending / 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm exec prisma validate exit 0; disposable Postgres 17 migrate deploy applied all 34 migrations including 20261231230000_add_movie_watch_providers and showed four nullable columns, no existing columns changed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 213 passed; pnpm test:e2e 17 passed. Static grep confirmed WATCH_PROVIDERS_REGION only in server files and route, cache parser/types shared client-safe, no raw provider columns in API DTO maps."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head 2e3fcd53acf0646920c3993a699aceca2bb44dec; plan/spec/challenge artifact commit 95d3422; implementation report is an evidence-only docs commit after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implemented spec touchpoints only: additive migration/schema columns; TMDB gateway method with per-call timeout/retry and sanitization; shared watch-provider cache types/parser/DTO; provider cache/TTL/ensure/candidate service; bounded admin refresh and shared concurrency limiter; add/log best-effort provider call; What to Watch DTO/select and WatchProviders component plus single page attribution block; refresh toast helper; unit, Playwright, Cypress updates. No unrelated code or config changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Existing movies have no provider cache after the additive migration and show unknown until the admin refresh backfills or a movie is added/logged; post-deploy admin refresh note belongs to release.",
+      "impact": "medium",
+      "validation": "Run admin refresh after deploy and verify populated provider cache; documented in plan/spec."
+    },
+    {
+      "text": "Token-gated existing cypress/e2e/what-to-watch.cy.ts was not run because CYPRESS_BOS_TEST_SESSION_TOKEN is unavailable; new provider UI states and responsive behavior are covered by required Playwright tests.",
+      "impact": "low",
+      "validation": "Optional run with session token if available; Playwright 5 provider tests pass."
+    },
+    {
+      "text": "Live TMDB provider payload variations and final JustWatch/TMDB attribution term confirmation remain implementation/release checks; mapper follows the approved validation table and UI uses the approved standard wording/links.",
+      "impact": "medium",
+      "validation": "Verify against live TMDB response and terms during review/release."
+    },
+    {
+      "text": "Local Node is v26.5.0 while repository engines specify 24.24.0; all checks passed locally and CI uses .nvmrc.",
+      "impact": "low",
+      "validation": "CI runs Node 24.24.0."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Local unit 213, Playwright 17, Cypress built-server 25, migration, typecheck, lint, build, and static checks pass. Missing audits: none. Residual: fresh review-change run, live TMDB payload/terms confirmation, token-gated Cypress baseline, post-deploy backfill. What raises confidence: review lenses and release validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 25,
+    "implement.tests_passed": 213,
+    "implement.files_changed": 35,
+    "implement.fix_round": 0,
+    "implement.confidence": 91,
+    "implement.audits_missing": 0
+  }
+}

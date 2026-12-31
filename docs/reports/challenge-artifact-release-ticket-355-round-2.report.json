@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #355",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read revised release plan docs/releases/2026-12-31-watch-providers.md lines 1-56 in full (sha256 19eebd9bbf6f363a710562dd792f0457fae62fbb435d4bd5b568dfbf4ef5525a), docs/agents/release.md lines 1-24 (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, and workflows main.yml, pull_request.yml, version_tag.yml. Contract alignment holds: push to main runs Test, E2E, then Deploy Development (needs [test, e2e], Pulumi up stack dev) with no database migration step; PR runs Test, E2E, Preview Development (Pulumi preview stack dev); version_tag.yml tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.30 and runs Migrate Production (Cloud SQL proxy basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6, pnpm prisma migrate deploy), Deploy Production (needs migrate, Pulumi up stack production), Publish Release Notes from matching CHANGELOG section; rollback matches release.md:15; no feature flag or canary system exists; observability and 24h follow-up match release.md:16,24. Read-only anchors verified: origin/main local/remote ebde266601621f89c508a310aebcbef372394aee, v1.5.29 peels to ebde266, v1.5.30 absent locally and remotely, no open PRs, recent Main/Version Tag runs completed success, worktree HEAD dcb4310b8c1ee92b07a612bab23d4ac93a28c8b7, ticket #355 OPEN with stage:release and matching worktree branch/path/path format. Action defects classified under release-actions."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #355 OPEN at stage:release with plan/spec/review/validation evidence recorded. Active plan docs/plans/2026-12-31-watch-providers.md status active; active review-fix spec docs/specs/2026-12-31-watch-providers-review-1.md status active supersedes docs/specs/2026-12-31-watch-providers.md status superseded; review-fix spec challenge round 2 pass/proceed confidence 90, 0 findings, 0 missing audits. Review round 2 docs/reports/review-change-watch-providers-round-2.report.json pass/proceed confidence 88 at reviewed code head 53a8d9e57120e0aca32dbb35e212634cba19b731, 0 missing audits, one non-blocking low advisory J1. Validation docs/reports/verify-change-355-watch-providers.report.json pass/proceed confidence 90 at validated head 2a1714c73b696e0a4be7926544c0ed3905672bf4, 0 missing audits, 12 checks pass with token-gated what-to-watch Cypress recorded not_run baseline; automated evidence 29 files/220 unit tests, 17 Playwright, built-server movie-refresh 6 and movie-dto-ui 19, Prisma validate, disposable Postgres 17 migration, typecheck/lint/build. Manual QA waived by Chris's recorded 2026-12-31 'Automated coverage is good' acceptance in ticket and validation report, not claimed as human-executed. git diff --name-only 53a8d9e..HEAD lists only docs/reports files; pending CHANGELOG.md modification and untracked release plan/round-1 report are docs-only. Ticket Worktree record currently Reviewed head none/Cleanup none; plan line 27 states release will record reviewed head and cleanup. Production tag/deploy remains separately gated after dev results and explicit Chris approval."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "Migration prisma/migrations/20261231230000_add_movie_watch_providers/migration.sql adds four nullable Movie columns (watchProvidersJson JSONB, watchProvidersRegion TEXT, watchProvidersFetchedAt TIMESTAMP(3), watchProvidersRefreshAttemptedAt TIMESTAMP(3)) with no UPDATE/backfill and no changes to moviedbJson or existing columns. Validation report records disposable Postgres 17 migrate deploy applying all migrations with the four nullable columns and existing columns unchanged. Plan line 31 and step 2 line 43 apply the additive migration explicitly to verified dev database before merge/deploy because main.yml has no migration step; old dev revision ignores columns. Production Migrate Production applies it before Deploy Production; old production revision compatible. Rollback lines 33,36,55 state migration is not reverted and provider cache columns are harmless to old revisions; no data loss."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff ebde266..HEAD and pending release docs add no .github/, infrastructure/, Pulumi config, Nuxt config, env, secret, dependency, permission, or feature flag changes; plan line 34 records none and no flag/canary system exists. infrastructure/app/compute/web-cloud-run.ts injects existing BOS_THE_MOVIE_DB_API_TOKEN secret into both stacks and code reads it server-side only (src/server/lib/tmdb.server.ts:243); WATCH_PROVIDERS_REGION is a server-side constant US in src/server/utils/watch-providers.server.ts:19 with no env/deploy config. Cloud SQL proxy secret/connection conventions match workflows and release contract. No config or secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 31-35 and steps 2-6 define a flagless staged rollout: apply additive dev migration to verified dev DB, release docs commit with CHANGELOG v1.5.30 plus release plan/challenge reports, PR Refs #355 no closing keyword, wait Test/E2E/Preview Development, squash merge --delete-branch --match-head-commit, Main Test/E2E/Deploy Development to dev, dev readbacks/Cypress/backfill/Cloud Run checks, stop for separate explicit Chris production approval, annotated tag v1.5.30, Version Tag Migrate Production/Deploy Production/Publish Release Notes, production readbacks/backfill. No traffic split/canary exists; production traffic moves to new revision on successful deploy. Disable path is contract rollback. Backfill/cleanup action defects are tracked under release-actions; rollout ordering itself is sound."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 36 and stop points lines 50-56 match docs/agents/release.md:15: dev rollback reverts release merge commit on main to redeploy dev; additive migration stays and old dev revision ignores columns. Production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.31) or routes Cloud Run production traffic to previous revision after owner confirmation; migration is not reverted and provider cache data in four add-only columns is harmless to old revision. Core movie fields and moviedbJson unchanged, so no data loss. Stop points cover preflight mismatch, dirty source, unexpected diff, blocking workflow, failed dev DB target/migration/columns, failed dev deploy/readbacks/Cypress/backfill/logs, missing production approval, post-tag failure with retry/rollback decision, and no early ticket closure."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Round 1 F1 observability gap is addressed: plan lines 26,45,47 define the admin backfill completion signal with a database due-row count query (watchProvidersFetchedAt null, region distinct from US, or older than 7 days) with US and 7-day Date param, per-batch recount and recorded checked/updated/failed/deferred nested watchProviders counts, cumulative totals, final remaining due count, stop when remaining due is 0 or unchanged after a batch, and explicit risk acceptance recording remaining count and reason; steps 4 and 6 require refreshed-row SQL readback with region US/fetchedAt non-null/JSON populated. Plan lines 37,45-48 cover workflow job results (Test/E2E/Deploy Development; Migrate Production/Deploy Production/Publish Release Notes), dev/prod route readbacks (/, /faq content and FAQ links public and signed-in shells, /privacy, /changelog with v1.5.30 and footer links, /sign-in, /install, unknown path 404 HTML public shell with Accept text/html, /api/auth/providers credentials,email,google), deployed Cypress public-shell.cy.ts (static 21 tests with one token-gated skip so 20 passing/1 pending), changelog.cy.ts (3), faq.cy.ts (static 11 tests with one token-gated skip so 10 passing/1 pending), movie-dto-ui.cy.ts (19) with explicit baseUrl/video=false, Cloud Run revision/traffic and ERROR/5xx logs, GitHub Release v1.5.30, immediate production checks, and 24h follow-up. F5 cleanup action and F6 backfill loop wording conflict are release-actions defects; observability signals themselves are present."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md diff adds '## v1.5.30 - 2026-12-31' newest-first with two user-facing bullets: What to Watch streaming/rent/buy/free options in the US with provider logos, JustWatch link, TMDB/JustWatch attribution; admin movie refresh also updates streaming availability for existing movies. No refactor, architecture, dependency, CI, database, test, internal process, or security implementation details. version_tag.yml awk matches '## v1.5.30 - 2026-12-31' and Publish Release Notes creates/updates GitHub Release v1.5.30 from that section; current gh release view v1.5.30 returns not found as expected pre-release. Plan line 25 requires built-server changelog.cy.ts 3/3 on release docs tree before push/merge; steps 4/6 check /changelog includes v1.5.30 and GitHub Release exists. Prior v1.5.28 remains below. Release report path docs/reports/release-change-2026-12-31-watch-providers.report.json follows repo release-change naming. No missing user communication."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Round 1 fixes F2, F3, and F4 mostly verified: step 5 line 46 tag push uses explicit HTTPS URL git -c credential.helper='!gh auth git-credential' push https://github.com/dierkens-dev/basement-of-stinkology.git v1.5.30; step 2 line 43 repeats BOS_DATABASE_URL=\"$PROXY_DEV_URL\" on prisma migrate deploy and prisma migrate status and gives full node pg information_schema command with proxy start/kill and dev database assertion; step 4 line 45 gives dev proxy restart as in step 2, exact SQL due-count query/params, exact refreshed-row node pg command, kill proxy before production gate; step 6 lines 47 name production Cloud Run service bos-web-service-a1b0a08 with exact gcloud services describe and logging read commands, add curl -H 'Accept: text/html' 404 readback in steps 4 and 6, and exact gh release view v1.5.30 check; step 7 line 48 updates #355 Worktree Reviewed head 53a8d9e57120e0aca32dbb35e212634cba19b731, Updated, Status/Cleanup removed vs cleanup-pending, checks worktree/branch with git worktree list and git show-ref, and has absence->removed fallback. Two action defects remain: F5 step 7 cleanup command passes wrong branch identifier feat-355-watch-providers (hyphen) instead of feat/355-watch-providers (slash), so the skills CLI cannot match the worktree branch and fails cleanup; F6 step 4 line 45 backfill loop progress parenthetical 'or attempts rotate rows' conflicts with stop condition 'remaining due is unchanged after a batch (no progress)'."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets a 24-hour follow-up window after production deploy with checks immediately after deploy and again before close. Plan line 38 sets 24h follow-up window, step 6 line 47 performs immediate production readbacks/Cypress/backfill/Cloud Run/GitHub Release checks, and step 7 line 48 computes follow-up due +23h from Deploy Production completion with close deadline +24h, schedules automation reminder with prompt to run production-follow-up, keeps #355 open at stage:follow-up until 24h follow-up passes or explicit Chris risk acceptance, and stop point line 56 forbids closing early. Dev verification is a gate before production approval and does not start the window. Window length, start, and before-close check timing are suitable."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-31-watch-providers.md line 48 (Release actions step 7 worktree cleanup command)",
+      "summary": "Location: step 7 tracker/cleanup command. Trigger: the worktree and branch still exist after release readback (the expected path when gh pr merge --delete-branch runs inside the linked worktree and skips/retains local branch deletion, or if worktree cleanup is needed). Consequence: plan runs `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat-355-watch-providers --merged-head \"$BRANCH_HEAD\"` using a hyphenated identifier, but the actual branch and worktree porcelain branch entry are `feat/355-watch-providers` (slash). The skills CLI matches entry.branch === branch exactly and fails with `remove-worktree: feat-355-watch-providers not found`; plan then records Status cleanup-pending/Cleanup pending and leaves the worktree and branch active, requiring manual recovery and leaving the release tracker cleanup incomplete even though the command was wrong. Fix direction: change the cleanup argument to the actual branch `feat/355-watch-providers` (matching the adjacent git show-ref refs/heads/feat/355-watch-providers check and git worktree list path), and optionally state that if only the branch or only the worktree is absent, record the observed state separately rather than invoking --remove on missing worktree.",
+      "evidence": "Plan line 48 says check `git worktree list | grep feat-355-watch-providers` and `git show-ref --verify --quiet refs/heads/feat/355-watch-providers`; if present run `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat-355-watch-providers --merged-head \"$BRANCH_HEAD\"`. Actual worktree path is `.worktrees/feat-355-watch-providers` with branch `feat/355-watch-providers` (git worktree list and git show-ref show refs/heads/feat/355-watch-providers; ticket Worktree record Branch `feat/355-watch-providers`). Skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs removeWorktree parses `--remove <branch>` and finds matched worktree via `parsePorcelain(...).slice(1).find((entry) => entry.branch === branch)` then fails `remove-worktree: ${branch} not found`; prior release plans docs/releases/2026-12-31-tmdb-gateway-movie-cache.md:49 and docs/releases/2026-12-31-movie-search-modal-overflow.md:58 pass the full slash branch `feat/354-tmdb-gateway-movie-cache` and `fix/347-movie-search-modal-overflow`."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/releases/2026-12-31-watch-providers.md line 45 (Release actions step 4 dev backfill loop)",
+      "summary": "Location: step 4 admin backfill loop definition. Trigger: a batch selects due rows but all selected attempts fail (for example TMDB token/network failure or save_failed), returning nested watchProviders.updated 0, failed > 0, remaining due count unchanged, while the failed rows' attemptedAt timestamps rotate. Consequence: the loop rule says continue while `remaining due > 0 and progress occurs (remaining due decreases or batch returns updated>0 or attempts rotate rows)`, so attempts rotating counts as progress, while the same sentence says stop when `remaining due is unchanged after a batch (no progress)`; the two clauses contradict on this exact case, leaving the operator unsure whether to stop and seek risk acceptance or keep looping (and a literal attempts-rotate interpretation could loop indefinitely on persistent failures). The wording also does not distinguish top-level details `updated` from nested `watchProviders.updated` already required by the recording sentence. Fix direction: define backfill progress solely as remaining due count decreasing (or nested watchProviders.updated increasing), remove the `attempts rotate rows` progress option, keep stop when remaining due is 0 or unchanged after a batch, and name nested `watchProviders.updated/failed/deferred/checked` explicitly.",
+      "evidence": "Plan line 45: 'loop POST /api/admin/movies/refresh with {} while remaining due > 0 and progress occurs (remaining due decreases or batch returns updated>0 or attempts rotate rows); after each batch recount remaining due and record checked/updated/failed/deferred plus cumulative totals and final remaining due count; stop when remaining due is 0 or remaining due is unchanged after a batch (no progress).' Source src/server/utils/watch-providers.server.ts markProviderAttempt updates watchProvidersRefreshAttemptedAt on failure (:115-124) and refreshMovieWatchProviders returns failed + attemptedAt rotation on gateway error (:144-148); src/server/utils/movie-catalog.server.ts:291-325 returns top-level details updated/failed/deferred plus nested watchProviders {checked, updated, failed, deferred}, so provider-only updates have top-level updated 0 and nested updated > 0 while failed batches leave remaining due unchanged despite attemptedAt rotation."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Reviewed code head 53a8d9e57120e0aca32dbb35e212634cba19b731 remains the source to release; commits after it add only docs/reports and pending CHANGELOG.md/release plan/challenge report are docs-only.",
+      "impact": "low",
+      "validation": "After release docs commit, step 3 checks git diff --name-only 53a8d9e..HEAD lists only CHANGELOG.md, docs/releases/2026-12-31-watch-providers.md, and docs/reports/*."
+    },
+    {
+      "text": "Plan, spec, review, validation, and implementation reports are accepted as recorded evidence; this fresh challenge did not rerun pnpm test, pnpm test:e2e, typecheck, lint, build, Cypress, Prisma migration, or live GCP checks.",
+      "impact": "medium",
+      "validation": "Step 3 reruns local built-server changelog.cy.ts on final docs tree; PR and Main CI rerun Test/E2E; dev/production steps execute migration, readbacks, Cypress, backfill, and Cloud Run checks."
+    },
+    {
+      "text": "Read-only anchor checks verified local/remote refs, workflows, source semantics, and ticket state; ignored .env contents, dev/production database state, live TMDB token/payload, admin credentials/session, and current Cloud Run revision/traffic were not inspected and remain release-step gates.",
+      "impact": "medium",
+      "validation": "Step 2 dev DB target/migration readback and step 4/6 admin refresh and deployment checks stop on mismatch or failure."
+    },
+    {
+      "text": "Chris's recorded 2026-12-31 manual QA waiver accepts automated coverage as residual; this challenge does not grant release approval, and production tag/deploy still requires separate explicit Chris approval after dev verification.",
+      "impact": "medium",
+      "validation": "Record approval in ticket and release report; stop if approval is missing."
+    },
+    {
+      "text": "Step 3 merge is expected to run from the linked worktree so gh skips local branch deletion and leaves the worktree for step 7 cleanup; if gh removes the worktree instead, step 7 absence fallback records removed, but step 4 worktree-relative commands have no explicit alternate checkout fallback.",
+      "impact": "low",
+      "validation": "Record actual worktree/branch state after merge; if removed early, run dev verification from a fresh checkout of merged origin/main and note deviation in release report."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: re-read revised release plan docs/releases/2026-12-31-watch-providers.md lines 1-56 in full (sha256 19eebd9bbf6f363a710562dd792f0457fae62fbb435d4bd5b568dfbf4ef5525a), docs/agents/release.md (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, ticket #355 via read-only gh (body, labels, state, Worktree record), active plan, active review-fix spec and superseded original spec, review round 1/2 reports, validation report, CHANGELOG diff, all three workflows, prisma migration SQL and prisma.config.ts, package.json scripts, Cypress specs and static counts, movie catalog/watch-provider source for backfill counts/failure rotation, git status/log/diff/refs/tags/remotes/worktree state, skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs removeWorktree branch matching, and prior release plans/reports. Round 1 findings F1-F4 are materially fixed: due-row count/cumulative totals/remaining risk acceptance protocol exists (F1), explicit HTTPS tag push URL (F2), dev proxy env prefix and exact dev SQL commands/start/stop (F3), production service name/gcloud commands, Accept text/html 404 readback, and Worktree field/absence fallback updates (F4). Remaining findings: F5 medium wrong cleanup branch identifier feat-355-watch-providers vs actual feat/355-watch-providers causes skills CLI cleanup failure; F6 low backfill loop progress clause 'attempts rotate rows' contradicts stop-on-unchanged-remaining-due rule. Missing audits: 0. Risks left open: dev migration/backfill, PR/Main CI, dev/prod deploy, live TMDB provider payload/terms, admin sign-in/session availability, production approval, production tag/deploy/backfill/readbacks, worktree cleanup outcome, and 24h follow-up are unexecuted or unauthorized; local tests/checks and live GCP checks not independently rerun. What would raise confidence: fix F5 cleanup branch argument to feat/355-watch-providers and remove or reconcile F6 attempts-rotate progress clause, rerun fresh round 3 (note round 1 partial + round 2 partial = 2 consecutive revise; a third revise hits the cap), then execute dev migration/readbacks/Cypress/backfill with due-row evidence, obtain separate explicit production approval, complete production read/backfill/log checks, and record 24h follow-up and verified cleanup.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Outcome is partial/revise with medium finding F5 (cleanup command uses wrong branch identifier feat-355-watch-providers instead of feat/355-watch-providers) and low finding F6 (backfill loop progress wording conflicts with stop-on-unchanged-remaining-due rule).",
+      "Confidence 84 is above the default repo threshold of 80; all ten release checks were evaluated, no check is not_run, no required audit is missing, no high or critical finding exists, and uncertainty is medium.",
+      "Producer should fix F5 and F6 and run a fresh round 3 challenge; this is the second consecutive revise round, so another revise would hit the 3-round cap. Production approval remains separately required after dev verification; this challenge does not authorize release, tag, or outward actions."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 84,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

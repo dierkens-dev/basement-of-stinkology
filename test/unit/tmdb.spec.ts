@@ -534,3 +534,379 @@ describe("TMDB gateway", () => {
     expect(detailsLogged).not.toContain(detailsQuery);
   });
 });
+
+describe("TMDB watch providers gateway", () => {
+  it("maps provider categories, sorts, dedupes, and requests the watch providers endpoint", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      response(200, {
+        id: 42,
+        results: {
+          US: {
+            link: "https://www.justwatch.com/us/movie/heat",
+            buy: [
+              {
+                provider_id: 10,
+                provider_name: "Amazon Video",
+                logo_path: "/a.jpg",
+                display_priority: 2,
+              },
+            ],
+            flatrate: [
+              {
+                provider_id: 8,
+                provider_name: "Netflix",
+                logo_path: "/n.jpg",
+                display_priority: 2,
+              },
+              {
+                provider_id: 9,
+                provider_name: "Prime Video",
+                logo_path: "/p.jpg",
+                display_priority: 1,
+              },
+              {
+                provider_id: 8,
+                provider_name: "Netflix duplicate",
+                logo_path: "/dup.jpg",
+                display_priority: 9,
+              },
+            ],
+            free: [
+              {
+                provider_id: 99,
+                provider_name: "Free TV",
+                logo_path: "/f.jpg",
+                display_priority: 1,
+              },
+            ],
+            rent: [
+              {
+                provider_id: 2,
+                provider_name: "Apple TV",
+                logo_path: "/atv.jpg",
+                display_priority: 1,
+              },
+            ],
+          },
+        },
+      }),
+    );
+    const gateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl,
+      sleep: async () => {},
+      log: () => {},
+    });
+
+    await expect(gateway.getMovieWatchProviders(42, "US")).resolves.toEqual({
+      region: "US",
+      link: "https://www.justwatch.com/us/movie/heat",
+      groups: [
+        {
+          category: "stream",
+          providers: [
+            {
+              id: 9,
+              name: "Prime Video",
+              logoPath: "/p.jpg",
+              displayPriority: 1,
+            },
+            {
+              id: 8,
+              name: "Netflix",
+              logoPath: "/n.jpg",
+              displayPriority: 2,
+            },
+          ],
+        },
+        {
+          category: "rent",
+          providers: [
+            {
+              id: 2,
+              name: "Apple TV",
+              logoPath: "/atv.jpg",
+              displayPriority: 1,
+            },
+          ],
+        },
+        {
+          category: "buy",
+          providers: [
+            {
+              id: 10,
+              name: "Amazon Video",
+              logoPath: "/a.jpg",
+              displayPriority: 2,
+            },
+          ],
+        },
+        {
+          category: "free",
+          providers: [
+            {
+              id: 99,
+              name: "Free TV",
+              logoPath: "/f.jpg",
+              displayPriority: 1,
+            },
+          ],
+        },
+      ],
+    });
+    const [url, init] = fetchImpl.mock.calls[0] as [URL, RequestInit];
+    expect(String(url)).toContain("/movie/42/watch/providers");
+    expect(url.searchParams.get("language")).toBe("en-US");
+    expect(init.headers).toMatchObject({
+      Accept: "application/json",
+      Authorization: "Bearer test-token",
+    });
+  });
+
+  it("maps missing/null levels to empty results and drops malformed provider entries", async () => {
+    const cases: Array<{ body: unknown; expected: unknown }> = [
+      {
+        body: { id: 42 },
+        expected: { region: "US", link: null, groups: [] },
+      },
+      {
+        body: { id: 42, results: {} },
+        expected: { region: "US", link: null, groups: [] },
+      },
+      {
+        body: { id: 42, results: { US: null } },
+        expected: { region: "US", link: null, groups: [] },
+      },
+      {
+        body: { id: 42, results: { US: { link: 123, flatrate: null } } },
+        expected: { region: "US", link: null, groups: [] },
+      },
+      {
+        body: {
+          id: 42,
+          results: {
+            US: {
+              flatrate: [
+                null,
+                { provider_id: 0, provider_name: "Bad" },
+                { provider_id: 8, provider_name: "" },
+                {
+                  provider_id: 8,
+                  provider_name: "Netflix",
+                  logo_path: "../bad.jpg",
+                  display_priority: "1",
+                },
+              ],
+            },
+          },
+        },
+        expected: {
+          region: "US",
+          link: null,
+          groups: [
+            {
+              category: "stream",
+              providers: [
+                {
+                  id: 8,
+                  name: "Netflix",
+                  logoPath: null,
+                  displayPriority: null,
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ];
+    for (const { body, expected } of cases) {
+      const fetchImpl = vi.fn().mockResolvedValue(response(200, body));
+      const gateway = createTmdbGateway({
+        token: "test-token",
+        fetchImpl,
+        sleep: async () => {},
+        log: () => {},
+      });
+      await expect(gateway.getMovieWatchProviders(42, "US")).resolves.toEqual(
+        expected,
+      );
+    }
+  });
+
+  it.each([
+    ["array body", []],
+    ["missing id", { results: {} }],
+    ["non-number id", { id: "42", results: {} }],
+    ["mismatched id", { id: 43, results: {} }],
+    ["non-object results", { id: 42, results: [] }],
+    ["string results", { id: 42, results: "bad" }],
+    ["non-object region", { id: 42, results: { US: "bad" } }],
+    ["array region", { id: 42, results: { US: [] } }],
+    ["object category", { id: 42, results: { US: { flatrate: {} } } }],
+    ["string category", { id: 42, results: { US: { rent: "bad" } } }],
+  ])("rejects %s as invalid_response without retry", async (_label, body) => {
+    const token = "watch-provider-token";
+    const bodySentinel = "watch-provider-body-sentinel";
+    const withSentinel =
+      body && typeof body === "object" && !Array.isArray(body)
+        ? { ...body, leaked: bodySentinel }
+        : body;
+    const fetchImpl = vi.fn().mockResolvedValue(response(200, withSentinel));
+    const log = vi.fn();
+    const gateway = createTmdbGateway({
+      token,
+      fetchImpl,
+      retries: 3,
+      sleep: async () => {},
+      log,
+    });
+
+    const error = await gateway
+      .getMovieWatchProviders(42, "US")
+      .catch((err) => err);
+    expect(error).toMatchObject({ kind: "invalid_response" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "watch_providers",
+        attempt: 1,
+        errorKind: "invalid_response",
+      }),
+    );
+    expect(String(error)).not.toContain(token);
+    expect(JSON.stringify(log.mock.calls)).not.toContain(token);
+    expect(JSON.stringify(log.mock.calls)).not.toContain(bodySentinel);
+  });
+
+  it("sanitizes unsafe provider links and logo paths", async () => {
+    for (const link of [
+      "javascript:alert(1)",
+      "data:text/html,hi",
+      "http://example.com/watch",
+      "//evil.example/watch",
+      "https:\\\\evil.example",
+    ]) {
+      const fetchImpl = vi.fn().mockResolvedValue(
+        response(200, {
+          id: 42,
+          results: {
+            US: {
+              link,
+              flatrate: [
+                {
+                  provider_id: 8,
+                  provider_name: "Netflix",
+                  logo_path: "/../bad.jpg",
+                  display_priority: 1,
+                },
+              ],
+            },
+          },
+        }),
+      );
+      const gateway = createTmdbGateway({
+        token: "test-token",
+        fetchImpl,
+        sleep: async () => {},
+        log: () => {},
+      });
+      await expect(
+        gateway.getMovieWatchProviders(42, "US"),
+      ).resolves.toEqual({
+        region: "US",
+        link: null,
+        groups: [
+          {
+            category: "stream",
+            providers: [
+              {
+                id: 8,
+                name: "Netflix",
+                logoPath: null,
+                displayPriority: 1,
+              },
+            ],
+          },
+        ],
+      });
+    }
+  });
+
+  it("maps 404 to not_found and honors per-call timeout/retry overrides", async () => {
+    const notFoundFetch = vi.fn().mockResolvedValue(response(404, {}));
+    const notFoundGateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl: notFoundFetch,
+      sleep: async () => {},
+      log: () => {},
+    });
+    await expect(
+      notFoundGateway.getMovieWatchProviders(42, "US"),
+    ).rejects.toMatchObject({ kind: "not_found" });
+    expect(notFoundFetch).toHaveBeenCalledTimes(1);
+
+    const failingFetch = vi.fn().mockResolvedValue(response(500, {}));
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const overrideLog = vi.fn();
+    const overrideGateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl: failingFetch,
+      retries: 5,
+      sleep,
+      log: overrideLog,
+    });
+    await expect(
+      overrideGateway.getMovieWatchProviders(42, "US", {
+        timeoutMs: 5000,
+        retries: 0,
+      }),
+    ).rejects.toMatchObject({ kind: "unavailable" });
+    expect(failingFetch).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(overrideLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "watch_providers",
+        attempt: 1,
+        errorKind: "unavailable",
+      }),
+    );
+
+    const abortFetch = vi.fn((_url: URL, init: RequestInit) =>
+      Promise.resolve({
+        status: 200,
+        ok: true,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            const rejectAbort = () =>
+              reject(
+                new DOMException("The operation was aborted.", "AbortError"),
+              );
+            if (init.signal?.aborted) {
+              rejectAbort();
+            } else {
+              init.signal?.addEventListener("abort", rejectAbort);
+            }
+          }),
+      } as Response),
+    );
+    const abortSleep = vi.fn().mockResolvedValue(undefined);
+    const timeoutGateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl: abortFetch,
+      timeoutMs: 5000,
+      retries: 3,
+      sleep: abortSleep,
+      log: () => {},
+    });
+    const startedAt = Date.now();
+    await expect(
+      timeoutGateway.getMovieWatchProviders(42, "US", {
+        timeoutMs: 5,
+        retries: 0,
+      }),
+    ).rejects.toMatchObject({ kind: "unavailable" });
+    expect(Date.now() - startedAt).toBeLessThan(500);
+    expect(abortFetch).toHaveBeenCalledTimes(1);
+    expect(abortSleep).not.toHaveBeenCalled();
+  });
+});

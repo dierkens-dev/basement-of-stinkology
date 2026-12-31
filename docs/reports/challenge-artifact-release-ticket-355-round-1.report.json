@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #355",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2026-12-31-watch-providers.md lines 1-56 in full (sha256 a4ea1b4337a4a9943925ffadc848d5e2f42eed697705a8cac910aca6b4360432), docs/agents/release.md lines 1-24 (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), and .github/workflows main.yml, pull_request.yml, version_tag.yml. Contract alignment holds: push to main runs Test, E2E, then Deploy Development (needs [test, e2e], Pulumi up stack dev) and has no database migration step; PR runs Test, E2E, Preview Development (Pulumi preview stack dev); version_tag.yml tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.30 and runs Migrate Production (Cloud SQL proxy basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy), Deploy Production (needs migrate, Pulumi up stack production), Publish Release Notes from the matching CHANGELOG section; rollback matches release.md:15; no feature flag or canary system exists; observability and 24h follow-up match release.md:16,24. Read-only anchors verified: origin/main remote and local origin/main ebde266601621f89c508a310aebcbef372394aee, v1.5.29 peels to ebde266, v1.5.30 absent locally and remotely, worktree HEAD dcb4310b8c1ee92b07a612bab23d4ac93a28c8b7, ticket #355 OPEN with label stage:release and matching worktree branch/path. Production tag push command defect is classified under release-actions."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #355 is OPEN at stage:release; active plan docs/plans/2026-12-31-watch-providers.md status active (plan challenge rounds 1-3 capped on mechanical wording fixed and human-approved); active review-fix spec docs/specs/2026-12-31-watch-providers-review-1.md status active supersedes original docs/specs/2026-12-31-watch-providers.md status superseded; review-fix spec challenge round 2 pass/proceed confidence 90, 0 findings, 0 missing audits. Review round 2 docs/reports/review-change-watch-providers-round-2.report.json pass/proceed confidence 88 at reviewed code head 53a8d9e57120e0aca32dbb35e212634cba19b731, 0 missing audits, one low advisory J1. Validation docs/reports/verify-change-355-watch-providers.report.json pass/proceed confidence 90 at validated head 2a1714c73b696e0a4be7926544c0ed3905672bf4, 0 missing audits, 12 checks pass with token-gated what-to-watch Cypress recorded not_run baseline; automated evidence 29 files/220 unit tests, 17 Playwright, built-server movie-refresh 6 and movie-dto-ui 19, Prisma validate, disposable Postgres 17 migration, typecheck/lint/build. Manual QA checklist waived by Chris's recorded 2026-12-31 'Automated coverage is good' acceptance in ticket and validation report, not claimed as human-executed. Diff 53a8d9e..HEAD contains only docs/reports files; pending CHANGELOG.md modification and untracked release plan/challenge report are docs-only. Worktree record currently Reviewed head none/Cleanup none; plan line 27 states release will record reviewed head and cleanup. Production tag/deploy remains separately gated on dev results and explicit Chris approval."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "Migration prisma/migrations/20261231230000_add_movie_watch_providers/migration.sql is additive ALTER TABLE \"Movie\" ADD COLUMN for watchProvidersJson JSONB, watchProvidersRegion TEXT, watchProvidersFetchedAt TIMESTAMP(3), watchProvidersRefreshAttemptedAt TIMESTAMP(3), all nullable, with no UPDATE/backfill and no change to moviedbJson or existing columns. Validation report records disposable Postgres 17 migrate deploy applying all migrations and psql \\d \"Movie\" confirming the four nullable columns with existing columns unchanged. Plan line 31 and step 2 line 43 apply the migration explicitly to verified dev database before PR merge/deploy because main.yml has no migration step; old dev revision ignores additive columns. Production Migrate Production applies it before Deploy Production; old production revision stays compatible. Rollback lines 33,36,55 state migration is not reverted and provider cache columns are harmless to old revisions; no data loss. Migration command precision gaps are classified under release-actions."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Diff ebde266..HEAD and pending release docs add no .github/, infrastructure/, Pulumi config, Nuxt config, env, secret, dependency, permission, or feature flag changes; plan line 34 records none and no flag/canary system exists. infrastructure/app/compute/web-cloud-run.ts injects existing BOS_THE_MOVIE_DB_API_TOKEN secret into both stacks and app code reads it server-side only; WATCH_PROVIDERS_REGION is a server-side constant with no env/deploy config. Existing Cloud SQL proxy secret/connection conventions match workflows and release contract. No config or secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 31-35 and steps 2-6 define a flagless staged rollout: apply additive dev migration to verified dev DB, release docs commit with CHANGELOG v1.5.30 plus release plan/challenge reports, PR with Refs #355 and no closing keyword, wait Test/E2E/Preview Development, squash merge with --delete-branch --match-head-commit, Main Test/E2E/Deploy Development to dev, dev readbacks/Cypress/backfill/Cloud Run checks, stop for separate explicit Chris production approval, annotated tag v1.5.30, Version Tag Migrate Production/Deploy Production/Publish Release Notes, production readbacks/backfill. No traffic split/canary exists; production traffic moves to new revision on successful deploy. Disable path is contract rollback. Backfill completion execution defect is tracked under release-observability and release-actions; rollout ordering itself is sound."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 36 and stop points lines 52-56 match docs/agents/release.md:15: dev rollback reverts release merge commit on main to redeploy dev; additive migration stays and old dev revision ignores columns. Production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.31) or routes Cloud Run production traffic to previous revision after owner confirmation; migration is not reverted and provider cache data in the four add-only columns is harmless to old revision. Core movie fields and moviedbJson unchanged, so no data loss. Stop points cover preflight mismatch, dirty source, unexpected diff, blocking workflow, failed dev DB target/migration/columns, failed dev deploy/readbacks/Cypress/backfill/logs, missing production approval, post-tag failure with retry/rollback decision, and no early ticket closure."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan lines 37,45-48 cover workflow job results (Test/E2E/Deploy Development; Migrate Production/Deploy Production/Publish Release Notes), dev and production public/signed-in route readbacks (/, /faq content and FAQ links, /privacy, /changelog with v1.5.30 and footer links, /sign-in, /install, unknown path 404 public shell, /api/auth/providers credentials,email,google), deployed Cypress public-shell.cy.ts (static 21 tests with one token-gated skip so 20 passing/1 pending), changelog.cy.ts (3), faq.cy.ts (static 11 tests with one token-gated skip so 10 passing/1 pending), movie-dto-ui.cy.ts (19 tests including mocked-session home hub and changed modal flow) with explicit baseUrl/video=false, Cloud Run revision/traffic and ERROR/5xx logs, GitHub Release v1.5.30, immediate production checks, and 24h follow-up. Shell responsiveness is covered by public-shell.cy.ts tests at 320/360/1024/1280 and public/signed-in mode asserts. However F1 leaves the admin backfill success signal invalid and incomplete: the plan's stop condition can pass with most existing movies still showing unknown. F5 also leaves exact production Cloud Run readback/404 public-shell commands underspecified. Observability check fails on F1/F5."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md has new top section '## v1.5.30 - 2026-12-31' newest-first with two user-facing bullets: What to Watch streaming/rent/buy/free options in US with provider logos, a JustWatch link, Tmdb/JustWatch attribution; admin movie refresh now also updates streaming availability for existing movies. No refactor, architecture, dependency, CI, database, test, or security implementation details. version_tag.yml awk matching handles '## v1.5.30 - 2026-12-31' and Publish Release Notes will create/update GitHub Release v1.5.30 from that section; plan line 25 requires built-server changelog.cy.ts 3/3 on final release docs tree and steps 4/6 check /changelog includes v1.5.30 and GitHub Release exists. Prior v1.5.28 remains below; skipped v1.5.29 has no section. Release report path docs/reports/release-change-2026-12-31-watch-providers.report.json follows repo release-change naming. No missing user communication."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Preflight step 1 line 42 verifies origin/main/v1.5.29/v1.5.30 absence/no source changes/worktree/ticket; steps 3-6 contain runnable push/PR/merge/tag/Main/Version Tag Cypress/baseUrl commands and separate production approval gate; step 7 has exact cleanup CLI path and full post-docs BRANCH_HEAD. Four action defects remain: F1 invalid backfill loop/stop condition across steps 4 and 6; F2 step 5 tag push uses SSH origin despite claiming HTTPS and plan premise that SSH push fails; F3 step 2 prisma migrate status omits proxy BOS_DATABASE_URL prefix and step 4 DB readback lacks proxy/query command details; F4 step 7 omits explicit Worktree record field updates and cleanup absence/fallback handling, and F5 production Cloud Run/404 readback commands lack production service name and Accept HTML header. These make the written action sequence fail or verify the wrong target at key gates and leave release record cleanup incomplete."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets a 24-hour follow-up window after production deploy with checks immediately after deploy and again before close. Plan line 38 sets 24h follow-up window, step 6 line 47 performs immediate production readbacks/Cypress/backfill/Cloud Run/GitHub Release checks, and step 7 line 48 computes follow-up due +23h from Deploy Production completion with close deadline +24h, schedules automation reminder with prompt to run production-follow-up, keeps #355 open at stage:follow-up until 24h follow-up passes or explicit Chris risk acceptance, and stop point line 56 forbids closing early. Dev verification is a gate before production approval and does not start the window. Window length, start, and before-close check timing are suitable."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-31-watch-providers.md lines 26,45,47,157 (Prerequisite backfill note, steps 4 and 6, Risks/backfill visibility)",
+      "summary": "Location: backfill prerequisite line 26, dev step 4 line 45, production step 6 line 47, and risk line 157. Trigger: operator follows step 4 and repeatedly calls POST /api/admin/movies/refresh with {} until response deferred is 0 or at least one batch succeeds. Consequence: refreshMoviesBatch selects at most batchLimit (default 20, max 50) provider candidates and sets watchProviders.deferred only for selected candidates skipped by the 120s deadline; rows beyond the limit are never counted, so the first batch of 20 returns deferred 0 even when additional due movies remain. The 'or at least one batch succeeds' alternative also allows stopping after one successful batch, and production step 6 only checks refreshed rows, not remaining due rows. The release gate can pass while most existing movies still have null provider cache and show 'Where to watch data isn't available yet.' on What to Watch, contradicting the plan's stated requirement to populate existing library before checking What to Watch and risk line 157 stop-if-batch-cannot-populate-library rule. Fix direction: define a real completion criterion using database due-row count (fetchedAt null, region mismatch, or older than 7d): after each batch read count of remaining due movies, continue calling refresh (up to limit 50) until remaining due count is zero or a batch makes no progress; record checked/updated/failed/repeated totals and remaining due count for dev and production, and stop for explicit Chris risk acceptance if due rows remain or provider failures leave movies unbackfilled.",
+      "evidence": "src/server/utils/movie-catalog.server.ts:235-278 calls getWatchProviderRefreshCandidates(batchLimit, startedAt), builds tasks only for those candidates, and :291-325 counts deferred only from returned BatchOutcome status 'deferred'; src/server/utils/watch-providers.server.ts:235-267 selects with take: batchLimit and deadline check returns deferred only when now >= deadline. Plan line 45 says 'repeatedly ... until `deferred` is 0 or at least one batch succeeds; ... query dev database ... expecting Movie rows with ... populated ... for refreshed rows'; line 47 says 'run POST ... batches ... verify ... refreshed Movie rows'; line 26 says existing movies show unknown until backfill and verification must populate region US and non-null fetchedAt before checking What to Watch; line 157 risk says release plan must include explicit admin refresh step and stop if batch cannot populate existing library within safe limits."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-31-watch-providers.md line 46 (Release actions step 5)",
+      "summary": "Location: release action step 5 line 46 tag push command. Trigger: operator runs the written command after production approval: git -c credential.helper='!gh auth git-credential' push origin v1.5.30, described as 'push with HTTPS'. Consequence: origin is configured as SSH git@github.com:dierkens-dev/basement-of-stinkology.git, no url.insteadOf rewrite is configured, and the plan itself states SSH agent push/fetch fails; git credential helper only applies to HTTP(S) URLs, so this command uses the failing SSH path and stalls the production release after approval (Version Tag never starts). Fix direction: use the explicit HTTPS remote URL for the tag push, e.g. git -c credential.helper='!gh auth git-credential' push https://github.com/dierkens-dev/basement-of-stinkology.git v1.5.30, or add -c url.https://github.com/.insteadOf=git@github.com: to the command, matching steps 1 and 3.",
+      "evidence": "git remote -v in worktree shows origin git@github.com:dierkens-dev/basement-of-stinkology.git for fetch and push; git config --get-regexp '^url\\.' returns nothing; plan line 42 step 1 states HTTPS is used because SSH agent push/fetch fails and uses -c url.https://github.com/.insteadOf=git@github.com: fetch origin; plan line 44 step 3 pushes to explicit https://github.com/dierkens-dev/basement-of-stinkology.git; plan line 46 step 5 says 'push with HTTPS git -c credential.helper=\\'!gh auth git-credential\\' push origin v1.5.30'."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/releases/2026-12-31-watch-providers.md lines 43,45 (Release actions steps 2 and 4)",
+      "summary": "Location: step 2 line 43 and step 4 line 45 database commands. Trigger: operator executes step 2 literally: run BOS_DATABASE_URL='<proxy dev URL>' pnpm exec prisma migrate deploy, then pnpm exec prisma migrate status, then readback information_schema; and step 4 says query dev database read-only via Cloud SQL proxy without starting/stopping proxy or giving the query/connection command. Consequence: prisma.config.ts imports dotenv and reads process.env.BOS_DATABASE_URL, so the status command without the inline proxy URL uses the unproxied .env connection (the direct dev public IP path was previously documented to time out) instead of the step 2 proxy target; the status check can fail or check the wrong endpoint, and the step 4 backfill readback is not reproducible and can leave a proxy process running. Fix direction: repeat BOS_DATABASE_URL='<proxy dev URL>' on prisma migrate status (and any Prisma readback), give an exact psql or node query command for the information_schema and backfill row assertions with explicit start/stop proxy instructions and no secret printing.",
+      "evidence": "prisma.config.ts lines 1,9 import dotenv/config and set datasource.url to process.env.BOS_DATABASE_URL; plan line 43 includes inline BOS_DATABASE_URL prefix only for prisma migrate deploy and writes the subsequent status/readback commands without the prefix or exact psql connection/query; plan line 45 says 'query dev database read-only via Cloud SQL proxy' with no proxy start/stop or command; prior release plan docs/releases/2026-12-31-tmdb-gateway-movie-cache.md line 44 repeats BOS_DATABASE_URL='<proxy dev URL>' on status and prior line 20 notes dev public IP connection timed out while proxy access worked."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/releases/2026-12-31-watch-providers.md lines 47,48 (Release actions steps 6 and 7)",
+      "summary": "Location: production verification step 6 line 47 and tracker/cleanup step 7 line 48. Trigger: operator follows step 7 after production release. Consequence: the plan does not name the production Cloud Run service bos-web-service-a1b0a08 or provide exact gcloud describe/logging commands (only dev service bos-web-service-180a962 is named), and does not specify curl -H 'Accept: text/html' for the unknown-path 404 public-shell readback; default curl Accept can return JSON rather than the public-shell HTML the plan expects. Step 7 also omits explicit ticket Worktree record updates (Reviewed head to 53a8d9e57120e0aca32dbb35e212634cba19b731, Status/Cleanup, Updated) and an absence/fallback branch if gh merge already removed the worktree or cleanup is skipped, leaving release tracker/cleanup evidence incomplete. Fix direction: add exact production service name and gcloud commands for revision/traffic and ERROR/5xx logs, add Accept: text/html to the 404 readback (or use Cypress public-shell assertion), and specify exact git worktree list/show-ref precheck, absence->record removed evidence branch, exact skills CLI removal command, cleanup-pending evidence rule, and Worktree Reviewed head/Status/Cleanup/Updated ticket edits.",
+      "evidence": "Plan line 45 names dev service bos-web-service-180a962; line 47 says 'Cloud Run production service revision/traffic 100% new revision and ERROR/5xx logs' with no service name or gcloud command; prior verified docs/plans/2026-12-21-make-sign-in-recoverable.md line 198 and docs/releases/2026-12-31-deterministic-e2e-harness.md lines 44,46 name production service bos-web-service-a1b0a08 and Accept: text/html; cypress/e2e/public-shell.cy.ts:481-497 asserts HTML shell on /missing-public-shell-test with Accept text/html; ticket #355 Worktree record currently shows Reviewed head none, Cleanup none; prior release plans explicitly instruct Worktree Reviewed head/Status/Cleanup/Updated updates and worktree/branch absence fallback."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Reviewed code head 53a8d9e57120e0aca32dbb35e212634cba19b731 remains the source to release; commits after it add only docs/reports and pending CHANGELOG.md/release plan/challenge report are docs-only.",
+      "impact": "low",
+      "validation": "After release docs commit, step 3 checks git diff --name-only 53a8d9e..HEAD lists only CHANGELOG.md, docs/releases/2026-12-31-watch-providers.md, and docs/reports/*."
+    },
+    {
+      "text": "Plan, spec, review, validation, and implementation reports are accepted as recorded evidence; this fresh challenge did not rerun pnpm test, pnpm test:e2e, typecheck, lint, build, Cypress, Prisma migration, or live GCP checks.",
+      "impact": "medium",
+      "validation": "Step 3 reruns local built-server changelog.cy.ts on final docs tree; PR and Main CI rerun Test/E2E; dev/production steps execute migration, readbacks, Cypress, backfill, and Cloud Run checks."
+    },
+    {
+      "text": "Read-only anchor checks verified local/remote refs and workflow files; ignored .env contents, dev/production database state, live TMDB token/payload, admin credentials/session, and current Cloud Run revision/traffic were not inspected and remain release-step gates.",
+      "impact": "medium",
+      "validation": "Step 2 dev DB target/migration readback and step 4/6 admin refresh and deployment checks stop on mismatch or failure."
+    },
+    {
+      "text": "Chris's recorded 2026-12-31 manual QA waiver accepts automated coverage as residual; this challenge does not grant release approval, and production tag/deploy still requires separate explicit Chris approval after dev verification.",
+      "impact": "medium",
+      "validation": "Record approval in ticket and release report; stop if approval is missing."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2026-12-31-watch-providers.md lines 1-56 (sha256 a4ea1b4337a4a9943925ffadc848d5e2f42eed697705a8cac910aca6b4360432), docs/agents/release.md lines 1-24 (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, ticket #355 via read-only gh (title, body, labels, worktree record), active plan, active review-fix spec and superseded original spec, plan/spec challenge reports, review round 1 and round 2 reports, validation report, both implementation reports, CHANGELOG.md diff, all three workflows, prisma migration SQL and schema config, package.json scripts, Cypress config/specs and static test counts, movie catalog/watch-provider source for backfill and deferred semantics, WatchProviders.vue and What to Watch attribution, git status/log/diff/refs/tags/remotes, and prior release plans/challenge reports. Findings F1-F4: F1 medium invalid admin backfill stop/verification criterion using deferred that ignores rows beyond batch limit and allows one-batch pass with most movies unknown; F2 medium production tag push command uses SSH origin while plan says HTTPS required and SSH push fails; F3 low dev migrate status/readback omit proxy BOS_DATABASE_URL prefix and exact commands; F4 low production Cloud Run/404 readback command/service details and ticket worktree cleanup record steps incomplete. Missing audits: 0. Risks left open: dev migration and backfill, PR/Main CI, dev/prod deploy, live TMDB provider payload/terms, admin sign-in/session availability, production approval, production tag push (currently wrong command), production backfill/readbacks, 24h follow-up, and cleanup outcome are unexecuted or unauthorized; local tests/checks not independently rerun. What would raise confidence: fix F1-F4, rerun a fresh challenge round, then execute dev migration/readbacks/Cypress/backfill with due-row completeness evidence, obtain separate explicit production approval, push tag via verified HTTPS command, complete production backfill/readbacks/log checks, and record 24h follow-up and cleanup.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with medium findings F1 and F2 plus low findings F3 and F4: backfill completion criterion can pass with most existing movies unbackfilled, and the production tag push command uses SSH origin despite plan HTTPS requirement.",
+      "Confidence 76 is below the default repo threshold of 80 until findings are fixed and checked in a fresh round.",
+      "Production approval remains separately required after dev verification; this challenge does not authorize release, tag, or outward actions."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

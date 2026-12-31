@@ -37,6 +37,12 @@ describe("movieImageUrl", () => {
     expect(movieImageUrl("/backdrop.jpg", "w780")).toBe(
       "https://image.tmdb.org/t/p/w780/backdrop.jpg",
     );
+    expect(movieImageUrl("/logo.jpg", "w92")).toBe(
+      "https://image.tmdb.org/t/p/w92/logo.jpg",
+    );
+    expect(movieImageUrl("/logo.jpg", "w45")).toBe(
+      "https://image.tmdb.org/t/p/w45/logo.jpg",
+    );
   });
 });
 
@@ -62,9 +68,15 @@ describe("movie response selects and mappers", () => {
     expect(movieSummarySelect).not.toHaveProperty("moviedbJson");
     expect(movieSummarySelect).not.toHaveProperty("detailsFetchedAt");
     expect(movieSummarySelect).not.toHaveProperty("detailsRefreshAttemptedAt");
+    expect(movieSummarySelect).not.toHaveProperty("watchProvidersJson");
+    expect(movieSummarySelect).not.toHaveProperty("watchProvidersRegion");
+    expect(movieSummarySelect).not.toHaveProperty("watchProvidersFetchedAt");
     expect(movieSummaryWithCountSelect).toMatchObject({
       ...movieSummarySelect,
       _count: true,
+      watchProvidersJson: true,
+      watchProvidersRegion: true,
+      watchProvidersFetchedAt: true,
     });
   });
 
@@ -114,10 +126,19 @@ describe("movie response selects and mappers", () => {
     expect(summary.backdrop).toBeNull();
     expect(summary).not.toHaveProperty("_count");
 
-    const withCount = toMovieSummaryWithCount({
-      ...baseRow,
-      _count: { movieViewing: 2, watchListMovies: 3 },
-    } as unknown as Parameters<typeof toMovieSummaryWithCount>[0]);
+    const withCount = toMovieSummaryWithCount(
+      {
+        ...baseRow,
+        _count: { movieViewing: 2, watchListMovies: 3 },
+      } as unknown as Parameters<typeof toMovieSummaryWithCount>[0],
+      "US",
+    );
     expect(withCount._count).toEqual({ movieViewing: 2, watchListMovies: 3 });
+    expect(withCount.watchProviders).toEqual({
+      status: "unknown",
+      region: "US",
+      link: null,
+      groups: [],
+    });
   });
 });

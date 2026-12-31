@@ -87,6 +87,11 @@ model Movie {
   detailsFetchedAt           DateTime?
   detailsRefreshAttemptedAt  DateTime?
 
+  watchProvidersJson               Json?
+  watchProvidersRegion             String?
+  watchProvidersFetchedAt          DateTime?
+  watchProvidersRefreshAttemptedAt DateTime?
+
   themoviedbId    Int                  @unique
   watchListMovies UserWatchListMovie[]
 }

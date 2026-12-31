@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import WatchProviders from "~/components/movie/WatchProviders.vue";
 import { isEditor } from "~/services/prisma.client";
 import { trackEvent } from "~/utils/analytics";
 import type {
@@ -310,8 +311,33 @@ async function handleAddMovieClick(moviedbId: number) {
                 </SubmitButton>
               </div>
             </div>
+            <WatchProviders :providers="movie.watchProviders" />
           </div>
         </div>
+      </div>
+      <div
+        v-if="visibleResults.length > 0"
+        data-cy="watch-providers-attribution"
+        class="mt-6 space-y-1 text-center text-xs text-base-content/70"
+      >
+        <p>
+          <a
+            href="https://www.justwatch.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link link-hover"
+            >Streaming availability data provided by JustWatch</a
+          >
+        </p>
+        <p>
+          <a
+            href="https://www.themoviedb.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link link-hover"
+            >This product uses the TMDB API but is not endorsed or certified by TMDB.</a
+          >
+        </p>
       </div>
     </div>
   </div>

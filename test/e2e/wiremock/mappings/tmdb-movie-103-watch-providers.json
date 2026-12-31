@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/3/movie/103/watch/providers"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"id\":103,\"results\":{\"US\":{\"link\":\"https://www.justwatch.com/us/movie/fake-search-movie\",\"flatrate\":[{\"provider_id\":8,\"provider_name\":\"Netflix\",\"logo_path\":\"/netflix.jpg\",\"display_priority\":1}]}}}"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "2026-12-31",
+  "subject": "#355 watch provider review round 1 fixes",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active review-fix spec docs/specs/2026-12-31-watch-providers-review-1.md (git blob d042f53a145fa881a94246c619f25682a7b02a2c) supersedes docs/specs/2026-12-31-watch-providers.md (status superseded). Plan docs/plans/2026-12-31-watch-providers.md remains active; review report docs/reports/review-change-watch-providers-round-1.report.json routed F1-F5 within approved plan behavior. Worktree branch feat/355-watch-providers at .worktrees/feat-355-watch-providers."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Review spec challenge round 1 revise confidence 82 on two mechanical TTL/doc wording findings fixed; round 2 pass/proceed confidence 90 findings 0 at docs/reports/challenge-artifact-spec-2026-12-31-watch-providers-review-1-round-2.report.json. Original plan and spec were human-approved by Chris; no new scope/behavior decision."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added/updated tests for F1 zero-provider and mixed-group DTOs and Playwright unavailable reload, F2 completion-clock success/failure/save-failure and ensure due-snapshot, F3 deferred route await/create-path failure/GET no-call, F4 gateway Zod validation behavior remains covered, F5 store-backed provider rotation and ensure update-rejection. Initial targeted run after test edits failed 3 tests for F1/F2 (old start timestamps, available zero-provider group); F3/F5 protection tests passed because current behavior was already correct, then source fixes made all targeted tests pass."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 29 files / 220 tests passed. pnpm test:e2e with build: 17 passed / 0 skipped, exact count check ok (including Playwright unavailable test covering empty groups and zero-provider group reload). Built-server Cypress: movie-refresh.cy.ts 6 passing / 0 pending / 0 failing; movie-dto-ui.cy.ts 19 passing / 0 pending / 0 failing."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm test:e2e build succeeded; earlier disposable Postgres migrate deploy passed unchanged migration 20261231230000_add_movie_watch_providers and all four nullable columns, no migration files changed in this fix. Static checks unchanged: server-only region constant, shared cache parser/types, no raw provider columns in DTOs."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Review fix code/test head 53a8d9e57120e0aca32dbb35e212634cba19b731; review-fix spec/docs commit 15e2454ee4131981a3f1aed8ffbc4af48feab7f0; implementation report is an evidence-only docs commit after code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Eight files changed: F1 movie-response group filter/status; F2 watch-providers service completion timestamps and ensure due-only snapshot; F4 tmdb gateway Zod schemas/safeParse and pure mapping helper; tests in watch-providers, service, routes, catalog, and Playwright spec for F1/F2/F3/F5. No unrelated code or scope changes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Fixed: zero-provider groups filtered, all-empty cache maps unavailable with link null, mixed groups keep populated groups only.",
+      "evidence": "src/features/movies/movie-response.ts filters providers.length > 0 and returns unavailable/link null when empty; unit and Playwright tests pass.",
+      "location": "src/features/movies/movie-response.ts"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Fixed: provider fetchedAt/attemptedAt now captured after fetch settles (and after save failure), ensure uses due snapshot only for due check.",
+      "evidence": "src/server/utils/watch-providers.server.ts completion clocks; completion-clock and ensure snapshot tests pass.",
+      "location": "src/server/utils/watch-providers.server.ts"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Fixed: route tests use deferred ensure promises to prove awaiting/order, create-path provider failure, and GET no provider ensure/gateway calls.",
+      "evidence": "test/unit/movie-routes.spec.ts new tests/assertions pass.",
+      "location": "test/unit/movie-routes.spec.ts"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Fixed: watch provider gateway validation now uses Zod envelope/region/provider-entry schemas with safeParse and pure mapping helper.",
+      "evidence": "src/server/lib/tmdb.server.ts schemas/safeParse; tmdb mapping/validation/sanitization tests pass.",
+      "location": "src/server/lib/tmdb.server.ts"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Fixed: store-backed provider failure/save_failed rotation across batches and ensure update-rejection returning save_failed tests added.",
+      "evidence": "test/unit/movie-catalog.spec.ts rotation test and test/unit/watch-provider-service.spec.ts ensure rejection test pass.",
+      "location": "test/unit/movie-catalog.spec.ts; test/unit/watch-provider-service.spec.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Token-gated what-to-watch Cypress remains pending baseline without session token; new provider UI covered by Playwright.",
+      "impact": "low",
+      "validation": "Optional run with token; Playwright 17 passed."
+    },
+    {
+      "text": "Live TMDB payload/attribution terms and post-deploy admin refresh remain release checks.",
+      "impact": "medium",
+      "validation": "Verify in release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All F1-F5 fixes covered by tests, 220 unit tests, 17 Playwright tests, 25 built-server Cypress tests, typecheck, lint, build, and unchanged migration check pass. Missing audits: none. Residual: fresh review round 2, live TMDB/terms, post-deploy backfill. What raises confidence: fresh review round 2 and release validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 3,
+    "implement.tests_passed": 220,
+    "implement.files_changed": 8,
+    "implement.fix_round": 1,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}

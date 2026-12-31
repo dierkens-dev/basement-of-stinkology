@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/specs/2026-12-31-watch-providers.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revised spec in full (139 lines), active approved plan docs/plans/2026-12-31-watch-providers.md, issue #355 via read-only gh (stage:spec, plan active), audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, ADR 0002, and cited repo files. Functional scope traces to plan Slices 1-2: fixed US region, four nullable Movie columns and additive migration, TMDB gateway method with per-call timeout/retry options, 7-day TTL, best-effort add/log seed, What to Watch-only DTO/component/attribution, and admin refresh with nested watchProviders result. R2-F1, R2-F2, and R2-F3 fixes are present as detailed in the other checks. One low plan-test traceability gap remains: plan line 71 requires a test asserting the attribution block is hidden when no visible cards exist, and spec tests 9-12 do not include that assertion (recorded under spec-tests)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is introduced at spec stage. The revised specifics (client-safe shared parser/types, shared limiter/interleaved queue, read-time sanitization, optional component prop, exact toast helper branches, Playwright harness, NULL-region predicate, explicit gateway validation table) mechanically specify the approved plan and existing #354/#361 conventions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited functional touchpoints resolve at base ebde266: prisma/schema.prisma:69-92 Movie, latest migration 20261231020000_add_movie_details_columns, src/server/lib/tmdb.server.ts requestJson/createTmdbGateway, src/server/utils/movie-catalog.server.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/log.post.ts, src/server/api/watch-lists/movies.get.ts, src/server/api/admin/movies/refresh.post.ts, src/layouts/default.vue:51-103, src/features/movies/movie-response.ts and index.ts, src/pages/movies/what-to-watch.vue (visibleResults/hasVisibleResults at lines 39-45, cards at 178), test/e2e harness and scripts/check-e2e-results.mjs. R2-F3 is fixed: spec lines 35 and 39 place MovieWatchProvidersCache and its named group/provider cache types in shared client-safe src/features/movies/watch-providers.ts, with server-only watch-providers.server.ts importing them and owning only constants and server operations; movie-response.ts receives region explicitly and never imports the server module."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "R2-F1 is fixed. Spec lines 52-57 now give an exact gateway validation table: non-object body, id missing/non-number/mismatch, non-null non-plain-object results, non-null non-object region entry, or present non-array category field map to invalid_response with no retry; absent/null results, region, or category map to empty at that level; non-string/unsafe link maps to null; malformed provider entries are dropped individually; non-string/unsafe logo_path and non-number display_priority map to null; plus category mapping, dedupe, omit-empty, sort, and 404/network/timeout error kinds. Test 2 line 95 matches this table. Column names/migration SQL, stored cache shape, DTO precedence and sanitization, optional component prop, toast helper branches, refresh result shape, and NULL-region candidate predicate are concrete."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1-8 cover gateway mapping/sanitization/errors with the aligned validation table, shared cache parser/sanitizers and DTO states, service TTL/failure/rotation with NULL-region parity, add/log route wiring, admin shared limiter max-3 concurrency and interleaving, exact toast helper branches including missing watchProviders, and endpoint DTO/no raw columns. Playwright tests 9-12 cover available/unavailable/unknown/legacy missing provider and mandatory 320/375/768/1280 overflow, and test 13 updates EXPECTED_TESTS from 12 to 16 (current scripts/check-e2e-results.mjs:3 is 12 and test/e2e has 3+1+1+4+3=12 tests including auth.setup). However, plan line 71 requires the attribution test to assert the block is hidden when no visible cards exist (empty list or all-watched with Show Watched off). Spec line 68 states the implementation condition, but no test 9-13 case seeds/intercepts an empty or all-watched visibleResults state and asserts `[data-cy=\"watch-providers-attribution\"]` is absent; existing cypress/e2e/what-to-watch.cy.ts empty/all-watched tests are optional token-gated per spec line 122, so the required Playwright suite can pass without verifying this plan requirement. R3-F1."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "R2-F2 is fixed. Spec line 121 makes built-server Cypress mandatory with no credentials and no session token: start node .output/server/index.mjs on port 3101 with local documented env and AUTH_ORIGIN=http://localhost:3101/api/auth, wait on http://localhost:3101/sign-in, run pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-refresh.cy.ts expecting 6 passing/0 pending/0 failing (currently 5 tests, plus the specified provider-only/legacy assertion), and also run uncredentialed movie-dto-ui.cy.ts recording exact counts with 0 pending/0 failing, then stop the server; explicitly required, not optional/pending. This matches cypress/e2e/movie-refresh.cy.ts's intercepted admin session (no requireSessionToken) and what-to-watch.cy.ts's token-gating (line 52), which remains conditional in line 122. Verification also includes prisma validate, concrete disposable Postgres migration deploy/psql assertions, pnpm test/typecheck/lint/build, mandatory pnpm test:e2e with expected count 16 and responsive checks, and static checks."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec records additive migration/schema, pnpm prisma generate for the ignored generated client, no env/Pulumi change, release-plan note for post-deploy admin refresh and region/attribution, CHANGELOG deferred to release stage, rollback/stop points, and artifact/report updates. No accepted doc is contradicted."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan Slices 1-2 and non-goals: fixed US region, typed JSON cache, gateway method, add/log seed, admin refresh extension, What to Watch-only component and single page-level attribution, tests, and operational note. No normalized offer table, region selector, other card surfaces, per-card TMDB fetch, background queue, or unrelated auth/event change."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps says none and no hidden product or behavior decision remains for planning. R3-F1 is a mechanical test-list gap fixable in the spec; it does not reopen a plan-level question."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec is new and untracked at docs/specs/2026-12-31-watch-providers.md; frontmatter title matches the plan/ticket slug, date 2026-12-31 matches filename and plan, status draft is appropriate before human spec approval, and no earlier dated record was rewritten. Ticket #355 carries stage:spec and the plan is active. Prior reports round 1 and round 2 are both partial/revise; this is round 3, the third consecutive revise, so the round cap maps the result to outcome fail/recommendation escalate with human review. docs/reports resolves to the real directory inside the worktree with no symlink redirect, destination was absent, and the report is written through an exclusive new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-watch-providers.md:68,107-113",
+      "summary": "Location: spec lines 68 and 107-113 (Playwright tests 9-13). Trigger: implement and validate the required Playwright suite as written. Spec line 68 defines the attribution block as shown only when visibleResults.length > 0, and plan line 71 requires a test asserting the exact text, links, single occurrence, and hidden when no visible cards. Test 9 checks exact text/links/single occurrence on a visible available card, and tests 10-12 always have a visible card; no required test seeds or intercepts an empty list or the all-watched state with Show Watched off to assert the attribution block is absent. Existing empty/all-watched coverage lives in token-gated cypress/e2e/what-to-watch.cy.ts, which spec line 122 leaves optional. Consequence: the required suite can pass while the attribution block leaks onto empty/no-active-event/all-watched pages, leaving the plan's explicit hidden-when-no-visible-cards acceptance assertion untraced. Fix direction: add an explicit hidden-attribution assertion to test/e2e/watch-providers.spec.ts (for example, within an existing new test or a fifth Playwright test, updating EXPECTED_TESTS from 16 to 17 if a new test is added), using an empty results fixture and/or seeded all-watched state with Show Watched off and asserting `[data-cy=\"watch-providers-attribution\"]` has count 0; state the resulting expected Playwright count.",
+      "evidence": "Spec lines 68, 107-113, 122; plan line 71; test/e2e/movies.spec.ts has one test and does not visit /movies/what-to-watch; test/e2e has 12 current tests; cypress/e2e/what-to-watch.cy.ts:107-163 covers active-event empty and all-watched states but every test calls requireSessionToken at lines 52/65/90/108/121/140/166/197/228/256/284/337/398."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Issue #355 stage:spec, approved active plan, ADR 0002, and base ebde266 remain the source of truth; the spec and plan are untracked drafts and no watch-provider implementation code exists yet.",
+      "impact": "medium",
+      "validation": "Confirmed via read-only gh issue view, worktree git status/rev-parse, and repository file reads."
+    },
+    {
+      "text": "No pnpm test/typecheck/lint/build, Cypress, Playwright, Prisma migration, or Docker commands were executed during this static challenge because the spec precedes implementation and this check must not mutate worktree state. Test inventories were verified by static reads: scripts/check-e2e-results.mjs expects 12, test/e2e has 12 tests including auth.setup, movie-refresh.cy.ts has 5 tests, and movie-dto-ui.cy.ts has 13 it() blocks with two inside a four-viewport loop (19 expected executions per prior #347 report).",
+      "impact": "low",
+      "validation": "Run the full required verification commands during implementation and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the revised spec, approved plan, issue #355 via read-only gh, audit, ADR 0002, and cited repo/test/harness files. R2-F1, R2-F2, and R2-F3 are verified fixed: the gateway validation table and test 2 align exactly on envelope errors, missing/null levels, non-array category fields, dropped malformed providers, and link/logo sanitization; built-server Cypress movie-refresh.cy.ts is required without credentials with exact start/baseUrl/spec command and 6 passing/0 pending/0 failing expectation, while only token-gated what-to-watch remains conditional; MovieWatchProvidersCache and its named types live in shared client-safe watch-providers.ts and are imported by the server module. One supported low finding remains: R3-F1 missing required test assertion that the page-level attribution block is hidden when no visible cards exist. Risks left open: live TMDB watch-provider payload drift including ads category, TMDB/JustWatch attribution wording confirmation before merge, add/log up to 5s latency during provider outage, stale available data after failed refresh, backfill visibility for existing movies, and unexecuted migration/browser/unit verification before implementation. Missing audits: none required for spec stage. What would raise confidence: add the hidden-attribution assertion and expected current Playwright count, then during implementation run required unit/route/service tests for the validation table, concurrency bound, cache parsing, legacy payloads and toast helper plus pnpm test/typecheck/lint/build, disposable Postgres migration, and mandatory Playwright plus built-server movie-refresh Cypress. Third consecutive revise triggers the challenge round cap for human escalation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Third consecutive revise round (round 1 and round 2 were partial/revise); round cap maps outcome to fail and recommendation to escalate.",
+      "Low finding R3-F1: plan-required assertion that the attribution block is hidden when no visible cards has no required Playwright test in the spec."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 84,
+      "findings_total": 1,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
