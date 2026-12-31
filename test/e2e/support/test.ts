@@ -171,7 +171,6 @@ export const test = base.extend<Fixtures>({
     const runtime = loadRuntime();
     const context = await browser.newContext({
       baseURL: runtime.baseURL,
-      recordVideo: { dir: "test-results/videos" },
     });
     const issues: string[] = [];
     await wireContext(context, issues);
@@ -197,10 +196,7 @@ export const test = base.extend<Fixtures>({
       storageState?: string;
     }) => {
       const issues: string[] = [];
-      const context = await browser.newContext({
-        ...options,
-        recordVideo: { dir: "test-results/videos" },
-      });
+      const context = await browser.newContext(options);
       contexts.push(context);
       await wireContext(context, issues);
       await context.addInitScript(() => {
@@ -208,10 +204,12 @@ export const test = base.extend<Fixtures>({
           console.error(`unhandledrejection: ${String(event.reason)}`);
         });
       });
+      context.on("page", (page) => {
+        const tracked: TrackedPage = { page, issues };
+        trackedPages.push(tracked);
+        attachDiagnostics(page, tracked);
+      });
       const page = await context.newPage();
-      const tracked: TrackedPage = { page, issues };
-      trackedPages.push(tracked);
-      attachDiagnostics(page, tracked);
       return { context, page };
     };
 
