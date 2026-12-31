@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/354-tmdb-gateway-movie-cache (2a905c6e340de09cd8853e53f31189e4503d5846) round 5",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-354-tmdb-gateway-movie-cache is on branch feat/354-tmdb-gateway-movie-cache at HEAD 2a905c6e340de09cd8853e53f31189e4503d5846 matching the reviewed head. git status --porcelain --untracked-files=all was empty before writing this report. Ticket #354 Worktree record names the same branch and path based on main ddb24bbb6b15d0cf1e2caed2e305897502c9f135. Diff ddb24bb..HEAD is the full implementation plus review-fix commits 21e9f9a, 7bcb823, ac9660a, 325669f, and 2a905c6. The final commit 2a905c6 touches only docs/reports/implement-ticket-354-tmdb-gateway-movie-cache-review-4.report.json and test/unit/tmdb.spec.ts; no source, prisma, plan, or spec file changed after 325669f."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 2a905c6e340de09cd8853e53f31189e4503d5846: behavior-and-plan-conformance returned clean with no defects (TS1 residual closed for added assertions, diff is test-only plus reports, pnpm test 22 files/154 tests pass); architecture-and-maintainability returned clean with no defects; security-and-data-safety returned clean with no defects; tests-and-edge-cases confirmed all round 4 items now covered but reported one low residual TS1b finding at test/unit/tmdb.spec.ts:370-399. 1 raw finding, 0 duplicates merged, 1 accepted, 0 rejected. No risk-specific lens was required beyond the four default lenses; this was the human-authorized final tiny test-only patch after round 4."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #354 via read-only gh, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, active review-2 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md, ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, round 1-4 review reports, implement-ticket reports including review-4, plan challenge round 3 report (pass/proceed 86, findings 0, audits_missing 0), review-2 spec challenge round 1 report (pass/proceed 90, findings 0, audits_missing 0), diff ddb24bb..HEAD and 2a905c6 at clean HEAD 2a905c6, and source/tests: src/server/lib/tmdb.server.ts, test/unit/tmdb.spec.ts. Judge reran pnpm test: 22 files/154 tests passed. The round 4 residual items are covered: attempt:1 on details id-mismatch, malformed details, search schema, search 500, missing-token, and details 500 log checks; details 500 query/language sentinel; details id-mismatch body sentinel. TS1b is accepted: the JSON syntax error test at tmdb.spec.ts:370-399 still asserts only endpoint and errorKind with no attempt, and has no token/query/body sentinel assertions, while spec line 34 requires log fields endpoint, attempt, status, latency, errorKind and test case 4 line 167 requires logs and thrown errors for search/details to contain no token, query string, or response body field. Source tmdb.server.ts:206-212 emits attempt. Severity low, disposition fix. Round 5 was the final human-authorized test-only round after the round 3 fix-loop cap and round 4 escalation, so this fails and escalates with humanReview.required true, reason fix-loop-cap."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No finding rejected in round 5. TS1b was checked against the cited test lines, source, and review-2 spec: test/unit/tmdb.spec.ts:370-399 asserts log called with expect.objectContaining({ endpoint: \"details\", errorKind: \"invalid_response\" }) and does not assert attempt, token, query, or body sentinels; src/server/lib/tmdb.server.ts:206-212 logs attempt and the details request includes language=en-US; spec line 34 and test 4 line 167 name those fields and leak constraints. The finding is factual and distinct enough from prior TS1 sub-items because the round 5 patch did not touch this syntax-error log check. No duplicates needed merging; no weak or unsupported claims were present."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 86, findings 0, audits_missing 0. Review-2 spec challenge round 1 report pass/proceed, confidence 90, findings 0, audits_missing 0. Both meet the repo threshold of 80 and record no missing audits; plan is active and review-2 spec is active with recorded approvals."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Round 5 behavior lens found no supported defects. Diff 2a905c6 is test-only plus the implement-ticket review-4 report, so all prior behavior fixes remain intact. Judge confirmed the round 4 items: attempt:1 assertions at tmdb.spec.ts:198, 209, 231, 417, 447, 480, 513; details 500 language/en-US sentinel at :518-529; details id-mismatch body sentinel at :184-190, 195-199; malformed details, search schema, and search 500 log checks include attempt. Judge reran pnpm test: 22 files/154 tests pass."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Round 5 architecture lens found no supported defects and the judge confirmed no source, schema, or config changed after 325669f. Gateway factory/error boundaries, client-safe movie-response module, movieSummarySelect mappers, movie catalog service, refresh route validation, and generated-client cleanup remain as approved. The residual finding is a test-assertion gap only."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "No runtime or behavior defects were found. Judge reran pnpm test: 22 files/154 tests pass; typecheck, lint, build, migration, and Cypress were not rerun by the judge and were inspected statically or reported by the implement-ticket review-4 report. Round 4 items are closed as listed in the judge check. One low TS1b finding remains accepted: test/unit/tmdb.spec.ts:370-399 log assertion checks endpoint/errorKind but not attempt, and the test has no token/query/body sentinel assertions despite spec line 34 and test 4 line 167 requiring metadata fields and leak checks for details failure paths. Round 5 remains fail because an accepted fix finding cannot pass and the final human-authorized test-only round is spent."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Round 5 security lens found no supported defects. No runtime or migration code changed after 325669f; the earlier security verification of guarded Postgres 15 backfill, metadata-only gateway logs in src/server/lib/tmdb.server.ts:46-52,111-116,139-168,206-212,260-297, narrow ensureMovie selects, explicit DTO selects/mappers, and admin middleware still applies. Source inspection confirms logFailure entries carry only endpoint, attempt, optional status, latencyMs, and errorKind, and thrown errors carry fixed messages plus optional cause for parse/timeout failures. The residual TS1b finding is an assertion-strength gap in tests, not an observed leak."
+    }
+  ],
+  "findings": [
+    {
+      "id": "TS1b",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 92,
+      "summary": "fix: JSON syntax error test log assertion omits attempt and has no token/query/body sentinels. Location: test/unit/tmdb.spec.ts:370-399. Trigger: a regression drops attempt from the details invalid_response failure log, or leaks the token, details query string language=en-US, or response body into the thrown error or logged metadata on the JSON parse failure path. Consequence: review-2 spec line 34 requires metadata-only logs with endpoint, attempt (1 for config/validation), status where available, latency where available, and errorKind, never token, query, or response body; test case 4 line 167 requires schema mismatch and invalid JSON syntax to produce invalid_response with one call and metadata log, and logs/thrown errors for search/details to contain no token, query string, or response body field. The round 5 patch added these assertions to other log checks but left this test with only endpoint and errorKind. Fix: assert attempt: 1 in the log check and add token, query/language, and response-body sentinel assertions for both the thrown error and all log entries in this test.",
+      "evidence": "test/unit/tmdb.spec.ts:370-399 creates a response whose json() throws SyntaxError, asserts rejection kind invalid_response, one fetch call, no sleep, and expect(log).toHaveBeenCalledWith(expect.objectContaining({ endpoint: \"details\", errorKind: \"invalid_response\" })); it never asserts attempt and has no sentinel variables or absence checks. src/server/lib/tmdb.server.ts:206-212 emits attempt: attempt + 1 in the invalid_response log entry, and getMovieDetails sends language=en-US. Review-2 spec line 34 and test case 4 line 167 are the cited requirements; prior round 4 TS1 items are now covered at tmdb.spec.ts:184-199, 198, 209, 231, 417, 447, 480, 513, and 518-529.",
+      "location": "test/unit/tmdb.spec.ts:370-399"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge reran pnpm test (22 files/154 tests passed) but did not rerun typecheck, lint, build, disposable Postgres migration, or Cypress in this round; those results come from the lens reports and implement-ticket review-4 report.",
+      "impact": "medium",
+      "validation": "After the human decision on this residual gap, rerun full repo checks, migration fixture, and built-server Cypress if any code or test change is authorized."
+    },
+    {
+      "text": "Round 5 changes are test-only plus reports and stay inside existing approved plan and review-2 spec behavior; TS1b is a test-only assertion gap and does not change product behavior, DTOs, routes, or scope.",
+      "impact": "low",
+      "validation": "Human decides whether to accept the remaining low assertion gap and proceed to verify-change, or authorize another test-only change."
+    },
+    {
+      "text": "Round 3 reached the three-round fix cap and escalated; the human authorized one extra test-only round (round 4), which failed on TS1 residual, then authorized one final tiny test-only patch (round 5). That final authorization is now spent and TS1b remains, so the fix-loop cap applies again.",
+      "impact": "low",
+      "validation": "Human review resolves the cap decision and the residual TS1b assertion gap."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge read ticket #354, active plan, active review-2 spec, ADR 0002, audit, round 1-4 reports, implement-ticket reports including review-4, passing plan/spec challenge reports (86 and 90, 0 findings, 0 missing audits), full diff ddb24bb..HEAD and commit 2a905c6 at clean HEAD 2a905c6, and source/tests (tmdb.server.ts, tmdb.spec.ts). Judge reran pnpm test 22 files/154 tests pass, confirmed round 4 items are covered, confirmed the final patch is tests-only plus a report, and accepted one low TS1b finding. Evidence tested: static inspection of the diff and cited test lines, log fields against source, and clean HEAD match; runtime pnpm test run. Residual risks: typecheck, lint, build, Cypress, and the disposable Postgres migration were not rerun by the judge in this round; live TMDB schema drift and production migration execution remain release-time checks; the TS1b assertion gap remains unpatched. Missing audits: none. What would raise confidence: add attempt: 1 and token/query/body sentinel assertions to the JSON syntax error test, rerun full repo checks plus migration and Cypress verification, and rerun a fresh review if the human authorizes another pass. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["fix-loop-cap"]
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
