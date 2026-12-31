@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "2026-12-31",
+  "subject": "#361 Add deterministic multi-role Playwright E2E harness with seeded fixtures and CI (branch feat/361-e2e-harness at 6206793840f4a5ac3802c904659d46e4d6635f70)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #361 via gh (OPEN, stage:implement, Source artifact None, Worktree branch feat/361-e2e-harness at .worktrees/feat-361-e2e-harness active), active approved plan docs/plans/2026-12-31-deterministic-e2e-harness.md, active approved spec docs/specs/2026-12-31-deterministic-e2e-harness.md, ADR 0003, AGENTS.md, issue-tracker config. Current checkout matched recorded worktree/branch."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1 revise 60, 2 revise 78, 3 pass/proceed confidence 86 findings 0 audits_missing 0; spec challenge rounds 1 revise 62, 2 revise 76, 3 revise 78 capped and human-authorized, 4 pass/proceed confidence 86 findings 0 audits_missing 0. Both artifacts status active."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote unit tests for loopback/firebase/tmdb/mailjet/storage/email seams before source changes; first pnpm test failed 9 assertions across new tests (6 files) for missing modules/functions. E2E specs were written against the approved spec before harness implementation; early E2E runs failed on WireMock mapping format, fixture SQL required columns, hydration timing, and invite duplicate-callback behavior and were fixed while implementing."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 26 files / 174 tests passed. pnpm test:e2e (with build): 12 passed / 0 skipped, exact-count post-check printed 'E2E results ok: 12 passed, 0 skipped'; teardown removed .e2e/auth, runtime.json, firebase.json and stopped harness containers (only shared Testcontainers ryuk remains). Seam env-unset/override/refusal unit tests pass; Firestore/GCS/emulator flows exercised by E2E; suppressed skip simulation made check-e2e-results exit 1; browser diagnostic failures observed for unexpected 401 and hydration messages before allowlisting expected cases. Cypress non-regression: public-shell.cy.ts against dev 20 passing / 1 pending token-gated / 0 failing; pnpm e2e invokes Cypress (fails without local server as expected)."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 26 files/174 tests pass; pnpm test:e2e 12/12 pass with build. CI workflows updated: pull_request.yml adds E2E job; main.yml adds E2E job and Deploy Development needs [test, e2e]; browser cache and failure artifact upload configured. README/docs/README/release contract updated; .gitignore ignores .e2e/test-results/playwright-report."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation commit 6206793840f4a5ac3802c904659d46e4d6635f70 touches spec touchpoints plus E2E tests/mappings/docs/plan/spec/ADR. Two implementation notes recorded as assumptions: db helper uses pg pool instead of PrismaClient because generated client import.meta conflicts with Playwright CJS transform; sign-in-with-email.vue gained a useState duplicate-completion guard because layout remount after successful email-link sign-in fired a second callback 401, needed for zero-console invite flow. Movie E2E allowlists one pre-existing watch-list hash new-badge hydration mismatch as a follow-up candidate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "I1",
+      "severity": "low",
+      "summary": "Email-link sign-in page remounts when auth state switches layout public->signed-in, causing completeSignIn to run twice; second callback uses consumed oobCode and logs 401. Implemented a useState attemptedCompletion guard in src/pages/sign-in-with-email.vue (outside spec touchpoints) to keep zero-console invite flow working; review should accept as required bug fix or route spec update.",
+      "evidence": "Server logs showed [auth] email-link sign-in rejected auth/invalid-action-code and browser saw 401 /api/auth/callback/email after first 200 callback; guard changed attemptedCompletion to useState('email-link-signin-attempted') and all 12 E2E tests pass.",
+      "location": "src/pages/sign-in-with-email.vue:44-47,83-90"
+    },
+    {
+      "id": "I2",
+      "severity": "low",
+      "summary": "Test DB helper uses pg Pool + SQL instead of PrismaClient because the generated Prisma client uses import.meta.url and fails under Playwright's CJS TS transform; schema/migrations/data remain identical. Review should accept implementation adjustment or route a spec revision.",
+      "evidence": "Playwright --list failed with SyntaxError Cannot use import.meta outside a module at src/generated/prisma/client.ts; test/e2e/support/db.ts now uses pg Pool with SQL truncate/inserts and same fixtures.",
+      "location": "test/e2e/support/db.ts"
+    },
+    {
+      "id": "I3",
+      "severity": "low",
+      "summary": "Adding a movie performs an external reload to /users/me/watch-list#<movieId>; watch-list SSR/client hash difference for the `new` badge causes a pre-existing hydration mismatch. Movie spec allowlists only that message with justification; follow-up candidate to fix the badge/hash hydration path.",
+      "evidence": "movie E2E failed with console.error Hydration completed but contains mismatches; allowBrowserMessage regex limited to that message makes full suite pass 12/12.",
+      "location": "test/e2e/movies.spec.ts:6-15; src/pages/users/me/watch-list.vue:53"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Prisma client is used by the app and migrations; E2E test helper uses pg due Playwright CJS transform limitation.",
+      "impact": "low",
+      "validation": "Review and tests confirm same schema tables/rows; migrations ran via prisma migrate deploy."
+    },
+    {
+      "text": "The sign-in-with-email duplicate guard and movie hydration allowlist are implementation notes requiring review acceptance or spec follow-up.",
+      "impact": "medium",
+      "validation": "review-change lenses should evaluate I1/I2/I3; follow-up candidate for hydration mismatch."
+    },
+    {
+      "text": "Production-default built-server check with real cloud credentials was not run; seam env-unset defaults covered by unit tests and no test route exists. Ticket manual QA item for production build remains to verify at release/manual check.",
+      "impact": "medium",
+      "validation": "Run built server with normal env and confirm no test endpoint reachable before release."
+    },
+    {
+      "text": "Cypress non-regression ran public-shell against dev.basementofstinkology.app (20 pass/1 pending) rather than a local built server; package script and spec still work.",
+      "impact": "low",
+      "validation": "Release stage runs deployed Cypress smoke; local build used by Playwright suite passes."
+    },
+    {
+      "text": "The two new dependency additions (playwright, testcontainers, firebase-tools) were installed with pnpm; lockfile updated. Local node is v26.5.0 vs .nvmrc 24.24.0; CI uses .nvmrc.",
+      "impact": "low",
+      "validation": "CI E2E job uses setup-node .nvmrc; local warnings only."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All spec unit and E2E tests pass locally (174 unit, 12 E2E), build/typecheck/lint pass, and the E2E suite runs offline with real Postgres/Auth emulator/WireMock/fake-gcs. Residual risk: spec deviations I1-I3 need review acceptance; production default built-server manual check and CI runtime remain unrun; local Node version differs from .nvmrc. Missing audits: none required for implementation. What would raise confidence: fresh review-change lenses, CI run of E2E workflow on PR, built-server default env check, and release-stage verification. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Implementation notes I1-I3 (out-of-spec email-link guard fix, pg test DB helper, hydration mismatch allowlist) need review/spec acknowledgment before release.",
+      "Production-default built-server check and CI E2E workflow run remain unverified until review/release."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 9,
+    "implement.tests_passed": 174,
+    "implement.files_changed": 57,
+    "implement.fix_round": 1,
+    "implement.confidence": 88,
+    "implement.audits_missing": 0
+  }
+}
