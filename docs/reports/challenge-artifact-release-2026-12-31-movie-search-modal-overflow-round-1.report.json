@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/releases/2026-12-31-movie-search-modal-overflow.md (sha256 ce78df81fee92e983018d953db0b8a8886aafddcdd60c40cdf387c69ffbae541), docs/agents/release.md, and all three workflows. Contract alignment holds: push to main runs .github/workflows/main.yml Test then Deploy Development (needs test, Pulumi up stack dev); pull_request.yml runs Test and Preview Development; version_tag.yml regex v[12].[0-9]+.[0-9]+ matches v1.5.28 and runs Migrate Production (Cloud SQL proxy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy), Deploy Production (needs migrate, Pulumi up stack production), and Publish Release Notes from CHANGELOG.md; release.md:15 rollback path matches plan line 35; no feature flag system or canary exists, matching release.md:14; no in-repo dashboards/alerts, matching release.md:16; 24h follow-up matches release.md:24. Base origin/main 5c55d838349b7563baf23254e84080c84f4533d7 and v1.5.27 peeling to 5c55d838349b7563baf23254e84080c84f4533d7 verified. Post-release check gaps are recorded under release-observability and action command gaps under release-actions."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #347 is OPEN with label stage:release and all three Manual QA boxes checked with Chris's 2026-12-31 confirmation at 320x568, 375x812, 768x1024, and 1280x800; #359 tracks the separate pre-existing new-badge overflow. Active plan docs/plans/2026-12-31-movie-search-modal-overflow.md (plan challenge round 4 pass/proceed confidence 87, 0 findings, audits_missing 0) and active spec docs/specs/2026-12-31-movie-search-modal-overflow.md (spec challenge round 3 pass/proceed confidence 88, 0 findings, audits_missing 0). Review round 1 docs/reports/review-change-347-movie-search-modal-overflow-round-1.report.json is pass/proceed confidence 85, audits_missing 0, on reviewed code 0265ab8b510df4d88502449713d796ccb6c45d67, with A1/T1/T2 low non-blocking findings. Validation docs/reports/verify-change-347-movie-search-modal-overflow.report.json is pass/proceed confidence 90, audits_missing 0, 4/4 criteria verified, recording pnpm test 22 files/154 tests, typecheck/lint/build exit 0, built-server movie-dto-ui.cy.ts 19 passing/0 failing/0 pending/0 skipped, and confirmed manual QA. Worktree HEAD 3946e4e92a90faf307dddae1a294d22fc3be9f67 adds only review/verification reports after reviewed code 0265ab8; ticket #347 Worktree record matches branch fix/347-movie-search-overflow, path .worktrees/fix-347-movie-search-overflow, Status active, Reviewed head none, Cleanup none. Production tag/deploy is correctly gated on separate explicit approval after dev verification, so that approval is not yet missing."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only 5c55d838349b7563baf23254e84080c84f4533d7..3946e4e92a90faf307dddae1a294d22fc3be9f67 lists only src/components/movie/AddMovie.vue, src/pages/events/[slug]/log-movie.vue, cypress/e2e/movie-dto-ui.cy.ts, and docs files; no prisma/, schema, migration, seed, or data changes. Plan line 32 records no migrations and no rollback migration caveat. version_tag.yml Migrate Production remains a no-op expectation on production; no unsafe migration or missing dry run applies."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Release range contains no .github/, infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, secret, or permission changes. Plan line 33 records no config, env, secret, IAM, or feature flag changes. Repo has no feature flag system or traffic-split/canary configuration, matching docs/agents/release.md:14 and infrastructure/app/compute/web-cloud-run.ts. AUTH_ORIGIN is already set per stack in web-cloud-run.ts. No new config or secret is required for this template-only change."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 30, 34 and steps 3-5 define a flagless staged rollout: push branch, PR to main with Refs #347 and no closing keyword, wait for Test and Preview Development, squash merge with head match, Main Test then Deploy Development to dev, dev verification, then separate explicit production approval before annotated tag v1.5.28 triggers Version Tag deploy. Production traffic moves to the new revision on successful deploy with no canary/flag controls in repo; disable path is contract rollback. Ordering is safe for a template/test-only change."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 35 matches docs/agents/release.md:15: dev rollback reverts the merge commit on main and lets main.yml redeploy dev; production rollback reverts release changes on main and pushes the next patch tag (for example v1.5.29) or routes Cloud Run production traffic to the previous revision after owner confirmation. No database migration or data change exists, so rollback loses no data. Stop points lines 53-58 cover pre-commit/pre-PR, pre-merge, post-merge/main failure, pre-tag, post-tag, and pre-close conditions; no rollback finding remains."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan line 36 and steps 4 and 6 cover Actions conclusions, public URL readbacks (/ /faq /privacy /changelog /sign-in /install, 404 public shell, auth providers), public-shell.cy.ts 20 passing/1 pending and changelog.cy.ts 3 passing, Cloud Run revision/traffic and ERROR/5xx logs, GitHub Release v1.5.28, and 24h follow-up, and no in-repo dashboards/alerts exist per release.md:16. F1 remains: docs/agents/release.md:18 requires '/faq returns 200 with Help & FAQ content and FAQ links from the public and signed-in shells', and release.md:22 requires exercising the changed flow in the deployed environment. Plan lines 36, 45, and 47 only check /faq status 200 and do not require FAQ content or signed-in FAQ links; public-shell.cy.ts does not visit /faq content (its publicShellRoutes list ends at /changelog and omits /faq, and the responsive loop visits /faq only for header width). Plan line 47 also makes production changed-flow exercise conditional on signed-in credentials ('if signed-in credentials are available; otherwise record the manually confirmed local QA and public readbacks'), and dev step 4 never exercises the changed Add Movie/Log Movie modal flow on the deployed dev app; local QA is not a deployed-environment exercise. Fix: name the contract checks explicitly for dev and production, require /faq Help & FAQ content and FAQ links from public and signed-in shells (run faq.cy.ts or assert content), and run the mocked-session movie-dto-ui.cy.ts against dev and production (no credentials needed) or otherwise require signed-in deployed exercise of the changed modals."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md currently ends at v1.5.27 and has no v1.5.28 entry yet, but this user-facing layout fix is explicitly gated in plan line 25 and step 2 line 43: add '## v1.5.28 - 2026-12-31' newest-first with a user-facing line before PR and production tag, and run built-server changelog.cy.ts expecting 3 passing on the release docs tree. version_tag.yml Publish Release Notes awk pattern matches '## v1.5.28' and creates or updates GitHub Release v1.5.28 from that section. Plan includes release report path and ticket release/follow-up records. No internal-only wording is prescribed; adding the entry is a pre-tag action in the release docs commit, so no missing-notes finding at this draft stage."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Preflight anchors verified read-only: branch fix/347-movie-search-overflow at 3946e4e92a90faf307dddae1a294d22fc3be9f67, reviewed code 0265ab8b510df4d88502449713d796ccb6c45d67, origin/main 5c55d838349b7563baf23254e84080c84f4533d7, v1.5.27 peels to 5c55d83, v1.5.28 absent locally and via git ls-remote, skills CLI path /Users/chris/Code/Personal/skills/dist/cli.mjs exists, no open PR, ticket #347 stage:release. Step 3 push/PR/merge with Refs #347, no closing keyword, required checks, head match; step 5 annotated tag command with peeled target check; step 7 skills CLI cleanup with full BRANCH_HEAD and removed/cleanup-pending evidence are sound. F2 and F3 remain: F2 step 2 line 43 says run built-server changelog.cy.ts without build/start/env/baseUrl commands, and steps 4 and 6 lines 45 and 47 say run public-shell.cy.ts and changelog.cy.ts against dev/production without the required cypress --config baseUrl=... while cypress.config.ts defaults baseUrl to http://localhost:3000. F3 step 1 line 42 requires a clean tree before release docs and stop point line 53 stops on dirty tree, but the worktree currently has untracked docs/releases/2026-12-31-movie-search-modal-overflow.md and will have untracked challenge-artifact release reports while step 2 line 43 is what commits them; the plan does not say clean except pending release docs or check clean after the docs commit."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets 24 hours after production deploy with checks immediately after deploy and again before close. Plan line 38 sets 24 hours after production deploy completion, step 6 performs immediate production readbacks/log checks, step 7 schedules a reminder at +23h from Deploy Production completion and sets stage:follow-up after release, and step 8/line 58 keeps #347 open until follow-up passes or Chris explicitly accepts risk. Production release is not authorized or started yet, so the window has not begun. F1's fix should carry the missing FAQ/deployed-flow checks into immediate and follow-up production checks."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-31-movie-search-modal-overflow.md lines 36, 45, 47 (Observability/health, dev verification, production readbacks)",
+      "summary": "Location: Observability/health line 36 and steps 4 and 6 lines 45 and 47. Trigger: operator follows the listed URL readbacks and runs only public-shell.cy.ts and changelog.cy.ts on dev and production. Consequence: contract-required post-release checks in docs/agents/release.md:18 and :22 are skipped or weak: /faq is only checked for HTTP 200, with no verification of Help & FAQ content, and FAQ links from public and signed-in shells are not recorded; public-shell.cy.ts does not assert /faq content. Production also allows skipping exercise of the changed Add Movie/Log Movie modal flow when signed-in credentials are unavailable, and dev verification never exercises that flow on the deployed dev app at all, substituting local manual QA. The shipped layout bug is member-facing inside modals, so a deployed-environment regression could go unobserved while the release readbacks appear complete. Fix direction: explicitly require for dev and production /faq Help & FAQ content and FAQ links in public and signed-in shells (run faq.cy.ts or assert content), and exercise the changed modals on the deployed app by running mocked-session movie-dto-ui.cy.ts against dev and production (no credentials required) or requiring signed-in deployed exercise; remove the local-QA substitute for the contract check.",
+      "evidence": "docs/agents/release.md:18 requires '/faq returns 200 with Help & FAQ content and FAQ links from the public and signed-in shells'; :22 requires 'Exercise the changed flow in the deployed environment and check Cloud Run logs in GCP.' Plan line 36 lists '/faq' with only '(contains v1.5.28)' attached to /changelog; step 4 line 45 and step 6 line 47 check /faq only as 200; step 6 says 'Exercise changed movie modal layout on production if signed-in credentials are available; otherwise record the manually confirmed local QA and public readbacks'; step 4 has no instrumented modal check on dev. cypress/e2e/public-shell.cy.ts publicShellRoutes lines 111-199 list /sign-in, /sign-up, /password-reset, /password-update, /sign-in-with-email, /email-verified, /install, /privacy, /changelog and omit /faq; line 1007 visits /faq only for header width. cypress/e2e/movie-dto-ui.cy.ts uses mocked sessions and is not run against dev/production in the plan. Ticket #347 manual QA confirms local built app only."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2026-12-31-movie-search-modal-overflow.md lines 43, 45, 47 (step 2 local built-server Cypress, steps 4 and 6 deployed Cypress)",
+      "summary": "Location: Release actions step 2 line 43 and steps 4 and 6 lines 45 and 47. Trigger: operator executes the Cypress release checks as written. Consequence: no runnable command or environment is given for built-server changelog.cy.ts (no build, server start, .env/AUTH_ORIGIN/PORT, or baseUrl), and dev/production Cypress checks omit the required --config baseUrl=... flag even though cypress.config.ts defaults baseUrl to http://localhost:3000. Running the default `pnpm exec cypress run --spec ...` targets localhost:3000 instead of dev.basementofstinkology.app or basementofstinkology.app, so the deployed release gate either fails spuriously or, worse, passes against the wrong environment. Fix direction: state exact commands and environment for step 2 (`pnpm build`; start .output/server/index.mjs with ignored .env, AUTH_ORIGIN=http://localhost:3101/api/auth, PORT=3101; `pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/changelog.cy.ts`) and for steps 4 and 6 (`pnpm exec cypress run --config baseUrl=https://dev.basementofstinkology.app,video=false --spec cypress/e2e/public-shell.cy.ts` and the production equivalent, plus changelog.cy.ts and any newly required movie-dto-ui/faq runs).",
+      "evidence": "Plan line 43 says 'run built-server changelog.cy.ts expecting 3 passing' with no build/start/env command; spec lines 154-161 show the built-server start requires AUTH_ORIGIN, PORT, .env, and baseUrl config. Plan lines 45 and 47 say 'run public-shell.cy.ts against dev'/'expecting 3 passing' without commands, baseUrl, or environment. cypress.config.ts line 16 sets baseUrl: 'http://localhost:3000'. `public-shell.cy.ts` and `changelog.cy.ts` must be pointed at each deployed URL; docs/agents/release.md:11 lists local commands including pnpm e2e but no deployed-URL invocation."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/releases/2026-12-31-movie-search-modal-overflow.md lines 42-43, 53 (step 1 preflight clean tree and stop point)",
+      "summary": "Location: Release actions step 1 line 42, step 2 line 43, and stop point line 53. Trigger: operator performs read-only preflight in the current worktree. Consequence: line 42 requires a clean tree before release docs and line 53 stops on a dirty tree before the release docs commit, but the worktree currently has the untracked release plan and will have untracked challenge-artifact release reports that step 2 is supposed to commit; step 2 does not list a clean-tree check after committing them. A literal operator stops on the plan's own pending release docs or skips verification that the post-docs tree is clean. Fix direction: define preflight as clean except the expected pending release docs (CHANGELOG update, docs/releases/2026-12-31-movie-search-modal-overflow.md, and docs/reports/challenge-artifact-release-2026-12-31-movie-search-modal-overflow-round-*.report.json), inspect that diff is docs-only, commit all of them in step 2, and verify tree is clean after commit.",
+      "evidence": "Current git status --porcelain --untracked-files=all shows only '?? docs/releases/2026-12-31-movie-search-modal-overflow.md' before this report, and step 2 line 43 explicitly adds this release plan and all challenge-artifact-release-...-round-*.report.json to the commit. Plan line 42 says 'with clean tree before release docs'; line 53 says 'Stop before release docs commit ... on ... dirty tree'; line 43 does not include a post-commit clean-tree check. Comparable release plan 2026-12-31-tmdb-gateway-movie-cache line 43 was revised to allow pending release docs changes after a challenge finding."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual QA is confirmed on the ticket for all three items at all four widths by Chris on 2026-12-31, and production tag/deploy requires separate explicit approval after dev verification per plan step 5; this challenge does not authorize dev or production actions.",
+      "impact": "low",
+      "validation": "Confirmed via gh issue view 347 body checkboxes and plan lines 23, 45-46, 56; stop before production tag if separate approval is absent."
+    },
+    {
+      "text": "The v1.5.28 CHANGELOG entry is not in the current tree yet, but plan line 25 and step 2 line 43 require adding it before PR merge and before pushing the production tag, and built-server changelog.cy.ts 3/3 is gated on that release docs tree; this is acceptable for a draft release plan whose step 2 performs the docs commit.",
+      "impact": "low",
+      "validation": "After step 2 commit, confirm CHANGELOG.md starts with '## v1.5.28 - 2026-12-31' with a user-facing line and rerun built-server changelog.cy.ts 3/3 before push/tag."
+    },
+    {
+      "text": "Automated verification commands and the deployed Cypress/readback steps were not rerun in this read-only challenge; validation report, ticket, plan, spec, review, and implementation reports were treated as claims and checked statically against repo sources, ticket text, git metadata, workflows, and configs.",
+      "impact": "medium",
+      "validation": "Run the release actions in order and record fresh outputs; fix F1-F3 first and run a fresh challenge round."
+    },
+    {
+      "text": "Optional credential/token-gated add-movie, log-movie, and what-to-watch Cypress specs remain unrun because CYPRESS env vars are unset, with residual post-reload hash/session/hydration coverage accepted under approved plan Option A by Chris on 2026-12-31.",
+      "impact": "medium",
+      "validation": "Keep recorded as unrun/accepted on #347; run when credentials/token are available without printing values."
+    }
+  ],
+  "openQuestions": [
+    "Will the operator run mocked-session movie-dto-ui.cy.ts and faq.cy.ts against dev and production to satisfy the contract's deployed changed-flow and FAQ content checks without credentials, or will Chris explicitly accept those deployed checks as follow-up items?",
+    "What exact baseUrl/commands will be used for built-server, dev, and production Cypress runs so the release evidence targets the intended environment?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2026-12-31-movie-search-modal-overflow.md in full (sha256 ce78df81fee92e983018d953db0b8a8886aafddcdd60c40cdf387c69ffbae541), docs/agents/release.md, docs/agents/issue-tracker.md, ticket #347 via read-only gh (body, labels, all comments, Manual QA, Worktree record), active plan and plan round-4 challenge, active spec and spec round-3 challenge, review round 1, verify-change report, implementation report, CHANGELOG.md, package.json, cypress config/specs (movie-dto-ui, public-shell, changelog, faq), git history/tags/refs, workflow files main.yml/pull_request.yml/version_tag.yml, infrastructure/app/compute/web-cloud-run.ts, and skills CLI worktree remove source. Findings: F1 medium missing contract-required /faq content/link checks and deployed changed-modal exercise that may be skipped or never run; F2 medium missing exact built-server/dev/production Cypress commands and baseUrl environment despite cypress.config.ts defaulting to localhost:3000; F3 low preflight dirty-tree/clean-tree contradiction with pending release docs. Risks left open: dev PR/merge/deploy/readback, production tag/deploy/readbacks, and 24h follow-up are unexecuted; optional gated specs remain unrun and accepted per Option A; deploy-time network/GCP log access and live behavior of release command sequence unverified; pending CHANGELOG entry still to be committed in step 2. Named missing audits: 0; no required audit is absent, but deployed flow and FAQ verification gaps are release-plan omissions. What would raise confidence: fix F1-F3, add exact Cypress commands/baseUrl and contract post-release checks, run a fresh challenge round, then execute dev verification (including movie-dto-ui against dev and /faq content), record results, obtain separate explicit production approval, and complete production tag/deploy/readbacks/24h follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with medium findings F1 and F2: the release plan omits explicit contract-required /faq content/FAQ-link and deployed changed-modal checks and makes deployed modal exercise skippable, and it omits exact Cypress commands/baseUrl for built-server, dev, and production checks.",
+      "Confidence 76 is below the default repo threshold of 80 until findings are fixed and rechecked in a fresh round; production tag/deploy remains unauthorized pending dev verification results and separate explicit Chris approval.",
+      "Low finding F3 requires clarifying the preflight clean-tree exception for pending release docs; optional credential/token-gated Cypress specs remain unrun under accepted Option A residual coverage."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

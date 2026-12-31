@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read revised docs/releases/2026-12-31-movie-search-modal-overflow.md in full (sha256 01f4849a6dcac3a5de90813cdbb55422da37fa5252abc43c5adff8601197efbf), docs/agents/release.md (sha256 2205682e7cb8ffd7a57a2ed12a8a3fcb54d846fb2cef6fe4d9670513d77bd5c9), and workflows main.yml, pull_request.yml, and version_tag.yml. Contract alignment holds: merge to main runs Test then Deploy Development on Pulumi stack dev; PR runs Test and Preview Development; version_tag.yml tag pattern matches v1.5.28 and runs Migrate Production (Cloud SQL proxy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy), Deploy Production, and Publish Release Notes from the matching CHANGELOG.md section; rollback matches release.md:15; no feature flag system or traffic-split/canary exists; no in-repo dashboards/alerts; 24h follow-up matches release.md:24. Base origin/main 5c55d838349b7563baf23254e84080c84f4533d7 and v1.5.27 peeling to 5c55d83 verified locally and remotely; v1.5.28 absent locally and via git ls-remote; no open PR; recent Main, Pull Request, and Version Tag runs completed successfully with none blocking. No contract disagreement remains."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #347 is OPEN at labels blocked and stage:release (blocked reflects the round-cap escalation recorded in the ticket Release section). All three Manual QA items are checked with Chris's 2026-12-31 confirmation at 320x568, 375x812, 768x1024, and 1280x800, with #359 tracking the separate pre-existing new-badge overflow. Active plan docs/plans/2026-12-31-movie-search-modal-overflow.md challenge round 4 is pass/proceed confidence 87 with 0 findings and audits_missing 0 (sha256 1dda2d5adfaead552fe50b441a8bb953a97f29a7a3ca6c0d80ca0b6dfe941721). Active spec docs/specs/2026-12-31-movie-search-modal-overflow.md challenge round 3 is pass/proceed confidence 88 with 0 findings and audits_missing 0 (sha256 4283153c70f910477a61657b6d34e24dd2a281de2063c8a52dc44dd1c9969e55). Review round 1 on reviewed code 0265ab8b510df4d88502449713d796ccb6c45d67 is pass/proceed confidence 85, audits_missing 0, with low non-blocking A1/T1/T2 (sha256 d84be4366d7a749a1b685b58c7a355a169b9d85591a101d473e27f0393ddedad). Validation report is pass/proceed with verify.confidence 90, audits_missing 0, 4/4 criteria verified, pnpm test 22 files/154 tests, typecheck/lint/build exit 0, built-server movie-dto-ui.cy.ts 19 passing, and confirmed manual QA (sha256 19f4660ac5cf1675150d6508170049cc10fa77d443ea25416f038a8be7ac9c46). Branch fix/347-movie-search-overflow at 3946e4e92a90faf307dddae1a294d22fc3be9f67 adds only review and verification reports after reviewed code; ticket Worktree record matches branch, path .worktrees/fix-347-movie-search-overflow, Status active, Reviewed head none, Cleanup none. Production tag/deploy remains separately gated after dev verification."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only 5c55d838349b7563baf23254e84080c84f4533d7..3946e4e92a90faf307dddae1a294d22fc3be9f67 lists only src/components/movie/AddMovie.vue, src/pages/events/[slug]/log-movie.vue, cypress/e2e/movie-dto-ui.cy.ts, and docs files; no prisma/, schema, migration, seed, or data changes. Plan line 32 records no migrations, no schema/seed/data changes, and no rollback migration caveat. version_tag.yml Migrate Production remains an expected no-op on production; no unsafe migration or missing dry run applies."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Release range contains no .github/, infrastructure/, nuxt.config.ts, package.json, pnpm-lock.yaml, env, secret, or permission changes. Plan line 33 records no config, env, secret, IAM, or feature flag changes. Repo has no feature flag system or traffic-split/canary configuration, matching docs/agents/release.md:14 and infrastructure/app/compute/web-cloud-run.ts. AUTH_ORIGIN is already set per stack in web-cloud-run.ts; the local built-server step uses ignored .env and explicit AUTH_ORIGIN=http://localhost:3101/api/auth with never print/commit guidance. No new config or secret is required."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 30, 34 and steps 3-5 define a flagless staged rollout: push branch, open PR to main with Refs #347 and no closing keyword, wait for Test and Preview Development, squash merge with head match, Main Test then Deploy Development to dev, dev verification, then separate explicit production approval before annotated tag v1.5.28 triggers Version Tag deploy. Production traffic moves to the new revision on successful deploy with no canary/flag controls in the repo; disable path is the contract rollback. Ordering is appropriate for a template/test-only change."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 35 matches docs/agents/release.md:15: dev rollback reverts the merge commit on main and lets main.yml redeploy dev; production rollback reverts release changes on main and pushes the next patch tag (for example v1.5.29) or routes Cloud Run production traffic to the previous revision after owner confirmation. No database migration or data change exists, so rollback loses no data. Stop points lines 63-68 cover pre-commit/pre-PR, pre-merge, post-merge/main failure, pre-tag, post-tag, and pre-close conditions."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan lines 36, 45-49, and 52-56 require for dev and production: Actions conclusions; public URL readbacks for /, /privacy, /changelog (contains v1.5.28), /faq (200 with Help & FAQ content data-cy=\"faq-page\" and FAQ links including data-cy=\"faq-changelog-link\"), /sign-in, /install, signed-out 404 public shell, and /api/auth/providers; public and signed-in shell FAQ links; dev and production Cypress public-shell.cy.ts, changelog.cy.ts, faq.cy.ts, and mocked-session movie-dto-ui.cy.ts with explicit baseUrl. Static spec counts match the plan: public-shell 21 tests with one token-gated skip (20 passing/1 pending), changelog 3 tests, faq 11 tests with one token-gated skip (10 passing/1 pending or 11 with token), movie-dto-ui 19 tests (13 it blocks with two 4-viewport loops). public-shell.cy.ts covers the contract shell-responsiveness checks at lines 998, 1159, and 1254 and landing Sign in/signed-in hub behaviors; movie-dto-ui.cy.ts runs against dev and production without credentials and intercepts mutating endpoints. Plan also covers Cloud Run revision/traffic and ERROR/5xx logs, GitHub Release v1.5.28, and 24h follow-up. No in-repo dashboards/alerts exist per release.md:16."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md currently ends at v1.5.27 and has no v1.5.28 entry yet, which is expected for this pre-release draft; plan line 25 and step 2 line 43 require adding '## v1.5.28 - 2026-12-31' newest-first with a user-facing line for the modal results fit fix in the release docs commit before PR and before the production tag. src/pages/changelog.vue imports ../../CHANGELOG.md?raw, so step 2's pnpm build after the CHANGELOG update makes built-server changelog.cy.ts 3/3 evaluate the new entry. version_tag.yml Publish Release Notes awk pattern matches '## v1.5.28 ' and creates or updates GitHub Release v1.5.28 from that section. Plan line 37 and step 7 cover release report, ticket release record, and follow-up checklist."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Round 3 findings F5 and F6 are resolved. F6: line 14 now defines BRANCH_HEAD as the full 40-character SHA of the release docs commit, captured after the step 2 commit and recorded in the release report and ticket with no edit after commit; line 43 now says capture BRANCH_HEAD=$(git rev-parse HEAD) only after the release docs commit and changelog check succeed, record it in the release report and ticket, and do not edit the plan after commit to fill it in. F5: step 3 line 44 now warns the merge may delete the clean linked worktree and branch so it must not be assumed to exist after merge; step 4 line 45 says run from a checkout of the merged origin/main commit, use the worktree if it still exists, otherwise fetch origin/main from the main checkout, create a temporary detached worktree at \"$TMPDIR/bos-347-verify\", copy the ignored .env, install/generate Prisma only if needed, and remove the temporary worktree, with an explicit ban on verifying from the stale/dirty main checkout; step 7 line 58 checks git worktree list and git show-ref --verify refs/heads/fix/347-movie-search-overflow first, records Status/Cleanup removed with git-absence evidence and skips the skills CLI when both are absent, invokes the skills CLI only when an active worktree remains with the full post-docs BRANCH_HEAD, maps cleanup failure/skip with an active record to cleanup-pending, and skips when the record is missing or already removed. Step 2 line 43 gives explicit ordered release docs add/commit commands with core.hooksPath=/dev/null justified because core.hooksPath=.husky is configured and .husky/_/husky.sh is absent in this worktree, post-commit docs-only diff and clean-tree checks, explicit built-server build/prisma generate/env copy/AUTH_ORIGIN/PORT/start/curl/baseUrl Cypress commands expecting 3 passing, then BRANCH_HEAD capture. Steps 1, 3, 4, 5, and 6 preflight/push/PR Refs #347 checks/squash merge with --delete-branch --match-head-commit/explicit dev and production Cypress baseUrl/annotated tag v1.5.28 with peeled verification are sound. Skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs requires branch plus full 40-char merged-head, fails remove-worktree when the branch/worktree is absent, validates actual head against merged-head, moves untracked docs/reports/*.report.json to the main checkout, and deletes the branch; the revised absence check and active-worktree path match that behavior. If gh skips local branch deletion because merge ran inside the worktree, the worktree remains at BRANCH_HEAD with the same tree content as the squash merge on unchanged base 5c55d83, so dev verification still exercises the merged files; if gh removes it, step 4's detached origin/main fallback applies."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets 24 hours after the production deploy with checks immediately after deploy and again before close. Plan line 38 sets 24 hours after production deploy completion; step 6 performs immediate production readbacks/log/Cypress checks; step 7 schedules a reminder at +23h from Deploy Production completion and sets stage:follow-up after release; step 8 and line 68 keep #347 open until follow-up passes or Chris explicitly accepts remaining risk. Production release is not authorized or started yet, so the window has not begun."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Round 3 findings F5 and F6 are resolved by the revised release plan; every release checklist check now passes with no supported finding remaining, including the worktree auto-removal fallback, absence-aware cleanup, and post-commit BRANCH_HEAD recording wording.",
+      "impact": "low",
+      "validation": "Re-read revised release plan lines 14, 42-45, and 52-58; verified git worktree/branch state, tags, workflows, package scripts, Cypress config/spec counts, .husky state, and skills CLI remove-worktree source read-only."
+    },
+    {
+      "text": "Manual QA is confirmed on ticket #347 for all three items at all four widths by Chris on 2026-12-31, and production tag/deploy requires separate explicit approval after dev verification per plan step 5; this challenge does not authorize dev or production actions.",
+      "impact": "low",
+      "validation": "Confirmed via read-only gh issue view 347 body checkboxes, labels, comments, and plan lines 23, 45-56, 63-68; release gate still requires human approval before outward action."
+    },
+    {
+      "text": "The v1.5.28 CHANGELOG entry is not in the current tree yet, but plan line 25 and step 2 line 43 require adding it before the release docs commit, PR merge, and production tag; built-server changelog.cy.ts 3/3 on the release docs tree is gated before push and tag.",
+      "impact": "low",
+      "validation": "After committing release docs, confirm CHANGELOG.md starts with '## v1.5.28 - 2026-12-31' with a user-facing line and rerun built-server changelog.cy.ts 3/3 before push/tag."
+    },
+    {
+      "text": "If gh pr merge --delete-branch skips local deletion because merge runs inside the worktree, the remaining worktree branch HEAD has the same tree content as the squash merge on unchanged base 5c55d83, so step 4 dev verification against that checkout exercises the merged files; both remaining-worktree and auto-removed paths are now handled.",
+      "impact": "low",
+      "validation": "Verify merged main tree against worktree tree at dev verification and record actual worktree/branch state before step 7 cleanup."
+    },
+    {
+      "text": "Automated verification commands, built-server Cypress, deployed dev/production Cypress, and live GCP readbacks were not rerun in this read-only challenge; validation report, ticket, plan, spec, review, and implementation reports were treated as claims and checked statically against repo sources, ticket text, git metadata, workflows, specs, and configs.",
+      "impact": "medium",
+      "validation": "Run the release actions in order after human approval and record fresh outputs."
+    },
+    {
+      "text": "Optional credential/token-gated add-movie, log-movie, and what-to-watch Cypress specs remain unrun because CYPRESS env vars are unset, with residual post-reload hash/session/hydration coverage accepted under approved plan Option A by Chris on 2026-12-31.",
+      "impact": "medium",
+      "validation": "Keep recorded as unrun/accepted on #347; run when credentials/token are available without printing values."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read revised release plan docs/releases/2026-12-31-movie-search-modal-overflow.md in full (sha256 01f4849a6dcac3a5de90813cdbb55422da37fa5252abc43c5adff8601197efbf), docs/agents/release.md (sha256 2205682e7cb8ffd7a57a2ed12a8a3fcb54d846fb2cef6fe4d9670513d77bd5c9), docs/agents/issue-tracker.md, ticket #347 via read-only gh (body, labels, comments, manual QA, Worktree record), prior release challenge rounds 1-3, plan challenge round 4, spec challenge round 3, review round 1, verify-change report, implementation report, CHANGELOG.md, package.json, src/pages/changelog.vue, cypress config/specs (movie-dto-ui, public-shell, changelog, faq) with static test counts, git history/tags/refs/status, workflow files main.yml/pull_request.yml/version_tag.yml, GitHub open PR/workflow state, infrastructure/app/compute/web-cloud-run.ts, .husky/core.hooksPath state, and skills CLI worktree remove/report-move source. Round 3 F5 and F6 are resolved; all 10 release checklist checks pass with 0 findings and 0 audits_missing. Risks left open: dev PR/merge/deploy/readbacks and production approval/tag/deploy/readbacks/24h follow-up are unexecuted; pending CHANGELOG entry and release docs commit still to occur; optional gated specs remain unrun and accepted per Option A; actual gh merge worktree auto-removal outcome and deploy-time network/GCP log access unverified. Named missing audits: 0. What would raise confidence: execute dev PR/merge/deploy verification including movie-dto-ui and /faq content checks against dev, record fresh results, obtain separate explicit production approval, complete production tag/deploy/readbacks/24h follow-up, and record actual worktree cleanup outcome. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass with confidence 88: all 10 release checklist checks pass, no findings remain, no checks are not_run, no audits are missing, and no open questions remain.",
+      "Round 3 findings F5 and F6 are resolved by the revised release plan; the human-directed fresh check after the 3-round cap confirms the artifact is clear for its release gate. The release itself still requires separate human approval before push, PR merge, tag, or deploy."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 4,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
