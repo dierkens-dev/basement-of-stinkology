@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/3/movie/103"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"id\":103,\"title\":\"Fake Search Movie\",\"overview\":\"Search fixture overview with a long unbroken token abcdefghijklmnopqrstuvwxyz0123456789\",\"tagline\":\"Fixture tagline\",\"release_date\":\"2026-02-03\",\"runtime\":101,\"poster_path\":\"/fake-poster.jpg\",\"backdrop_path\":\"/fake-backdrop.jpg\",\"vote_average\":7.5,\"genres\":[{\"name\":\"Fixture Genre\"}]}"
+  }
+}

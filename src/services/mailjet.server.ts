@@ -1,4 +1,14 @@
+import { resolveLoopbackUrlOverride } from "~/utils/loopback-url.util";
+
 const MAILJET_SEND_ENDPOINT = "https://api.mailjet.com/v3.1/send";
+
+export function resolveMailjetEndpoint(env: NodeJS.ProcessEnv = process.env) {
+  return (
+    resolveLoopbackUrlOverride("BOS_MAILJET_API_URL", env)
+      ?.toString()
+      .replace(/\/+$/, "") ?? MAILJET_SEND_ENDPOINT
+  );
+}
 
 type MailjetSendResponse = {
   Messages?: Array<{
@@ -32,7 +42,7 @@ export async function sendMailjetEmail({
   const authorization = Buffer.from(`${apiKey}:${apiSecret}`).toString(
     "base64",
   );
-  const response = await fetch(MAILJET_SEND_ENDPOINT, {
+  const response = await fetch(resolveMailjetEndpoint(), {
     method: "POST",
     headers: {
       Authorization: `Basic ${authorization}`,

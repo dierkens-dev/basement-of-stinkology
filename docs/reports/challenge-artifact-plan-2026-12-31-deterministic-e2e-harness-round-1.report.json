@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "fail",
+      "evidence": "Read issue #361 via read-only gh (OPEN, stage:plan, 0 comments), epic #365, the draft plan, ADR 0003, and cited repo files. The plan matches the ticket problem, intended outcomes, human decisions (Playwright approved earlier; yes to Firebase Auth emulator, HTTP-edge fakes after industry tool audit, CI E2E job gating Deploy Development), non-goals, fixtures, seams, slices, and CI gating. It drops or leaves unproven two ticket done criteria: the smoke spec must assert no console or hydration errors (not present anywhere in the plan; finding F2), and documentation must cover fixtures, session helper, and how to add a spec (slice docs updates only name prerequisites/commands and fake-service sections; finding F4). Slice 1 verification also omits any check that existing Cypress specs still work during the transition constraint (finding F7). The emulator action-link path mismatch (finding F1) makes the Slice 2 invite/email-link acceptance unsupported as written."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "The real-stack, edge-faked approach is clear and mostly grounded in repo behavior: Testcontainers Postgres, Firebase Auth emulator, WireMock, fake-gcs-server, loopback-only server seams, shared fixture/reset, real NextAuth sign-in, Playwright storageState, and CI gating. Rejected alternatives and tradeoffs are recorded. Two approach gaps remain. F1: the plan assumes generated emulator action links open the app's /users/profile/action flow, but src/utils/email.util.ts:45-55 only rewrites pathname when it equals /__/auth/action; Firebase Auth emulator Admin SDK links use /emulator/action?mode=...&oobCode=... (official emulator docs and firebase-tools/firebase-js-sdk issues), so applyEmailOrigin leaves /emulator/action on the app origin and the captured Mailjet link 404s. F6: Java 21 is listed as a required prerequisite throughout (plan lines 18, 50, 113, 135, 187, 220; ADR line 27), but the auth-only emulator runs in firebase-tools/Node; Firebase docs require Java only for Realtime Database, Firestore, and Storage emulators (and current docs say JDK 25 for those), so the stated prerequisite floor and local/CI cost are not grounded."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material citations resolve: package.json:7-20,37; .github/workflows/pull_request.yml:4-18 and main.yml:7-24 with needs: test at 24; docs/agents/release.md:12; prisma/schema.prisma:13-120; prisma.config.ts:5-11; nuxt.config.ts:40-42 and analytics lines 27-37; src/server/api/auth/[...].ts:26-27,107-113,140,187; email.util.ts:58-95,107,144,172,192; mailjet.server.ts:1,35; tmdb.server.ts:31-39,81-88,341; avatar.post.ts:12-13,50,65 and backdrop.post.ts:12-13,71,86; cypress/support/commands.ts:14-45; vitest.config.ts include; .gitignore 45 lines; baseline 22 unit spec files and 154 cases (151 it/test declarations including 2 it.each declarations with 5 cases total); local Docker 29.7.2, Java 21.0.5, Node v26.5.0, .nvmrc 24.24.0, Chromium cache present, firebase-tools absent. Failures: plan line 170 cites cypress/e2e/public-shell.cy.ts:840 for skipping without BOS_TEST_SESSION_TOKEN, but line 840 is an unrelated refetch test; the skip is at line 941 using Cypress.expose(\"hasSessionToken\"), derived from config.env.BOS_TEST_SESSION_TOKEN at cypress.config.ts:11. Plan line 173 says README documents BOS_MAILJET_API_KEY/SECRET, but README.md lines 24-35 contain no Mailjet keys. Minor range drift: firebase-admin.server.ts cited 1-15 misses line 16 authForTenant; middleware/auth.ts cited 1-21 misses lines 22-31. More materially, the plan's repo facts and approach never record that email.util.ts preserves non-/__/auth/action paths, which contradicts the Slice 2 invite-link assumption (F1)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions dated 2026-12-31 are recorded and match the caller-supplied answers: Playwright approved earlier; grilling round 1 yes to Firebase Auth emulator for real seeded-user sign-in, email-link, reset, and action-code paths with loopback-only emulator switch; yes to TMDB/Mailjet/GCS HTTP-edge fakes after the industry tool audit, refined to WireMock and fake-gcs-server; yes to E2E CI job gating Deploy Development. Agent decisions record reasons for Testcontainers, single worker/per-test reset, real /sign-in storageState setup, keeping Cypress until #364, and strict no-skip/non-loopback enforcement. Rejected alternatives are explicit. The mismatch between the human decision's reset/action-code scope and Slice 2 coverage is recorded under plan-verification/plan-ticket-fit (F3) rather than as a contradiction in the decision record itself; the link-path implementation choice missing from the plan is F1."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, and architecture branches are recorded as human decisions or explicit agent implementation decisions with reasons; no hidden product branch was found. The ticket's suggestion to mint a NextAuth session cookie is explicitly replaced by the human-approved Firebase Auth emulator plus real sign-in, with no production test route or manual JWT minting. Choosing how to bridge the emulator /emulator/action link to the app route (app loopback seam versus harness translation) is a technical detail, not an unrecorded product decision, though it must be recorded after F1 is fixed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Many normal and failure paths are specified: preflight remediation, build skip flag, Testcontainers/migration/emulator/server readiness timeouts and logs, per-test DB/auth/journal/GCS reset, fixed-UUID session continuity, no-skip reporting, non-loopback startup refusal, teardown on failure, browser non-loopback request blocking/fulfillment, CI caching/artifacts, and stop points. Gaps: F1 does not specify how emulator action links at /emulator/action become usable by the app route /users/profile/action when generated by tenant-scoped Admin SDK calls; it also omits tenant creation config (enabling password and email-link sign-in to match production tenant settings). F3: reset and email-verification action-code paths are claimed as Slice 2 validation but have no specified behavior or spec. F2: console and hydration error capture/assertion has no behavior path. F7: existing Cypress behavior during transition has no verification path."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three slices are vertical outcomes with observable value, explicit scope, behavior/failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop points. Slice 1 delivers local+cI real-auth smoke and Deploy Development gating; Slice 2 delivers offline TMDB/Mailjet flows and WireMock proofs; Slice 3 delivers fake-gcs upload proofs. Ordering Slice 1 -> Slice 2 -> Slice 3 is valid and each slice can be verified independently once findings F1-F3/F7 are addressed. Slice 1 is broad but remains a vertical first harness slice rather than a horizontal layer; its missing verification/docs items are recorded under those checks."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Concrete commands are named for each slice: pnpm install --frozen-lockfile, playwright install, pnpm test:e2e, pnpm test/typecheck/lint/build, induced failure run, non-loopback refusal, cleanup checks, WireMock journal assertions, network-blocked run, object byte/content-type checks, invalid-type negative test, and CI runs. Findings: F2 ticket done criterion for zero console/hydration errors has no smoke assertion or test step. F3 risk line 218 says Slice 2 validates invite/email-link/action codes but Slice 2 scope/acceptance/verification only name invite email-link; no password-reset or verify-email action-code proof is planned despite the human decision naming reset and action-code paths. F7 Slice 1 verification omits pnpm e2e or affected Cypress specs even though the ticket constraint requires existing Cypress specs keep working. F1 leaves no unit/integration check proving the emulator action link path reaches /users/profile/action."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover emulator fidelity, fake-gcs compatibility, prerequisite/CI cost, port/process flakiness, shared DB single worker, secret safety, browser network leakage, Cypress/Playwright overlap, and per-slice rollback. Finding F1 is understated: the highest-risk dependency is not only emulator tenant/email-link fidelity but the app's existing email.util.ts link rewrite, which only maps /__/auth/action and preserves /emulator/action; without a planned seam/test the Slice 2 proof fails or pushes implementers toward a production behavior change, and the current stop point can be misread as an emulator blocker. Finding F6 overstates the prerequisite risk/cost by making Java 21 mandatory for an auth-only emulator that runs in Node. Finding F3 also leaves reset/action-code validation risk unplanned despite claiming Slice 2 covers it."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "ADR 0003 exists, is linked from the plan, and records Playwright, Firebase Auth emulator, Testcontainers, WireMock, fake-gcs-server, loopback seams, reset behavior, CI gating, and stop points; docs/agents/release.md:12 update is planned; GLOSSARY.md only defines Installed mode so no new term is required; no generated-file updates are expected. However the ticket and plan done criteria require docs covering commands, fixtures, session helper, fakes, and how to add a spec, while Slice 1 docs updates only specify prerequisites and commands, Slice 2 adds WireMock/Mailjet/TMDB sections, and Slice 3 adds GCS; fixtures, asUser/login helper, and adding-a-spec docs are not listed in any slice scope, acceptance, verification, or docs update (F4). The plan's README claim is also false: root README does not document Mailjet keys (F5), and any test-env docs should address that accurately."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present. API lens has trigger paths (src/server/lib/tmdb.server.ts, src/services/mailjet.server.ts, src/features/auth/lib/firebase.lib.ts, src/services/firebase-admin.server.ts, avatar.post.ts, backdrop.post.ts, new Playwright/runtime scripts, workflow changes) and reasons; Data lens has trigger models/migrations and reason; UI lens is not selected with a concrete reason (no component/style/UI-state changes). Reused pieces cite createTmdbGateway options (lines 31-39,81-88), NextAuth handler/session callback, middleware/authorization rules, Mailjet send function, storage upload flow/URL shape, dotenv, Prisma schema/migrations/config/prisma.server.ts, and GitHub workflow patterns, all of which resolve. Missing shared pieces (loopback validation/config helper, emulator lifecycle/tenant/user helper, fixture/reset module, Playwright config/setup/runtime/storageState/zero-skip check/test:e2e scripts, WireMock mappings/helpers, fake-gcs lifecycle/client helper, docs/CI) are mapped to Slice 1/2/3. New helpers are justified by the seam/dedup/emulator needs; no unexplained shared primitive is added. The missing emulator action-link handling in F1 is a gap in scope/behavior, not a reuse citation failure."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename slug, status draft matches pre-approval state, and date 2026-12-31 matches. Worktree branch feat/361-e2e-harness is at b71f124729c7d0d1df3253bbb4798be106fc248e matching the plan base; only untracked docs/adr/0003-deterministic-e2e-test-infrastructure.md and docs/plans/2026-12-31-deterministic-e2e-harness.md exist, and no earlier dated record was rewritten. No earlier challenge report exists for artifact key 2026-12-31-deterministic-e2e-harness; docs/reports resolves to the real directory inside the worktree with no symlink redirect, the round-1 destination did not exist, and this report was written through a new temporary file renamed into place without overwriting any earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 54, 87, 197, 199 (and repo fact lines 167-168 omit the path rewrite). Trigger: Slice 2 admin invite calls sendEmailInvitation, adminAuth.generateSignInWithEmailLink against the Firebase Auth emulator returns a link under /emulator/action?mode=signIn&oobCode=..., and src/utils/email.util.ts applyEmailOrigin rewrites only /__/auth/action to /users/profile/action while preserving any other path; the captured Mailjet link therefore points at <app-origin>/emulator/action, which has no Nuxt route. Consequence: the invited user cannot open the captured link; Slice 2 acceptance fails or an implementer adds an unplanned route/production behavior change or bypasses the real email rewrite path. The same mismatch applies to reset/verify action links. Fix direction: specify and implement an explicit loopback-only emulator action-link path seam in email.util.ts (for example, when the link host is the loopback emulator and path is /emulator/action, rewrite to /users/profile/action while leaving non-loopback/production paths unchanged), or explicitly specify harness translation of the captured link params to /users/profile/action while preserving app rewrite behavior; add unit/flow tests for emulator link rewrite and non-loopback refusal, add the seam to Slice 1/2 scope and verification, and state tenant creation flags (password and email-link enabled) matching production.",
+      "evidence": "Plan line 87 says tests read Mailjet sent messages to extract action/Auth link; line 197 says invited user opens captured link and completes email-link sign-in via the Auth emulator. src/utils/email.util.ts:45-55 only maps url.pathname === '/__/auth/action' to '/users/profile/action'; src/utils/email.util.spec.ts:164-181 explicitly tests that non-Firebase action paths are preserved. src/server/routes/users/profile/action.get.ts:20-29 handles only /users/profile/action; no /emulator/action route exists under src/pages or src/server. Firebase docs and firebase-tools/firebase-admin/JS SDK issues show emulator-generated action links at http://127.0.0.1:<port>/emulator/action?mode=signIn/verifyEmail/resetPassword&oobCode=...&apiKey=...; Admin SDK generateSignInWithEmailLink/generatePasswordResetLink/generateEmailVerificationLink with FIREBASE_AUTH_EMULATOR_HOST return that shape.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:54,87,197,199; src/utils/email.util.ts:45-55; src/server/routes/users/profile/action.get.ts:20-29"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 71-74, 185-189, 15. Trigger: smoke specs pass while the browser records console errors, uncaught page errors, failed local requests, or Nuxt hydration mismatches. The ticket done criteria explicitly require the smoke spec to assert no console or hydration errors, but the plan never mentions console or hydration assertions, error collection, or an allowlist policy. Consequence: a ticket done criterion is unmet and hydration/runtime regressions pass the new CI gate. Fix direction: add a shared Playwright browser fixture that captures console errors, pageerror, and hydration warnings/errors from page load onward, assert zero unexpected entries in smoke and flow specs (with an explicit allowlist for expected local stub messages if needed), include it in Slice 1 scope/acceptance/verification and docs, and add a deliberate-failure check proving the assertion fails.",
+      "evidence": "Issue #361 done criteria: 'Prove the harness with a smoke spec ... exercises sign out and sign in redirect; and asserts no console or hydration errors.' Plan line 15 repeats docs done criteria but not console/hydration; grep for console/hydration in the plan returns nothing; Slice 1 smoke scope (line 186) lists role sessions, admin vs editor/viewer denial, and sign-out/callback redirect only; base browser fixture line 89 handles network requests only.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:15,71-74,89,186-189"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 135, 197-200, 218. Trigger: implementers follow Slice 2 scope and acceptance, which only prove admin invite plus email-link sign-in, while the human decision says the Firebase Auth emulator covers email-link, reset, and action-code paths and risk line 218 states Slice 2 validates invite/email-link/action codes. No password-reset or verify-email action-code test, acceptance assertion, or verification step is planned. Consequence: the plan overclaims coverage and leaves reset/verification OOB/action-code behavior (and its link-path handling in F1) unproven despite the accepted decision; a bug in tenant action codes or /users/profile/action handling ships untested. Fix direction: either add explicit Slice 2 proof specs/assertions for password reset (Mailjet capture, /users/profile/action?mode=resetPassword redirect to /password-update, password update, sign-in with new password) and email verification (verifyEmail action updates Prisma Firebase emailVerified) plus tenant config, or explicitly narrow the decision/risk language and record reset/action-code coverage as a named follow-up with human confirmation.",
+      "evidence": "Plan line 135 human decision: 'Use the Firebase Auth emulator for real seeded-user sign-in, email-link, reset, and action-code paths'; line 218 risk: 'Slice 2 validates invite/email-link/action codes'; Slice 2 scope line 197 only names invite/email-link sign-in and optionally one TMDB failure stub; acceptance line 199 names only movie search/add and admin invite + email-link sign-in; verification line 200 only pnpm test:e2e new proof specs and WireMock assertions. Existing repo action route src/server/routes/users/profile/action.get.ts handles resetPassword, signIn, verifyEmail modes and unit tests cover verify-email-action only with mocked code.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:135,197-200,218"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 15, 186-190, 201, 212. Trigger: implementation completes Slice 1 documentation with only prerequisites/commands as specified; ticket done criteria require documentation covering commands, fixtures, session helper, fakes, and adding a spec, and the plan's own done criteria line 15 repeats that. Fixtures/reset usage, asUser/login helper, and how to add a spec are absent from every slice's docs updates, acceptance, and verification. Consequence: documentation done criterion is unmet and later spec authors have no documented fixture/session-helper authoring path; implementation rework late. Fix direction: expand Slice 1 docs updates and acceptance/verification to require test/e2e/README.md sections for prerequisites/commands, fixture catalog and reset behavior, asUser/login/sign-out helper usage, adding a spec and assertions, and offline/browser-network rules; keep fakes sections in Slices 2/3, and verify docs against acceptance.",
+      "evidence": "Ticket #361 done criteria: 'Documentation covers commands, fixtures, session helper, fakes, and how to add a spec.' Plan line 15 repeats it; Slice 1 docs updates line 190 only say 'prerequisites and commands; root README pointer; .gitignore entries; release.md updated'; Slice 2 line 201 adds WireMock/Mailjet/TMDB sections; Slice 3 line 212 adds GCS section; no slice mentions fixtures reset docs, session/asUser helper docs, or adding a spec.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:15,186-190,201,212"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 170, 173, 165-166. Trigger: a reader relies on cited line ranges or README env facts. Three citations drift or are false: public-shell.cy.ts:840 is not the skip line; skip is at 941 via hasSessionToken derived from BOS_TEST_SESSION_TOKEN in cypress.config.ts:11; README.md does not document BOS_MAILJET_API_KEY/SECRET at lines 24-35; firebase-admin.server.ts:1-15 misses line 16 authForTenant, and middleware/auth.ts:1-21 misses lines 22-31. Consequence: traceability defects and false repo-fact documentation; implementers or reviewers checking cited lines find different code, and docs planning may assume Mailjet env vars are already documented. Fix direction: correct citations to public-shell.cy.ts:941 (and cypress.config.ts:11), README env list to actual keys (remove Mailjet or add Mailjet docs in a slice), firebase-admin.server.ts:1-16 and middleware/auth.ts:1-31, and recheck line ranges before approval.",
+      "evidence": "cypress/e2e/public-shell.cy.ts:941 has 'if (!Cypress.expose(\"hasSessionToken\")) this.skip();'; line 840 is inside an active-event refetch test. cypress.config.ts:6-12 exposes hasSessionToken: Boolean(config.env.BOS_TEST_SESSION_TOKEN). README.md lines 23-36 list BOS_ASSET_BUCKET_NAME, BOS_DATABASE_URL, BOS_FIREBASE_API_KEY, BOS_FIREBASE_AUTH_DOMAIN, BOS_GOOGLE_CLIENT_ID/SECRET, BOS_POSTGRES_PASSWORD/USER, BOS_SESSION_STORAGE_SECRET, BOS_SHADOW_DATABASE_URL, BOS_TENANT_ID, BOS_THE_MOVIE_DB_API_TOKEN; grep MAILJET README.md returns none. src/services/firebase-admin.server.ts has 16 lines with authForTenant at 16; src/server/middleware/auth.ts has 31 lines with context assignment at 28-30.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:170,173,166,165"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 18, 50, 113, 135, 186-189, 220 and docs/adr/0003-deterministic-e2e-test-infrastructure.md line 27. Trigger: a developer or CI runner lacks Java 21 (or current docs' JDK requirement) while running only the Auth emulator. Firebase's Local Emulator Suite documentation lists Java as required for Realtime Database, Cloud Firestore, and Cloud Storage emulators, not the Authentication emulator; Auth emulator state/operations run in firebase-tools/Node and firebase-tools' downloadable emulator list excludes auth. Consequence: preflight and setup-java add a false hard prerequisite, documentation and ADR overstate cost, and the ticket's clean-checkout prerequisite list is wrong; conversely if a Java-based emulator is later added, the documented version would need checking against current Firebase docs. Fix direction: remove Java 21 from required auth-only preflight/CI/docs/ADR and verify auth starts with Node/firebase-tools only; if a Java-dependent emulator is later added, document the version Firebase currently requires and add preflight then.",
+      "evidence": "Plan lines repeat Java 21 requirement and CI setup-java: 18 baseline reports Java 21.0.5, 50 preflight checks, 113 tradeoff, 135 decision cost, 186 CI setup-java Java 21, 187 preflight failure, 220 risk; ADR line 27 lists Java 21. Repo has no Java usage; Firebase docs (Install, configure and integrate Local Emulator Suite, page dated 2026-12-18) require Java JDK for Realtime Database, Cloud Firestore, Cloud Storage emulators and not Auth; firebase-tools source type list has DOWNLOADABLE_EMULATORS excluding AUTH and Auth emulator implementation under src/emulator/auth. Local environment has Java 21, so implicit reliance would go unnoticed.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:18,50,113,135,186-189,220; docs/adr/0003-deterministic-e2e-test-infrastructure.md:27"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 24, 187-189 (and scope line 31). Trigger: Slice 1 changes package.json scripts/devDependencies and server auth initialization seams, then verifies only pnpm test/typecheck/lint/build and pnpm test:e2e; it never runs pnpm e2e or affected existing Cypress specs. Ticket constraint says existing Cypress specs must keep working during the transition and plan says they stay untouched. Consequence: a regression in existing Cypress commands/specs or env-absent auth path is not caught before merge, weakening the transition guarantee. Fix direction: add a Slice 1 verification check for `pnpm e2e` (or at least the affected Cypress auth/public-shell specs with documented skipped credential-gated tests) and an acceptance note that pnpm e2e still invokes Cypress and existing specs remain zero-regression; or explicitly record why Cypress verification is deferred and how env-absent behavior is preserved.",
+      "evidence": "Ticket #361 Constraints: 'Keep pnpm test, pnpm typecheck, pnpm lint, and existing Cypress specs working during the transition.' Plan line 24 says existing Cypress commands/specs stay working until #364 and line 187 says they stay untouched, but Slice 1 verification line 189 lists pnpm install, playwright install, pnpm test:e2e, induced failure, pnpm test/typecheck/lint/build, workflow syntax, and non-loopback refusal only; no Cypress command or spec run. Plan slice 1 scope edits package.json devDependencies/scripts and src/features/auth/lib/firebase.lib.ts + src/services/firebase-admin.server.ts.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:24,186-189"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human answers recorded in plan Decisions and ADR 0003 match the caller-supplied 2026-12-31 grilling round 1 answers (Firebase Auth emulator, HTTP-edge fakes after industry audit, CI E2E job gating Deploy Development, Playwright approved earlier); issue #361 has 0 comments, so the plan gate remains the validation path.",
+      "impact": "medium",
+      "validation": "Human plan approval after revise and recorded confirmation of F1/F3 scope decisions."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the worktree, plan, ADR, ticket, workflows, source, unit tests, and official Firebase emulator documentation/issue evidence; no repo commands, tests, containers, or packages were run and no files other than this report were written.",
+      "impact": "low",
+      "validation": "Run pnpm test/typecheck/lint/build, a small Firebase Auth emulator tenant/email-link/reset spike, and fake-gcs-server upload spike during Slice 1/2/3 verification."
+    },
+    {
+      "text": "Firebase Auth emulator action links generated through Admin SDK use /emulator/action and the Auth-only emulator runs in Node without a Java prerequisite, based on Firebase Local Emulator Suite docs and firebase-tools issue/source search results; implementers should confirm both with a tiny preflight spike before building the full harness.",
+      "impact": "high",
+      "validation": "Start firebase emulators:start --only auth on a machine without Java, create a tenant/user, generate invite and reset links, and inspect their path and host before Slice 1/2 acceptance."
+    },
+    {
+      "text": "The baseline test count claim of 22 files / 154 tests was verified statically as 22 spec files and 151 it/test declarations including 5 it.each cases; test execution itself was not rerun to avoid mutating the worktree.",
+      "impact": "low",
+      "validation": "Run pnpm test during implementation/validation on the branch."
+    }
+  ],
+  "openQuestions": [
+    "Should the emulator action-link bridge live as a loopback-only seam in src/utils/email.util.ts (rewriting /emulator/action to /users/profile/action when the link host is the loopback emulator), or should the harness translate captured link parameters before navigation while still exercising /users/profile/action?",
+    "Should Slice 2 include explicit password-reset and email-verification action-code proof specs, or should those flows be narrowed out of the accepted decision into a named follow-up?",
+    "Does any planned slice need a Java-based Firebase emulator (Firestore/Storage), or is auth the only emulator so Java can be dropped from prerequisites and CI?",
+    "Should Slice 1 verification include an existing Cypress smoke run, or is Cypress non-regression to be documented as a release/validation check for #364?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, ADR 0003, issue #361 via read-only gh, epic #365, and cited repo files, workflows, source, tests, and README/GLOSSARY/release contract. Strong parts: the main tool choices match human decisions and industry audit, repo citations mostly resolve (baseline counts and local prerequisites verified statically/read-only), vertical slice structure and planning lenses are present, and CI gating is concrete. Open findings: high F1 emulator /emulator/action link path mismatch against email.util.ts applyEmailOrigin and the app's /users/profile/action route; medium F2 missing console/hydration assertion, F3 missing reset/action-code proof despite decision/risk claims, F4 missing fixtures/session-helper/add-spec docs, F6 false Java 21 prerequisite; low F5 citation/README inaccuracies and F7 missing Cypress non-regression verification. Missing audits: none required for plan stage; the useful pre-spec spikes are a Firebase Auth emulator tenant/email-link/reset/action-link path spike (including Java absence) and a fake-gcs-server @google-cloud/storage createWriteStream compatibility spike, both already named as stop points in the plan but unrun. Risks left open: action-link path handling across emulator and production, tenant configuration flags, reset/action-code fidelity, Java/CI prerequisite assumptions, console/hydration coverage, docs completeness, and Cypress transition regression. What would raise confidence: revise the plan to resolve F1-F7, add the link-path seam/test and tenant flags, add the missing smoke/docs/verification items, confirm emulator behavior with a small spike, then run a fresh plan challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with high finding F1 (emulator action-link path /emulator/action is not handled by the app's /__/auth/action-only rewrite in email.util.ts, so the planned Slice 2 invite/email-link proof fails or forces unplanned production behavior changes).",
+      "Medium findings F2, F3, F4, and F6 leave ticket done criteria and accepted decisions incomplete: missing console/hydration assertions, missing reset/action-code proof claimed by the decision/risk, missing required docs sections, and an unsupported Java 21 prerequisite.",
+      "Low findings F5 and F7 are citation/README inaccuracies and missing existing-Cypress non-regression verification.",
+      "Confidence 60 is below the 80 automatic-progression threshold, and human plan approval is required after this revise round."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 60,
+      "findings_total": 7,
+      "risks_open": 6,
+      "audits_missing": 0
+    }
+  }
+}

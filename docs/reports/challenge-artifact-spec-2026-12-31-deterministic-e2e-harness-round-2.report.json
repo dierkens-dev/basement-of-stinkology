@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read ticket #361, epic #365, approved active plan, ADR 0003, and the draft spec. Round 1 findings F1-F8 are fixed in the spec: AUTH_ORIGIN includes /api/auth (line 57), zero-skip script exists (lines 46-47), TMDB base URL includes /3 (lines 39, 57, 79), sign-out uses the mobile drawer (line 133), runtime is written in step 7 before seeding/server start (lines 56-58), slice deltas are explicit, Mailjet startup validation plugin exists (line 35), and allowlist annotations require justification (line 73). One plan-fit failure remains: plan Slice 1 acceptance (plan lines 194-198) requires pnpm test:e2e to pass all smoke specs with zero skips after Slice 1, but the spec's check script sets stats.expected < 11 in Slice 1 (spec lines 47, 141, 150) while Slice 1 contains only smoke tests #7-#10 (spec lines 130-133); 4 smoke tests plus setup-project tests cannot reach 11, so Slice 1 cannot satisfy the plan gate. Finding F1. The missing fixed event UUIDs and smoke spec touchpoint are traceability gaps against plan lines 64 and 194 (F6)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec mechanics trace to approved plan Decisions and ADR 0003: loopback helper names/signatures, seam env values, fixture emails/IDs/password, pinned dependency and image tags, stale cleanup behavior, and runtime stop points retained (spec lines 30-43, 60-75, 171-174; plan lines 138-150; ADR lines 13-31). No new product, behavior, or tool decision replaces routing to planning; the remaining findings are mechanical contradictions in test enforcement, network stubs, diagnostics, and cleanup order."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited paths and contracts resolve in the worktree: src/utils/email.util.ts local isLoopbackHostname and applyEmailOrigin (lines 6-55), src/features/auth/lib/firebase.lib.ts (lines 5-29), src/services/firebase-admin.server.ts (lines 1-16), src/server/lib/tmdb.server.ts baseUrl/default and singleton (lines 81-84, 341), src/services/mailjet.server.ts endpoint/fetch (lines 1, 35), avatar/backdrop Storage setup (avatar.post.ts:12-13, backdrop.post.ts:12-13), auth pages and selectors, admin users routes/page, workflows, README, and release.md:12. Touchpoint gaps: Code touchpoints list spec files for movies, account-email, and uploads (spec lines 84-86) but no file path for the Slice 1 smoke specs covering tests #7-#10 (F6); the new Nitro plugin touchpoint does not specify a default defineNitroPlugin export, and Nitro imports plugin modules and calls their default export unconditionally (F7)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Runtime JSON shape, loopback seam shapes, Mailjet payload fields, GCS object paths, and allowlist annotation shape with justification match current code and plan (spec lines 30-43, 70-73, 104-115; src/server/api/users/me/avatar.post.ts:43-67; backdrop.post.ts:64-88). Residual shape gaps: global-setup writes runtime.json in step 7 (spec line 56) while db.ts/auth helpers are specified to create clients from runtime databaseUrl/tenantId (spec lines 56, 59, 68-69), with no lazy initialization or dynamic import stated; module-level imports of those helpers would call loadRuntime before runtime.json exists (F5). Fixture shapes omit fixed event UUIDs and the viewer watch-list row eventId (spec lines 66-67), which the watch-list route filters by active event (F6)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Selectors and routes for tests #7-#17 were checked against repo source (sign-in inputs, invite form, password reset/update, email verification route, profile/event upload pages, invalid upload response, admin users table, role denial status 400 Unauthorized, TMDB /3 paths, mobile sign-out drawer). Failures remain: test #10 navigates to /events (spec line 133) whose page embeds https://embed.music.apple.com iframe (src/pages/events/index.vue:104), but the network guard only stubs analytics, image.tmdb.org, and storage.googleapis.com and records every other non-loopback request as a diagnostic (spec line 73), so zero diagnostics cannot pass (F2). Test #13's failed credentials sign-in returns HTTP 401 from NextAuth (node_modules next-auth callback.js:371; @sidebase/nuxt-auth signIn posts /api/auth/callback/credentials) and Chromium logs a console error for the failed resource, but the test expects zero diagnostics without an allowBrowserMessage annotation (spec lines 73, 136; F3). The zero-skip expected threshold of 11 is also wrong for Slice 1 and counts setup-project tests in JSON stats (F1). No induced startup-failure cleanup case is specified even though startup failures can leak child processes (F4)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Verification commands are concrete repo commands and cover unit tests, typecheck, lint, build, Cypress non-regression, induced failures, seam startup refusal, network blocking, workflows, and docs. However the pnpm test:e2e expectation in Slice 1 (spec lines 145-150) conflicts with the threshold 11 check (F1), tests #10 and #13 cannot reach zero diagnostics as written (F2, F3), and there is no verification that a global-setup failure stops already spawned Firebase/server children and containers (spec line 58; F4)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are covered and grounded: new test/e2e/README.md sections include prerequisites (Node 24.24/.nvmrc, Docker, Chromium, no Java, firebase-tools), commands, fixture catalog including Prisma-only invited user, reset/session helpers, diagnostics allowlist annotation format with justification, network rules, seam env vars and loopback guards, Slice 2 WireMock, Slice 3 GCS, and stop points (spec line 99). Root README lacks BOS_MAILJET_API_KEY/BOS_MAILJET_API_SECRET and a Testing pointer (spec line 100; verified README env block). docs/agents/release.md:12 exact old sentence matches and replacement is specified (spec line 101). .gitignore additions, pnpm-lock update, no generated Prisma/migration edits, and no CHANGELOG entry per release.md:13 are covered (spec lines 98, 160-167)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "The slice attribution gap from round 1 is resolved: global-setup step list states Slice 1 runs steps 1-4 and 7-9 with Slice 2 adding step 5 and Slice 3 adding step 6 (spec lines 49-58); reset.ts and test.ts state slice additions (lines 70-73); Slice 2 and Slice 3 deltas are explicit (lines 79, 90). Scope is limited to the approved three slices, existing Cypress remains until #364, and no work beyond plan is introduced. The threshold contradiction is recorded under spec-plan-fit/spec-tests/spec-verification rather than scope smuggling."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is explicitly None (spec line 178) and runtime compatibility stop points are recorded as implementation gates (spec lines 171-174; plan lines 226-227): Firebase Auth emulator tenant credentials/action links and fake-gcs-server createWriteStream compatibility. No hidden behavior decision was found that requires returning to planning; the identified defects are mechanical enforcement, cleanup, fixture, and touchpoint gaps recorded in this report."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the filename slug, status draft matching pre-approval state, date 2026-12-31, and Source cites ticket #361 stage:spec, plan active, ADR 0003 accepted, worktree branch feat/361-e2e-harness at base b71f124729c7d0d1df3253bbb4798be106fc248e. Worktree HEAD is b71f124729c7d0d1df3253bbb4798be106fc248e on branch feat/361-e2e-harness; spec, plan, and ADR are newly added untracked files so no dated record was rewritten. Only round 1 existed for this artifact key; docs/reports realpath resolves inside the worktree with no symlink redirect; round 2 was written through a new temporary file renamed into place without overwriting any file."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 46-47, 128-141, 150 (zero-skip threshold and slice test counts)",
+      "summary": "Trigger: scripts/check-e2e-results.mjs exits 1 when stats.expected < 11, and the script is added in Slice 1 (line 47). Missing evidence: Slice 1 contains only smoke tests #7-#10 (4 tests, lines 130-133), Slice 2 adds #11-#14 (total 8), and Slice 3 adds #15-#17 (total 11); Playwright JSON top-level stats also include tests from the setup project (auth.setup.ts, line 74), so expected counts are higher by the setup test count. Consequence: Slice 1's pnpm test:e2e fails after all Slice 1 tests pass because expected is below 11, violating plan Slice 1 acceptance (plan lines 194-198), and in the final suite the threshold of 11 can still pass if one or more chromium specs are missing whenever setup-project tests bring expected to 11 or more. Fix direction: use slice-specific thresholds or filter JSON results to the chromium project tests and assert the exact current count (4 in Slice 1, 8 in Slice 2, 11 in Slice 3), update the threshold in the same slice commit, and state whether setup-project tests are excluded from the minimum."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 73, 133 (network guard and test #10 events page)",
+      "summary": "Trigger: test #10 signs in and lands on /events with zero diagnostics expected (line 133), while the base network guard only fulfills analytics.dierkens.dev, image.tmdb.org, and storage.googleapis.com and aborts or records every other non-loopback request (line 73). Missing evidence: src/pages/events/index.vue:104 renders an iframe with src https://embed.music.apple.com/us/playlist/stinkfest-25/pl.u-kv9lKEVC7e33Dr, so /events always issues a non-loopback browser request that the guard treats as unexpected and aborts or records. Consequence: test #10 fails its zero-diagnostics assertion on the first Slice 1 run (and the aborted iframe can also add a browser console error), so the approved sign-out/callback smoke cannot pass. Fix direction: add an explicit local stub for https://embed.music.apple.com/** (for example fulfill with 200 text/html empty body) alongside analytics and image hosts, or define an allowlisted embed stub list, document it in test/e2e/README.md network rules, and verify /events navigation produces zero diagnostics."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 73, 136 (diagnostics and test #13 failed sign-in)",
+      "summary": "Trigger: test #13 deliberately signs in with the old password on a fresh guest page and expects zero diagnostics (line 136), while the shared diagnostics fixture records browser console errors and fails on them unless allowlisted (line 73). Missing evidence: NextAuth credentials callback returns HTTP 401 on failed authorize (next-auth core/routes/callback.js:371) and sidebase useAuth posts /api/auth/callback/credentials via browser fetch; Chromium logs failed HTTP responses such as 401 as a console error ('Failed to load resource...'). The test does not call allowBrowserMessage or otherwise account for that expected error. Consequence: test #13 fails its diagnostics assertion even though the old password is correctly rejected; implementers may either weaken diagnostics globally or block the test. Fix direction: specify an allowBrowserMessage annotation in test #13 for the expected 401 callback failure (with the exact regex and justification), or explicitly define and test a narrow diagnostics exclusion for expected network failure console messages, keeping allowBrowserMessage as the only suppression path per plan line 94."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 49-58 (global setup failure cleanup)",
+      "summary": "Trigger: global-setup steps 3-9 start Postgres/Firebase/WireMock/GCS containers and child processes before later steps can throw on migration, emulator readiness, bucket creation, tenant creation, server readiness, or seeding. Missing evidence: the spec only describes cleanup in the teardown closure returned after setup completes (line 58); Playwright does not invoke a globalSetup return closure when globalSetup throws, and no try/catch/finally cleanup path is specified for partial setup. Consequence: a startup failure leaves spawned Firebase and Nuxt server child processes and temp files (and possibly containers until Testcontainers Ryuk) running, violating plan lines 60, 100, and 195 cleanup and failure recovery expectations. Fix direction: require global setup to register cleanup as each resource starts and wrap steps 1-9 in try/catch/finally that stops started child processes/containers and deletes temp state before rethrowing the stage error, and add an induced startup-failure cleanup check."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 56, 59, 68-69 (runtime file write ordering versus helper module imports)",
+      "summary": "Trigger: runtime.json is written in step 7 (line 56), but db.ts and auth-emulator helpers are specified to create PrismaClient/firebase-admin clients from runtime databaseUrl/tenantId and export db/seed helpers (lines 68-69), and loadRuntime reads .e2e/runtime.json (line 59). Missing evidence: the spec does not state lazy initialization or dynamic import, so normal static top-level imports in global-setup evaluate module code and call loadRuntime before globalSetup executes step 7, when runtime.json does not exist; line 56 mentions process.env.E2E_RUNTIME_FILE but line 59 does not define that override or cross-process propagation. Consequence: global setup can crash before starting infrastructure with a missing runtime file or must invent an unstated lazy/signature pattern, reworking the seeding helpers. Fix direction: specify lazy client creation or dynamic imports after step 7 (for example await import('./support/db') after runtime write), or pass explicit databaseUrl/tenantId/authEmulatorHost arguments to helpers, and define whether loadRuntime honors E2E_RUNTIME_FILE or always reads .e2e/runtime.json."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 66-67, 84-86 (fixture IDs and smoke spec touchpoint)",
+      "summary": "Trigger: fixture catalog gives fixed UUIDs for users, movies, watch-list row, and viewing but no fixed UUIDs for the active/locked/archive events, and the viewer watch-list Heat row has a fixed id without a specified eventId; Code touchpoints list movies/account-email/uploads spec files but no smoke spec file for tests #7-#10. Missing evidence: plan line 64 lists events among fixed-UUID deterministic fixtures, and src/server/api/users/me/watch-list.get.ts filters rows by activeEvent.eventId, so a null/other eventId leaves the fixture row absent from the active watch list. Consequence: implementers must invent event IDs and watch-list linkage, and the Slice 1 smoke spec file is unnamed despite being a required touchpoint. Fix direction: name the Slice 1 smoke spec file(s), give fixed event UUIDs, and state eventId/movieId/userId links for each fixture watch-list row and movie viewing, with the viewer Heat row linked to the active event."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md line 35 (Nitro plugin export convention)",
+      "summary": "Trigger: validate-test-env.ts is specified as validating resolvers at module scope so non-loopback env fails startup. Missing evidence: Nitro's virtual plugins module imports each plugin's default export and runNitroPlugins calls plugin(nitroApp) unconditionally (nitropack/dist/rollup/index.mjs:2047-2057; nitropack/dist/runtime/internal/app.mjs:180-188); a bare side-effect module with no default export yields undefined and throws TypeError on every startup, including valid loopback env. Consequence: implementers following the module-scope wording literally can break all server startups rather than only rejecting non-loopback overrides. Fix direction: specify the file exports default defineNitroPlugin(() => {}) (with resolver calls at module scope or at the start of the plugin body), and add verification that valid loopback env starts the built server while each non-loopback seam env fails startup with the resolver error."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Static inspection only: no build, Playwright run, Docker container, Firebase emulator, or browser was executed; no files were modified except this report. Findings are based on spec, plan, ticket, ADR, repo source, and installed dependency source.",
+      "impact": "medium",
+      "validation": "After fixes, run pnpm test, pnpm test:e2e at each slice boundary, and the induced failure checks in an implementation worktree."
+    },
+    {
+      "text": "Playwright JSON reporter top-level stats aggregate tests across all projects, including the setup project (auth.setup.ts), so the check-e2e-results minimum interacts with setup-test count.",
+      "impact": "medium",
+      "validation": "Confirm the reporter output shape with the pinned @playwright/test 1.66.1 when implementing check-e2e-results.mjs."
+    },
+    {
+      "text": "Chromium logs a console error for a failed 401 fetch/XHR response, which Playwright page.on('console') surfaces to the diagnostics listener unless filtered or allowlisted.",
+      "impact": "medium",
+      "validation": "Run test #13 in a built browser run, or add a focused allowBrowserMessage assertion and confirm the expected message text."
+    },
+    {
+      "text": "Firebase Auth emulator tenant/action-link behavior, fake-gcs-server compatibility with @google-cloud/storage createWriteStream, and browser diagnostics determinism remain implementation stop points and were not executed in this static check.",
+      "impact": "medium",
+      "validation": "Run the Slice 1-3 stop-point spikes and the spec verification commands."
+    }
+  ],
+  "openQuestions": [
+    "Should check-e2e-results.mjs filter JSON results to chromium project tests and enforce exact counts (4/8/11 per slice), or enforce a slice-specific total that accounts for setup-project tests?",
+    "Should test #13 explicitly allowlist the expected failed-signin 401 browser console message with allowBrowserMessage, or should diagnostics have a documented narrow exclusion for expected network failure messages?",
+    "Should global-setup seeding helpers be lazy/dynamic after runtime.json is written, or accept explicit runtime arguments, and what exactly should loadRuntime read when E2E_RUNTIME_FILE is set?",
+    "Should the network guard fulfill the Apple Music embed URL with a local empty document, and should it list any other known non-loopback embed hosts explicitly?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against ticket #361, epic #365, the approved active plan, ADR 0003, the round 1 spec report, repository source and tests, workflows, installed @sidebase/nuxt-auth and next-auth source, @google-cloud/storage source, and Nitro plugin loading source. Round 1 findings F1-F8 are fixed in the revised spec. Remaining findings F1-F5 are medium because accepting the spec as written makes Slice 1's zero-skip check fail, test #10 and test #13 fail their zero-diagnostics assertions, and setup failure/runtime import ordering cleanup undefined; F6-F7 are low touchpoint/fixture conventions. Risks still open: Firebase Auth emulator tenant/email-link/reset/verify action-code behavior, fake-gcs-server upload compatibility, browser diagnostics determinism, and CI runtime cost. Missing audits: none identified for spec stage; named runtime stop points remain implementation gates, not missing required audits. What would raise confidence: fix F1-F7, verify JSON reporter thresholds per slice, add network and diagnostics allowlist cases for /events and failed sign-in, specify setup failure cleanup and helper initialization order, then run the emulator/GCS spikes and built-server auth smoke. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with five medium findings (slice zero-skip threshold and count, Apple Music iframe network guard gap, failed sign-in 401 diagnostics, global setup failure cleanup, runtime file/module import ordering) plus two low findings.",
+      "Confidence is 76, below the 80 auto-progression threshold, and open questions remain about threshold counting, diagnostics allowlisting, helper initialization, and embed host stubbing; the human spec gate is required after revision."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 76,
+      "findings_total": 7,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
+import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { invariant } from "~/utils/invariant";
+import { resolveFirebaseAuthEmulatorHost } from "~/utils/loopback-url.util";
 
 invariant(
   process.env.BOS_FIREBASE_API_KEY,
@@ -25,5 +26,10 @@ const auth = getAuth(app);
 invariant(process.env.BOS_TENANT_ID, "BOS_TENANT_ID should be set");
 
 auth.tenantId = process.env.BOS_TENANT_ID;
+
+const emulator = resolveFirebaseAuthEmulatorHost();
+if (emulator) {
+  connectAuthEmulator(auth, emulator.url, { disableWarnings: true });
+}
 
 export { auth };

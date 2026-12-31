@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { movieImageUrl, type MovieSearchResult } from "~/features/movies";
+import { resolveLoopbackUrlOverride } from "~/utils/loopback-url.util";
 
 export type TmdbMovieDetails = {
   tmdbId: number;
@@ -338,4 +339,14 @@ export function createTmdbGateway(
   };
 }
 
-export const tmdbGateway = createTmdbGateway();
+export function resolveTmdbBaseUrl(
+  env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  return resolveLoopbackUrlOverride("BOS_TMDB_BASE_URL", env)
+    ?.toString()
+    .replace(/\/+$/, "");
+}
+
+export const tmdbGateway = createTmdbGateway({
+  baseUrl: resolveTmdbBaseUrl(),
+});

@@ -41,7 +41,10 @@ const retryLink = computed(() =>
 
 const completionError = ref<string | null>(null);
 const isCompleting = ref(false);
-let attemptedCompletion = false;
+const attemptedCompletion = useState(
+  "email-link-signin-attempted",
+  () => false,
+);
 
 const { signIn } = useAuth();
 
@@ -80,11 +83,11 @@ async function completeSignIn() {
 }
 
 onMounted(() => {
-  if (!linkMode.value || attemptedCompletion) {
+  if (!linkMode.value || attemptedCompletion.value) {
     return;
   }
 
-  attemptedCompletion = true;
+  attemptedCompletion.value = true;
   void completeSignIn();
 });
 

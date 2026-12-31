@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read ticket #361, epic #365, approved plan round 3, ADR 0003, and the draft spec. Most of the plan maps into spec touchpoints and tests, but two required plan behaviors are dropped or contradicted: the Slice 1 zero-skip result check (plan lines 102, 194, 196) is absent from touchpoints and scripts (spec line 45 is only playwright test; spec line 141 only manually verifies stats.skipped === 0), and the non-loopback override startup refusal (plan line 104) is not met by the Mailjet resolver call-time design (spec lines 39, 115, 132). Findings F2 and F7."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Spec details stay within the approved plan: helper names/signatures, fixture emails/UUIDs/password, image tags, and dependency pins are mechanical choices; dependency versions verified against the registry (@playwright/test 1.66.1, testcontainers 12.2.4, @testcontainers/postgresql 12.2.4, firebase-tools 16.0.1) and Docker Hub tags verified (postgres:17-alpine, wiremock/wiremock:3.13.3, fsouza/fake-gcs-server:1.56.1). Plan Decisions lines 138-150 and ADR 0003 match the spec direction; runtime compatibility stop points are retained (spec lines 161-164). No new product or scope decision was made in place of routing to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most cited existing paths resolve (src/utils/email.util.ts with local isLoopbackHostname at :5-13 and applyEmailOrigin at :45-55; firebase.lib.ts:5-29; firebase-admin.server.ts:1-16; tmdb.server.ts baseUrl default at :81-83 and singleton at :341; mailjet.server.ts:1,35; avatar.post.ts:12-13,50,65; backdrop.post.ts:12-13,71,86; docs/agents/release.md:12 exact text; package.json scripts; workflows; README without Mailjet keys). Three concrete touchpoint errors remain: server env AUTH_ORIGIN lacks the /api/auth path required by @sidebase/nuxt-auth and release.md:5-6 (F1); TMDB override lacks the /3 prefix expected by the gateway and WireMock mappings (F3); the sign-out test targets a hidden element inside a closed details dropdown (F4)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Seam function shapes, runtime JSON shape, Mailjet payload, and GCS object paths match current code (avatar and backdrop paths use md5 of bytes at avatar.post.ts:46-49 and backdrop.post.ts:67-70). The runtime and seeding interface is inconsistent: global setup seeds Auth tenant users in step 7 and DB fixtures in step 9, while db.ts is specified to create its PrismaClient from runtime databaseUrl and runtime.json is only written at the end of step 9 (spec lines 54-56, 66-67); the allowlist annotation shape also lacks the justification required by plan line 94 (spec line 71). Findings F5 and F8."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Most test steps match real routes/selectors checked in the worktree: sign-in inputs (TextField name), invite page fields and button text, password reset/update pages and Incorrect sign in credentials text, email-verified query, profile upload link, event upload backdrop link, invalid upload 400 data.file text, admin users table, role authorization status 400 Unauthorized, and API paths. Failures: test #10 clicks [data-cy=sign-out] directly while layout desktop sign-out is inside a closed details dropdown (src/layouts/default.vue:150-225); existing Cypress auth.cy.ts:14-17 opens the drawer and clicks sign-out-mobile instead (F4). Test #11 expects WireMock journal paths /3/search/movie and /3/movie/103, which cannot match the server env BOS_TMDB_BASE_URL without /3 (F3). Test #12 to #17 are conceptually grounded in existing routes, but the shared seeding helper ordering gap in F5 affects setup implementation."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Verification lists concrete repo commands (pnpm install --frozen-lockfile, playwright install chromium, pnpm test, pnpm test:e2e, typecheck/lint/build, Cypress non-regression, induced failures, docs check, workflow checks). It inherits the TMDB env/mapping contradiction so pnpm test:e2e cannot pass test #11 as written (F3). Line 132 claims a non-loopback env startup refusal check, but line 39 resolves Mailjet only inside sendMailjetEmail and line 115 only asserts rejection before fetch (F7). There is no verification that a skipped test causes nonzero exit, which the plan requires (F2). The built-server check also says verify unnamed candidate test endpoints rather than naming paths."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are covered and grounded: new test/e2e/README.md sections include prerequisites, commands, fixture catalog, reset/session helper usage, adding a spec, diagnostics/network rules, Slice 2 WireMock/Mailjet/TMDB, Slice 3 GCS; root README missing BOS_MAILJET_API_KEY/BOS_MAILJET_API_SECRET verified absent and Testing pointer included; docs/agents/release.md:12 text matches exactly; .gitignore covers .e2e, test-results, playwright-report; pnpm-lock.yaml update is required; no Prisma generated/migration edits; no CHANGELOG entry per docs/agents/release.md:13 (internal test/CI change)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "The plan defines three incremental slices (plan lines 194-222): Slice 1 has Postgres/Firebase/seams/CI, Slice 2 adds WireMock, Slice 3 adds fake-gcs-server. Under the Slice 1 heading, spec test/e2e/global-setup.ts lines 47-56 starts WireMock (step 5) and fake-gcs-server (step 6), test/e2e/support/reset.ts line 70 resets WireMock journal and GCS bucket, and test/e2e/support/test.ts line 71 references those services. This either smuggles Slice 2-3 work into Slice 1 or makes Slice 1 unverifiable/import-broken until later slices land. Finding F6."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is explicitly None (spec line 168) and the runtime compatibility stop points are recorded as implementation gates (spec lines 161-164; plan lines 226-227): Auth emulator tenant/email-link/reset/verify behavior and fake-gcs-server upload compatibility. No hidden behavior decision was found that should return to planning; the identified findings are mechanical/scope errors recorded in this report."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename slug, status draft matches pre-approval state, date is 2026-12-31, source cites ticket #361 stage:spec, plan active, ADR accepted, worktree branch feat/361-e2e-harness at baseline b71f124729c7d0d1df3253bbb4798be106fc248e. The spec is a new untracked file; no earlier dated record was rewritten. No prior challenge-artifact-spec report exists for this artifact key, so round 1. Destination docs/reports resolves inside the worktree to the real directory with no symlink redirect; the report was written through a new temporary file renamed into place without overwriting any file."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md line 55 (global setup server env additions)",
+      "summary": "Trigger: spec sets AUTH_ORIGIN=http://127.0.0.1:<port> for the built server. Missing evidence: @sidebase/nuxt-auth resolves server baseURL from process.env.AUTH_ORIGIN; with a bare origin the resolved pathname is '/', which makes getServerSession return null for every path and makes SSR auth fetches target '/session' instead of '/api/auth/session'. Consequence: all real sign-in/session and role-gate tests fail, contradicting production's documented AUTH_ORIGIN with /api/auth and plan line 57. Fix direction: set AUTH_ORIGIN=http://127.0.0.1:<port>/api/auth; email.util.ts already reads only protocol and host, so email links remain app-origin.",
+      "evidence": [
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:55",
+        "docs/agents/release.md:5-6",
+        "infrastructure/app/compute/web-cloud-run.ts:147-151",
+        "node_modules/@sidebase/nuxt-auth/dist/runtime/utils/url.js:15-23",
+        "node_modules/@sidebase/nuxt-auth/dist/runtime/server/services/authjs/nuxtAuthHandler.js:61-64",
+        "node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:14"
+      ]
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 45, 141 (package script and verification)",
+      "summary": "Trigger: spec defines test:e2e as plain playwright test and only manually checks .e2e/results.json stats.skipped === 0. Missing evidence: the approved plan requires a zero-skip result check that fails the run via reporter or post-check over Playwright JSON results, with no implicit skip for missing env, role, or service. Consequence: CI can exit 0 with skipped specs, dropping a required Slice 1 acceptance behavior and the ticket requirement to fail if specs skip. Fix direction: add an explicit reporter or post-run script (for example a node check script reading .e2e/results.json) that exits nonzero when stats.skipped > 0 or expected specs are missing, wire it into test:e2e alongside playwright test, document it in test/e2e/README.md, and add an induced-skip verification.",
+      "evidence": [
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:102",
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:194-198",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:45",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:141",
+        "gh issue view 361 done criteria"
+      ]
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 55, 77-79, 125 (TMDB env, WireMock mappings, test #11)",
+      "summary": "Trigger: server env sets BOS_TMDB_BASE_URL=http://127.0.0.1:<wiremockPort> without /3, while WireMock mappings and journal assertions use /3/search/movie and /3/movie/103. The gateway builds URLs as baseUrl + /search/movie and baseUrl + /movie/<id>; the default base includes /3, but the override replaces the whole base. Consequence: movie search/add requests go to /search/movie and /movie/103, WireMock returns 404, and test #11 cannot pass. Fix direction: set the TMDB override to http://127.0.0.1:<wiremockPort>/3 in the server env/runtime derivation (matching Mailjet's full endpoint URL), and align unit test #3 if needed; alternatively change mappings and journal assertions to /search/movie and /movie/103.",
+      "evidence": [
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:55",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:77-79",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:125",
+        "src/server/lib/tmdb.server.ts:81-83",
+        "src/server/lib/tmdb.server.ts:113-115",
+        "src/server/lib/tmdb.server.ts:255-305"
+      ]
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 72, 124 (auth setup assertion and sign-out test)",
+      "summary": "Trigger: test #10 clicks [data-cy=sign-out] directly after landing on /events, and auth.setup accepts visible or attached for that selector. In current markup desktop sign-out is an anchor inside a closed <details class=dropdown> element in src/layouts/default.vue, so it is hidden and not actionable until the summary is opened; the existing Cypress auth.cy.ts opens the navigation drawer and clicks sign-out-mobile instead. Consequence: the sign-out/callback test times out on the hidden element in Playwright default desktop viewport, and auth.setup's visible-or-attached assertion is ambiguous. Fix direction: specify opening the avatar dropdown summary before clicking sign-out, or use the mobile drawer path ([data-cy=main-nav-drawer] then [data-cy=sign-out-mobile]) as auth.cy.ts does; make auth.setup assert element attached (or open the dropdown if visible assertion is wanted).",
+      "evidence": [
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:72",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:124",
+        "src/layouts/default.vue:150-225",
+        "cypress/e2e/auth.cy.ts:14-17"
+      ]
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 54-56, 66-67 (global setup seeding and runtime file ordering)",
+      "summary": "Trigger: global setup step 7 seeds Auth tenant users and step 9 seeds baseline DB fixtures, and runtime.json is written only at the end of step 9. However db.ts is specified to create its PrismaClient from runtime databaseUrl and auth-emulator helpers need the runtime tenantId, while runtime.json does not exist during seeding. Consequence: helper construction has a chicken-and-egg ordering gap; implementers must invent an unstated parameter or earlier write, and setup can fail reading missing runtime data. Fix direction: write runtime.json (or pass explicit databaseUrl and tenantId/emulatorHost arguments) before seeding; specify exact helper signatures such as seedDatabase(databaseUrl) and seedAuthUsers(tenantId), or write runtime.json atomically in step 8 before step 9 seeding.",
+      "evidence": [
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:54-56",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:66-67",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:97"
+      ]
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 47-56, 70-71 (Slice 1 touchpoints include Slice 2-3 services)",
+      "summary": "Trigger: global-setup.ts, reset.ts, and test.ts are listed under Playwright runtime and fixtures (Slice 1), yet steps 5-6 start WireMock and fake-gcs-server, resetState calls resetWiremockJournal() and resetBucketObjects(), and the file references Slice 2-3 helpers. The approved plan adds WireMock in Slice 2 and fake-gcs-server in Slice 3, so Slice 1 must pass before those pieces exist. Consequence: Slice 1 cannot be implemented or verified in isolation without smuggling later slice work or breaking imports; implementers may batch all slices instead of landing incrementally. Fix direction: tag each touchpoint and global-setup/reset step with its slice, or spell out the slice additions: Slice 1 starts Postgres, Auth emulator, and server and resets DB/auth; Slice 2 adds WireMock startup, journal reset, mappings, and TMDB/Mailjet seams; Slice 3 adds fake-gcs-server, GCS reset, and storage seam.",
+      "evidence": [
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:194-222",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:22-23",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:47-56",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:70-71"
+      ]
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md lines 39, 115, 132 (Mailjet resolver and startup refusal verification)",
+      "summary": "Trigger: spec resolves BOS_MAILJET_API_URL inside sendMailjetEmail (call time) and unit test #4 checks rejection before fetch, while line 132 claims non-loopback env startup refusal is covered by unit tests and a local startup check. The plan says a non-loopback test endpoint/action-link override fails server startup so misconfiguration is caught before tests run. Consequence: the server starts normally with a non-loopback BOS_MAILJET_API_URL; the startup check passes instead of refusing, and the error appears only when an email-sending test runs (though still before fetch). Fix direction: resolve BOS_MAILJET_API_URL at module load in src/services/mailjet.server.ts (replace the module constant via resolveMailjetEndpoint()) so startup throws, or explicitly invoke the resolver during server startup, and update test #4/verification wording to distinguish startup refusal for endpoint seams from call-time behavior if intentionally kept.",
+      "evidence": [
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:104",
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:196-198",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:39",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:115",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:132",
+        "src/services/mailjet.server.ts:1,35"
+      ]
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness.md line 71 (browser diagnostics allowlist annotation)",
+      "summary": "Trigger: spec defines allow-browser-message annotation as { type, description: regexString } only, without a justification field or convention. Plan line 94 permits allowlisting a specific expected message only with an explicit justification. Consequence: traceability requirement is dropped and implementers can suppress messages without recording why, weakening the zero-error policy. Fix direction: add a required justification (for example description regex plus a justification string or separate annotation type) and document the allowlist policy in test/e2e/README.md as plan Slice 1 docs require.",
+      "evidence": [
+        "docs/plans/2026-12-31-deterministic-e2e-harness.md:94",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:71",
+        "docs/specs/2026-12-31-deterministic-e2e-harness.md:90"
+      ]
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Static check used the installed @sidebase/nuxt-auth 1.5.0 and @nuxt/image code in node_modules; no built server, browser, Docker containers, emulator, or tests were run and no files besides this report were written.",
+      "impact": "medium",
+      "validation": "After fixing findings, implement and run the spec verification commands including built-server AUTH_ORIGIN session login and pnpm test:e2e."
+    },
+    {
+      "text": "src/generated/prisma/client does not exist in this static worktree because it is generated by postinstall; db.ts importing it is expected to work after pnpm install.",
+      "impact": "low",
+      "validation": "Run pnpm install (or pnpm postinstall/prisma generate) before typechecking test/e2e helpers."
+    },
+    {
+      "text": "Playwright default viewport is 1280x720, which shows the desktop navbar (xl breakpoint); the sign-out hidden-dropdown finding assumes the test does not open the details element or use the mobile drawer.",
+      "impact": "low",
+      "validation": "Specify viewport/opening step in the sign-out test or use the existing mobile drawer selector path."
+    },
+    {
+      "text": "Dependency versions and Docker tags were checked against the npm registry and Docker Hub on 2026-12-31 and exist; actual image pull/runtime compatibility remains an implementation stop point.",
+      "impact": "medium",
+      "validation": "Pull the pinned images and run the Slice 1-3 stop-point spikes."
+    }
+  ],
+  "openQuestions": [
+    "Should zero-skip enforcement be a custom Playwright reporter or a post-run script wired into pnpm test:e2e, and should it assert an exact expected test count?",
+    "Should BOS_TMDB_BASE_URL represent the API root ending in /3 (matching the gateway default) or the host root with mappings moved to /search/movie and /movie/:id?",
+    "Should global setup write .e2e/runtime.json before seeding, or should seed helpers accept explicit databaseUrl and tenantId arguments?",
+    "Should Mailjet and storage endpoint seams be resolved at startup to honor the plan's startup-refusal guarantee, or should the plan's guarantee be narrowed to fail-before-network?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh in a context that did not produce the spec, against the approved plan, ticket #361, epic #365, ADR 0003, cited repo source, installed @sidebase/nuxt-auth/@nuxt/image/@google-cloud/storage code, package registry versions, Docker Hub tags, and existing tests/workflows. Findings F1 and F2 are high because accepting the spec would break all authenticated sessions and drop required zero-skip enforcement; F3-F7 are concrete contradictions or slice/ordering ambiguities likely to cause rework; F8 is a low traceability gap. Risks still open: Auth emulator tenant/email-link/reset/verify behavior, fake-gcs-server createWriteStream compatibility, browser diagnostics determinism against the built server, AUTH_ORIGIN runtime behavior in a built server, and CI runtime cost. Missing audits: none identified for spec stage; the named runtime stop points remain implementation gates, not missing required audits. What would raise confidence: fix F1-F7, add the zero-skip check and induced-skip verification, reconcile TMDB env/mapping paths, clarify slice attribution and seeding order, and run the emulator/GCS spike plus a built-server auth smoke. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with two high findings (AUTH_ORIGIN missing /api/auth; missing zero-skip result check) and five medium findings (TMDB base URL path mismatch; hidden sign-out selector; seeding/runtime ordering; slice attribution; Mailjet startup refusal mismatch) plus one low finding.",
+      "Open questions remain about zero-skip mechanism, TMDB base URL semantics, runtime write order, and startup refusal scope; human spec gate approval is required after revision."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 62,
+      "findings_total": 8,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

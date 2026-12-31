@@ -36,6 +36,7 @@ const ENV_KEYS = [
   "BOS_MAILJET_API_KEY",
   "BOS_MAILJET_API_SECRET",
   "BOS_EMAIL_LOG_LINK",
+  "FIREBASE_AUTH_EMULATOR_HOST",
 ] as const;
 
 const originalEnv = Object.fromEntries(
@@ -457,5 +458,65 @@ describe("getSafeErrorLabel", () => {
     );
     expect(getSafeErrorLabel(new TypeError("secret detail"))).toBe("TypeError");
     expect(getSafeErrorLabel("not an error")).toBe("unknown");
+  });
+});
+
+describe("emulator action links", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    for (const key of ENV_KEYS) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = originalEnv[key];
+      }
+    }
+    sendMail.mockReset();
+    setSmtpConfigured(true);
+    vi.stubEnv("AUTH_ORIGIN", "http://localhost:3000");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    sendMail.mockReset();
+  });
+
+  it("rewrites loopback emulator action links to the profile action route", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099");
+    generateEmailVerificationLink.mockResolvedValue(
+      "http://127.0.0.1:9099/emulator/action?mode=verifyEmail&oobCode=abc&apiKey=k",
+    );
+    await sendEmailVerification("person@example.com", "localhost:3001");
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "http://localhost:3000/users/profile/action?mode=verifyEmail&oobCode=abc&apiKey=k",
+        ),
+      }),
+    );
+  });
+
+  it("leaves remote emulator-style action links unchanged without loopback env", async () => {
+    generateEmailVerificationLink.mockResolvedValue(
+      "https://firebase.example/emulator/action?mode=verifyEmail&oobCode=abc",
+    );
+    await sendEmailVerification("person@example.com", "localhost:3001");
+    const text = sendMail.mock.calls[0][0].text as string;
+    expect(text).toContain(
+      "http://localhost:3000/emulator/action?mode=verifyEmail&oobCode=abc",
+    );
+    expect(text).not.toContain("/users/profile/action");
+  });
+
+  it("rejects non-loopback emulator env", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "10.0.0.5:9099");
+    generateEmailVerificationLink.mockResolvedValue(
+      "http://10.0.0.5:9099/emulator/action?mode=verifyEmail&oobCode=abc",
+    );
+    await expect(
+      sendEmailVerification("person@example.com", "localhost:3001"),
+    ).rejects.toThrow(
+      "FIREBASE_AUTH_EMULATOR_HOST must be a loopback host:port",
+    );
   });
 });

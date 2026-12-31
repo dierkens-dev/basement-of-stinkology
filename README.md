@@ -27,6 +27,8 @@ BOS_FIREBASE_API_KEY=<bos-firebase-api-key>
 BOS_FIREBASE_AUTH_DOMAIN=<bos-firebase-auth-domain>
 BOS_GOOGLE_CLIENT_ID=<bos-google-client-id>
 BOS_GOOGLE_CLIENT_SECRET=<bos-google-client-secret>
+BOS_MAILJET_API_KEY=<bos-mailjet-api-key>
+BOS_MAILJET_API_SECRET=<bos-mailjet-api-secret>
 BOS_POSTGRES_PASSWORD=<bos-postgres-password>
 BOS_POSTGRES_USER=<bos-postgres-user>
 BOS_SESSION_STORAGE_SECRET=<bos-session-storage-secret>
@@ -44,6 +46,12 @@ Start the development server on `http://localhost:3000`:
 ```bash
 pnpm dev
 ```
+
+#### Testing
+
+- `pnpm test` runs Vitest unit tests.
+- `pnpm test:e2e` runs the deterministic Playwright harness (needs Docker and Playwright Chromium; `firebase-tools` installs with pnpm and the Auth-only emulator needs no Java). See [`test/e2e/README.md`](test/e2e/README.md).
+- `pnpm e2e` remains the Cypress suite until #364 retires it.
 
 ### Infrastructure Development
 

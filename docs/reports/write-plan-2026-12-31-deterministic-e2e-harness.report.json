@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "sha256:write-plan-2026-12-31",
+  "subject": "docs/plans/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read GitHub issue #361 and epic #365 via gh issue view, docs/agents/issue-tracker.md, repo AGENTS.md, relevant docs/agents/release.md, GLOSSARY.md, and ADRs. Ticket #361 is a direct ticket with `## Source artifact: None`; no discovery source check required. Stage label set to stage:plan and ticket Worktree section recorded branch feat/361-e2e-harness at .worktrees/feat-361-e2e-harness, based on origin/main b71f124729c7d0d1df3253bbb4798be106fc248e. Baseline at that commit: pnpm install --frozen-lockfile, pnpm test (22 files / 154 tests), pnpm typecheck, pnpm lint, pnpm build exit 0. Worktree created manually via git worktree because the stale/dirty main checkout blocks the worktree CLI; main checkout was not modified."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected the worktree at b71f124: package scripts/devDependencies; .github/workflows/pull_request.yml and main.yml; docs/agents/release.md; prisma/schema.prisma, migrations, prisma.config.ts, prisma.server.ts; nuxt.config.ts auth/analytics config; src/features/auth/lib/firebase.lib.ts, src/services/firebase-admin.server.ts, src/server/api/auth/[...].ts, middleware/auth.ts, authorization.server.ts; src/server/lib/tmdb.server.ts, services/mailjet.server.ts, utils/email.util.ts, routes/users/profile/action.get.ts, admin users routes/page; avatar/backdrop upload routes; Cypress support/config/specs; Vitest config/unit tests; README/.gitignore; installed firebase-admin behavior. External industry tool audit compared Playwright vs Cypress, Testcontainers vs raw Docker/compose, WireMock vs Mockoon/MSW/nock/Hoverfly/Prism, fake-gcs-server vs gcs-mimic/floci-gcp/LocalStack, Firebase Auth emulator vs fake adapters/manual cookies, and Mailjet HTTP stubs vs Mailpit/MailHog/Mailtrap/Mailosaur."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 on 2026-12-31 asked three human decisions; human answered yes to all and asked for an industry tool audit: (1) Firebase Auth emulator for real seeded-user sign-in/email-link/reset/action-code flows with loopback-only switch and no test routes; (2) HTTP-edge fakes for TMDB/Mailjet/GCS rather than browser mocks or in-app fake adapters; (3) add E2E job to PR/main CI and make Deploy Development depend on it. Earlier Playwright choice was human-approved. Audit refined HTTP fakes to WireMock and GCS to fake-gcs-server, Testcontainers for containers, Auth-only emulator needing no Java, and Mailpit/MailHog rejected for SMTP mismatch. All routine choices recorded in plan Decisions; no unresolved frontier questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-31-deterministic-e2e-harness.md has draft frontmatter date/title, Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs with industry tool audit, Decisions, Rejected alternatives, Repo facts, Planning lenses, 3 vertical Slices, Risks and stop points, and Open questions. Related ADR 0003 and write-plan report exist."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh plan challenge round 3 passed all 12 plan checks at confidence 86 with no findings after round 1 fixes (F1-F7: emulator action-link rewrite, console/hydration assertions, reset/verify proof coverage, docs sections, citations, Java removal, Cypress check) and round 2 fixes (invited Prisma-only fixture/setup boundary, seam env-default/non-loopback unit tests and built-server default check, citation ranges). Plan records chosen real-stack/edge-fake approach, tradeoffs, tool audit, rejected alternatives, stop points, and per-slice rollback."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term; GLOSSARY.md only defines Installed mode. Wrote docs/adr/0003-deterministic-e2e-test-infrastructure.md (Status accepted, Date 2026-12-31) recording human-approved Playwright/Firebase Auth emulator/edge-fake/CI approach plus Testcontainers/WireMock/fake-gcs-server, action-link rewrite, browser diagnostics, loopback seams, fixture reset, and stop points. Human confirmed the approach in grilling round 1 and requested the tool audit."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Firebase Auth emulator tenant-scoped credentials, email-link, password-reset, verify-email, and /emulator/action link behavior has not been run yet; plan approves implementation but emulator spike remains a Slice 1/2 stop point.",
+      "impact": "medium",
+      "validation": "Run early emulator credential/action-link spikes in Slice 1/2; if emulator cannot complete flows, stop and escalate rather than adding test backdoors."
+    },
+    {
+      "text": "fake-gcs-server compatibility with @google-cloud/storage 9.1.0 createWriteStream uploads is unproven until Slice 3.",
+      "impact": "medium",
+      "validation": "Run upload spike/flow in Slice 3; fallback to gcs-mimic/floci-gcp or minimal storage client config only after stop/escalation if needed."
+    },
+    {
+      "text": "Browser zero-console/page/hydration error assertions and CI runtime/cost are unmeasured; diagnostics determinism depends on blocking external analytics/image requests and explicit justified allowlist only.",
+      "impact": "medium",
+      "validation": "Run induced console/hydration failure check in Slice 1 and measure CI timing; optimize caches before weakening assertions."
+    },
+    {
+      "text": "Jest/vitest seam unit tests and production-default built-server check require pure resolvers for Firebase init and storage helpers; implementation must keep env-unset production behavior unchanged.",
+      "impact": "low",
+      "validation": "Slice 1/2/3 verification runs seam env-unset/loopback/non-loopback unit tests and built-server no-test-env check."
+    },
+    {
+      "text": "Main checkout is stale/dirty, so the ticket worktree was created with git worktree add instead of the configured worktree CLI; cleanup may require matching merged-head/worktree checks.",
+      "impact": "low",
+      "validation": "Keep worktree branch commits clean and record reviewed head; cleanup at release uses standard verified merged head."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context plan challenge round 3 passed all 12 plan checklist checks at confidence 86 with no findings after round 1 (F1-F7) and round 2 (F1-F3) fixes. Evidence tested: issue #361/epic #365, plan and ADR, cited repo files/tests/workflows/README, baseline pnpm install/test/typecheck/lint/build on b71f124, and tool-audit findings. Open risks: Firebase Auth emulator tenant/action-code/link behavior unrun; fake-gcs-server upload compatibility unrun; browser diagnostics determinism against built server unproven; CI runtime unmeasured. No missing audits required at plan stage. What would raise confidence: run emulator and fake-gcs spikes, induced-error diagnostic check, and measure CI timing during slices. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; nothing enters specification or implementation until the human approves.",
+      "Emulator/email action-link behavior, fake-gcs-server upload compatibility, browser diagnostics determinism, and CI timing remain unverified stop points for implementation slices."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 86,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}

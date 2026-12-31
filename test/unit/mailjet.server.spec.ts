@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { sendMailjetEmail } from "~/services/mailjet.server";
+import {
+  resolveMailjetEndpoint,
+  sendMailjetEmail,
+} from "~/services/mailjet.server";
 
 const fetchMock = vi.fn();
 
@@ -114,5 +117,64 @@ describe("sendMailjetEmail", () => {
         text: "Body",
       }),
     ).rejects.toMatchObject({ code: "mailjet/message-unknown" });
+  });
+});
+
+describe("resolveMailjetEndpoint", () => {
+  beforeEach(() => {
+    vi.stubEnv("BOS_MAILJET_API_KEY", "test-key");
+    vi.stubEnv("BOS_MAILJET_API_SECRET", "test-secret");
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("returns the production endpoint when no override is set", () => {
+    expect(resolveMailjetEndpoint({})).toBe(
+      "https://api.mailjet.com/v3.1/send",
+    );
+  });
+
+  it("accepts a loopback override and rejects a non-loopback override", () => {
+    expect(
+      resolveMailjetEndpoint({
+        BOS_MAILJET_API_URL: "http://127.0.0.1:18080/v3.1/send",
+      }),
+    ).toBe("http://127.0.0.1:18080/v3.1/send");
+    expect(() =>
+      resolveMailjetEndpoint({
+        BOS_MAILJET_API_URL: "https://example.com/v3.1/send",
+      }),
+    ).toThrow("BOS_MAILJET_API_URL must be an http(s) loopback URL");
+  });
+
+  it("uses the loopback override when sending", async () => {
+    vi.stubEnv("BOS_MAILJET_API_URL", "http://127.0.0.1:18080/v3.1/send");
+    fetchMock.mockResolvedValue(
+      mockResponse(200, { Messages: [{ Status: "success" }] }),
+    );
+    await sendMailjetEmail({
+      to: "person@example.com",
+      subject: "Subject",
+      text: "Body",
+    });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://127.0.0.1:18080/v3.1/send");
+  });
+
+  it("rejects a non-loopback override before fetching", async () => {
+    vi.stubEnv("BOS_MAILJET_API_URL", "https://example.com/v3.1/send");
+    await expect(
+      sendMailjetEmail({
+        to: "person@example.com",
+        subject: "Subject",
+        text: "Body",
+      }),
+    ).rejects.toThrow("BOS_MAILJET_API_URL must be an http(s) loopback URL");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
