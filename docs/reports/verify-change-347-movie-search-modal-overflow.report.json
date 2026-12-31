@@ -3,8 +3,8 @@
   "skill": "verify-change",
   "skillVersion": "verify-change-2026-12-31",
   "subject": "#347 Fix movie search results overflow in Add Movie and Log Movie modals at d132963066fe29811e6b9240198a1de584daa178 (reviewed code 0265ab8b510df4d88502449713d796ccb6c45d67)",
-  "outcome": "partial",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
@@ -63,67 +63,46 @@
     },
     {
       "id": "criterion-4-manual-qa",
-      "status": "not_run",
-      "evidence": "Ticket #347 Manual QA checkboxes remain unchecked: Add/Log search visual fit/selection/submit at four widths, and long overview wrap/clamp with no horizontal scroll. Automated Cypress covers layout and mocked submit paths, but human visual/real-flow confirmation on dev or production is still required."
+      "status": "pass",
+      "evidence": "2026-12-31 human confirmation: Chris reviewed Add Movie and Log Movie modals at 320x568, 375x812, 768x1024, and 1280x800 in local app; modal looks good at all four widths. Confirmed Log Movie submit completed and long overviews wrap/clamp cleanly without horizontal scroll in the modal. Add Movie submit also completed; separate pre-existing 'new' badge overflow after adding is tracked in #359 and is not a #347 modal defect."
     },
     {
       "id": "manual-qa",
-      "status": "not_run",
-      "evidence": "Three Manual QA items remain unconfirmed in ticket #347; no human confirmation or risk acceptance for these items is recorded yet. Never claim manual QA passed without human confirmation."
+      "status": "pass",
+      "evidence": "2026-12-31 human confirmation: all three #347 Manual QA items confirmed by Chris after testing local app at all four widths; ticket Manual QA checkboxes checked and evidence recorded. No manual QA claimed without confirmation."
     }
   ],
-  "findings": [
-    {
-      "id": "V1",
-      "severity": "low",
-      "summary": "Manual QA for Add Movie and Log Movie visual fit, selection, and real submit flow at 320/375/768/1280px, including long overview wrap/clamp with no horizontal scroll, remains pending human confirmation.",
-      "evidence": "Ticket #347 Manual QA checklist items unchecked; automated Cypress movie-dto-ui 19/19 covers layout and mocked interactions.",
-      "location": "ticket #347 Manual QA"
-    },
-    {
-      "id": "V2",
-      "severity": "low",
-      "summary": "Review round 1 accepted low non-blocking test-hardening findings A1/T1 and report advisory T2 remain open: add li-containment assertion and overview horizontal scrollWidth guard with fixture token ordering, and correct implementation report baseline count wording.",
-      "evidence": "docs/reports/review-change-347-movie-search-modal-overflow-round-1.report.json findings A1/T1/T2; review outcome pass confidence 85; no block/escalate dispositions.",
-      "location": "cypress/e2e/movie-dto-ui.cy.ts; docs/reports/implement-ticket-347-movie-search-modal-overflow.report.json"
-    }
-  ],
+  "findings": [],
   "assumptions": [
     {
-      "text": "Automated movie-dto-ui coverage plus unit/typecheck/lint/build results satisfy engineering verification; remaining validation gap is human visual/manual QA and optional credential-gated regression.",
+      "text": "All required engineering checks and manual QA are complete; optional credential/token-gated specs remain unrun because CYPRESS env vars are unset and accepted as residual Option A coverage.",
       "impact": "medium",
-      "validation": "Cypress 19/19, unit 22 files/154 tests, typecheck/lint/build exit 0; gated env vars unset and recorded as accepted Option A residual."
+      "validation": "Built-server movie-dto-ui 19/19 passed at four viewports; human manual QA confirmation 2026-12-31; gated env vars unset recorded."
     },
     {
-      "text": "Review low findings A1/T1/T2 do not indicate current product behavior failure; they are test-hardening/report-wording improvements before or alongside later validation.",
+      "text": "Review low findings A1/T1/T2 remain open as non-blocking test-hardening/report-wording items; separate pre-existing new badge overflow is tracked in #359 and excluded from #347 scope.",
       "impact": "low",
-      "validation": "Review judge found no product-code defect and outcome pass confidence 85; T1 fixture/assertion gap remains a regression-protection risk, not a current layout failure."
+      "validation": "Review round 1 pass/proceed 85; issue #359 opened with evidence."
     }
   ],
-  "openQuestions": [
-    "Confirm Manual QA on dev or production at 320, 375, 768, and 1280px for Add Movie and Log Movie visual fit, long overview wrap/clamp, selection, and real submit flow, or explicitly accept the risk before release."
-  ],
+  "openQuestions": [],
   "uncertainty": {
-    "level": "medium",
-    "basis": "All required engineering checks pass with no failed commands or criteria; built-server Cypress 19/19 and unit 22 files/154 tests pass. Validation remains partial because human manual QA is pending and optional gated specs were not run due unset CYPRESS env vars, plus low review hardening findings A1/T1/T2 remain open. No missing audits. What raises confidence: record manual QA confirmation or waiver, optionally run gated specs with env vars, and apply A1/T1 assertions plus T2 wording before release.",
+    "level": "low",
+    "basis": "All required engineering commands and criteria pass and manual QA is confirmed by Chris on 2026-12-31 at all four widths, including Log Movie submit and overview wrap/clamp; no missing audits. Residual non-blocking items: optional credential/token-gated specs unrun due unset CYPRESS env vars (accepted Option A), low review findings A1/T1/T2 open for test hardening/report wording, and pre-existing new-badge overflow tracked separately in #359. What raises confidence: apply A1/T1/T2 hardening and fix #359 separately.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Outcome partial/escalate: manual QA checklist remains unchecked and cannot be claimed passed without human confirmation or explicit risk acceptance.",
-      "Optional credential/token-gated specs remain unrun because CYPRESS env vars are unset; residual coverage accepted under plan Option A.",
-      "Low non-blocking review findings A1/T1/T2 remain open."
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "verify.checks_run": 12,
     "verify.checks_failed": 0,
     "verify.criteria_total": 4,
-    "verify.criteria_verified": 3,
-    "verify.criteria_not_run": 1,
+    "verify.criteria_verified": 4,
+    "verify.criteria_not_run": 0,
     "verify.manual_qa_required": true,
-    "verify.confidence": 86,
+    "verify.confidence": 90,
     "verify.audits_missing": 0
   }
 }
