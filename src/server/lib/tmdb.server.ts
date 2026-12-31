@@ -104,6 +104,104 @@ const tmdbDetailsEnvelopeSchema = z
   })
   .passthrough();
 
+const tmdbWatchProvidersEnvelopeSchema = z
+  .object({
+    id: z.number(),
+    results: z
+      .record(z.string(), z.unknown())
+      .refine((value) => !Array.isArray(value))
+      .nullish(),
+  })
+  .passthrough();
+
+const tmdbWatchProviderEntrySchema = z
+  .object({
+    provider_id: z.number().int().positive(),
+    provider_name: z
+      .string()
+      .refine((value) => value.trim().length > 0),
+  })
+  .passthrough();
+
+const tmdbWatchProvidersRegionSchema = z
+  .object({
+    link: z.unknown().nullish(),
+    flatrate: z.array(z.unknown()).nullish(),
+    rent: z.array(z.unknown()).nullish(),
+    buy: z.array(z.unknown()).nullish(),
+    free: z.array(z.unknown()).nullish(),
+  })
+  .passthrough()
+  .nullish();
+
+type TmdbWatchProvidersRegion = z.infer<
+  typeof tmdbWatchProvidersRegionSchema
+>;
+
+function mapWatchProviderRegion(regionValue: TmdbWatchProvidersRegion): {
+  link: string | null;
+  groups: TmdbWatchProviderGroup[];
+} {
+  if (!regionValue) {
+    return { link: null, groups: [] };
+  }
+  const record = regionValue as Record<string, unknown>;
+  const link = sanitizeWatchProviderLink(record.link);
+  const categoryMap: Array<[string, WatchProviderCategory]> = [
+    ["flatrate", "stream"],
+    ["rent", "rent"],
+    ["buy", "buy"],
+    ["free", "free"],
+  ];
+  const groups: TmdbWatchProviderGroup[] = [];
+
+  for (const [tmdbCategory, category] of categoryMap) {
+    const categoryValue = record[tmdbCategory];
+    if (!Array.isArray(categoryValue) || categoryValue.length === 0) {
+      continue;
+    }
+    const byId = new Map<number, TmdbWatchProvider>();
+    for (const entry of categoryValue) {
+      const parsedEntry = tmdbWatchProviderEntrySchema.safeParse(entry);
+      if (!parsedEntry.success) {
+        continue;
+      }
+      const providerId = parsedEntry.data.provider_id;
+      if (byId.has(providerId)) {
+        continue;
+      }
+      const entryRecord = parsedEntry.data as Record<string, unknown>;
+      byId.set(providerId, {
+        id: providerId,
+        name: parsedEntry.data.provider_name,
+        logoPath: sanitizeWatchProviderLogoPath(entryRecord.logo_path),
+        displayPriority:
+          typeof entryRecord.display_priority === "number" &&
+          Number.isFinite(entryRecord.display_priority)
+            ? entryRecord.display_priority
+            : null,
+      });
+    }
+    const providers = [...byId.values()].sort((a, b) => {
+      if (a.displayPriority === b.displayPriority) {
+        return a.name.localeCompare(b.name);
+      }
+      if (a.displayPriority === null) {
+        return 1;
+      }
+      if (b.displayPriority === null) {
+        return -1;
+      }
+      return a.displayPriority - b.displayPriority;
+    });
+    if (providers.length > 0) {
+      groups.push({ category, providers });
+    }
+  }
+
+  return { link, groups };
+}
+
 function defaultSleep(ms: number) {
   return new Promise<void>((resolve) => {
     setTimeout(resolve, ms);
@@ -302,10 +400,6 @@ export function createTmdbGateway(
     );
   }
 
-  function isPlainRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null && !Array.isArray(value);
-  }
-
   return {
     async searchMovies(query: string): Promise<MovieSearchResult[]> {
       const response = await requestJson("search", "/search/movie", {
@@ -405,15 +499,9 @@ export function createTmdbGateway(
         { language: "en-US" },
         options,
       );
-      if (!isPlainRecord(response.body)) {
-        invalidWatchProvidersResponse(response);
-      }
-      const body = response.body;
-      if (
-        typeof body.id !== "number" ||
-        !Number.isInteger(body.id) ||
-        body.id !== tmdbId
-      ) {
+      const parsedEnvelope =
+        tmdbWatchProvidersEnvelopeSchema.safeParse(response.body);
+      if (!parsedEnvelope.success || parsedEnvelope.data.id !== tmdbId) {
         invalidWatchProvidersResponse(response);
       }
       const emptyResult: TmdbMovieWatchProviders = {
@@ -421,90 +509,22 @@ export function createTmdbGateway(
         link: null,
         groups: [],
       };
-      if (body.results === undefined || body.results === null) {
+      if (parsedEnvelope.data.results == null) {
         return emptyResult;
       }
-      if (!isPlainRecord(body.results)) {
+      const parsedRegion = tmdbWatchProvidersRegionSchema.safeParse(
+        parsedEnvelope.data.results[region],
+      );
+      if (!parsedRegion.success) {
         invalidWatchProvidersResponse(response);
       }
-      const regionValue = body.results[region];
-      if (regionValue === undefined || regionValue === null) {
+      if (parsedRegion.data == null) {
         return emptyResult;
       }
-      if (!isPlainRecord(regionValue)) {
-        invalidWatchProvidersResponse(response);
-      }
-
-      const link = sanitizeWatchProviderLink(regionValue.link);
-      const categoryMap: Array<
-        [string, WatchProviderCategory]
-      > = [
-        ["flatrate", "stream"],
-        ["rent", "rent"],
-        ["buy", "buy"],
-        ["free", "free"],
-      ];
-      const groups: TmdbWatchProviderGroup[] = [];
-
-      for (const [tmdbCategory, category] of categoryMap) {
-        const categoryValue = regionValue[tmdbCategory];
-        if (categoryValue === undefined || categoryValue === null) {
-          continue;
-        }
-        if (!Array.isArray(categoryValue)) {
-          invalidWatchProvidersResponse(response);
-        }
-        const byId = new Map<number, TmdbWatchProvider>();
-        for (const entry of categoryValue) {
-          if (!isPlainRecord(entry)) {
-            continue;
-          }
-          const providerId = entry.provider_id;
-          if (
-            typeof providerId !== "number" ||
-            !Number.isInteger(providerId) ||
-            providerId <= 0
-          ) {
-            continue;
-          }
-          if (
-            typeof entry.provider_name !== "string" ||
-            entry.provider_name.trim() === ""
-          ) {
-            continue;
-          }
-          if (byId.has(providerId)) {
-            continue;
-          }
-          byId.set(providerId, {
-            id: providerId,
-            name: entry.provider_name,
-            logoPath: sanitizeWatchProviderLogoPath(entry.logo_path),
-            displayPriority:
-              typeof entry.display_priority === "number" &&
-              Number.isFinite(entry.display_priority)
-                ? entry.display_priority
-                : null,
-          });
-        }
-        const providers = [...byId.values()].sort((a, b) => {
-          if (a.displayPriority === b.displayPriority) {
-            return a.name.localeCompare(b.name);
-          }
-          if (a.displayPriority === null) {
-            return 1;
-          }
-          if (b.displayPriority === null) {
-            return -1;
-          }
-          return a.displayPriority - b.displayPriority;
-        });
-        if (providers.length > 0) {
-          groups.push({ category, providers });
-        }
-      }
-
-      return { region, link, groups };
+      return {
+        region,
+        ...mapWatchProviderRegion(parsedRegion.data),
+      };
     },
   };
 }

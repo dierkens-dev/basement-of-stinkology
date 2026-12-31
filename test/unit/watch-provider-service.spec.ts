@@ -167,6 +167,142 @@ describe("watch provider refresh service", () => {
     });
   });
 
+  it("records success and failure timestamps at fetch completion rather than request start", async () => {
+    const start = new Date("2026-12-31T00:00:00.000Z");
+    const completion = new Date("2026-12-31T00:00:07.000Z");
+    let current = start;
+    const getMovieWatchProviders = vi.fn(async () => {
+      current = completion;
+      return providers;
+    });
+    await expect(
+      refreshMovieWatchProviders(
+        { id: "m1", themoviedbId: 42 },
+        {
+          gateway: { getMovieWatchProviders },
+          now: () => current,
+          log: () => {},
+        },
+      ),
+    ).resolves.toEqual({ status: "updated" });
+    expect(prisma.movie.update).toHaveBeenCalledWith({
+      where: { id: "m1" },
+      data: expect.objectContaining({
+        watchProvidersFetchedAt: completion,
+        watchProvidersRefreshAttemptedAt: completion,
+      }),
+    });
+
+    prisma.movie.update.mockClear();
+    let failureCurrent = start;
+    const failingGateway = makeGateway(async () => {
+      failureCurrent = completion;
+      throw new TmdbGatewayError("unavailable", "down");
+    });
+    await expect(
+      refreshMovieWatchProviders(
+        { id: "m1", themoviedbId: 42 },
+        {
+          gateway: failingGateway.gateway,
+          now: () => failureCurrent,
+          log: () => {},
+        },
+      ),
+    ).resolves.toEqual({ status: "failed", reason: "unavailable" });
+    expect(prisma.movie.update).toHaveBeenCalledWith({
+      where: { id: "m1" },
+      data: { watchProvidersRefreshAttemptedAt: completion },
+    });
+
+    prisma.movie.update.mockClear();
+    let saveFailStart = start;
+    const saveFailCompletion = new Date("2026-12-31T00:00:09.000Z");
+    const saveFailGateway = makeGateway(async () => {
+      saveFailStart = new Date("2026-12-31T00:00:06.000Z");
+      return providers;
+    });
+    let saveClock = () => saveFailStart;
+    prisma.movie.update
+      .mockImplementationOnce(async () => {
+        saveClock = () => saveFailCompletion;
+        throw new Error("db write failed");
+      })
+      .mockResolvedValueOnce({});
+    await expect(
+      refreshMovieWatchProviders(
+        { id: "m1", themoviedbId: 42 },
+        {
+          gateway: saveFailGateway.gateway,
+          now: () => saveClock(),
+          log: () => {},
+        },
+      ),
+    ).resolves.toEqual({ status: "failed", reason: "save_failed" });
+    expect(prisma.movie.update).toHaveBeenNthCalledWith(2, {
+      where: { id: "m1" },
+      data: { watchProvidersRefreshAttemptedAt: saveFailCompletion },
+    });
+  });
+
+  it("uses ensure's clock snapshot only for due checks and refresh completion clock for writes", async () => {
+    const dueNow = new Date("2026-12-31T00:00:00.000Z");
+    const completion = new Date("2026-12-31T00:00:06.000Z");
+    const dueMovie = {
+      id: "m1",
+      themoviedbId: 42,
+      watchProvidersRegion: null,
+      watchProvidersFetchedAt: null,
+    };
+    prisma.movie.findUnique.mockResolvedValue(dueMovie);
+    let call = 0;
+    const now = vi.fn(() => {
+      call += 1;
+      return call === 1 ? dueNow : completion;
+    });
+    const { gateway } = makeGateway();
+    await expect(
+      ensureMovieWatchProviders(dueMovie, {
+        gateway,
+        now,
+        log: () => {},
+      }),
+    ).resolves.toEqual({ status: "updated" });
+    expect(prisma.movie.update).toHaveBeenCalledWith({
+      where: { id: "m1" },
+      data: expect.objectContaining({
+        watchProvidersFetchedAt: completion,
+        watchProvidersRefreshAttemptedAt: completion,
+      }),
+    });
+  });
+
+  it("records ensure cache update rejection as save_failed without throwing", async () => {
+    const dueMovie = {
+      id: "m1",
+      themoviedbId: 42,
+      watchProvidersRegion: null,
+      watchProvidersFetchedAt: null,
+    };
+    prisma.movie.findUnique.mockResolvedValue(dueMovie);
+    prisma.movie.update
+      .mockRejectedValueOnce(new Error("db write failed"))
+      .mockResolvedValueOnce({});
+    const { gateway } = makeGateway();
+
+    await expect(
+      ensureMovieWatchProviders(dueMovie, {
+        gateway,
+        now: () => now,
+        log: () => {},
+      }),
+    ).resolves.toEqual({ status: "failed", reason: "save_failed" });
+    expect(prisma.movie.update).toHaveBeenCalledTimes(2);
+    expect(prisma.movie.update).toHaveBeenNthCalledWith(2, {
+      where: { id: "m1" },
+      data: { watchProvidersRefreshAttemptedAt: now },
+    });
+  });
+
   it("records fetch failures with attemptedAt only and preserves cached data", async () => {
     const { gateway } = makeGateway(async () => {
       throw new TmdbGatewayError("unavailable", "secret upstream body token");

@@ -822,4 +822,173 @@ describe("movie catalog provider refresh", () => {
     expect(getMovieDetails).not.toHaveBeenCalled();
     expect(prisma.movie.update).not.toHaveBeenCalled();
   });
+
+  it("rotates provider fetch failures and save_failed rows across repeated batches", async () => {
+    const base = new Date("2026-12-31T00:00:00.000Z").getTime();
+    let currentTime = base;
+    const now = () => new Date(currentTime);
+    const store = new Map(
+      [1, 2, 3].map((n) => [
+        `m${n}`,
+        {
+          id: `m${n}`,
+          themoviedbId: n,
+          watchProvidersFetchedAt: null as Date | null,
+          watchProvidersRefreshAttemptedAt: null as Date | null,
+          watchProvidersRegion: null as string | null,
+          watchProvidersJson: null as unknown,
+          saveFailedOnce: false,
+        },
+      ]),
+    );
+    prisma.movie.findMany.mockImplementation(
+      async (args: {
+        take: number;
+        where?: { OR?: Array<Record<string, unknown>> };
+      }) => {
+        if (
+          !args.where?.OR?.some(
+            (clause) => "watchProvidersRegion" in clause,
+          )
+        ) {
+          return [];
+        }
+        const cutoff = currentTime - 7 * 24 * 60 * 60 * 1000;
+        return [...store.values()]
+          .filter(
+            (row) =>
+              row.watchProvidersFetchedAt === null ||
+              row.watchProvidersRegion !== "US" ||
+              row.watchProvidersFetchedAt.getTime() < cutoff,
+          )
+          .sort((a, b) => {
+            const aAttempt =
+              a.watchProvidersRefreshAttemptedAt?.getTime() ?? -Infinity;
+            const bAttempt =
+              b.watchProvidersRefreshAttemptedAt?.getTime() ?? -Infinity;
+            if (aAttempt !== bAttempt) return aAttempt - bAttempt;
+            const aFetched =
+              a.watchProvidersFetchedAt?.getTime() ?? -Infinity;
+            const bFetched =
+              b.watchProvidersFetchedAt?.getTime() ?? -Infinity;
+            if (aFetched !== bFetched) return aFetched - bFetched;
+            return a.id.localeCompare(b.id);
+          })
+          .slice(0, args.take)
+          .map(({ id, themoviedbId }) => ({ id, themoviedbId }));
+      },
+    );
+    prisma.movie.update.mockImplementation(
+      async ({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: Record<string, unknown>;
+      }) => {
+        const row = store.get(where.id);
+        if (!row) throw new Error("missing row");
+        if (
+          Object.keys(data).length === 1 &&
+          "watchProvidersRefreshAttemptedAt" in data
+        ) {
+          row.watchProvidersRefreshAttemptedAt =
+            data.watchProvidersRefreshAttemptedAt as Date;
+          return row;
+        }
+        if (where.id === "m2" && !row.saveFailedOnce) {
+          row.saveFailedOnce = true;
+          throw new Error("provider save failed");
+        }
+        Object.assign(row, data);
+        row.saveFailedOnce = false;
+        return row;
+      },
+    );
+    const getMovieWatchProviders = vi.fn(async (tmdbId: number) => {
+      if (tmdbId === 1) {
+        throw new TmdbGatewayError("unavailable", "down");
+      }
+      return {
+        region: "US",
+        link: null,
+        groups: [
+          {
+            category: "stream" as const,
+            providers: [
+              {
+                id: 8,
+                name: "Netflix",
+                logoPath: "/n.jpg",
+                displayPriority: 1,
+              },
+            ],
+          },
+        ],
+      };
+    });
+    const getMovieDetails = vi.fn();
+    const gateway = {
+      getMovieDetails,
+      getMovieWatchProviders,
+    } as unknown as TmdbGateway;
+
+    const results = [];
+    for (let index = 0; index < 4; index += 1) {
+      currentTime = base + index * 1000;
+      results.push(
+        await refreshMoviesBatch(1, {
+          gateway,
+          now,
+          log: () => {},
+        }),
+      );
+    }
+
+    expect(getMovieWatchProviders.mock.calls.map(([id]) => id)).toEqual([
+      1, 2, 3, 1,
+    ]);
+    expect(getMovieDetails).not.toHaveBeenCalled();
+    expect(results.map((result) => result.watchProviders)).toEqual([
+      {
+        checked: 1,
+        updated: 0,
+        failed: [{ tmdbId: 1, reason: "unavailable" }],
+        deferred: 0,
+      },
+      {
+        checked: 1,
+        updated: 0,
+        failed: [{ tmdbId: 2, reason: "save_failed" }],
+        deferred: 0,
+      },
+      {
+        checked: 1,
+        updated: 1,
+        failed: [],
+        deferred: 0,
+      },
+      {
+        checked: 1,
+        updated: 0,
+        failed: [{ tmdbId: 1, reason: "unavailable" }],
+        deferred: 0,
+      },
+    ]);
+    expect(store.get("m1")?.watchProvidersFetchedAt).toBeNull();
+    expect(store.get("m1")?.watchProvidersRefreshAttemptedAt).toEqual(
+      new Date(base + 3000),
+    );
+    expect(store.get("m2")?.watchProvidersFetchedAt).toBeNull();
+    expect(store.get("m2")?.watchProvidersRefreshAttemptedAt).toEqual(
+      new Date(base + 1000),
+    );
+    expect(store.get("m3")?.watchProvidersFetchedAt).toEqual(
+      new Date(base + 2000),
+    );
+    expect(store.get("m3")?.watchProvidersJson).toMatchObject({
+      groups: [{ category: "stream" }],
+    });
+  });
+
 });

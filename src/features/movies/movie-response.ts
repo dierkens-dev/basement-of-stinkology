@@ -158,21 +158,30 @@ export function toMovieWatchProvidersDto(
     return { status: "unknown", region, link: null, groups: [] };
   }
 
-  const groups = parsed.groups.map((group) => ({
-    category: group.category,
-    providers: group.providers.map((provider) => ({
-      id: provider.id,
-      name: provider.name,
-      logo: movieImageUrl(provider.logoPath, "w92"),
-      displayPriority: provider.displayPriority,
-    })),
-  }));
-  const status = parsed.groups.length > 0 ? "available" : "unavailable";
+  const groups = parsed.groups
+    .filter((group) => group.providers.length > 0)
+    .map((group) => ({
+      category: group.category,
+      providers: group.providers.map((provider) => ({
+        id: provider.id,
+        name: provider.name,
+        logo: movieImageUrl(provider.logoPath, "w92"),
+        displayPriority: provider.displayPriority,
+      })),
+    }));
+  if (groups.length === 0) {
+    return {
+      status: "unavailable",
+      region,
+      link: null,
+      groups: [],
+    };
+  }
   return {
-    status,
+    status: "available",
     region,
     link: parsed.link,
-    groups: status === "available" ? groups : [],
+    groups,
   };
 }
 

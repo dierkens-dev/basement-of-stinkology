@@ -232,6 +232,71 @@ describe("toMovieWatchProvidersDto", () => {
     });
   });
 
+  it("filters zero-provider groups and maps all-empty groups to unavailable with null link", () => {
+    expect(
+      toMovieWatchProvidersDto(
+        {
+          watchProvidersJson: {
+            link: "https://www.justwatch.com/us/movie/heat",
+            groups: [{ category: "stream", providers: [] }],
+          },
+          watchProvidersRegion: "US",
+          watchProvidersFetchedAt: fetchedAt,
+        },
+        "US",
+      ),
+    ).toEqual({
+      status: "unavailable",
+      region: "US",
+      link: null,
+      groups: [],
+    });
+
+    expect(
+      toMovieWatchProvidersDto(
+        {
+          watchProvidersJson: {
+            link: "https://www.justwatch.com/us/movie/heat",
+            groups: [
+              { category: "stream", providers: [] },
+              {
+                category: "rent",
+                providers: [
+                  {
+                    id: 2,
+                    name: "Apple TV",
+                    logoPath: "/a.jpg",
+                    displayPriority: 1,
+                  },
+                ],
+              },
+            ],
+          },
+          watchProvidersRegion: "US",
+          watchProvidersFetchedAt: fetchedAt,
+        },
+        "US",
+      ),
+    ).toEqual({
+      status: "available",
+      region: "US",
+      link: "https://www.justwatch.com/us/movie/heat",
+      groups: [
+        {
+          category: "rent",
+          providers: [
+            {
+              id: 2,
+              name: "Apple TV",
+              logo: "https://image.tmdb.org/t/p/w92/a.jpg",
+              displayPriority: 1,
+            },
+          ],
+        },
+      ],
+    });
+  });
+
   it("maps missing, unfetched, mismatched, or malformed caches to unknown", () => {
     for (const input of [
       {

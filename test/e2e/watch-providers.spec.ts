@@ -157,6 +157,24 @@ test("shows unavailable state while keeping card and editor controls", async ({
   await expect(
     card.locator('[data-cy="watch-providers-unavailable"]'),
   ).toContainText("No streaming options found in US.");
+  await expect(card.locator('[data-cy="watch-providers-group"]')).toHaveCount(0);
+  await expect(card.locator('[data-cy="watch-provider"]')).toHaveCount(0);
+  await expect(card.locator('[data-cy="watch-providers-link"]')).toHaveCount(0);
+  await expect(
+    page.locator('[data-cy="watch-providers-attribution"]'),
+  ).toHaveCount(1);
+
+  await setHeatProviders({
+    link: "https://www.justwatch.com/us/movie/heat",
+    groups: [{ category: "stream", providers: [] }],
+  });
+  await page.reload();
+  await waitForHydration(page);
+  await expect(card).toContainText("Heat");
+  await expect(
+    card.locator('[data-cy="watch-providers-unavailable"]'),
+  ).toContainText("No streaming options found in US.");
+  await expect(card.locator('[data-cy="watch-providers-group"]')).toHaveCount(0);
   await expect(card.locator('[data-cy="watch-provider"]')).toHaveCount(0);
   await expect(card.locator('[data-cy="watch-providers-link"]')).toHaveCount(0);
   await expect(

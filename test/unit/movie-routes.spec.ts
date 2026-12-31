@@ -24,7 +24,10 @@ const prisma = vi.hoisted(() => ({
 const ensureMovie = vi.hoisted(() => vi.fn());
 const ensureMovieWatchProviders = vi.hoisted(() => vi.fn());
 const refreshMoviesBatch = vi.hoisted(() => vi.fn());
-const tmdb = vi.hoisted(() => ({ searchMovies: vi.fn() }));
+const tmdb = vi.hoisted(() => ({
+  searchMovies: vi.fn(),
+  getMovieWatchProviders: vi.fn(),
+}));
 
 class FakeTmdbGatewayError extends Error {
   constructor(public readonly kind: string) {
@@ -93,6 +96,7 @@ describe("movie API routes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     tmdb.searchMovies.mockReset();
+    tmdb.getMovieWatchProviders.mockReset();
     ensureMovie.mockReset();
     ensureMovieWatchProviders.mockReset();
     ensureMovieWatchProviders.mockResolvedValue({ status: "skipped" });
@@ -306,6 +310,72 @@ describe("movie API routes", () => {
     );
   });
 
+  it("watch-list create waits for provider lookup and preserves success on provider failure", async () => {
+    const handler = await loadHandler("~/server/api/users/me/watch-list.post");
+    const event = { context: { user: { id: "user-1" } } };
+    readBody.mockResolvedValue({ moviedbId: 42 });
+    prisma.activeEvent.findFirst.mockResolvedValue({ eventId: "event-1" });
+    const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
+    ensureMovie.mockResolvedValue(ensuredMovie);
+    prisma.userWatchListMovie.findFirst.mockResolvedValue(null);
+    let resolveProviders!: (value: unknown) => void;
+    ensureMovieWatchProviders.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveProviders = resolve;
+      }),
+    );
+    prisma.userWatchListMovie.create.mockResolvedValue({ movie: summaryRow });
+
+    const pending = handler(event);
+    await vi.waitFor(() => {
+      expect(ensureMovieWatchProviders).toHaveBeenCalledWith(ensuredMovie);
+    });
+    expect(prisma.userWatchListMovie.create).not.toHaveBeenCalled();
+    resolveProviders({ status: "failed", reason: "unavailable" });
+
+    const result = (await pending) as {
+      result: { movie: typeof mappedSummary };
+    };
+    expect(prisma.userWatchListMovie.create).toHaveBeenCalledTimes(1);
+    expect(result.result.movie).toEqual(mappedSummary);
+  });
+
+  it("movie log waits for provider lookup and preserves success on provider failure", async () => {
+    const handler = await loadHandler("~/server/api/movies/log.post");
+    readBody.mockResolvedValue({ moviedbId: 42, eventSlug: "stinkfest" });
+    prisma.event.findFirst.mockResolvedValue({
+      id: "event-1",
+      isLocked: false,
+    });
+    const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
+    ensureMovie.mockResolvedValue(ensuredMovie);
+    const viewingTime = new Date("2026-12-31T02:00:00.000Z");
+    prisma.movieViewing.create.mockResolvedValue({
+      viewingTime,
+      movie: summaryRow,
+    });
+    let resolveProviders!: (value: unknown) => void;
+    ensureMovieWatchProviders.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveProviders = resolve;
+      }),
+    );
+
+    const pending = handler();
+    await vi.waitFor(() => {
+      expect(ensureMovieWatchProviders).toHaveBeenCalledWith(ensuredMovie);
+    });
+    expect(prisma.movieViewing.create).not.toHaveBeenCalled();
+    resolveProviders({ status: "failed", reason: "unavailable" });
+
+    const result = (await pending) as {
+      result: { viewingTime: Date; movie: typeof mappedSummary };
+    };
+    expect(prisma.movieViewing.create).toHaveBeenCalledTimes(1);
+    expect(result.result.viewingTime).toBe(viewingTime);
+    expect(result.result.movie).toEqual(mappedSummary);
+  });
+
   it("watch-list read routes map summaries and select no raw fields", async () => {
     const event = { context: { user: { id: "user-1" } } };
     prisma.activeEvent.findFirst.mockResolvedValue({ eventId: "event-1" });
@@ -393,6 +463,8 @@ describe("movie API routes", () => {
       -1,
     )?.[0].select as { movie: { select: Record<string, unknown> } };
     expect(watchListsSelect.movie.select).toEqual(movieSummaryWithCountSelect);
+    expect(ensureMovieWatchProviders).not.toHaveBeenCalled();
+    expect(tmdb.getMovieWatchProviders).not.toHaveBeenCalled();
   });
 
   it("watch-lists endpoint maps provider DTO with w92 logos and hides internal columns", async () => {
