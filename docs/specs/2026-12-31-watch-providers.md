@@ -1,6 +1,6 @@
 ---
 title: Add cached where-to-watch provider data for movies
-status: active
+status: superseded
 date: 2026-12-31
 ---
 

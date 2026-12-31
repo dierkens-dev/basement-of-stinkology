@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "2026-12-31",
+  "subject": "docs/specs/2026-12-31-watch-providers-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2026-12-31-watch-providers.md remains approved; review round 1 findings F1-F5 are low-severity fixes inside approved plan behavior and scope, so no new plan grilling or human spec approval is required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1-3 capped at plan-level wording findings; plan fixed and explicitly human-approved by Chris on 2026-12-31. Human approval is the recorded waiver for capped rounds."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Cited files and line ranges exist at current HEAD 0e1d376def8bd2a745fc8ac4f72ca21fd7c1b565: watch-providers service, movie-response DTO, tmdb gateway, route tests, service tests, catalog tests, Playwright spec, Cypress movie-refresh spec, check-e2e-results count 17. Review report docs/reports/review-change-watch-providers-round-1.report.json accepted F1-F5."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Revision gives exact touchpoints for F1 zero-provider group filtering/link null, F2 post-settle completion timestamps and due-only snapshot, F3 deferred route awaits/order/create-path failure/GET no-call tests, F4 Zod schemas/safeParse and pure mapping helper, F5 store-backed provider rotation and ensure update-rejection tests."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Updated tests 4-7 and Playwright test 10 specify zero-provider/mixed DTO cases, completion-clock assertions, deferred route ordering, create-path provider failure, GET no provider ensure/gateway call, store-backed rotation [fetch-failed, save-failed, success, fetch-failed], and ensure cache update rejection resolving save_failed; Playwright remains 17 tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands require prisma validate, disposable Postgres migrate deploy and column check, pnpm test, typecheck, lint, build, pnpm test:e2e 17/0, built-server Cypress movie-refresh 6 and movie-dto-ui 19 with 0 pending, optional token-gated what-to-watch, and static checks."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Revision mechanically translates accepted review findings and plan behavior; no new product scope or behavior decisions. Review-fix spec challenge round 2 passed with confidence 90, findings 0."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Original spec is marked superseded now that the review revision exists and is active; live TMDB/attribution terms remain release checks.",
+      "impact": "low",
+      "validation": "Fresh review after implementation and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-fix spec challenge round 2 passed/proceed confidence 90 with no findings; round 1 findings were mechanical wording fixes. Missing audits: none. Residual implementation and runtime verification remain for implement-ticket and fresh review.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 14,
+    "spec.touchpoints": 8,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
