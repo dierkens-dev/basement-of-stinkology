@@ -368,34 +368,44 @@ describe("TMDB gateway", () => {
   });
 
   it("maps response JSON syntax errors to invalid_response without retry and logs them", async () => {
+    const token = "syntax-test-token";
+    const query = "language=en-US";
+    const bodySentinel = "syntax-body-sentinel";
     const fetchImpl = vi.fn().mockResolvedValue({
       status: 200,
       ok: true,
       json: async () => {
-        throw new SyntaxError("Unexpected token");
+        throw new SyntaxError(`Unexpected token in ${bodySentinel}`);
       },
     } as unknown as Response);
     const sleep = vi.fn().mockResolvedValue(undefined);
     const log = vi.fn();
     const gateway = createTmdbGateway({
-      token: "test-token",
+      token,
       fetchImpl,
       retries: 1,
       sleep,
       log,
     });
 
-    await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
-      kind: "invalid_response",
-    });
+    const error = await gateway.getMovieDetails(42).catch((err) => err);
+    expect(error).toMatchObject({ kind: "invalid_response" });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(sleep).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "details",
+        attempt: 1,
         errorKind: "invalid_response",
       }),
     );
+    expect(String(error)).not.toContain(token);
+    expect(String(error)).not.toContain(query);
+    expect(String(error)).not.toContain(bodySentinel);
+    const logged = JSON.stringify(log.mock.calls);
+    expect(logged).not.toContain(token);
+    expect(logged).not.toContain(query);
+    expect(logged).not.toContain(bodySentinel);
   });
 
   it("fails unavailable without a request when the token is missing and logs metadata", async () => {
