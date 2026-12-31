@@ -2,6 +2,11 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.27 - 2026-12-31
+
+- Movies with no poster or backdrop no longer show a broken image in search results, watch lists, events, or What to Watch.
+- The admin movie refresh button now reports progress, updated counts, and failure counts clearly.
+
 ## v1.5.26 - 2026-12-30
 
 - New Release Notes page at `/changelog` collects notable app changes in one place. It is linked from the public footer, signed-in footer, and Help & FAQ page.
