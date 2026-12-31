@@ -32,8 +32,12 @@ function triggerVisibilityRefresh() {
   });
 }
 
-function visitAdminHome() {
-  cy.viewport(375, 812);
+function visitAdminHome(options: { desktop?: boolean } = {}) {
+  if (options.desktop) {
+    cy.viewport(1280, 800);
+  } else {
+    cy.viewport(375, 812);
+  }
   cy.intercept("GET", "/api/events/active*", {
     body: activeEventFixture,
   }).as("activeEvent");
@@ -50,6 +54,11 @@ function visitAdminHome() {
   cy.wait("@session");
   cy.wait("@activeEvent");
   cy.get('[data-cy="home-hub"]').should("be.visible");
+  if (options.desktop) {
+    cy.get(".dropdown-end > label").click();
+    cy.get('[data-cy="refresh-movie-json"]').should("be.visible");
+    return;
+  }
   cy.get('[data-cy="main-nav-drawer"]').click();
   cy.get(".drawer-side").should(($side) => {
     const side = $side[0] as HTMLElement;
@@ -133,5 +142,29 @@ describe("Admin movie refresh", () => {
     cy.contains("Couldn't refresh movie data").should("be.visible");
     cy.contains("Try again in a moment.").should("be.visible");
     cy.get('[data-cy="refresh-movie-json-mobile"]').should("not.be.disabled");
+  });
+
+  it("works from the desktop admin dropdown", () => {
+    const { gate, release } = makeGate();
+    cy.intercept("POST", "/api/admin/movies/refresh", (req) => {
+      expect(req.body).to.deep.equal({});
+      return gate.then(() => {
+        req.reply({
+          body: { checked: 1, updated: 1, failed: [], deferred: 0 },
+        });
+      });
+    }).as("refresh");
+    interceptOldSync();
+    visitAdminHome({ desktop: true });
+
+    cy.get('[data-cy="refresh-movie-json"]').click();
+    cy.get('[data-cy="refresh-movie-json"]').should("be.disabled");
+    cy.then(() => release());
+    cy.wait("@refresh");
+
+    cy.contains("Movie data refreshed").should("be.visible");
+    cy.contains("1 movie updated.").should("be.visible");
+    cy.get('[data-cy="refresh-movie-json"]').should("not.be.disabled");
+    cy.get("@oldSync.all").should("have.length", 0);
   });
 });

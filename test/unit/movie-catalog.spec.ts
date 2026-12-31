@@ -546,4 +546,46 @@ describe("movie catalog refreshMoviesBatch", () => {
     });
     expect(result.checked).toBe(result.updated + result.failed.length);
   });
+
+  it("bounds refresh fetches to concurrency 3 across a larger batch", async () => {
+    const now = new Date("2026-12-31T00:00:00.000Z");
+    prisma.movie.findMany.mockResolvedValue(
+      [1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `m${n}`, themoviedbId: n })),
+    );
+    prisma.movie.update.mockResolvedValue({});
+    let active = 0;
+    let maxActive = 0;
+    const arrived: number[] = [];
+    let releaseGate!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseGate = resolve;
+    });
+    const getMovieDetails = vi.fn(async (tmdbId: number) => {
+      active += 1;
+      maxActive = Math.max(maxActive, active);
+      arrived.push(tmdbId);
+      if (arrived.length === 1) {
+        releaseGate();
+      }
+      await gate;
+      active -= 1;
+      return { ...details, tmdbId };
+    });
+    const gateway = { getMovieDetails } as unknown as TmdbGateway;
+
+    const result = await refreshMoviesBatch(7, {
+      gateway,
+      now: () => now,
+      log: () => {},
+    });
+
+    expect(arrived).toHaveLength(7);
+    expect(maxActive).toBe(3);
+    expect(result).toEqual({
+      checked: 7,
+      updated: 7,
+      failed: [],
+      deferred: 0,
+    });
+  });
 });

@@ -122,6 +122,41 @@ describe("TMDB gateway", () => {
     });
   });
 
+  it("falls back to empty title and null scalar fields for missing or non-string details values", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      response(200, {
+        id: 42,
+        overview: 123,
+        tagline: null,
+        release_date: 77,
+        runtime: 120.5,
+        poster_path: 5,
+        backdrop_path: false,
+        vote_average: "high",
+        genres: "not-an-array",
+      }),
+    );
+    const gateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl,
+      sleep: async () => {},
+      log: () => {},
+    });
+
+    await expect(gateway.getMovieDetails(42)).resolves.toEqual({
+      tmdbId: 42,
+      title: "",
+      overview: null,
+      tagline: null,
+      releaseDate: null,
+      runtime: null,
+      posterPath: null,
+      backdropPath: null,
+      voteAverage: null,
+      genres: [],
+    });
+  });
+
   it("rejects id mismatch and non-object details as invalid_response without retry and logs metadata", async () => {
     const mismatchLog = vi.fn();
     const mismatchFetch = vi
@@ -392,6 +427,13 @@ describe("TMDB gateway", () => {
     });
 
     const error = await gateway.searchMovies(query).catch((err) => err);
+    expect(error).toMatchObject({ kind: "unavailable" });
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "search",
+        errorKind: "unavailable",
+      }),
+    );
     expect(String(error)).not.toContain(token);
     expect(String(error)).not.toContain(query);
     expect(String(error)).not.toContain(bodySentinel);
@@ -417,8 +459,49 @@ describe("TMDB gateway", () => {
     const schemaError = await schemaGateway
       .searchMovies(query)
       .catch((err) => err);
+    expect(schemaError).toMatchObject({ kind: "invalid_response" });
+    expect(schemaLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "search",
+        errorKind: "invalid_response",
+      }),
+    );
     expect(String(schemaError)).not.toContain(token);
+    expect(String(schemaError)).not.toContain(query);
     expect(String(schemaError)).not.toContain(schemaBody);
-    expect(JSON.stringify(schemaLog.mock.calls)).not.toContain(schemaBody);
+    const schemaLogged = JSON.stringify(schemaLog.mock.calls);
+    expect(schemaLogged).not.toContain(token);
+    expect(schemaLogged).not.toContain(query);
+    expect(schemaLogged).not.toContain(schemaBody);
+
+    const detailsLog = vi.fn();
+    const detailsFetch = vi.fn().mockResolvedValue(
+      response(500, {
+        secret: token,
+        leaked: bodySentinel,
+      }),
+    );
+    const detailsGateway = createTmdbGateway({
+      token,
+      fetchImpl: detailsFetch,
+      retries: 0,
+      sleep: async () => {},
+      log: detailsLog,
+    });
+    const detailsError = await detailsGateway
+      .getMovieDetails(42)
+      .catch((err) => err);
+    expect(detailsError).toMatchObject({ kind: "unavailable" });
+    expect(detailsLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "details",
+        errorKind: "unavailable",
+      }),
+    );
+    expect(String(detailsError)).not.toContain(token);
+    expect(String(detailsError)).not.toContain(bodySentinel);
+    const detailsLogged = JSON.stringify(detailsLog.mock.calls);
+    expect(detailsLogged).not.toContain(token);
+    expect(detailsLogged).not.toContain(bodySentinel);
   });
 });

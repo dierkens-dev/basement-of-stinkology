@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#354 human-authorized extra test-only round closing TS1-TS4",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Human approved extra test-only fix round beyond the 3-round cap after review round 3 reported four low test-coverage findings; active review-2 spec remains in scope; no runtime/behavior changes authorized."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added TS1-TS4 tests: stronger gateway leak assertions (rejection kind/log metadata, token/query/body sentinels for search and details) and details scalar/title fallback fixture; refresh concurrency-3 gated test with 7 candidates; desktop admin refresh Cypress test clicking refresh-movie-json at 1280x800. Verification after edits: pnpm test 22 files/154 tests passed; movie-refresh.cy.ts 5 passing including desktop test."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 22 files/154 tests passed. Built-server Cypress movie-refresh.cy.ts: 5 passing (mobile + desktop). pnpm typecheck, pnpm lint, pnpm build exit 0. Prior migration/other Cypress unchanged."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test, pnpm typecheck, pnpm lint, pnpm build all pass after test-only changes."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only test/unit/tmdb.spec.ts, test/unit/movie-catalog.spec.ts, and cypress/e2e/movie-refresh.cy.ts changed; no source/runtime/plan/spec changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human authorization overrides the review fix-loop cap for one extra test-only round.",
+      "impact": "low",
+      "validation": "Ticket comment records Chris replied approved; changes are tests only."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All four round-3 test findings addressed and verified locally with 154 unit tests and 5 movie-refresh Cypress tests; typecheck/lint/build pass. Residual risk: fresh review round 4 and release verification remain. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 154,
+    "implement.files_changed": 3,
+    "implement.fix_round": 3,
+    "implement.confidence": 96,
+    "implement.audits_missing": 0
+  }
+}
