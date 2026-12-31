@@ -3,7 +3,6 @@ import type {
   MovieRefreshFailure,
   MovieRefreshResult,
 } from "~/features/movies";
-import type { Movie } from "~/generated/prisma/client";
 import {
   tmdbGateway,
   TmdbGatewayError,
@@ -22,7 +21,20 @@ export type MovieCatalogDeps = {
   gateway?: Pick<TmdbGateway, "getMovieDetails">;
   now?: () => Date;
   budgetMs?: number;
+  log?: (entry: Record<string, unknown>) => void;
 };
+
+type EnsuredMovie = {
+  id: string;
+  themoviedbId: number;
+  detailsFetchedAt: Date | null;
+};
+
+const ensuredMovieSelect = {
+  id: true,
+  themoviedbId: true,
+  detailsFetchedAt: true,
+} as const;
 
 function movieDetailData(details: TmdbMovieDetails) {
   return {
@@ -68,13 +80,14 @@ function isUniqueConstraintError(error: unknown): boolean {
 export async function ensureMovie(
   tmdbId: number,
   deps: MovieCatalogDeps = {},
-): Promise<Movie> {
+): Promise<EnsuredMovie> {
   if (!Number.isInteger(tmdbId) || tmdbId <= 0) {
     throw createError({ statusCode: 400, statusMessage: "Bad Request" });
   }
 
   const existing = await prisma.movie.findUnique({
     where: { themoviedbId: tmdbId },
+    select: ensuredMovieSelect,
   });
   if (existing?.detailsFetchedAt) {
     return existing;
@@ -98,6 +111,7 @@ export async function ensureMovie(
     return prisma.movie.update({
       where: { id: existing.id },
       data,
+      select: ensuredMovieSelect,
     });
   }
 
@@ -107,11 +121,13 @@ export async function ensureMovie(
         themoviedbId: tmdbId,
         ...data,
       },
+      select: ensuredMovieSelect,
     });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const winner = await prisma.movie.findUnique({
         where: { themoviedbId: tmdbId },
+        select: ensuredMovieSelect,
       });
       if (winner) {
         return winner;
@@ -143,6 +159,11 @@ export async function refreshMoviesBatch(
     startedAt.getTime() + (deps.budgetMs ?? MOVIE_REFRESH_WALL_TIME_MS);
   const cutoff = new Date(startedAt.getTime() - MOVIE_DETAILS_TTL_MS);
   const gateway = deps.gateway ?? tmdbGateway;
+  const log =
+    deps.log ??
+    ((entry: Record<string, unknown>) => {
+      console.warn("[movie-catalog]", entry);
+    });
 
   const candidates = await prisma.movie.findMany({
     where: {
@@ -175,8 +196,14 @@ export async function refreshMoviesBatch(
               where: { id: candidate.id },
               data: { detailsRefreshAttemptedAt: nowFn() },
             });
-          } catch {
-            // Keep the fetch failure reason when attempt bookkeeping fails.
+          } catch (markError) {
+            log({
+              operation: "markRefreshAttempted",
+              movieId: candidate.id,
+              tmdbId: candidate.themoviedbId,
+              errorKind:
+                markError instanceof Error ? markError.name : "unknown",
+            });
           }
           return {
             status: "failed",

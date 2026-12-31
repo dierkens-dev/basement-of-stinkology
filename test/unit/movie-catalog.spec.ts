@@ -42,6 +42,12 @@ const detailData = {
   genres: details.genres,
 };
 
+const narrowSelect = {
+  id: true,
+  themoviedbId: true,
+  detailsFetchedAt: true,
+};
+
 function makeGateway(
   implementation: (tmdbId: number) => Promise<typeof details>,
 ) {
@@ -80,6 +86,13 @@ describe("movie catalog ensureMovie", () => {
     const { gateway, getMovieDetails } = makeGateway(async () => details);
 
     await expect(ensureMovie(42, { gateway })).resolves.toBe(existing);
+    expect(prisma.movie.findUnique).toHaveBeenCalledWith({
+      where: { themoviedbId: 42 },
+      select: narrowSelect,
+    });
+    expect(
+      prisma.movie.findUnique.mock.calls[0]?.[0].select,
+    ).not.toHaveProperty("moviedbJson");
     expect(getMovieDetails).not.toHaveBeenCalled();
     expect(prisma.movie.update).not.toHaveBeenCalled();
     expect(prisma.movie.create).not.toHaveBeenCalled();
@@ -95,7 +108,7 @@ describe("movie catalog ensureMovie", () => {
   it("fetches and updates all mapped fields when an existing row has null detailsFetchedAt", async () => {
     const now = new Date("2026-12-31T00:00:00.000Z");
     const existing = { id: "m1", themoviedbId: 42, detailsFetchedAt: null };
-    const updated = { ...existing, ...detailData, detailsFetchedAt: now };
+    const updated = { id: "m1", themoviedbId: 42, detailsFetchedAt: now };
     prisma.movie.findUnique.mockResolvedValue(existing);
     prisma.movie.update.mockResolvedValue(updated);
     const { gateway, getMovieDetails } = makeGateway(async () => details);
@@ -107,18 +120,18 @@ describe("movie catalog ensureMovie", () => {
     expect(prisma.movie.update).toHaveBeenCalledWith({
       where: { id: "m1" },
       data: { ...detailData, detailsFetchedAt: now },
+      select: narrowSelect,
+    });
+    expect(prisma.movie.findUnique).toHaveBeenCalledWith({
+      where: { themoviedbId: 42 },
+      select: narrowSelect,
     });
     expect(prisma.movie.create).not.toHaveBeenCalled();
   });
 
   it("creates a missing movie with mapped fields and fetchedAt", async () => {
     const now = new Date("2026-12-31T00:00:00.000Z");
-    const created = {
-      id: "m2",
-      themoviedbId: 42,
-      ...detailData,
-      detailsFetchedAt: now,
-    };
+    const created = { id: "m2", themoviedbId: 42, detailsFetchedAt: now };
     prisma.movie.findUnique.mockResolvedValue(null);
     prisma.movie.create.mockResolvedValue(created);
     const { gateway } = makeGateway(async () => details);
@@ -132,27 +145,44 @@ describe("movie catalog ensureMovie", () => {
         ...detailData,
         detailsFetchedAt: now,
       },
+      select: narrowSelect,
     });
   });
 
-  it("re-reads the winner row on a unique conflict", async () => {
+  it("re-reads the winner row on top-level and nested unique conflicts", async () => {
     const now = new Date("2026-12-31T00:00:00.000Z");
-    const winner = {
-      id: "winner",
-      themoviedbId: 42,
-      ...detailData,
-      detailsFetchedAt: now,
-    };
-    prisma.movie.findUnique
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(winner);
-    prisma.movie.create.mockRejectedValue({ code: "P2002" });
+    const winner = { id: "winner", themoviedbId: 42, detailsFetchedAt: now };
+    for (const conflict of [{ code: "P2002" }, { cause: { code: "P2002" } }]) {
+      vi.clearAllMocks();
+      prisma.movie.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(winner);
+      prisma.movie.create.mockRejectedValue(conflict);
+      const { gateway } = makeGateway(async () => details);
+
+      await expect(ensureMovie(42, { gateway, now: () => now })).resolves.toBe(
+        winner,
+      );
+      expect(prisma.movie.findUnique).toHaveBeenCalledTimes(2);
+      expect(prisma.movie.findUnique).toHaveBeenLastCalledWith({
+        where: { themoviedbId: 42 },
+        select: narrowSelect,
+      });
+    }
+  });
+
+  it("rethrows the conflict when no winner row exists", async () => {
+    const conflict = { code: "P2002" };
+    prisma.movie.findUnique.mockResolvedValue(null);
+    prisma.movie.create.mockRejectedValue(conflict);
     const { gateway } = makeGateway(async () => details);
 
-    await expect(ensureMovie(42, { gateway, now: () => now })).resolves.toBe(
-      winner,
-    );
+    await expect(ensureMovie(42, { gateway })).rejects.toBe(conflict);
     expect(prisma.movie.findUnique).toHaveBeenCalledTimes(2);
+    expect(prisma.movie.findUnique).toHaveBeenLastCalledWith({
+      where: { themoviedbId: 42 },
+      select: narrowSelect,
+    });
   });
 
   it("maps TMDB not_found and unavailable/invalid errors without writing", async () => {
@@ -324,22 +354,33 @@ describe("movie catalog refreshMoviesBatch", () => {
     expect(result.failed).toHaveLength(2);
   });
 
-  it("keeps the fetch failure when marking attemptedAt fails", async () => {
+  it("keeps the fetch failure and logs metadata when marking attemptedAt fails", async () => {
     const now = new Date("2026-12-31T00:00:00.000Z");
     prisma.movie.findMany.mockResolvedValue([{ id: "m1", themoviedbId: 1 }]);
     const { gateway } = makeGateway(async () => {
       throw new TmdbGatewayError("not_found", "missing");
     });
     prisma.movie.update.mockRejectedValue(new Error("db down"));
+    const log = vi.fn();
 
     await expect(
-      refreshMoviesBatch(1, { gateway, now: () => now }),
+      refreshMoviesBatch(1, { gateway, now: () => now, log }),
     ).resolves.toEqual({
       checked: 1,
       updated: 0,
       failed: [{ tmdbId: 1, reason: "not_found" }],
       deferred: 0,
     });
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: "markRefreshAttempted",
+        movieId: "m1",
+        tmdbId: 1,
+        errorKind: "Error",
+      }),
+    );
+    expect(JSON.stringify(log.mock.calls)).not.toContain("db down");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("token");
   });
 
   it("rotates persistent failures behind other stale rows", async () => {
@@ -433,5 +474,40 @@ describe("movie catalog refreshMoviesBatch", () => {
     });
     expect(getMovieDetails).not.toHaveBeenCalled();
     expect(prisma.movie.update).not.toHaveBeenCalled();
+  });
+
+  it("finishes started candidates and defers queued candidates after the wall budget expires", async () => {
+    const startTime = new Date("2026-12-31T00:00:00.000Z");
+    let elapsedMs = 0;
+    const now = () => new Date(startTime.getTime() + elapsedMs);
+    prisma.movie.findMany.mockResolvedValue([
+      { id: "m1", themoviedbId: 1 },
+      { id: "m2", themoviedbId: 2 },
+      { id: "m3", themoviedbId: 3 },
+      { id: "m4", themoviedbId: 4 },
+    ]);
+    prisma.movie.update.mockResolvedValue({});
+    const getMovieDetails = vi.fn(async (tmdbId: number) => {
+      if (tmdbId === 3) {
+        elapsedMs = 200;
+      }
+      return { ...details, tmdbId };
+    });
+    const gateway = { getMovieDetails } as unknown as TmdbGateway;
+
+    const result = await refreshMoviesBatch(4, {
+      gateway,
+      now,
+      budgetMs: 100,
+    });
+
+    expect(getMovieDetails.mock.calls.map(([id]) => id)).toEqual([1, 2, 3]);
+    expect(result).toEqual({
+      checked: 3,
+      updated: 3,
+      failed: [],
+      deferred: 1,
+    });
+    expect(result.checked).toBe(result.updated + result.failed.length);
   });
 });

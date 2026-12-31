@@ -61,7 +61,15 @@ SET
     WHEN jsonb_typeof("moviedbJson" -> 'vote_average') = 'number' THEN
       CASE
         WHEN ("moviedbJson" ->> 'vote_average') ~ '^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$'
-        THEN ("moviedbJson" ->> 'vote_average')::DOUBLE PRECISION
+        THEN
+          CASE
+            WHEN ("moviedbJson" ->> 'vote_average')::NUMERIC = 0
+            THEN 0::DOUBLE PRECISION
+            WHEN ABS(("moviedbJson" ->> 'vote_average')::NUMERIC)
+              BETWEEN 2.2250738585072014e-308 AND 1.7976931348623157e308
+            THEN ("moviedbJson" ->> 'vote_average')::DOUBLE PRECISION
+            ELSE NULL
+          END
         ELSE NULL
       END
     ELSE NULL
@@ -83,8 +91,8 @@ SET
   ),
   "detailsFetchedAt" = CASE
     WHEN jsonb_typeof("moviedbJson" -> 'id') = 'number'
-      AND ("moviedbJson" ->> 'id') ~ '^[0-9]+$'
-      AND ("moviedbJson" ->> 'id')::INTEGER = "themoviedbId"
+      AND ("moviedbJson" ->> 'id') ~ '^[0-9]{1,10}$'
+      AND ("moviedbJson" ->> 'id')::BIGINT = "themoviedbId"::BIGINT
       AND jsonb_typeof("moviedbJson" -> 'title') = 'string'
       AND btrim("moviedbJson" ->> 'title') <> ''
     THEN "updatedAt"

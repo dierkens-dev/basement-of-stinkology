@@ -94,13 +94,26 @@ export function createTmdbGateway(
     log(entry);
   }
 
+  type RequestResult = {
+    body: unknown;
+    status: number;
+    attempt: number;
+    latencyMs: number;
+  };
+
   async function requestJson(
     endpoint: "search" | "details",
     path: string,
     query: Record<string, string>,
-  ): Promise<unknown> {
+  ): Promise<RequestResult> {
     const token = options.token ?? process.env.BOS_THE_MOVIE_DB_API_TOKEN;
     if (!token) {
+      logFailure({
+        endpoint,
+        attempt: 1,
+        latencyMs: 0,
+        errorKind: "unavailable",
+      });
       throw new TmdbGatewayError("unavailable", "TMDB is not configured");
     }
 
@@ -155,8 +168,41 @@ export function createTmdbGateway(
           throw new TmdbGatewayError("unavailable", "TMDB request failed");
         }
         try {
-          return await response.json();
+          const body = await response.json();
+          return {
+            body,
+            status: response.status,
+            attempt: attempt + 1,
+            latencyMs: Date.now() - startedAt,
+          };
         } catch (error) {
+          const aborted =
+            controller.signal.aborted ||
+            (error instanceof Error &&
+              (error.name === "AbortError" || error.name === "TimeoutError"));
+          if (aborted) {
+            if (attempt < retries) {
+              logFailure({
+                endpoint,
+                attempt: attempt + 1,
+                status: response.status,
+                latencyMs: Date.now() - startedAt,
+                errorKind: "unavailable",
+              });
+              await sleep(250 * (attempt + 1));
+              continue;
+            }
+            logFailure({
+              endpoint,
+              attempt: attempt + 1,
+              status: response.status,
+              latencyMs: Date.now() - startedAt,
+              errorKind: "unavailable",
+            });
+            throw new TmdbGatewayError("unavailable", "TMDB request failed", {
+              cause: error,
+            });
+          }
           logFailure({
             endpoint,
             attempt: attempt + 1,
@@ -204,13 +250,20 @@ export function createTmdbGateway(
 
   return {
     async searchMovies(query: string): Promise<MovieSearchResult[]> {
-      const body = await requestJson("search", "/search/movie", {
+      const response = await requestJson("search", "/search/movie", {
         query,
         language: "en-US",
         include_adult: "false",
       });
-      const parsed = tmdbSearchResponseSchema.safeParse(body);
+      const parsed = tmdbSearchResponseSchema.safeParse(response.body);
       if (!parsed.success) {
+        logFailure({
+          endpoint: "search",
+          attempt: response.attempt,
+          status: response.status,
+          latencyMs: response.latencyMs,
+          errorKind: "invalid_response",
+        });
         throw new TmdbGatewayError(
           "invalid_response",
           "TMDB response was invalid",
@@ -226,11 +279,18 @@ export function createTmdbGateway(
     },
 
     async getMovieDetails(tmdbId: number): Promise<TmdbMovieDetails> {
-      const body = await requestJson("details", `/movie/${tmdbId}`, {
+      const response = await requestJson("details", `/movie/${tmdbId}`, {
         language: "en-US",
       });
-      const parsed = tmdbDetailsEnvelopeSchema.safeParse(body);
+      const parsed = tmdbDetailsEnvelopeSchema.safeParse(response.body);
       if (!parsed.success || parsed.data.id !== tmdbId) {
+        logFailure({
+          endpoint: "details",
+          attempt: response.attempt,
+          status: response.status,
+          latencyMs: response.latencyMs,
+          errorKind: "invalid_response",
+        });
         throw new TmdbGatewayError(
           "invalid_response",
           "TMDB response was invalid",

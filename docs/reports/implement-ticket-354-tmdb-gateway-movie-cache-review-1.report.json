@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#354 review-fix round 1: TMDB gateway, movie cache, and migration hardening",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #354 stage:implement; approved plan active; review round 1 report docs/reports/review-change-354-tmdb-gateway-movie-cache-round-1.report.json partial/revise 86 accepted B1,A1,A2,A3,A5,A6,T4,T5,T6 (A4 rejected); original spec superseded by active review-1 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md; review-fix spec challenge rounds 1 revise 84 (Postgres 15 incompatibility fixed) and 2 pass/proceed 90 findings 0 audits_missing 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added/updated unit tests first: gateway body-read abort retry and JSON syntax invalid_response, 401 non-retry, missing-token/schema-mismatch logs, narrow ensureMovie selects/returns and nested P2002/missing-winner rethrow, attempt-mark metadata log, mixed started/deferred wall budget, all seven read-route select assertions and null poster/backdrop fixture. Ran pnpm test before source fixes: 10 failed tests, 140 passed (22 files) for expected missing behavior. Extended disposable Postgres fixture script with oversized id, huge vote_average, and exponent numeric rows and verified on postgres:15 after migration fix."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final pnpm test: 22 files, 150 tests passed. Disposable Postgres 15 migration fixture test passed: prior migrations applied, 12 fixture rows covering valid/null/wrong-type/mismatch/missing-title/sparse/oversized-id/huge-vote/exponent/null/malformed JSON, migration applied cleanly, all column/null/timestamp assertions passed, moviedbJson hash unchanged, detailsRefreshAttemptedAt null. Built-server Cypress on port 3101: movie-refresh 4 passing, movie-dto-ui 4 passing, watch-list-response 3 passing, home-preview 4 passing, changelog 3 passing, public-shell 20 passing/1 pending token-gated; 0 failures. Credential-gated specs remain pending as baseline."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0. pnpm install exit 0 after removing unused rimraf; lockfile diff only removals. Static checks: no moviedbJson refs under src excluding generated; no rimraf/predev/codegen/moviedb-promise/openapi-typescript-codegen in package.json; old generated client dirs and admin sync route remain removed."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Review-fix changes limited to accepted findings: tmdb.server.ts body-abort retry + config/schema logging (B1/A5); movie-catalog.server.ts narrow ensureMovie select/return and attempt-mark metadata log (A1/A2); migration.sql safe id/voteAverage guards with Postgres 15 compatibility (A3); package/lock rimraf removal (A6); updated unit/Cypress tests for T4/T5/T6 and abort cases; no A4 change; no push/PR/merge or production action."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Postgres 15 fixture verification used disposable Docker container only; dev/prod databases were not migrated.",
+      "impact": "medium",
+      "validation": "Production migration will run through Version Tag workflow; verify dev after release."
+    },
+    {
+      "text": "Credential-gated Cypress specs remain pending as baseline; mocked-session specs cover new UI/DTO/error/refresh states.",
+      "impact": "low",
+      "validation": "Run credentialed dev/manual QA before production."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Review-fix spec round 2 pass 90; all 10 pre-fix test failures are green after fixes; unit 150 pass, migration PG15 fixture pass, typecheck/lint/build pass, runnable built-server Cypress green. Residual risk: live TMDB schema drift and credential-gated Cypress baseline pending. What raises confidence: fresh review round 2, dev migration/readback, manual QA. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 10,
+    "implement.tests_passed": 150,
+    "implement.files_changed": 8,
+    "implement.fix_round": 1,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

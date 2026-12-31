@@ -122,7 +122,8 @@ describe("TMDB gateway", () => {
     });
   });
 
-  it("rejects id mismatch and non-object details as invalid_response without retry", async () => {
+  it("rejects id mismatch and non-object details as invalid_response without retry and logs metadata", async () => {
+    const mismatchLog = vi.fn();
     const mismatchFetch = vi
       .fn()
       .mockResolvedValue(response(200, { ...detailsBody, id: 99 }));
@@ -130,13 +131,20 @@ describe("TMDB gateway", () => {
       token: "test-token",
       fetchImpl: mismatchFetch,
       sleep: async () => {},
-      log: () => {},
+      log: mismatchLog,
     });
     await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
       kind: "invalid_response",
     });
     expect(mismatchFetch).toHaveBeenCalledTimes(1);
+    expect(mismatchLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "details",
+        errorKind: "invalid_response",
+      }),
+    );
 
+    const malformedLog = vi.fn();
     const malformedFetch = vi
       .fn()
       .mockResolvedValue(response(200, { id: "not-a-number" }));
@@ -144,12 +152,39 @@ describe("TMDB gateway", () => {
       token: "test-token",
       fetchImpl: malformedFetch,
       sleep: async () => {},
-      log: () => {},
+      log: malformedLog,
     });
     await expect(secondGateway.getMovieDetails(42)).rejects.toMatchObject({
       kind: "invalid_response",
     });
     expect(malformedFetch).toHaveBeenCalledTimes(1);
+    expect(malformedLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "details",
+        errorKind: "invalid_response",
+      }),
+    );
+
+    const searchLog = vi.fn();
+    const searchFetch = vi
+      .fn()
+      .mockResolvedValue(response(200, { nope: true }));
+    const thirdGateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl: searchFetch,
+      sleep: async () => {},
+      log: searchLog,
+    });
+    await expect(thirdGateway.searchMovies("matrix")).rejects.toMatchObject({
+      kind: "invalid_response",
+    });
+    expect(searchFetch).toHaveBeenCalledTimes(1);
+    expect(searchLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "search",
+        errorKind: "invalid_response",
+      }),
+    );
   });
 
   it("retries one transient failure then succeeds", async () => {
@@ -215,46 +250,108 @@ describe("TMDB gateway", () => {
       kind: "unavailable",
     });
     expect(badRequest).toHaveBeenCalledTimes(1);
+
+    const unauthorized = vi.fn().mockResolvedValue(response(401, {}));
+    const unauthorizedSleep = vi.fn().mockResolvedValue(undefined);
+    const thirdGateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl: unauthorized,
+      sleep: unauthorizedSleep,
+      log: () => {},
+    });
+    await expect(thirdGateway.searchMovies("matrix")).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+    expect(unauthorized).toHaveBeenCalledTimes(1);
+    expect(unauthorizedSleep).not.toHaveBeenCalled();
   });
 
-  it("times out a hanging request and maps exhaustion to unavailable", async () => {
-    const fetchImpl = vi.fn(
-      (_url: URL, init: RequestInit) =>
-        new Promise<Response>((_resolve, reject) => {
-          init.signal?.addEventListener("abort", () => {
-            reject(
-              new DOMException("The operation was aborted.", "AbortError"),
-            );
-          });
-        }),
+  it("retries a timeout while reading the response body once then maps unavailable", async () => {
+    const fetchImpl = vi.fn((_url: URL, init: RequestInit) =>
+      Promise.resolve({
+        status: 200,
+        ok: true,
+        json: () =>
+          new Promise((_resolve, reject) => {
+            const rejectAbort = () =>
+              reject(
+                new DOMException("The operation was aborted.", "AbortError"),
+              );
+            if (init.signal?.aborted) {
+              rejectAbort();
+            } else {
+              init.signal?.addEventListener("abort", rejectAbort);
+            }
+          }),
+      } as Response),
     );
+    const sleep = vi.fn().mockResolvedValue(undefined);
     const gateway = createTmdbGateway({
       token: "test-token",
       fetchImpl,
       timeoutMs: 5,
-      retries: 0,
-      sleep: async () => {},
+      retries: 1,
+      sleep,
       log: () => {},
     });
 
     await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
       kind: "unavailable",
     });
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
   });
 
-  it("fails unavailable without a request when the token is missing", async () => {
+  it("maps response JSON syntax errors to invalid_response without retry and logs them", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => {
+        throw new SyntaxError("Unexpected token");
+      },
+    } as unknown as Response);
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const log = vi.fn();
+    const gateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl,
+      retries: 1,
+      sleep,
+      log,
+    });
+
+    await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
+      kind: "invalid_response",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        endpoint: "details",
+        errorKind: "invalid_response",
+      }),
+    );
+  });
+
+  it("fails unavailable without a request when the token is missing and logs metadata", async () => {
     vi.stubEnv("BOS_THE_MOVIE_DB_API_TOKEN", "");
     const fetchImpl = vi.fn();
+    const log = vi.fn();
     const gateway = createTmdbGateway({
       fetchImpl,
-      log: () => {},
+      log,
     });
     try {
       await expect(gateway.searchMovies("matrix")).rejects.toBeInstanceOf(
         TmdbGatewayError,
       );
       expect(fetchImpl).not.toHaveBeenCalled();
+      expect(log).toHaveBeenCalledWith(
+        expect.objectContaining({
+          endpoint: "search",
+          errorKind: "unavailable",
+        }),
+      );
     } finally {
       vi.unstubAllEnvs();
     }

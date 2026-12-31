@@ -275,6 +275,10 @@ describe("movie API routes", () => {
     expect(await defaultHandler(event)).toEqual([
       { id: "watch-1", movie: mappedSummary },
     ]);
+    const defaultSelect = prisma.userWatchListMovie.findMany.mock.calls.at(
+      -1,
+    )?.[0].select as { movie: { select: Record<string, unknown> } };
+    expect(defaultSelect.movie.select).toEqual(movieSummarySelect);
 
     getRouterParam.mockReturnValue("watch-1");
     prisma.userWatchListMovie.findFirstOrThrow.mockResolvedValue({
@@ -288,6 +292,10 @@ describe("movie API routes", () => {
       id: "watch-1",
       movie: mappedSummary,
     });
+    const idSelect = prisma.userWatchListMovie.findFirstOrThrow.mock.calls.at(
+      -1,
+    )?.[0].select as { movie: { select: Record<string, unknown> } };
+    expect(idSelect.movie.select).toEqual(movieSummarySelect);
 
     const mappedSummaryWithCount = {
       ...mappedSummary,
@@ -351,19 +359,38 @@ describe("movie API routes", () => {
     expect(refreshMoviesBatch).toHaveBeenCalledTimes(2);
   });
 
-  it("event and movie-viewing reading routes map summaries", async () => {
+  it("event and movie-viewing read routes map summaries and select no raw fields", async () => {
     const event = { context: { user: { id: "user-1" } } };
     getRouterParam.mockReturnValue("event-slug");
+    const nullImageRow = {
+      ...summaryRow,
+      posterPath: null,
+      backdropPath: null,
+    };
     prisma.event.findFirst.mockResolvedValue({ id: "event-1" });
     prisma.userWatchListMovie.findMany.mockResolvedValue([
-      { id: "watch-1", movie: summaryRow },
+      { id: "watch-1", movie: nullImageRow },
     ]);
     const eventWatchList = await loadHandler(
       "~/server/api/events/[slug]/watch-list.get",
     );
-    expect(await eventWatchList(event)).toEqual([
-      { id: "watch-1", movie: mappedSummary },
-    ]);
+    const eventWatchListResult = (await eventWatchList(event)) as Array<{
+      id: string;
+      movie: typeof mappedSummary;
+    }>;
+    expect(eventWatchListResult[0]?.movie.poster).toBeNull();
+    expect(eventWatchListResult[0]?.movie.backdrop).toBeNull();
+    expect(eventWatchListResult[0]?.movie).toEqual({
+      ...mappedSummary,
+      poster: null,
+      backdrop: null,
+    });
+    expectNoRawMovieFields(eventWatchListResult[0]?.movie);
+    const eventWatchListSelect =
+      prisma.userWatchListMovie.findMany.mock.calls.at(-1)?.[0].select as {
+        movie: { select: Record<string, unknown> };
+      };
+    expect(eventWatchListSelect.movie.select).toEqual(movieSummarySelect);
 
     prisma.event.findFirst.mockResolvedValue({
       movieViewing: [
@@ -381,6 +408,15 @@ describe("movie API routes", () => {
       data: { movieViewing: Array<{ movie: typeof mappedSummary }> };
     };
     expect(moviesResult.data.movieViewing[0]?.movie).toEqual(mappedSummary);
+    const eventMoviesSelect = prisma.event.findFirst.mock.calls.at(-1)?.[0]
+      .select as {
+      movieViewing: {
+        select: { movie: { select: Record<string, unknown> } };
+      };
+    };
+    expect(eventMoviesSelect.movieViewing.select.movie.select).toEqual(
+      movieSummarySelect,
+    );
 
     getRouterParam.mockReturnValue("view-1");
     prisma.movieViewing.findFirstOrThrow.mockResolvedValue({
@@ -396,5 +432,9 @@ describe("movie API routes", () => {
     };
     expect(viewingResult.movie).toEqual(mappedSummary);
     expectNoRawMovieFields(viewingResult.movie);
+    const viewingSelect = prisma.movieViewing.findFirstOrThrow.mock.calls.at(
+      -1,
+    )?.[0].select as { movie: { select: Record<string, unknown> } };
+    expect(viewingSelect.movie.select).toEqual(movieSummarySelect);
   });
 });
