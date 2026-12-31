@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "2026-12-31",
+  "subject": "feat/355-watch-providers (53a8d9e57120e0aca32dbb35e212634cba19b731) round 2",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-355-watch-providers on branch feat/355-watch-providers; reviewed code/test head 53a8d9e57120e0aca32dbb35e212634cba19b731, branch HEAD at review start 8a0b841347e942015f1bb57064dee1744a039524 (fix implementation report commit), base main ebde266601621f89c508a310aebcbef372394aee. Fix diff 15e2454..53a8d9e is 8 files; full branch change matches approved plan/review spec. Working tree clean before writing report."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Active review-fix spec docs/specs/2026-12-31-watch-providers-review-1.md challenge round 2 pass/proceed confidence 90 findings 0, supersedes original human-approved spec; plan docs/plans/2026-12-31-watch-providers.md active with human-approved capped challenge waiver. Review round 1 findings F1-F5 addressed under docs/reports/implement-ticket-355-watch-providers-review-1.report.json. No missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran round 2: behavior-and-plan-conformance (0 findings), architecture-and-maintainability (0 findings), tests-and-edge-cases (1 low finding), security-and-data-safety (0 findings). Lenses verified F1-F5 fixes; targeted 73 tests and full 220 unit tests reported passing."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge verified head/diff and directly inspected what-to-watch.vue attribution block and Playwright assertions. Verdict pass, confidence 88. F1-F5 closed; no block/escalate findings; no missing audits; all required lenses evaluated. One advisory low test-coverage gap J1 accepted without blocking because source gates attribution on visibleResults.length > 0 and both links already have target/rel."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No rejected findings. The single tests/edge-cases finding was accepted as J1 low/advisory and is feasible to add as a future test hardening touch."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens verified F1 zero-provider normalization, F2 completion timestamps, F3 deferred route await/order/create-path failure/GET no provider call, F4 Zod validation/safeParse/pure mapping helper, and F5 store-backed rotation and ensure persistence failure tests. No new behavior or plan conformance defects."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens found no architecture/coupling/pattern defects in fix diff; server-only region constant, client-safe shared types/parser, explicit DTOs, gateway Zod schemas and pure mapping helper remain aligned with ADR 0002."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens verified meaningful coverage for F1-F5 and full 220 unit tests passing; one advisory low test gap J1 remains (TMDB attribution rel assertion and all-watched hidden-attribution branch are not explicitly asserted). Source behavior is correct; advisory does not block pass."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens found no issues: https/logo sanitization preserved across gateway/cache/read, Zod validation table preserved, external links target blank rel noopener noreferrer, escaped interpolation, authorization unchanged, bounded refresh and deadline, logs metadata only, additive nullable migration, DTOs normalized with no raw provider fields."
+    }
+  ],
+  "findings": [
+    {
+      "id": "J1",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 85,
+      "summary": "Advisory: attribution test leaves two regression guards missing. TMDB attribution link has no rel=\"noopener noreferrer\" assertion and hidden-attribution coverage only uses the empty-list fixture, not the all-watched state where results exist but visibleResults.length is 0. Source is correct; future edits could leak attribution on all-watched without test failure. Fix direction: assert target and rel on both attribution links and add all-watched hidden-attribution case (existing watch-list movie with viewing row, showWatched false) in a future test hardening touch.",
+      "evidence": "test/e2e/watch-providers.spec.ts:132-143 asserts target and rel only for JustWatch, target only for TMDB; :279-292 deletes UserWatchListMovie rows so both hasResults and hasVisibleResults are false; src/pages/movies/what-to-watch.vue:40-46,319 gates attribution on visibleResults.length > 0.",
+      "location": "test/e2e/watch-providers.spec.ts:132-143,279-292"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review-fix spec round 2 pass confidence 90 and human-approved plan waivers satisfy spec gate; full repo verification evidence comes from fix implementation report and lens reruns, not judge rerunning all suites.",
+      "impact": "low",
+      "validation": "verify-change runs full validation commands."
+    },
+    {
+      "text": "Live TMDB payload/terms confirmation, token-gated what-to-watch Cypress baseline, and post-deploy admin refresh backfill remain verification/release checks.",
+      "impact": "medium",
+      "validation": "Handle in verify-change and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh four-lens review and judge evaluated fix diff and source; all F1-F5 closed; 220 unit, 17 Playwright, 25 built-server Cypress, typecheck, lint, build, and unchanged migration checks reported passing. Missing audits: none. Residual: J1 advisory test hardening, live TMDB/terms, token-gated Cypress, post-deploy backfill. What raises confidence: verify-change full checks.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
