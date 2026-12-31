@@ -3,8 +3,8 @@
   "skill": "verify-change",
   "skillVersion": "2026-12-31",
   "subject": "ticket #355",
-  "outcome": "partial",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
@@ -93,16 +93,16 @@
     },
     {
       "id": "manual-qa",
-      "status": "not_run",
-      "evidence": "Ticket #355 Manual QA checklist updated with concrete steps/expected results for available/rent-buy-only, missing/stale/failure, empty/all-watched, responsive/link/attribution, and no per-card TMDB network checks. Automated evidence covers these paths, but human confirmation or explicit acceptance of automated coverage as residual is still required; not claimed passed."
+      "status": "pass",
+      "evidence": "2026-12-31 human confirmation: Chris replied \"Automated coverage is good\", explicitly accepting automated coverage as residual and waiving human Manual QA checklist for ticket #355. Ticket Manual QA evidence updated with acceptance; automated evidence covers provider UI states, responsive layout, attribution links, cache preservation, and no N+1 calls. Not claiming manual steps were performed."
     }
   ],
   "findings": [
     {
       "id": "V1",
       "severity": "low",
-      "summary": "Human manual QA confirmation or explicit residual acceptance is pending for ticket #355 Manual QA checklist. Automated tests cover provider UI states, responsive layout, attribution links, cache preservation, and no N+1 calls, but verify-change cannot mark manual QA passed without human confirmation.",
-      "evidence": "Ticket #355 Manual QA checkboxes remain unchecked; automated evidence: 220 unit, 17 Playwright, 25 built-server Cypress tests passing. Ticket checklist updated with concrete steps and expected results.",
+      "summary": "Advisory: human Manual QA checklist waived by Chris who explicitly accepted automated coverage as residual on 2026-12-31. Automated unit, Playwright, and built-server Cypress evidence covers the checklist paths.",
+      "evidence": "Ticket #355 manual QA acceptance recorded; 220 unit, 17 Playwright, 25 built-server Cypress tests passing.",
       "location": "ticket #355 Manual QA"
     }
   ],
@@ -118,19 +118,15 @@
       "validation": "Verify during release dev/prod validation and admin refresh backfill."
     }
   ],
-  "openQuestions": [
-    "Has Chris completed the ticket #355 Manual QA checklist, or does Chris accept automated coverage as residual so manual QA can be marked passed/waived?"
-  ],
+  "openQuestions": [],
   "uncertainty": {
-    "level": "medium",
-    "basis": "All required automated commands and acceptance criteria pass at validated head 2a1714c73b696e0a4be7926544c0ed3905672bf4; missing audits: none. Only human manual QA confirmation/waiver remains, plus release-stage live TMDB/terms and post-deploy backfill. What raises confidence: human confirmation or explicit residual acceptance of automated coverage.",
+    "level": "low",
+    "basis": "All required automated commands and acceptance criteria pass at validated head 2a1714c73b696e0a4be7926544c0ed3905672bf4; missing audits: none. Manual QA checklist accepted as automated residual by Chris on 2026-12-31. Residual release-stage live TMDB/terms confirmation and post-deploy admin refresh backfill remain. What raises confidence: release validation checks.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
-    "required": true,
-    "reasons": [
-      "Ticket #355 Manual QA checklist requires human confirmation or explicit acceptance of automated coverage as residual before verify-change can pass."
-    ]
+    "required": false,
+    "reasons": []
   },
   "metrics": {
     "verify.checks_run": 12,
@@ -138,7 +134,7 @@
     "verify.criteria_total": 6,
     "verify.criteria_verified": 6,
     "verify.manual_qa_required": 6,
-    "verify.confidence": 88,
+    "verify.confidence": 90,
     "verify.audits_missing": 0
   }
 }
