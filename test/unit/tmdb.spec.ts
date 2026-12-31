@@ -159,25 +159,35 @@ describe("TMDB gateway", () => {
 
   it("rejects id mismatch and non-object details as invalid_response without retry and logs metadata", async () => {
     const mismatchLog = vi.fn();
-    const mismatchFetch = vi
-      .fn()
-      .mockResolvedValue(response(200, { ...detailsBody, id: 99 }));
+    const mismatchBodySentinel = "details-body-sentinel";
+    const mismatchFetch = vi.fn().mockResolvedValue(
+      response(200, {
+        ...detailsBody,
+        id: 99,
+        leaked: mismatchBodySentinel,
+      }),
+    );
     const gateway = createTmdbGateway({
       token: "test-token",
       fetchImpl: mismatchFetch,
       sleep: async () => {},
       log: mismatchLog,
     });
-    await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
-      kind: "invalid_response",
-    });
+    const mismatchError = await gateway.getMovieDetails(42).catch((err) => err);
+    expect(mismatchError).toMatchObject({ kind: "invalid_response" });
     expect(mismatchFetch).toHaveBeenCalledTimes(1);
     expect(mismatchLog).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "details",
+        attempt: 1,
         errorKind: "invalid_response",
       }),
     );
+    expect(String(mismatchError)).not.toContain(mismatchBodySentinel);
+    expect(String(mismatchError)).not.toContain("language=en-US");
+    const mismatchLogged = JSON.stringify(mismatchLog.mock.calls);
+    expect(mismatchLogged).not.toContain(mismatchBodySentinel);
+    expect(mismatchLogged).not.toContain("language=en-US");
 
     const malformedLog = vi.fn();
     const malformedFetch = vi
@@ -196,6 +206,7 @@ describe("TMDB gateway", () => {
     expect(malformedLog).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "details",
+        attempt: 1,
         errorKind: "invalid_response",
       }),
     );
@@ -217,6 +228,7 @@ describe("TMDB gateway", () => {
     expect(searchLog).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "search",
+        attempt: 1,
         errorKind: "invalid_response",
       }),
     );
@@ -402,6 +414,7 @@ describe("TMDB gateway", () => {
       expect(log).toHaveBeenCalledWith(
         expect.objectContaining({
           endpoint: "search",
+          attempt: 1,
           errorKind: "unavailable",
         }),
       );
@@ -431,6 +444,7 @@ describe("TMDB gateway", () => {
     expect(log).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "search",
+        attempt: 1,
         errorKind: "unavailable",
       }),
     );
@@ -463,6 +477,7 @@ describe("TMDB gateway", () => {
     expect(schemaLog).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "search",
+        attempt: 1,
         errorKind: "invalid_response",
       }),
     );
@@ -495,13 +510,17 @@ describe("TMDB gateway", () => {
     expect(detailsLog).toHaveBeenCalledWith(
       expect.objectContaining({
         endpoint: "details",
+        attempt: 1,
         errorKind: "unavailable",
       }),
     );
+    const detailsQuery = "language=en-US";
     expect(String(detailsError)).not.toContain(token);
     expect(String(detailsError)).not.toContain(bodySentinel);
+    expect(String(detailsError)).not.toContain(detailsQuery);
     const detailsLogged = JSON.stringify(detailsLog.mock.calls);
     expect(detailsLogged).not.toContain(token);
     expect(detailsLogged).not.toContain(bodySentinel);
+    expect(detailsLogged).not.toContain(detailsQuery);
   });
 });
