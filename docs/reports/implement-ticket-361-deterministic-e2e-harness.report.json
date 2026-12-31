@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "skill": "implement-ticket",
   "skillVersion": "2026-12-31",
-  "subject": "#361 Add deterministic multi-role Playwright E2E harness with seeded fixtures and CI (branch feat/361-e2e-harness at 6206793840f4a5ac3802c904659d46e4d6635f70)",
+  "subject": "#361 Add deterministic multi-role Playwright E2E harness with seeded fixtures and CI (branch feat/361-e2e-harness at db27165dcb417018feda0cab60cfb6b6a7e4a66b)",
   "outcome": "pass",
   "recommendation": "proceed",
   "checks": [
@@ -24,12 +24,12 @@
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "pnpm test: 26 files / 174 tests passed. pnpm test:e2e (with build): 12 passed / 0 skipped, exact-count post-check printed 'E2E results ok: 12 passed, 0 skipped'; teardown removed .e2e/auth, runtime.json, firebase.json and stopped harness containers (only shared Testcontainers ryuk remains). Seam env-unset/override/refusal unit tests pass; Firestore/GCS/emulator flows exercised by E2E; suppressed skip simulation made check-e2e-results exit 1; browser diagnostic failures observed for unexpected 401 and hydration messages before allowlisting expected cases. Cypress non-regression: public-shell.cy.ts against dev 20 passing / 1 pending token-gated / 0 failing; pnpm e2e invokes Cypress (fails without local server as expected)."
+      "evidence": "pnpm test: 26 files / 176 tests passed. pnpm test:e2e (with build): 12 passed / 0 skipped, exact count check ok, HTML+JSON reports produced, isolated HOME/ADC env, seeded fixtures reset, teardown removes .e2e/auth,runtime,firebase,home. Unit tests cover loopback/firebase/tmdb/mailjet/email IPv6+uppercase/storage pass-through seams. Built-server non-loopback startup refused with BOS_MAILJET_API_URL loopback error; valid loopback startup succeeded and listened. Cypress public-shell against dev: 20 passing / 1 pending token-gated / 0 failing; pnpm e2e invokes Cypress. CI E2E job run remains release-stage evidence."
     },
     {
       "id": "repo-checks",
       "status": "pass",
-      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 26 files/174 tests pass; pnpm test:e2e 12/12 pass with build. CI workflows updated: pull_request.yml adds E2E job; main.yml adds E2E job and Deploy Development needs [test, e2e]; browser cache and failure artifact upload configured. README/docs/README/release contract updated; .gitignore ignores .e2e/test-results/playwright-report."
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 26 files/176 tests pass; pnpm test:e2e 12/12 pass after build. CI workflows updated: PR adds E2E job; main adds E2E job and Deploy Development needs [test, e2e]; Playwright browser cache and failure artifacts include HTML report/json/logs. README, test/e2e/README, release contract and .gitignore updated."
     },
     {
       "id": "scope",
@@ -41,56 +41,51 @@
     {
       "id": "I1",
       "severity": "low",
-      "summary": "Email-link sign-in page remounts when auth state switches layout public->signed-in, causing completeSignIn to run twice; second callback uses consumed oobCode and logs 401. Implemented a useState attemptedCompletion guard in src/pages/sign-in-with-email.vue (outside spec touchpoints) to keep zero-console invite flow working; review should accept as required bug fix or route spec update.",
-      "evidence": "Server logs showed [auth] email-link sign-in rejected auth/invalid-action-code and browser saw 401 /api/auth/callback/email after first 200 callback; guard changed attemptedCompletion to useState('email-link-signin-attempted') and all 12 E2E tests pass.",
-      "location": "src/pages/sign-in-with-email.vue:44-47,83-90"
+      "summary": "Email-link page remounted on layout switch and fired duplicate callback 401; fixed with oobCode-keyed useState guard and watch so same link does not repeat and new link codes still complete. Outside original spec touchpoints; recorded in spec review-1 revision.",
+      "evidence": "E2E invite flow passes zero diagnostics; unit/E2E 176/12 pass.",
+      "location": "src/pages/sign-in-with-email.vue"
     },
     {
       "id": "I2",
       "severity": "low",
-      "summary": "Test DB helper uses pg Pool + SQL instead of PrismaClient because the generated Prisma client uses import.meta.url and fails under Playwright's CJS TS transform; schema/migrations/data remain identical. Review should accept implementation adjustment or route a spec revision.",
-      "evidence": "Playwright --list failed with SyntaxError Cannot use import.meta outside a module at src/generated/prisma/client.ts; test/e2e/support/db.ts now uses pg Pool with SQL truncate/inserts and same fixtures.",
+      "summary": "Test DB helper uses pg Pool/SQL instead of PrismaClient due Playwright CJS transform incompatibility with generated import.meta; migrations still run via prisma migrate deploy; accepted advisory in review round 1.",
+      "evidence": "Playwright list originally failed SyntaxError import.meta; all E2E fixtures reset/persist correctly via pg.",
       "location": "test/e2e/support/db.ts"
     },
     {
       "id": "I3",
       "severity": "low",
-      "summary": "Adding a movie performs an external reload to /users/me/watch-list#<movieId>; watch-list SSR/client hash difference for the `new` badge causes a pre-existing hydration mismatch. Movie spec allowlists only that message with justification; follow-up candidate to fix the badge/hash hydration path.",
-      "evidence": "movie E2E failed with console.error Hydration completed but contains mismatches; allowBrowserMessage regex limited to that message makes full suite pass 12/12.",
-      "location": "test/e2e/movies.spec.ts:6-15; src/pages/users/me/watch-list.vue:53"
+      "summary": "Watch-list hash new-badge hydration mismatch fixed by client-only isNewId on mount/watch; movie spec allowlist removed and movie flow passes zero diagnostics.",
+      "evidence": "E2E 12/12 pass with no hydration allowlist.",
+      "location": "src/pages/users/me/watch-list.vue"
     }
   ],
   "assumptions": [
     {
-      "text": "Prisma client is used by the app and migrations; E2E test helper uses pg due Playwright CJS transform limitation.",
+      "text": "Review round 1 high GCS ADC block fixed with PassThroughClient and ADC/HOME isolation; uploads pass offline with isolated HOME.",
       "impact": "low",
-      "validation": "Review and tests confirm same schema tables/rows; migrations ran via prisma migrate deploy."
+      "validation": "E2E uploads pass; security lens verified no Authorization header."
     },
     {
-      "text": "The sign-in-with-email duplicate guard and movie hydration allowlist are implementation notes requiring review acceptance or spec follow-up.",
+      "text": "Built-server non-loopback refusal verified for BOS_MAILJET_API_URL; other seam resolvers covered by unit tests and all loopback startup passes. Production-default cloud-env startup manual check remains for release.",
       "impact": "medium",
-      "validation": "review-change lenses should evaluate I1/I2/I3; follow-up candidate for hydration mismatch."
+      "validation": "Run release validation with deployed/dev smoke and record ticket manual QA."
     },
     {
-      "text": "Production-default built-server check with real cloud credentials was not run; seam env-unset defaults covered by unit tests and no test route exists. Ticket manual QA item for production build remains to verify at release/manual check.",
+      "text": "CI E2E job run remains to be observed on PR/main in release stage; local workflow YAML validated by structure.",
       "impact": "medium",
-      "validation": "Run built server with normal env and confirm no test endpoint reachable before release."
+      "validation": "PR/main E2E job green before merge/release."
     },
     {
-      "text": "Cypress non-regression ran public-shell against dev.basementofstinkology.app (20 pass/1 pending) rather than a local built server; package script and spec still work.",
+      "text": "Local Node v26.5.0 vs .nvmrc 24.24.0; CI uses .nvmrc.",
       "impact": "low",
-      "validation": "Release stage runs deployed Cypress smoke; local build used by Playwright suite passes."
-    },
-    {
-      "text": "The two new dependency additions (playwright, testcontainers, firebase-tools) were installed with pnpm; lockfile updated. Local node is v26.5.0 vs .nvmrc 24.24.0; CI uses .nvmrc.",
-      "impact": "low",
-      "validation": "CI E2E job uses setup-node .nvmrc; local warnings only."
+      "validation": "CI uses setup-node .nvmrc."
     }
   ],
   "openQuestions": [],
   "uncertainty": {
     "level": "medium",
-    "basis": "All spec unit and E2E tests pass locally (174 unit, 12 E2E), build/typecheck/lint pass, and the E2E suite runs offline with real Postgres/Auth emulator/WireMock/fake-gcs. Residual risk: spec deviations I1-I3 need review acceptance; production default built-server manual check and CI runtime remain unrun; local Node version differs from .nvmrc. Missing audits: none required for implementation. What would raise confidence: fresh review-change lenses, CI run of E2E workflow on PR, built-server default env check, and release-stage verification. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "basis": "All local checks pass (176 unit, 12 E2E, typecheck, lint, build, Cypress public-shell 20/1 pending, built-server loopback refusal/startup). Residual risks: review round 2 lens follow-ups fixed in db27165 need fresh judge; CI E2E run, production-default cloud-env startup and release validation remain. Missing audits: none. What raises confidence: fresh round 2 judge pass, PR/main E2E run, release verification.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -102,10 +97,10 @@
   },
   "metrics": {
     "implement.tests_failed_before": 9,
-    "implement.tests_passed": 174,
-    "implement.files_changed": 57,
-    "implement.fix_round": 1,
-    "implement.confidence": 88,
+    "implement.tests_passed": 176,
+    "implement.files_changed": 61,
+    "implement.fix_round": 2,
+    "implement.confidence": 90,
     "implement.audits_missing": 0
   }
 }
