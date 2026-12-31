@@ -1,3 +1,4 @@
+import { PassThroughClient } from "google-auth-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createAssetStorage,
@@ -35,10 +36,9 @@ describe("asset-storage.server", () => {
         authClient: expect.any(Object),
       }),
     );
-    const authClient = StorageSpy.mock.calls[0][0].authClient as {
-      constructor: { name: string };
-    };
-    expect(authClient.constructor.name).toBe("PassThroughClient");
+    expect(StorageSpy.mock.calls[0][0].authClient).toBeInstanceOf(
+      PassThroughClient,
+    );
   });
 
   it("rejects non-loopback emulator env before constructing a client", () => {

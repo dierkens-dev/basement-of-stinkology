@@ -87,9 +87,6 @@ function cleanEnvForServer() {
     "FIREBASE_AUTH_EMULATOR_HOST",
     "STORAGE_EMULATOR_HOST",
     "GOOGLE_APPLICATION_CREDENTIALS",
-    "GOOGLE_CLOUD_PROJECT",
-    "GOOGLE_CLOUD_UNIVERSE_DOMAIN",
-    "GOOGLE_CLOUD_QUOTA_PROJECT",
     "GCE_METADATA_HOST",
   ]);
   return Object.fromEntries(
@@ -97,6 +94,7 @@ function cleanEnvForServer() {
       ([key]) =>
         !key.startsWith("BOS_") &&
         !key.startsWith("CLOUDSDK_") &&
+        !key.startsWith("GOOGLE_CLOUD_") &&
         !excluded.has(key),
     ),
   );
@@ -118,22 +116,26 @@ export default async function globalSetup() {
     cleanedUp = true;
     for (const { child, fd } of children.reverse()) {
       try {
-        if (child.exitCode === null) {
+        let exited = false;
+        const exitPromise = once(child, "exit").then(() => {
+          exited = true;
+        });
+        if (child.exitCode === null && child.signalCode === null) {
           try {
             if (child.pid) process.kill(-child.pid, "SIGTERM");
             else child.kill("SIGTERM");
           } catch {
             child.kill("SIGTERM");
           }
-          await Promise.race([once(child, "exit"), delay(5000)]);
-          if (child.exitCode === null) {
+          await Promise.race([exitPromise, delay(5000)]);
+          if (!exited && child.exitCode === null && child.signalCode === null) {
             try {
               if (child.pid) process.kill(-child.pid, "SIGKILL");
               else child.kill("SIGKILL");
             } catch {
               child.kill("SIGKILL");
             }
-            await Promise.race([once(child, "exit"), delay(2000)]);
+            await Promise.race([exitPromise, delay(2000)]);
           }
         }
       } catch {
@@ -186,7 +188,7 @@ export default async function globalSetup() {
     const migrate = spawnSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
       cwd: process.cwd(),
       encoding: "utf8",
-      env: { ...process.env, BOS_DATABASE_URL: databaseUrl },
+      env: { ...cleanEnvForServer(), BOS_DATABASE_URL: databaseUrl },
     });
     if (migrate.status !== 0) {
       throw new Error(

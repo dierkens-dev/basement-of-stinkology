@@ -85,8 +85,11 @@ async function completeSignIn() {
   }
 }
 
-onMounted(() => {
+const mounted = ref(false);
+
+function tryCompleteSignIn() {
   if (
+    !mounted.value ||
     !linkMode.value ||
     !linkCode.value ||
     attemptedCompletionCode.value === linkCode.value
@@ -96,7 +99,14 @@ onMounted(() => {
 
   attemptedCompletionCode.value = linkCode.value;
   void completeSignIn();
+}
+
+onMounted(() => {
+  mounted.value = true;
+  tryCompleteSignIn();
 });
+
+watch([linkMode, linkCode], tryCompleteSignIn);
 
 const validationSchema = toTypedSchema(
   z.object({

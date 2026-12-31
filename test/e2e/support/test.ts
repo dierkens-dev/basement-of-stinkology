@@ -92,7 +92,7 @@ function allowlistedPatterns(testInfo: TestInfo) {
 
 async function wireContext(
   context: import("@playwright/test").BrowserContext,
-  trackedPages: TrackedPage[],
+  issues: string[],
 ) {
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -127,11 +127,9 @@ async function wireContext(
       });
       return;
     }
-    for (const tracked of trackedPages) {
-      tracked.issues.push(
-        `unexpected external request: ${route.request().method()} ${url.toString()}`,
-      );
-    }
+    issues.push(
+      `unexpected external request: ${route.request().method()} ${url.toString()}`,
+    );
     await route.abort();
   });
 }
@@ -168,21 +166,26 @@ export const test = base.extend<Fixtures>({
     },
     { auto: true },
   ],
-  page: async ({ browser, trackedPages, resetAuto }, use) => {
+  context: async ({ browser, trackedPages, resetAuto }, use) => {
     void resetAuto;
     const runtime = loadRuntime();
-    const context = await browser.newContext({ baseURL: runtime.baseURL });
-    await wireContext(context, trackedPages);
-    const page = await context.newPage();
-    const tracked: TrackedPage = { page, issues: [] };
-    trackedPages.push(tracked);
-    attachDiagnostics(page, tracked);
-    await page.addInitScript(() => {
+    const context = await browser.newContext({
+      baseURL: runtime.baseURL,
+      recordVideo: { dir: "test-results/videos" },
+    });
+    const issues: string[] = [];
+    await wireContext(context, issues);
+    await context.addInitScript(() => {
       window.addEventListener("unhandledrejection", (event) => {
         console.error(`unhandledrejection: ${String(event.reason)}`);
       });
     });
-    await use(page);
+    context.on("page", (page) => {
+      const tracked: TrackedPage = { page, issues };
+      attachDiagnostics(page, tracked);
+      trackedPages.push(tracked);
+    });
+    await use(context);
     await context.close().catch(() => undefined);
   },
   harness: async ({ browser, trackedPages, resetAuto }, use) => {
@@ -193,18 +196,22 @@ export const test = base.extend<Fixtures>({
       baseURL: string;
       storageState?: string;
     }) => {
-      const context = await browser.newContext(options);
+      const issues: string[] = [];
+      const context = await browser.newContext({
+        ...options,
+        recordVideo: { dir: "test-results/videos" },
+      });
       contexts.push(context);
-      await wireContext(context, trackedPages);
-      const page = await context.newPage();
-      const tracked: TrackedPage = { page, issues: [] };
-      trackedPages.push(tracked);
-      attachDiagnostics(page, tracked);
-      await page.addInitScript(() => {
+      await wireContext(context, issues);
+      await context.addInitScript(() => {
         window.addEventListener("unhandledrejection", (event) => {
           console.error(`unhandledrejection: ${String(event.reason)}`);
         });
       });
+      const page = await context.newPage();
+      const tracked: TrackedPage = { page, issues };
+      trackedPages.push(tracked);
+      attachDiagnostics(page, tracked);
       return { context, page };
     };
 

@@ -140,6 +140,9 @@ importers:
       firebase-tools:
         specifier: 16.0.1
         version: 16.0.1(@types/node@24.19.5)(encoding@0.1.13)
+      google-auth-library:
+        specifier: 11.4.1
+        version: 11.4.1
       lint-staged:
         specifier: ^17.7.1
         version: 17.7.1
