@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revised draft spec in full (sha256 6aea871ae05eb0821b8833e074bc1ce7d6ef7416fe68ce53b3ee22428efbac9e), active plan docs/plans/2026-12-31-movie-search-modal-overflow.md, plan challenge round 4 report (pass/proceed, confidence 87, findings 0, audits_missing 0), issue #347 via read-only gh (OPEN, stage:spec, 2 comments including the 2026-12-31 Option A approval), the 2026-12-27 responsive audit, both Vue templates, Cypress specs/config/support/fixtures, movie-response.ts, package/Tailwind/DaisyUI config, and git baseline 5c55d838349b7563baf23254e84080c84f4533d7. The plan's in-place class and marker edits in both templates, long fixture and four-viewport layout tests, uncredentialed Add Movie and Log Movie state coverage, and Option A residual gated coverage are all traced. Round-1 findings F1-F4 are resolved: post-selection list/row assertions are present at lines 91 and 96, the failed Add Movie dialog assertion is at line 117, the file range is 1-191 at line 54, and the makeGate import instruction is at line 56. One remaining plan acceptance assertion gap is recorded under spec-tests."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is made. Exact class strings and additive data-cy markers trace to plan lines 42-51 and 69-75; long fixture values (tmdbId 347, title, unbroken overview token, releaseDate 1977-05-25) and viewport list 320x568/375x812/768x1024/1280x800 trace to plan lines 26 and 109-110; visitAdminArea optional width/height defaults 1280/800 preserve existing tests; verification commands follow repo scripts and plan line 115-117. No API, server, database, schema, auth, dependency, debounce, modal sizing, selected-panel class, submit payload, analytics, or navigation change is introduced. The residual post-reload navigation hash, real-login session, and direct-visit hydration coverage stays exactly within Chris's recorded 2026-12-31 Option A approval (plan lines 17, 26-27, 74, 114, 133; issue #347 comment 2). The allowance for local helpers or inline assertions and a second test or fresh route in Test 8 is routine test-structure flexibility already accepted in round 1."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All touchpoints match current code at baseline 5c55d83: AddMovie.vue:137-174 and log-movie.vue:136-173 contain the cited ul.menu/button/basis-full/nowrap/w-[38px] markup; modal-box is AddMovie.vue:88 and log-movie.vue:87; selected-preview AddMovie.vue:176-205 lacks add-movie-selected and log-movie.vue:175-205 already has log-movie-selected; MovieSearchResult is movie-response.ts:5-11; cypress/e2e/movie-dto-ui.cy.ts is 191 lines, visitAdminArea is lines 65-83 with hard-coded cy.viewport(1280, 800) at line 66, and makeGate is exported at member-page-fixtures.ts:254-261. Round-1 stale-range and missing-import defects are fixed in spec lines 54-56. Test 3 event/preview intercept wording is redundant with visitAdminArea but points to already existing intercepts and does not change scope."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "MovieSearchResult in src/features/movies/movie-response.ts:5-11 matches the spec and stays unchanged; no API request/response, Prisma schema, migration, or storage changes. The DOM contract names all new markers in both modals (add-movie-result/log-movie-result, -title, -overview, -year, and add-movie-selected) and preserves existing add-movie-results/log-movie-results, idle, loading, error, no-results, submit-error, and log-movie-selected selectors. Test shapes are concrete: longSearchMovie satisfies MovieSearchResult; Add Movie POST /api/users/me/watch-list asserts body { moviedbId: 1 }, replies 502 for failure and { result: { movie: { id: \"movie-uuid-1\" } } } for success; Log Movie failed POST /api/movies/log uses HTTP 500; year expression stays new Date(...).toLocaleDateString(undefined, { year: \"numeric\" }) with 1977-05-25 matching /1977/."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1 and 2 now cover the four viewports, long fixture, modal/ul/li/button/title/overview/year assertions, webkitLineClamp/lineClamp fallback, post-selection ul/li/button scrollWidth and bounds, and a real pre-fix overflow rationale. Tests 3-10 cover the plan's uncredentialed Add Movie and Log Movie idle/whitespace, client-navigation, loading, results, no-results, error retry, clear-to-idle, trimmed query, selection, failed-submit modal/route/button state, and Add Movie success POST-body behavior. One supported assertion gap remains: spec line 89 requires overview rendered height only to be greater than 0 and at most lineHeight * 2 + 2, while approved plan line 114 requires rendered height between one and two line-heights plus rounding; the lower bound is missing."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts (test=vitest run, typecheck=nuxi typecheck, lint=eslint ., build=nuxt build). The install fallback with pnpm install --frozen-lockfile --ignore-scripts followed by pnpm exec prisma generate matches plan line 95. Static inventory has 22 test/unit/*.spec.ts files, agreeing with the spec's expected 22 files/154 tests (not rerun in this read-only check). The built-server block copies ignored ../../.env, sets AUTH_ORIGIN=http://localhost:3101/api/auth and PORT=3101, starts .output/server/index.mjs, and runs pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-dto-ui.cy.ts expecting 0 pending/0 skipped. Optional gated commands use CYPRESS_BOS_TEST_SESSION_TOKEN for log-movie/what-to-watch and CYPRESS_admin_user/CYPRESS_admin_password for add-movie, matching cypress.config.ts:8-12 and cypress/support/commands.ts:28-42; absent-env specs are recorded not run. None of these commands were executed in this challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates states None, matching plan line 119 and the absence of a new glossary term, ADR, migration, or generated-file change. Ticket #347 Manual QA covers post-deploy visual checks at 320, 375, 768, and 1280px. Rollback reverts only the two template class/marker edits and movie-dto-ui.cy.ts additions with no data/API/dependency rollback. Stop points match plan lines 121 and 125-129 plus the approved Option A stop on the uncredentialed Add Movie success POST-body assertion."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/components/movie/AddMovie.vue, src/pages/events/[slug]/log-movie.vue, and cypress/e2e/movie-dto-ui.cy.ts plus verification commands. No shared MovieSearchResults extraction (#354 remains separate), API/TMDB/search caching, database, schema, auth, dependency, debounce/request timing, modal sizing/backdrop, selected-panel layout, submit payload, analytics, navigation, or unrelated responsive audit changes. Mechanical scope is clear apart from the single assertion defect already recorded under spec-tests."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The only residual gated coverage (post-reload navigation hash /users/me/watch-list#movie-uuid-1, real-login session behavior, direct-visit hydration warning) is the explicit 2026-12-31 human-approved Option A and matches plan lines 17, 26-27, 74, 114, 128, 133 and issue #347 approval comment 2. No hidden product or behavior gap needs routing back to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "The spec is new and untracked at docs/specs/2026-12-31-movie-search-modal-overflow.md; frontmatter title matches the dated filename, date 2026-12-31 matches the plan and issue, and status draft is correct before human approval. Plan status is active; worktree branch is fix/347-movie-search-overflow at 9d5e988c, whose only changes over baseline 5c55d838349b7563baf23254e84080c84f4533d7 are the active plan and plan/write-plan/challenge reports, so code baseline matches 5c55d83. Earlier dated reports are unchanged; only the round-1 spec challenge report existed for this key, so this is round 2. Ticket #347 is OPEN with stage:spec. docs/reports resolves to the real directory inside the worktree with no symlink redirect, the round-2 destination did not exist and was not a symlink, and the report was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-tests-overview-height-lower-bound",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-movie-search-modal-overflow.md lines 83-96 (Test 1 line 89 and Test 2 line 96 referencing the same assertions). Trigger: implement the overview height assertion as written: rendered height greater than 0 and at most lineHeight * 2 + 2. Approved plan acceptance criterion line 114 requires rendered height between one and two line-heights plus rounding. Consequence: an overview collapsed or clipped to a sliver taller than 0 but shorter than one line-height would pass both layout tests even though the approved criterion requires at least one line-height, leaving a traceability and failure-path gap. Fix direction: add a lower bound such as rendered height >= lineHeight - 1 alongside the existing upper bound lineHeight * 2 + 2 in both the Add Movie and Log Movie layout assertions.",
+      "evidence": "Spec line 89: 'computed line-height is positive, and rendered height is greater than 0 and <= lineHeight * 2 + 2'; Test 2 line 96 says to run the same assertions with log-movie-result markers. Plan line 114 acceptance criteria: 'overview computed line clamp is 2 (webkitLineClamp or lineClamp) and rendered height is between one and two line-heights plus rounding'. Plan line 113 failure path also requires the overview to clamp to two lines with a visible box.",
+      "location": "docs/specs/2026-12-31-movie-search-modal-overflow.md:89,96"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Unit baseline counts (22 spec files/154 tests) and pass results for pnpm test, pnpm typecheck, pnpm lint, and pnpm build were not rerun in this read-only challenge. Static inventory has 22 test/unit/*.spec.ts files and prior reports record 22 files/154 passing, agreeing with the spec.",
+      "impact": "low",
+      "validation": "Run pnpm exec prisma generate, pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation."
+    },
+    {
+      "text": "Computed layout at 320x568, 375x812, 768x1024, and 1280x800, built-server Cypress, and the uncredentialed Add Movie success external-navigation behavior were not executed. Static inspection confirms DaisyUI 5.8.3 menu width fit-content in node_modules/daisyui/components/menu/object.js and the plan round-4 report records utility order after .menu in built CSS.",
+      "impact": "medium",
+      "validation": "Run the built-server movie-dto-ui.cy.ts suite and manual QA at all four viewports after implementation; if Test 7 external navigation interferes with cy.wait, apply the spec stop point and return to planning."
+    },
+    {
+      "text": "The plan round-4 report and spec are untracked worktree files, while the active plan and plan rounds 1-3 are committed at 9d5e988c over baseline 5c55d83; the spec Source citation to round 4 pass/proceed confidence 87 matches the report content, and Option A approval matches issue #347 comment 2 and plan lines 17, 74, 133.",
+      "impact": "low",
+      "validation": "Confirmed by read-only gh issue view, git log/show/status, and direct reads of the plan and report files."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh in a context that did not produce the spec, against the revised draft spec (sha256 6aea871ae05eb0821b8833e074bc1ce7d6ef7416fe68ce53b3ee22428efbac9e), active plan, plan challenge round 4 report, issue #347 via read-only gh, responsive audit, both Vue templates, movie-response.ts, movie-dto-ui.cy.ts, member-page-fixtures.ts, add-movie.cy.ts, log-movie.cy.ts, cypress.config.ts, cypress/support/commands.ts, package.json, main.css, nuxt.config.ts, and git metadata at 5c55d838349b7563baf23254e84080c84f4533d7. Round-1 findings F1-F4 are resolved. One low finding remains: the overview rendered-height assertion omits the plan's lower bound of one line-height. No missing audits were identified for spec stage. Risks left open: computed four-viewport layout and built-server Cypress were not executed; baseline unit/typecheck/lint/build counts were not rerun; duplicated class edits across the two templates can drift after implementation; the uncredentialed Add Movie success external-navigation behavior remains to be exercised in Cypress; credential-gated add-movie/log-movie/what-to-watch residual hash/session/hydration coverage stays optional/manual per accepted Option A. What would raise confidence: add the overview lower bound to both layout tests in a fresh spec revision, then run built-server movie-dto-ui.cy.ts at all four viewports plus unit/typecheck/lint/build and manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Single low severity traceability finding remains in spec-tests (missing overview height lower bound against plan line 114); no medium/high/critical findings, low confidence, missing audits, not_run checks, round cap, or unresolved questions."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 86,
+      "findings_total": 1,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
