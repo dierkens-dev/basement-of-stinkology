@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "2026-12-31",
+  "subject": "ticket #355",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-355-watch-providers on branch feat/355-watch-providers at validated HEAD 2a1714c73b696e0a4be7926544c0ed3905672bf4 (code/test head 53a8d9e57120e0aca32dbb35e212634cba19b731; commits after code head add only review reports/round-2 report). Review round 2 passed/proceed confidence 88 with no missing audits. Working tree clean before writing this report."
+    },
+    {
+      "id": "command-prisma-validate",
+      "status": "pass",
+      "evidence": "`pnpm exec prisma validate` exit 0: schema at prisma/schema.prisma is valid."
+    },
+    {
+      "id": "command-migration-disposable",
+      "status": "pass",
+      "evidence": "Disposable postgres:17-alpine container bos-355-pg on port 55433: `BOS_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:55433/postgres pnpm exec prisma migrate deploy` applied all 34 migrations including 20261231230000_add_movie_watch_providers; `psql \\d \"Movie\"` showed watchProvidersJson jsonb, watchProvidersRegion text, watchProvidersFetchedAt timestamp(3), watchProvidersRefreshAttemptedAt timestamp(3) nullable with existing columns unchanged. Container stopped."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0: 29 files / 220 tests passed (Vitest 5.1.2), including gateway Zod mapping/validation/sanitization/overrides, shared parser/DTO zero-provider/mixed groups, provider service completion timestamps/due snapshot/rotation/ensure save_failed, decorator route await/order/no-GET calls, refresh toast helper, catalog shared limiter/failure independence/deferral."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm typecheck` exit 0 (nuxi typecheck; only expected ESM config/Nuxt warnings)."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "`pnpm lint` exit 0 (eslint .)."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "`pnpm build` exit 0: Nuxt/Nitro production build complete, 33.47 MB output."
+    },
+    {
+      "id": "command-e2e-playwright",
+      "status": "pass",
+      "evidence": "`pnpm test:e2e` exit 0: build succeeded; 17 passed / 0 skipped across setup + 16 Chromium tests; check-e2e-results ok 17 passed 0 skipped. New watch-providers spec 5 tests cover available categories/logos/link/single attribution, unavailable empty and zero-provider groups with editor controls, malformed unknown, legacy missing providers plus 320/375/768/1280 no horizontal overflow, hidden attribution empty state."
+    },
+    {
+      "id": "command-cypress-built-server",
+      "status": "pass",
+      "evidence": "Built server on port 3101 with AUTH_ORIGIN=http://localhost:3101/api/auth and local env; `pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-refresh.cy.ts,cypress/e2e/movie-dto-ui.cy.ts`: movie-refresh 6 passing / 0 pending / 0 failing (nested provider counts, provider-only toast, legacy missing field, error, mobile/desktop); movie-dto-ui 19 passing / 0 pending / 0 failing."
+    },
+    {
+      "id": "command-cypress-token-gated",
+      "status": "not_run",
+      "evidence": "`cypress/e2e/what-to-watch.cy.ts` remains token-gated with requireSessionToken; CYPRESS_BOS_TEST_SESSION_TOKEN is not set so it was not run. Existing required provider UI coverage is Playwright watch-providers spec; token-gated spec pending baseline per spec."
+    },
+    {
+      "id": "command-static-checks",
+      "status": "pass",
+      "evidence": "Static grep confirms WATCH_PROVIDERS_REGION only in server-only watch-providers.server.ts and server API route; client-safe shared types/parser in src/features/movies/watch-providers.ts; DTO fields map only normalized status/region/link/groups with no raw provider columns; GET /api/watch-lists/movies does not call TMDB gateway; existing button labels/data-cy preserved."
+    },
+    {
+      "id": "criterion-1-cached-provider-data",
+      "status": "pass",
+      "evidence": "Additive Movie columns/migration verified; gateway Zod maps US response to sanitized cache; add/log and admin refresh store cache/region/fetchedAt/attemptedAt; unit/route/E2E capsule verified."
+    },
+    {
+      "id": "criterion-2-refresh-ttl-bounds",
+      "status": "pass",
+      "evidence": "7-day TTL due rule, exact cutoff fresh, bounded 5s single-attempt ensure, admin refresh shared limiter concurrency 3/deadline/limit, store-backed failure/save_failed rotation and deferred tests pass."
+    },
+    {
+      "id": "criterion-3-what-to-watch-ui",
+      "status": "pass",
+      "evidence": "Playwright watch-providers 5 tests plus unit tests verify available group labels/order/logos/w92/link/single attribution, unavailable empty and zero-provider groups, malformed unknown, legacy missing providers unknown, responsive 320/375/768/1280 no overflow, hidden attribution empty state; built-server Cypress movie-dto-ui What to Watch null poster checks pass."
+    },
+    {
+      "id": "criterion-4-no-n-plus-one",
+      "status": "pass",
+      "evidence": "GET /api/watch-lists/movies selects provider columns from cache and passes WATCH_PROVIDERS_REGION to mapper; route tests assert ensureMovieWatchProviders and provider gateway getMovieWatchProviders never called on GET; no client per-card TMDB calls."
+    },
+    {
+      "id": "criterion-5-tests-checks",
+      "status": "pass",
+      "evidence": "220 unit tests, 17 Playwright tests, 25 built-server Cypress tests, prisma validate, disposable migration, typecheck, lint, build, static checks all pass."
+    },
+    {
+      "id": "criterion-6-rollback-stop",
+      "status": "pass",
+      "evidence": "Migration additive nullable only; old revision ignores columns; no changes to moviedbJson/details schema; rollback path remains revert code/component/service/gateway with columns unused."
+    },
+    {
+      "id": "manual-qa",
+      "status": "not_run",
+      "evidence": "Ticket #355 Manual QA checklist updated with concrete steps/expected results for available/rent-buy-only, missing/stale/failure, empty/all-watched, responsive/link/attribution, and no per-card TMDB network checks. Automated evidence covers these paths, but human confirmation or explicit acceptance of automated coverage as residual is still required; not claimed passed."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "low",
+      "summary": "Human manual QA confirmation or explicit residual acceptance is pending for ticket #355 Manual QA checklist. Automated tests cover provider UI states, responsive layout, attribution links, cache preservation, and no N+1 calls, but verify-change cannot mark manual QA passed without human confirmation.",
+      "evidence": "Ticket #355 Manual QA checkboxes remain unchecked; automated evidence: 220 unit, 17 Playwright, 25 built-server Cypress tests passing. Ticket checklist updated with concrete steps and expected results.",
+      "location": "ticket #355 Manual QA"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Token-gated what-to-watch Cypress pending baseline is accepted because all new provider UI behavior is covered by required Playwright tests and token/credentials are unavailable.",
+      "impact": "low",
+      "validation": "Optional run with CYPRESS_BOS_TEST_SESSION_TOKEN if supplied."
+    },
+    {
+      "text": "Live TMDB provider payload/terms and post-deploy backfill verification remain release-stage checks; automated fixtures follow approved validation table and attribution wording.",
+      "impact": "medium",
+      "validation": "Verify during release dev/prod validation and admin refresh backfill."
+    }
+  ],
+  "openQuestions": [
+    "Has Chris completed the ticket #355 Manual QA checklist, or does Chris accept automated coverage as residual so manual QA can be marked passed/waived?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All required automated commands and acceptance criteria pass at validated head 2a1714c73b696e0a4be7926544c0ed3905672bf4; missing audits: none. Only human manual QA confirmation/waiver remains, plus release-stage live TMDB/terms and post-deploy backfill. What raises confidence: human confirmation or explicit residual acceptance of automated coverage.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Ticket #355 Manual QA checklist requires human confirmation or explicit acceptance of automated coverage as residual before verify-change can pass."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 12,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 6,
+    "verify.criteria_verified": 6,
+    "verify.manual_qa_required": 6,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}
