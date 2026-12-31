@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "fix/347-movie-search-overflow @ 0265ab8b510df4d88502449713d796ccb6c45d67",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-347-movie-search-overflow is on branch fix/347-movie-search-overflow at clean full commit 0265ab8b510df4d88502449713d796ccb6c45d67, matching ticket #347 Worktree record; git status --porcelain --untracked-files=all empty before review."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four default lenses ran in fresh contexts against clean commit 0265ab8b510df4d88502449713d796ccb6c45d67 with diff 4e3876517d98c2dd58ab5516d17a193c99fab3f2..0265ab8, ticket #347, active plan, active spec, plan round-4 report, spec round-3 report, and implementation report: behavior/plan-conformance, architecture/maintainability, tests/edge-cases, security/data-safety. No additional risk-specific lens required for this presentation and test-only change."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh judge reviewed diff, plan, spec, issue, and all four lens outputs. Judge merged duplicates (none), rejected no findings, accepted 3 findings as A1 low fix, T1 low fix, T2 low advisory, assigned overall outcome pass and recommendation proceed with confidence 85, no block or escalate disposition, and 0 missing audits."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings were rejected; duplicate findings none. Behavior lens found no findings, security lens found no findings, architecture lens finding A1 and tests lens findings T1/T2 were all accepted by the judge."
+    },
+    {
+      "id": "behavior-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens found no findings: both components apply exact approved class strings and additive data-cy markers; script logic, handlers, selected-panel classes, modal sizing, API calls, navigation, and existing tests stay unchanged; movie-dto-ui tests match spec cases 1-10 and repo checks passed."
+    },
+    {
+      "id": "architecture-maintainability",
+      "status": "pass",
+      "evidence": "Architecture lens found no boundary/coupling/pattern defect; duplicate class and marker edits are explicitly justified by approved plan lines 33, 55, 61, 80-81, and 101 with shared extraction deferred. One low test-helper coverage finding A1 recorded for fix. No shared state, contract, or server changes."
+    },
+    {
+      "id": "tests-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens confirmed all 19 tests present and template edits match spec; found T1 low coverage gap for overview horizontal clipping in layout helper/fixture and T2 low report-accuracy mismatch on baseline failure count. Judge accepted both as non-blocking low findings (T1 fix, T2 advisory); no product-code layout defect found."
+    },
+    {
+      "id": "security-data-safety",
+      "status": "pass",
+      "evidence": "Security lens found no findings at confidence 95: no new input parsing, permissions/auth changes, secrets, side effects, payload, API/server/database, dependency, or lockfile changes; tests intercept mutating endpoints and use existing mocked-session pattern."
+    },
+    {
+      "id": "audits-missing",
+      "status": "pass",
+      "evidence": "No missing audits reported by lenses or judge; plan and spec checker reports passed at 87 and 88 with audits_missing 0."
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "severity": "low",
+      "summary": "fix: assertSearchLayout computes liRect and rowRect but never asserts the result row button rect sits inside its parent li within 1px as required by spec test case line 88. Future class drift placing the button partly outside its li while staying inside the modal would pass undetected. Add rowRect.left >= liRect.left - 1 and rowRect.right <= liRect.right + 1 inside the li block.",
+      "evidence": "cypress/e2e/movie-dto-ui.cy.ts:132-149 computes liRect and rowRect but compares both only against boxRect; spec line 88 requires button rect left/right inside li within 1px; judge confidence 95, impact low, disposition fix.",
+      "location": "cypress/e2e/movie-dto-ui.cy.ts:132-149"
+    },
+    {
+      "id": "T1",
+      "severity": "low",
+      "summary": "fix: layout tests do not assert overview text avoids horizontal clipping. line-clamp-2 keeps overflow hidden, so removing break-words or reverting to one-line clipping would still pass all 19 tests; the long unbroken token sits after the sentence and is hidden behind the clamp at 320px. Assert longOverview.scrollWidth <= longOverview.clientWidth + 1 in both modals, optionally check computed overflow-wrap, and put the unbroken token first in the fixture so it appears within two visible lines at 320px.",
+      "evidence": "cypress/e2e/movie-dto-ui.cy.ts:164-174,207-220 and fixture lines 24-32; AddMovie.vue:170 and log-movie.vue:169 use line-clamp-2 break-words text-xs; built CSS line-clamp-2 sets display -webkit-box and overflow hidden; helper only checks overview rect, clamp=2, and height bounds; judge confidence 82, impact medium, severity low, disposition fix.",
+      "location": "cypress/e2e/movie-dto-ui.cy.ts:24-32,164-174,207-220"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "summary": "advisory: implementation report baseline count 7 passing / 12 failing overstates product-caused failures. With the final stabilized makeGate handler, 9 baseline tests use existing selectors and should pass, while 10 tests (8 layout viewport tests and 2 extended Add tests asserting add-movie-selected) fail against baseline templates: 9 passing / 10 failing. Clarify in the report that 2 of the original 12 failures were the corrected makeGate test-handler defect, or rerun baseline with final tests and record 9/10.",
+      "evidence": "docs/reports/implement-ticket-347-movie-search-modal-overflow.report.json:22 and metrics implement.tests_failed_before 12; baseline templates at 4e38765 lack add-movie-result*, log-movie-result*, and add-movie-selected but contain all other selectors; judge confidence 75, impact low, disposition advisory.",
+      "location": "docs/reports/implement-ticket-347-movie-search-modal-overflow.report.json:22"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Accepted low test-hardening findings A1 and T1 do not indicate a product layout defect; templates already satisfy the approved layout and clamp/break-words behavior.",
+      "impact": "low",
+      "validation": "Behavior and tests lenses confirmed template edits match approved spec; judge confirmed no product-code defect and non-blocking low severity."
+    },
+    {
+      "text": "Optional credential/token-gated add-movie, log-movie, and what-to-watch specs remain unrun because CYPRESS env vars are unset; residual navigation hash/session/hydration coverage is accepted per approved Option A.",
+      "impact": "medium",
+      "validation": "Implementation report records unset env vars and accepted scope; required built-server movie-dto-ui spec passed 19/19."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and judge reviewed clean commit 0265ab8 against full diff, active plan, active spec, ticket, and checkers; no missing audits; no block/escalate dispositions; confidence 85. Judge did not rerun Cypress or inspect built CSS in its read-only pass, and two low test-assertion gaps (A1, T1) plus a low report wording advisory (T2) remain recommended before validation. What raises confidence: apply A1/T1 assertions and fixture token ordering, run a break-words negative mutation to confirm T1 fails, rerun 19/19 movie-dto-ui tests, and run optional gated specs when env vars are available.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 85,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
