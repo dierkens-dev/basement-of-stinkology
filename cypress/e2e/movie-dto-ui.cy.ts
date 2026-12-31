@@ -2,6 +2,8 @@
 
 import {
   activeEventFixture,
+  emptyMoviesFixture,
+  eventDetailFixture,
   matrixMovie,
   noPosterMovie,
   nullImageWhatToWatchFixture,
@@ -113,6 +115,39 @@ describe("Movie DTO UI states", () => {
       .should("be.visible")
       .and("contain", "Couldn't add this movie. Try again.");
     cy.contains("button", "Add Movie").should("not.be.disabled");
+  });
+
+  it("renders Log Movie search results and selection with the app DTO", () => {
+    visitAdminArea();
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      body: eventDetailFixture,
+    }).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: emptyMoviesFixture,
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: [],
+    }).as("watchList");
+    cy.intercept("GET", "/api/movies/search*", {
+      body: { results: [matrixMovie, noPosterMovie] },
+    }).as("search");
+    pushClientRoute("/events/stinkfest-25/log-movie");
+
+    cy.get('[data-cy="log-movie-idle"]').should("be.visible");
+    cy.get('input[name="search"]').type("movie");
+    cy.get('[data-cy="log-movie-results"]')
+      .should("contain", "The Matrix")
+      .and("contain", "No Poster Movie");
+    cy.get('[data-cy="log-movie-results"] li')
+      .eq(1)
+      .find("img")
+      .should("not.exist");
+    cy.get('[data-cy="log-movie-results"] button')
+      .contains("The Matrix")
+      .click();
+    cy.get('[data-cy="log-movie-selected"]')
+      .should("be.visible")
+      .and("contain", "The Matrix");
   });
 
   it("renders What to Watch null poster/backdrop without broken images", () => {
