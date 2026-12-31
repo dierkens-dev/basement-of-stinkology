@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/354-tmdb-gateway-movie-cache (7bcb8239bedb9fbf85a61187925bdb9ccfb4c6e9) round 3",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-354-tmdb-gateway-movie-cache is on branch feat/354-tmdb-gateway-movie-cache at HEAD 7bcb8239bedb9fbf85a61187925bdb9ccfb4c6e9 matching the reviewed head. git status --porcelain --untracked-files=all was empty before writing this report. Ticket #354 Worktree record names the same branch and path based on main ddb24bbb6b15d0cf1e2caed2e305897502c9f135; its reviewed head field remains none and the review record carries this round's SHA. Diff ddb24bb..HEAD touches 86 files across the implementation plus review-fix commits 21e9f9a and 7bcb823. Round 2 fixes at 7bcb823 are present: saveRefreshResult metadata log, stale eslint/.prettierignore moviedb entries removed, fetch-rejection exhaustion, existing watch-list branch and invalid-id tests, refresh invalid_response test."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 7bcb8239bedb9fbf85a61187925bdb9ccfb4c6e9: behavior-and-plan-conformance returned clean with no defects (verified AR1/AR2/T1/T2/T3 fixed and ran pnpm test 22 files/152 tests pass); architecture-and-maintainability returned clean with no defects; security-and-data-safety returned clean with no defects, manually verified Postgres 15 migration with malformed/huge fixtures, confidence 96; tests-and-edge-cases found no runtime defects and four low test-coverage gaps TS1-TS4. 4 raw findings, 0 duplicates merged, 4 accepted, 0 rejected. No risk-specific lens was required beyond the four default lenses."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #354 via read-only gh, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, active review-2 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md, ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, round 1 and round 2 review reports, implement-ticket reports (original and review-1/review-2), plan challenge round 3 report (pass/proceed 86, findings 0, audits_missing 0), review-2 spec challenge round 1 report (pass/proceed 90, findings 0, audits_missing 0), diff ddb24bb..HEAD at clean HEAD 7bcb823, and source/tests: src/server/lib/tmdb.server.ts, src/server/utils/movie-catalog.server.ts, src/layouts/default.vue, test/unit/tmdb.spec.ts, test/unit/movie-catalog.spec.ts, test/unit/movie-routes.spec.ts, cypress/e2e/movie-refresh.cy.ts. Judge reran pnpm test: 22 files/152 tests passed. All five round 2 accepted findings are fixed and present at 7bcb823. Judge accepted four low-severity test-coverage findings (TS1-TS4) with disposition fix. Round 3 is the third failed review round after round 1 partial/revise 86 and round 2 partial/revise 88, so the fix-loop cap applies: outcome fail, recommendation escalate, humanReview.required true, reason fix-loop-cap."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No finding rejected in round 3. All four lens findings (TS1-TS4) are factual, verified against the cited test lines, and tied to explicit review-2 spec test cases 3, 4, 15, and 19: TS1 weak leak-test assertions at tmdb.spec.ts:378-423; TS2 missing details scalar/title fallback fixture at tmdb.spec.ts:90-123; TS3 refresh concurrency assertion absent at movie-catalog.spec.ts:515-548 (mixed test passes for any concurrency >= 1); TS4 desktop refresh button never clicked in movie-refresh.cy.ts:80-137 because visitAdminHome fixes viewport 375x812 and only mobile is exercised. No duplicates merged: each finding covers a distinct test file or behavior path."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 86, findings 0, audits_missing 0. Review-2 spec challenge round 1 report pass/proceed, confidence 90, findings 0, audits_missing 0. Both meet the repo threshold of 80 and record no missing audits; plan is active and review-2 spec is active with recorded approvals."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Round 3 behavior lens found no supported defects. Judge verified the round 2 fixes: saveRefreshResult metadata log at movie-catalog.server.ts save catch and its test (movie-catalog.spec.ts:345-368), stale moviedb entries removed from eslint.config.mjs/.prettierignore, gateway fetch rejection twice exhaustion test (tmdb.spec.ts:211-227), existing watch-list findUniqueOrThrow select/mapping and invalid id loops 0/-1/1.5 (movie-routes.spec.ts:190,220-245), and invalid_response refresh reason with attemptedAt-only update (movie-catalog.spec.ts:370-390). Search DTO and 502 mapping, ensureMovie cache/error mapping, narrow selects, refresh selection/rotation/budget/deferral, admin toast/disabled states, null-image guards, and Add Movie error remain as approved. Judge reran pnpm test: 22 files/152 tests pass."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Round 3 architecture lens found no supported defects. Judge rechecked gateway factory/error boundaries, client-safe movie-response module, movieSummarySelect mappers, single movie catalog service, refresh route reuse of defineValidatedEventHandler and admin middleware, and complete cleanup of generated clients, stale ignore paths, unused dependencies/scripts, and legacy codegen. The four accepted findings are test coverage/assertion gaps only and do not indicate architecture defects."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "No runtime or behavior defects were found. Judge reran pnpm test: 22 files/152 tests pass; Cypress was not rerun by the judge and was inspected statically. Round 2 test gaps are resolved: gateway fetch-rejection exhaustion and search sentinel test exist, watch-list existing branch and invalid-id boundaries exist, invalid_response refresh test exists. Four low test-coverage findings were accepted: TS1 leak sentinel tests use .catch(err => err) without asserting rejection kind/log metadata and omit details/token/query coverage on schema half; TS2 details test lacks missing-title and invalid-scalar fixtures; TS3 mixed wall-budget test does not verify concurrency 3 and passes for any concurrency >= 1; TS4 Cypress only clicks the mobile refresh button and never exercises the desktop refresh-movie-json button."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Round 3 security lens found no supported defects; confidence 96. The lens manually verified the Postgres 15 migration against malformed and oversized/huge fixture rows (oversized id, huge vote_average, negative/exponent numerics, null/malformed JSON) and confirmed guarded casts, detailsFetchedAt criteria, unchanged moviedbJson text, and null detailsRefreshAttemptedAt. Gateway logs remain metadata-only and never include token, query, or body (behavior lens and source tmdb.server.ts:93-95, logFailure calls); narrow ensureMovie selects never read moviedbJson; read/write routes use explicit selects/mappers; admin refresh stays behind existing verified-admin middleware; no token leak or raw payload exposure found."
+    }
+  ],
+  "findings": [
+    {
+      "id": "TS1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 88,
+      "summary": "fix: Gateway leak-sentinel tests do not assert rejection or logging and omit details/query coverage. Location: test/unit/tmdb.spec.ts:378-423. Trigger: the failure log call is removed, searchMovies resolves instead of rejecting, or the details/schema paths leak the token, query, or response body. Consequence: the test uses `.catch(err => err)` without asserting the error kind/rejection or that log was called, so it can pass for the wrong reason; it only covers search 500 and schema body sentinels, misses query and token in the schema half, and replaced the details sentinel case, so spec test 4's logs/thrown-error contract for search/details is under-verified. Fix: assert TmdbGatewayError kind and a metadata-only log call (endpoint, attempt, errorKind) for the failure paths, check token/query/body sentinels in both thrown errors and all log entries for search and details, restore a details 500/schema sentinel case, and assert token/query absence on the schema-failure half.",
+      "evidence": "test/unit/tmdb.spec.ts:394-401 awaits gateway.searchMovies(query).catch(err => err) and only checks String(error) and JSON.stringify(log.mock.calls) for absence of token/query/body without asserting rejection or log invocation; :417-422 schema half checks schemaError for token/schemaBody and schemaLog for schemaBody only, never query or token in schemaLog; no details endpoint sentinel test remains in the file. Spec test 4 line 167 requires fetch rejections and logs/thrown errors for search/details to contain no token, query string, or response body field, with metadata logs on failure.",
+      "location": "test/unit/tmdb.spec.ts:378-423"
+    },
+    {
+      "id": "TS2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Details scalar coercion and missing-title fallback are untested. Location: test/unit/tmdb.spec.ts:90-123. Trigger: getMovieDetails regresses so missing title returns null/undefined instead of empty string, non-string overview/tagline/release_date/poster_path/backdrop_path are passed through instead of null, non-integer/non-number runtime or non-number/NaN vote_average are not coerced to null, or non-array genres does not become []. Consequence: the only details mapping test uses valid strings and valid numbers with valid genre objects, so spec test 3's invalid/missing scalar mapping and title fallback are unverified. Fix: add a details fixture with missing title, non-string scalar fields, non-integer/non-numeric runtime, non-numeric/invalid vote_average, and non-array genres asserting title \"\", all invalid scalars null, and genres [].",
+      "evidence": "test/unit/tmdb.spec.ts:90-123 spreads detailsBody (all valid scalars) with poster_path null and malformed genre entries only; it never omits title or supplies invalid scalar types. Source src/server/lib/tmdb.server.ts:271-315 implements title fallback \"\", stringOrNull coercion, integer runtime guard, finite voteAverage guard, and genres array/object name filtering. Spec test 3 line 165 and plan TMDB gateway section require invalid/missing scalar fields to become null, title fallback \"\", and non-string genre names filtered or empty array.",
+      "location": "test/unit/tmdb.spec.ts:90-123"
+    },
+    {
+      "id": "TS3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 85,
+      "summary": "fix: Refresh concurrency limit 3 is not verified by the mixed wall-budget test. Location: test/unit/movie-catalog.spec.ts:515-548. Trigger: MOVIE_REFRESH_CONCURRENCY or the promise-limit wiring regresses to 1, 2, 4, or unbounded. Consequence: the four-candidate mixed test sets elapsedMs=200 on the third gateway call and expects calls [1,2,3] with candidate 4 deferred; that sequence and result hold for any concurrency >= 1, so no test distinguishes the required concurrency 3 or asserts bounded parallel execution. Fix: add a gated-gateway test with more than three candidates (for example 5) that tracks active and maximum concurrent getMovieDetails calls, asserting maxConcurrent === 3, all candidates eventually fetched/updated, and aggregation remains complete.",
+      "evidence": "test/unit/movie-catalog.spec.ts:515-548 has 4 candidates, getMovieDetails synchronously sets elapsedMs=200 when tmdbId===3, and asserts calls [1,2,3] and deferred 1. With concurrency 1, 2, 3, or greater, the same synchronous call order produces the same assertions. Source src/server/utils/movie-catalog.server.ts:16,150 uses MOVIE_REFRESH_CONCURRENCY = 3 with promise-limit; plan behavior model and review-2 spec refresh contract require bounded concurrency 3, and no other test in movie-catalog.spec.ts asserts max in-flight concurrency.",
+      "location": "test/unit/movie-catalog.spec.ts:515-548"
+    },
+    {
+      "id": "TS4",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 84,
+      "summary": "fix: Desktop admin refresh button is never exercised in Cypress. Location: cypress/e2e/movie-refresh.cy.ts:80-137. Trigger: desktop button binding, disabled state, POST body, or toast feedback regresses while the mobile button still works. Consequence: visitAdminHome fixes cy.viewport(375, 812) and every spec clicks data-cy=refresh-movie-json-mobile; the desktop data-cy=refresh-movie-json button (layouts/default.vue:209-216) is only checked for text/visibility in public-shell, so spec test 19's desktop/mobile click, POST {}, disabled-while-pending, and toast/re-enable coverage is incomplete. Fix: add a desktop viewport test that opens the admin layout, clicks [data-cy=\"refresh-movie-json\"], asserts POST /api/admin/movies/refresh with body {}, button disabled while pending and re-enabled after, expected toast, and no GET /api/admin/sync/sync call.",
+      "evidence": "cypress/e2e/movie-refresh.cy.ts:35-55 visitAdminHome calls cy.viewport(375, 812) and opens the mobile drawer; :80,100,117,132 click only [data-cy=\"refresh-movie-json-mobile\"]. src/layouts/default.vue:209-216 defines the desktop button with data-cy=\"refresh-movie-json\", type=button, disabled=isRefreshingMovies, and @click=refreshMovies. Review-2 spec test 19 line 179 requires clicking desktop/mobile button, POST body {}, disabled while pending and re-enabled after, and toast responses.",
+      "location": "cypress/e2e/movie-refresh.cy.ts:80-137"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge reran pnpm test (22 files/152 tests passed) but did not rerun typecheck, lint, build, disposable Postgres migration, or Cypress in this round; those results come from the lens reports and implementation reports (PG15 migration manually verified by security lens; Cypress inspected statically).",
+      "impact": "medium",
+      "validation": "After human direction on the capped loop, rerun full repo checks, migration fixture, and built-server Cypress."
+    },
+    {
+      "text": "All four accepted findings are test-only assertion/coverage changes inside existing approved plan/spec behavior; none changes product behavior, DTOs, routes, or scope. A normal revise would route to write-spec then implement-ticket, but the round 3 cap overrides and escalates to the human.",
+      "impact": "low",
+      "validation": "Human decides whether to accept one more fix pass for TS1-TS4 or release/verify with the gaps recorded."
+    },
+    {
+      "text": "Round 3 is the third failed review round: round 1 partial/revise 86 and round 2 partial/revise 88 both had accepted fix findings, and round 3 accepts four low fix findings. The skill's fix-loop cap therefore requires fail/escalate with humanReview reason fix-loop-cap.",
+      "impact": "low",
+      "validation": "Human review resolves the cap decision."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge read ticket #354, active plan, active review-2 spec, ADR 0002, audit, round 1/2 reports, implement-ticket reports, passing plan/spec challenge reports (86 and 90, 0 findings, 0 missing audits), full diff ddb24bb..HEAD at clean HEAD 7bcb823, and source/tests. Judge verified all five round 2 accepted fixes are present (saveRefreshResult log and test, stale ignore cleanup, fetch rejection exhaustion, watch-list existing branch and invalid-id boundaries, invalid_response refresh test), reran pnpm test 22 files/152 tests pass, confirmed behavior/architecture/security lenses clean (security confidence 96 with manual PG15 migration fixture), and accepted four low test-coverage findings TS1-TS4 with 0 rejected. Evidence tested: static inspection of tmdb.server.ts, movie-catalog.server.ts, layouts/default.vue, tmdb.spec.ts, movie-catalog.spec.ts, movie-routes.spec.ts, movie-refresh.cy.ts, configs, and clean HEAD match; runtime pnpm test run; migration fixture verified by security lens. Residual risks: typecheck/lint/build/Cypress/disposable Postgres migration were not rerun by the judge in this round; live TMDB schema drift and production migration execution remain release-time checks; four low test gaps remain unpatched at cap. Missing audits: none. What would raise confidence: add TS1 rejection/log and details/query sentinel assertions, TS2 invalid scalar/title fallback fixture, TS3 gated concurrency-3 test, TS4 desktop refresh Cypress test, then rerun unit/typecheck/lint/build and migration/Cypress verification and fresh review per human decision. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": ["fix-loop-cap"]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 4,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
