@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "2026-12-31",
+  "subject": "#354 Replace raw TMDB JSON sync with a typed server gateway and movie cache (branch feat/354-tmdb-gateway-movie-cache at 7fa369418cf6849e4439b6dd5cbb2de3dbff3b03)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #354 via gh (OPEN, stage:implement, Source artifact None, Worktree branch feat/354-tmdb-gateway-movie-cache path .worktrees/feat-354-tmdb-gateway-movie-cache, active), approved active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md (approved 2026-12-31), active spec docs/specs/2026-12-31-tmdb-gateway-movie-cache.md (approved 2026-12-31), ADR 0002, AGENTS.md, and issue-tracker config. Current checkout is the recorded worktree on the recorded branch; initial status was clean after docs commits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1 revise 62, 2 revise 78, 3 pass/proceed confidence 86 findings 0 audits_missing 0. Spec challenge round 1 revise 76 (4 findings fixed), round 2 pass/proceed confidence 86 findings 0 audits_missing 0. Both artifacts status active."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Before source edits, wrote test/unit/tmdb.spec.ts, movie-response.spec.ts, movie-catalog.spec.ts, and movie-routes.spec.ts (commit 8a565ba). First pnpm test: 4 suites failed with Cannot find module for new gateway/response/catalog/routes while 18 files/116 tests passed, the expected tests-first failure. Updated/added Cypress fixtures and specs (movie-refresh.cy.ts, movie-dto-ui.cy.ts, add-movie/log-movie/what-to-watch/events-states updates) for DTO, null-image, submit-error, and refresh feedback. Adjusted three initial route test harness assumptions (event arg to setHeader, createError status property, findFirstOrThrow mock) while implementing."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final pnpm test: 22 files, 147 tests passed. Disposable Postgres 16 Docker migration fixture test passed: prior migrations applied, nine fixture rows inserted, new migration applied, all column/backfill/null/malformed assertions passed, moviedbJson text hash unchanged, detailsRefreshAttemptedAt null. Built server on port 3101 with ignored local .env: changelog 3 passing; watch-list-response 3 passing; home-preview 4 passing; movie-refresh 4 passing; movie-dto-ui 4 passing; public-shell 20 passing/1 pending token-gated. Credential-gated specs were pending as baseline: add-movie 11 pending, log-movie 7 pending, what-to-watch 13 pending, events 2 pending, events-states 19 pending, home 15 pending. No failures."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0 (Nitro build complete); pnpm install exit 0 after dependency/script removal with lockfile pruned to removals via prettier. Static cleanup checks: no moviedbJson refs under src excluding generated; removed src/server/lib/moviedb*, src/features/movies/lib/moviedb, scripts/normalize-moviedb-client.cjs, src/server/api/admin/sync/sync.get.ts; no predev/codegen, moviedb-promise, or openapi-typescript-codegen in package.json; no old admin/sync or movieDbClient source references except test asserting old GET is not called."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation commits touch spec touchpoints plus tests/audit note: new src/server/lib/tmdb.server.ts, src/features/movies/movie-response.ts, src/server/utils/movie-catalog.server.ts, src/server/api/admin/movies/refresh.post.ts; prisma schema and new migration; explicit DTO selects/mappers across movie/search/add/log/watch-list/event/movie-viewing routes; src/services/prisma.server.ts extension removal; AddMovie/log-movie/What to Watch/Card/layout UI updates; package/lockfile and generated client/codegen deletions; unit/Cypress tests and audit follow-up note. No API contract outside spec, no watch providers, no new deps, no production push/PR/merge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Credential/session-gated Cypress suites (add-movie, log-movie, what-to-watch, events, events-states, home) remained pending locally as at baseline; new mocked-session movie-dto-ui and movie-refresh specs cover Add Movie/Log Movie DTO states, null images, submit error, and admin refresh feedback.",
+      "impact": "medium",
+      "validation": "Run credentialed Cypress suites on dev/CI or manual QA before release; mocked-session specs passed locally."
+    },
+    {
+      "text": "The migration SQL was validated only in a disposable Postgres 16 Docker container; no dev or production database was migrated during implementation.",
+      "impact": "medium",
+      "validation": "Release migration will apply the additive SQL in production before deploy; dev verification after deploy should confirm backfilled data and refresh behavior."
+    },
+    {
+      "text": "ESLint no-restricted-imports forbids deep ~/features/*/* imports, so shared DTO imports go through the existing ~/features/movies index re-export (mechanical adjustment consistent with the spec's re-export requirement).",
+      "impact": "low",
+      "validation": "pnpm lint and typecheck pass; feature index exports all shared DTO/refresh types and helpers."
+    },
+    {
+      "text": "No live TMDB calls were made during tests; gateway tests use fake fetch responses and live schema drift remains a release-time/manual check.",
+      "impact": "low",
+      "validation": "Run a dev live search/add/log smoke after release; invalid upstream payloads map to 502/invalid_response."
+    },
+    {
+      "text": "pnpm dev no longer has a predev codegen hook, verified by script inspection and package cleanup; a full dev-server smoke was not run because the built-server Cypress verification covered runtime behavior.",
+      "impact": "low",
+      "validation": "Inspect package.json scripts and run pnpm dev during next development session if needed."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan round 3 pass 86, spec round 2 pass 86, all unit tests 147 pass, typecheck/lint/build pass, migration fixture test pass, and all new/runnable built-server Cypress specs pass with 0 failures. Residual risk: credential-gated Cypress suites skipped locally as baseline, live TMDB schema drift, and production migration execution/backfill timing. What raises confidence: review-change fresh review, credentialed dev Cypress/manual QA, and post-deploy dev migration/backfill verification. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 4,
+    "implement.tests_passed": 147,
+    "implement.files_changed": 64,
+    "implement.fix_round": 1,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
