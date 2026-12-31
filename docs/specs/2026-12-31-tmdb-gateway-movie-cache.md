@@ -1,6 +1,6 @@
 ---
 title: Replace raw TMDB JSON sync with a typed server gateway and movie cache
-status: active
+status: superseded
 date: 2026-12-31
 ---
 
