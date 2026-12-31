@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-watch-providers.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #355 via read-only gh (OPEN, label stage:plan, 0 comments, body, constraints, done criteria, manual QA, active worktree), the draft plan, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, accepted ADR 0002, and cited repo files. Plan covers the ticket problem and outcome: fixed US region in one constant per grilling, cached provider data with region and watchProvidersFetchedAt, typed JSON cache columns, gateway method, best-effort add/log seed, bounded admin refresh/backfill, cached-only What to Watch reads with no per-card TMDB calls, provider logos/names plus Stream/Rent/Buy/Free labels, link, unavailable/unknown quiet states, TMDB/JustWatch attribution, tests and full checks. Non-goals match ticket constraints and human decisions (no normalized offer table, no selector, What to Watch first, no change to moviedbJson, no auth/event logic changes). Base branch feat/355-watch-providers at HEAD ebde266601621f89c508a310aebcbef372394aee matches the plan and ticket; dependency #354 is on main (commit 5c55d83)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "fail",
+      "evidence": "Chosen approach is clear and grounded: typed TMDB gateway method with Zod mapping, additive nullable Movie columns, display-only typed JSON cache, best-effort add/log seed, bounded admin refresh extension, and normalized DTO/component on What to Watch only. Tradeoffs and rejected alternatives are recorded with reasons. Supported gap F2: the best-effort add/log tradeoff says it 'adds at most one provider TMDB request to add/log when due' and 'provider availability never blocks logging/adding', but the reused gateway defaults to an 8-second timeout with one retry and 250ms backoff (src/server/lib/tmdb.server.ts:86-88,126-160), so an awaited provider call can make two network attempts and stall add/log for roughly 16 seconds on a provider outage. The plan does not say whether ensureMovieWatchProviders is awaited inline or detached, what timeout/retry budget applies on add/log, or how persistence failures are contained. F4 also leaves external provider link/logo safety as a stop point rather than a gateway/DTO constraint."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material citations resolve: prisma/schema.prisma:69-92 Movie columns; migration 20261231020000_add_movie_details_columns is latest; src/server/lib/tmdb.server.ts TmdbGateway lines 42-45 and factory/retry/Zod/logging lines 79-340; src/server/utils/movie-catalog.server.ts:1-260 ensureMovie/refreshMoviesBatch/constants; src/server/api/admin/movies/refresh.post.ts:1-17; src/features/movies/movie-response.ts MovieSummary, MovieSummaryWithCount, MovieRefreshResult, movieImageUrl; src/server/api/watch-lists/movies.get.ts and watch-list-response.ts; src/pages/movies/what-to-watch.vue; watch-list.post.ts and log.post.ts call ensureMovie; test/unit specs and cypress/e2e/what-to-watch.cy.ts plus test/e2e harness with WireMock fixtures exist. Supported citation failures F5/F6: plan line 113 names a nonexistent refreshMovieData handler in src/layouts/default.vue (actual function is refreshMovies at lines 51-100, used by buttons at 211-215 and 360-364); line 111 cites tmdb.server.ts:78-350 though createTmdbGateway starts at line 79; line 49 claims reuse of movieImageUrl with w45/w92 while MovieImageSize at movie-response.ts:3 only allows w185|w342|w780."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "All six recorded human decisions from 2026-12-31 grilling round 1 match the supplied answers and plan: fixed US constant, typed JSON columns on Movie, What to Watch cards first via shared component, 7-day TTL plus best-effort add/log seed plus bounded admin refresh plus no per-card calls plus quiet states, and required TMDB/JustWatch attribution with wording confirmation. Agent decisions record reasons for watchProvidersFetchedAt as last attempt while JSON changes only on success, What to Watch-only DTO, reuse of gateway and admin refresh endpoint with nested provider result, and no new glossary term or ADR. The failure-state ambiguity in F1 is an inconsistent application of the recorded decision, not a hidden decision conflict; F2/F3 ask for explicit containment and rotation semantics rather than contradicting a settled human answer."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, and architecture branches are settled and recorded as human decisions: region US, typed JSON columns rather than offer rows, What to Watch surface first, 7-day TTL/best-effort add-log/bounded admin refresh/no per-card calls/quiet states, required attribution. Remaining choices are implementation details recorded in Decisions with reasons and tradeoffs (attempt timestamp reuse, DTO scope, endpoint reuse, no ADR) rather than silent assumptions. No new member-facing behavior branch remains open beyond fixing the specified failure/containment gaps in findings."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Normal paths are well specified: due rule with TTL/region/null, add/log fetch only when due, stale JSON preserved on fetch failure, read-time invalid JSON maps to unknown, no TMDB calls on reads, refresh ordering nulls first then id, independent details/provider outcomes, bounded limit/concurrency/wall budget, UI states and external link rel/target, 320-1280 wrapping, existing controls preserved. Supported gaps remain. F1: plan line 55 defines unavailable when watchProvidersFetchedAt is set and cached JSON has no providers, and unknown when never fetched or cache missing/invalid, while line 54/61 says a failed fetch sets fetchedAt and keeps JSON null. A new movie whose first provider fetch fails has fetchedAt set and JSON null, satisfying both clauses; line 64 says unknown if never fetched, line 69 maps unavailable to 'No streaming options found in US.' This contradiction can show a misleading empty-list state after a network failure. F2: add/log awaits or detaches the provider fetch and persistence errors are not specified; gateway retry can extend add/log latency beyond the claimed one request. F3: line 62/143 says failed provider attempts update fetchedAt so they rotate and do not starve, but line 144 says provider save_failed leaves prior JSON/region/fetchedAt unchanged; a persistent save failure keeps the row at the front of due selection. F4: provider link from TMDB is rendered directly as an external href and logoPath as an image path with no scheme/path constraint beyond a stop point. F7: attribution is described both as one page-level block shown when provider data is shown or always on page (line 70) and as part of rendering on What to Watch cards (line 132), leaving per-card versus single placement and unknown-only visibility ambiguous."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Two vertical slices each deliver observable value with scope, behavior/failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop points. Slice 1 delivers cached provider fetch on add/log plus What to Watch provider display/attribution and is independently verifiable through unit/gateway/service/route tests, Cypress UI states, and disposable migration check. Slice 2 delivers admin backfill and stale/failure rotation with toast counts and depends on Slice 1 cache/service/types. Ordering is valid (cache and UI before bounded backfill), migration is additive, and rollback notes are present. Slice 1 is broad but remains a cohesive vertical outcome rather than a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Verification names concrete commands and coverage for both slices: pnpm test, pnpm typecheck, pnpm lint, pnpm build, affected Cypress what-to-watch.cy.ts and movie-refresh.cy.ts, optional Playwright smoke, and disposable migration check. Tests cover gateway mapping, missing region/providers, invalid payload, TTL/boundary/rotation, region mismatch, add/log failure preservation, save_failed, deferred/time budget, independent details/provider outcomes, DTOs, and UI states. Existing no-overflow assertion pattern exists in cypress/e2e/public-shell.cy.ts:1043-1045 and cypress/e2e/movie-dto-ui.cy.ts:110-144 to support responsive assertions. Finding F1/F2/F3/F4/F7 should add explicit tests for failed first fetch status, add/log provider timeout/persistence failure, save_failed rotation, unsafe link handling, and attribution placement, but the overall verification structure is present."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover TMDB provider shape drift, attribution terms confirmation, stale availability semantics, existing-movie backfill visibility, refresh fairness/bounds, UI responsive scope, and additive migration rollback. Supported risk gaps from F2/F3/F4: add/log provider latency and detached-write behavior during a TMDB outage is not listed as a risk; refresh fairness claims failures rotate via fetchedAt update while save_failed explicitly leaves fetchedAt unchanged, so starvation under persistent persistence failure is understated; link/logo safety is only a stop point with no concrete validation constraint. F1 also leaves the failed first-fetch UI state ambiguous despite the quiet-state guarantee."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan records no new domain glossary term and no ADR required because it reuses the accepted ADR 0002 gateway/cache patterns while recording the provider storage decision and rejected normalized table in the plan. Out-of-scope follow-up for normalized offers/service filtering is noted, migration is explicitly additive with no backfill and old-revision compatibility, post-deploy admin refresh note and optional CHANGELOG update are included, and no accepted doc is contradicted. Finding F7 asks for clearer attribution placement copy but does not make a doc artifact missing."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "## Planning lenses is present with API, Data, and UI lenses with trigger areas and reasons, reused paths, and missing shared pieces mapped to Slices 1-2. Reused pieces largely resolve: createTmdbGateway requestJson/Zod/error/logging in src/server/lib/tmdb.server.ts; defineValidatedEventHandler in src/server/api/admin/movies/refresh.post.ts; auth middleware; movieSummaryWithCountSelect/toMovieSummaryWithCount and watch-lists/movies.get.ts; refresh button/data-cy and $toast in src/layouts/default.vue; Movie model and migration folder; ensureMovie/refreshMoviesBatch/Prisma adapter; What to Watch layout/NuxtImg/SubmitButton/DaisyUI; Cypress intercept style; new WatchProviders.vue justified for shared display first. Supported mismatches F6: cited movieImageUrl reuse with w45/w92 does not match the existing MovieImageSize union (movie-response.ts:3); and plan line 46 places WATCH_PROVIDERS_REGION in one server module 'consumed by cache mapping and UI unavailable/unknown labels', but Nuxt config separates srcDir ./src and serverDir ./src/server and the DTO already carries region (line 55), so client UI should read watchProviders.region or share a non-server constant instead of importing a server module."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches the filename slug and date 2026-12-31, status is draft before the human plan gate, worktree branch feat/355-watch-providers at HEAD ebde266601621f89c508a310aebcbef372394aee matches the plan and ticket base, and only the untracked plan file exists in git status so no earlier dated record was rewritten. No earlier challenge report exists for artifact key 2026-12-31-watch-providers; round 1 destination did not exist, docs/reports resolves to the real directory inside the worktree with no symlink redirect, and the report was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 54-55, 61, 64, 69, 81. Trigger: a movie has never had a successful provider fetch (watchProvidersJson and watchProvidersRegion null); its first provider fetch fails, so ensureMovieWatchProviders sets watchProvidersFetchedAt and preserves null JSON/region per lines 54/61. Under line 55, fetchedAt is set with cached JSON having no providers (unavailable) and cache missing/invalid (unknown), so the status is contradictory; line 64 says unknown if never fetched, while line 69 gives unavailable the text 'No streaming options found in US.' Consequence: implementers and tests can map a failed first fetch to either quiet state, risking a misleading 'No streaming options found in US.' message during a TMDB outage or inconsistency between service/DTO tests and UI assertions. Fix direction: define status precedence explicitly, preferably unknown whenever cached JSON is null/invalid or not for the current region regardless of fetchedAt, and unavailable only when a successful cached fetch for the current region exists with empty groups; keep attempt timestamp separate from success evidence or document the rule, and add tests for failed first fetch, successful empty fetch, stale same-region JSON, and region mismatch.",
+      "evidence": "Plan line 54 'watchProvidersFetchedAt stores the last completed provider refresh attempt timestamp (success or failure) ... JSON is only replaced on success and preserved on failure'; line 55 'unavailable when watchProvidersFetchedAt is set and cached JSON has no providers (or region mismatch/empty); unknown when never fetched or cache missing/invalid'; line 61 failure updates only watchProvidersFetchedAt; line 64 'network/5xx/invalid during fetch -> old provider JSON/region preserved (stale shown as available), or unknown if never fetched'; line 69 unavailable text 'No streaming options found in US.' and unknown text 'Where to watch data isn't available yet.'; line 81 claims UI distinguishes unknown/unavailable from stale available.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:54-55,61,64,69,81"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 27, 61, 83. Trigger: a member adds or logs a movie while TMDB provider endpoint is slow or unavailable, or the provider cache write fails. The plan says ensureMovieWatchProviders runs after ensureMovie succeeds, failures never fail add/log, adds at most one provider TMDB request when due, and provider availability never blocks logging/adding, but it does not state whether the call is awaited or detached, what timeout/retry budget applies, or that cache write failures are caught. The reused gateway uses 8s timeout, one retry and 250ms backoff (two attempts, up to roughly 16s) so an awaited call can stall the core add/log response during a provider outage; a detached call in Cloud Run may be cut off or produce unhandled rejection. Consequence: add/log can visibly hang or skip seeding without a recorded failure, contradicting the best-effort latency and success claims. Fix direction: specify an awaited, narrowly bounded provider fetch on add/log (for example retries disabled or short timeout) and catch/log both gateway and persistence errors before returning the add/log result, or record an explicit background mechanism; update the 'at most one provider TMDB request' wording and add service/route tests for timeout, fetch failure, and DB write failure preserving add/log success within the stated latency bound.",
+      "evidence": "Plan line 61 'ensureMovieWatchProviders(movieOrId, options) ... used by watch-list add and log routes after ensureMovie succeeds ... failure never fails the add/log response'; line 83 'adds at most one provider TMDB request to add/log when due ... provider availability never blocks logging/adding'; line 27 'preserve core add/log success on provider failure'; src/server/lib/tmdb.server.ts:86-88 timeoutMs default 8000 and retries default 1; lines 126-160 loop attempts with 250ms backoff and errors mapped to TmdbGatewayError; src/server/api/users/me/watch-list.post.ts:28 and src/server/api/movies/log.post.ts:31 call ensureMovie before creating rows.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:27,61,83"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 62, 143-144, 157. Trigger: bounded provider refresh selects a due movie whose provider fetch succeeds but the Prisma update fails (save_failed). Line 144 says save failure leaves prior JSON/region/fetchedAt unchanged; if fetchedAt was null or old, the row remains due and sorted at the front (nulls first, fetchedAt ascending, id ascending) on the next batch. Consequence: a persistent save failure on low-id rows is retried ahead of later due rows every batch, consuming limit slots and contradicting the plan's claim that failures update fetchedAt so they rotate and do not starve later movies; the planned no-starvation test does not cover this path. Fix direction: either add a separate attempt marker such as watchProvidersAttemptedAt (matching ADR 0002 details rotation) for provider attempts, or explicitly scope the rotation guarantee to fetch failures and document the retry policy for save_failed with bounded behavior/tests; remove or qualify the unconditional 'failed provider attempts update fetchedAt' and 'no starve across repeated batches' claims.",
+      "evidence": "Plan line 62 'failed provider attempts update fetchedAt so they rotate behind other rows and do not starve later movies'; line 143 'failure updates fetchedAt only and logs reason'; line 144 'save failure for provider leaves prior JSON/region/fetchedAt unchanged and records save_failed'; line 157 stop point 'Provider failures must rotate via fetchedAt update ... stop if repeated failures starve rows'; existing refresh order in src/server/utils/movie-catalog.server.ts:168-179 orders attempted/fetched timestamps ascending nulls first then id.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:62,143-144,157"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 48-49, 68, 153. Trigger: TMDB or an upstream/proxy response returns a provider link that is not a safe http(s) URL (for example javascript:, data:, relative, or malformed) or a logo_path containing unexpected URL syntax. The plan maps optional link and logo_path as strings and renders link as the external 'Watch options' href without specifying scheme or host validation; logo_path is passed to movieImageUrl without specifying path shape. Risk line 153 only says stop if provider links/logos are unsafe, which is a gate condition rather than a validation rule. Consequence: an unsafe link can be rendered as an active anchor despite Zod validation; malformed logo paths can produce broken image URLs or unexpected behavior. Fix direction: validate link in the gateway as an https URL with an explicit host policy (or drop to null when invalid), validate logoPath as a leading-slash TMDB path or null, map invalid values to null, and add gateway/UI tests proving unsafe protocols and malformed paths are never rendered.",
+      "evidence": "Plan line 48 'Map optional link and arrays flatrate ... from provider entries { provider_id, provider_name, logo_path, display_priority }'; line 49 'Provider logo URL uses existing movieImageUrl ... or null when logo_path missing'; line 68 external link rel noopener noreferrer target blank without URL validation; line 153 risk 'stop if schema rejects valid live fixtures or provider links/logos are unsafe'; src/features/movies/movie-response.ts:51-56 movieImageUrl interpolates any truthy path into image.tmdb.org URL.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:48-49,68,153"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 111, 113. Trigger: a reader or implementer follows Repo facts to src/layouts/default.vue for refreshMovieData or to tmdb.server.ts line 78 for createTmdbGateway. No refreshMovieData function exists; the handler is refreshMovies at lines 51-100 with desktop and mobile buttons at lines 211-215 and 360-364, and createTmdbGateway begins at line 79. Consequence: traceability friction and misleading citation accuracy for the admin refresh UI change in Slice 2. Fix direction: cite refreshMovies with the two button/data-cy lines and correct the tmdb.server.ts start line in Repo facts.",
+      "evidence": "Plan line 113 'src/layouts/default.vue refreshMovieData uses $fetch POST and $toast feedback'; src/layouts/default.vue:51 'async function refreshMovies()', 211-215 data-cy refresh-movie-json, 360-364 data-cy refresh-movie-json-mobile; plan line 111 cites tmdb.server.ts:42-45,78-350; src/server/lib/tmdb.server.ts:79 'export function createTmdbGateway'.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:111,113"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 46, 49, 55, 114; src/features/movies/movie-response.ts:3,51-56; nuxt.config.ts srcDir/serverDir. Trigger: Slice 1 implements provider logos with existing movieImageUrl at w45/w92 as planned, or the UI imports WATCH_PROVIDERS_REGION from the server module for the unavailable label. MovieImageSize currently permits only w185|w342|w780 so reuse requires widening the type and its tests; Nuxt separates srcDir ./src from serverDir ./src/server, so importing a server module into client components crosses the server/client boundary even though the DTO already carries region. Consequence: typecheck/build friction or duplicated region strings if the plan's reuse and one-module claims are followed literally. Fix direction: state that MovieImageSize is widened (or map provider logo URLs to a logo string in the server DTO) with mapper tests, and keep WATCH_PROVIDERS_REGION server-side only while the UI reads watchProviders.region from the DTO (or move a pure constant to a shared non-server module).",
+      "evidence": "Plan line 46 'WATCH_PROVIDERS_REGION = \"US\" lives in one server module consumed by cache mapping and UI unavailable/unknown labels'; line 49 'existing movieImageUrl with a small provider size (w45 or w92 ...)'; line 55 DTO includes region; line 114 cites movieImageUrl sizes w185|w342|w780; src/features/movies/movie-response.ts:3 export type MovieImageSize = \"w185\" | \"w342\" | \"w780\"; lines 51-56 movieImageUrl; nuxt.config.ts srcDir: \"./src\", serverDir: \"./src/server\".",
+      "location": "docs/plans/2026-12-31-watch-providers.md:46,49,55,114"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-watch-providers.md lines 68-70, 132. Trigger: Slice 1 implements attribution in the shared WatchProviders.vue component rendered on each card while line 70 asks for one attribution block on What to Watch when provider data is shown (or always on page). The plan also leaves exact TMDB/JustWatch wording confirmation to spec/implementation while the human requires required attribution. Consequence: attribution can be duplicated per card, omitted on pages whose cards are all unknown/unavailable, or carry unconfirmed wording, risking compliance rework. Fix direction: specify one page-level attribution block placement and visibility rule on What to Watch (prefer always visible or whenever any provider state is shown), confirm exact TMDB/JustWatch wording and links in the spec with a source citation, and add data-cy plus a Cypress assertion for the single block and links.",
+      "evidence": "Plan line 68 component renders on cards; line 70 'Add one attribution block on What to Watch when provider data is shown (or always on page) ... Copy/link placement confirmed against current TMDB/JustWatch terms in spec/implementation'; line 132 Slice 1 scope 'render on What to Watch cards with ... attribution block'; line 154 risk requires wording/links match current terms; audit lines 67, 125 require confirming TMDB/JustWatch attribution and link; ticket done criteria require attribution/link present per confirmed terms.",
+      "location": "docs/plans/2026-12-31-watch-providers.md:68-70,132"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-31 grilling round 1 human decisions supplied to this check match the plan's six recorded decisions and the required TMDB/JustWatch attribution requirement; issue #355 has 0 comments, so the plan gate remains the human validation path.",
+      "impact": "medium",
+      "validation": "Human approval at the plan gate after the revise round."
+    },
+    {
+      "text": "TMDB watch providers can include an ads category in addition to flatrate/rent/buy/free; the plan intentionally maps only Stream/Rent/Buy/Free per ticket and human labels and ignores ads arrays. A movie with only ads offers would therefore be cached with empty groups and display unavailable unless the group wants ads added later.",
+      "impact": "low",
+      "validation": "Confirm with TMDB fixtures and human product owner during spec if ads-only availability should be treated as unavailable or displayed."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, ticket, audit, ADR 0002, configs, routes, components, tests, and migrations. Tests, builds, Cypress/Playwright, and database checks were not run because the artifact is a pre-implementation plan and this check must not mutate code or worktree state.",
+      "impact": "medium",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, pnpm build, affected Cypress/Playwright suites, and the disposable migration check during implementation and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, issue #355 via read-only gh, audit, ADR 0002, and cited repo files (prisma/schema.prisma, migrations, tmdb.server.ts, movie-catalog.server.ts, refresh.post.ts, movie-response.ts, watch-list-response.ts, watch-lists/movies.get.ts, watch-list.post.ts, log.post.ts, what-to-watch.vue, default.vue, nuxt.config.ts, unit/Cypress/Playwright tests). Supported findings: four medium (F1 failure-state status contradiction after failed first fetch; F2 add/log best-effort await/latency/write-failure containment unspecified; F3 provider save_failed does not rotate despite no-starvation claim; F4 provider link/logo validation missing) and three low (F5 refreshMovieData citation mismatch; F6 movieImageUrl size and server/client constant reuse mismatches; F7 attribution placement/wording ambiguity). Risks left open: live TMDB provider payload shape and ads handling; current TMDB/JustWatch attribution wording and placement; add/log latency during TMDB outage; persistent provider DB save failure rotation; link/logo sanitization; backfill visibility of existing movies. Missing audits: none identified at plan stage; terms confirmation and live fixture validation are implementation/spec checks already listed in plan risks. What would raise confidence: revise the plan to resolve F1-F4 and F6, correct citations F5 and attribution/UI detail F7, then run a fresh challenge round; during implementation run unit/route tests for the added failure paths and full build/Cypress checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with four medium findings F1-F4 requiring plan changes before spec (failure-state mapping, add/log latency/write containment, save_failed rotation, external link validation).",
+      "Attribution placement and exact required TMDB/JustWatch wording remain to be pinned down in F7 against current terms.",
+      "Confidence 74 is below the 80 automatic-progression threshold, and human plan approval is required after this revise round."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 7,
+      "risks_open": 6,
+      "audits_missing": 0
+    }
+  }
+}
