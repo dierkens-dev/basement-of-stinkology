@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "#347 Fix movie search results overflow in Add Movie and Log Movie modals at d132963066fe29811e6b9240198a1de584daa178 (reviewed code 0265ab8b510df4d88502449713d796ccb6c45d67)",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/fix-347-movie-search-overflow on branch fix/347-movie-search-overflow, clean checkout at d132963066fe29811e6b9240198a1de584daa178. HEAD adds only docs/reports/review-change-347-movie-search-modal-overflow-round-1.report.json after reviewed code commit 0265ab8b510df4d88502449713d796ccb6c45d67; ticket Worktree record matches path and branch."
+    },
+    {
+      "id": "review-gate",
+      "status": "pass",
+      "evidence": "Latest review report docs/reports/review-change-347-movie-search-modal-overflow-round-1.report.json: outcome pass, recommendation proceed, confidence 85, audits_missing 0. Accepted low findings A1/T1/T2 are non-blocking with no block or escalate dispositions."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exit 0: 22 test files passed, 154 tests passed, 0 failed."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0 (Nuxt typecheck completed; only existing ESM package warning)."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0 (eslint . completed with no errors)."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0: client, server, and Nitro built; build complete in 8.47s."
+    },
+    {
+      "id": "command-cypress-movie-dto-ui",
+      "status": "pass",
+      "evidence": "Built server on port 3101 with ignored .env and AUTH_ORIGIN=http://localhost:3101/api/auth; pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-dto-ui.cy.ts exit 0: 19 passing, 0 failing, 0 pending, 0 skipped. Includes both modals at 320x568, 375x812, 768x1024, 1280x800 before and after selection, 1977 year text, overview clamp 2/height bounds, uncredentialed Add/Log search states, failed submit, and Add success POST body."
+    },
+    {
+      "id": "command-optional-gated",
+      "status": "not_run",
+      "evidence": "CYPRESS_BOS_TEST_SESSION_TOKEN, CYPRESS_admin_user, and CYPRESS_admin_password are unset. Optional gated add-movie, log-movie, and what-to-watch specs were not run; residual post-reload navigation hash, session, and hydration coverage remains accepted per approved Option A."
+    },
+    {
+      "id": "criterion-1-layout-viewports",
+      "status": "pass",
+      "evidence": "Cypress movie-dto-ui layout tests passed for Add Movie and Log Movie at 320x568, 375x812, 768x1024, and 1280x800 with long title/overview/releaseDate 1977-05-25 fixture: modal box, list, li, and row scrollWidth <= clientWidth + 1 before and after selection; list/row rects inside modal; year text matches 1977 with non-zero visible rect; title/overview non-zero rects inside row; computed clamp 2 and overview height between lineHeight-1 and lineHeight*2+2; selection populates add-movie-selected/log-movie-selected. Residual low review findings A1/T1 note two additional hardening assertions not yet added; product behavior passed."
+    },
+    {
+      "id": "criterion-2-search-regressions",
+      "status": "pass",
+      "evidence": "Uncredentialed movie-dto-ui tests passed all listed Add/Log behaviors: idle/whitespace no request, Add client-navigation no request, loading then results, no-results, error/retry, clear-to-idle, trimmed Log query, selection, failed Add/Log submit error with dialog/route retention and re-enabled buttons, Add success POST body { moviedbId: 1 }, and existing What to Watch/MovieCard null-poster tests. Post-reload navigation hash remains gated/manual per accepted Option A."
+    },
+    {
+      "id": "criterion-3-repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 22 files/154 tests pass; pnpm typecheck, pnpm lint, and pnpm build all exit 0; built-server movie-dto-ui.cy.ts 19/19 passes with no pending or skipped tests."
+    },
+    {
+      "id": "criterion-4-manual-qa",
+      "status": "not_run",
+      "evidence": "Ticket #347 Manual QA checkboxes remain unchecked: Add/Log search visual fit/selection/submit at four widths, and long overview wrap/clamp with no horizontal scroll. Automated Cypress covers layout and mocked submit paths, but human visual/real-flow confirmation on dev or production is still required."
+    },
+    {
+      "id": "manual-qa",
+      "status": "not_run",
+      "evidence": "Three Manual QA items remain unconfirmed in ticket #347; no human confirmation or risk acceptance for these items is recorded yet. Never claim manual QA passed without human confirmation."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "low",
+      "summary": "Manual QA for Add Movie and Log Movie visual fit, selection, and real submit flow at 320/375/768/1280px, including long overview wrap/clamp with no horizontal scroll, remains pending human confirmation.",
+      "evidence": "Ticket #347 Manual QA checklist items unchecked; automated Cypress movie-dto-ui 19/19 covers layout and mocked interactions.",
+      "location": "ticket #347 Manual QA"
+    },
+    {
+      "id": "V2",
+      "severity": "low",
+      "summary": "Review round 1 accepted low non-blocking test-hardening findings A1/T1 and report advisory T2 remain open: add li-containment assertion and overview horizontal scrollWidth guard with fixture token ordering, and correct implementation report baseline count wording.",
+      "evidence": "docs/reports/review-change-347-movie-search-modal-overflow-round-1.report.json findings A1/T1/T2; review outcome pass confidence 85; no block/escalate dispositions.",
+      "location": "cypress/e2e/movie-dto-ui.cy.ts; docs/reports/implement-ticket-347-movie-search-modal-overflow.report.json"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Automated movie-dto-ui coverage plus unit/typecheck/lint/build results satisfy engineering verification; remaining validation gap is human visual/manual QA and optional credential-gated regression.",
+      "impact": "medium",
+      "validation": "Cypress 19/19, unit 22 files/154 tests, typecheck/lint/build exit 0; gated env vars unset and recorded as accepted Option A residual."
+    },
+    {
+      "text": "Review low findings A1/T1/T2 do not indicate current product behavior failure; they are test-hardening/report-wording improvements before or alongside later validation.",
+      "impact": "low",
+      "validation": "Review judge found no product-code defect and outcome pass confidence 85; T1 fixture/assertion gap remains a regression-protection risk, not a current layout failure."
+    }
+  ],
+  "openQuestions": [
+    "Confirm Manual QA on dev or production at 320, 375, 768, and 1280px for Add Movie and Log Movie visual fit, long overview wrap/clamp, selection, and real submit flow, or explicitly accept the risk before release."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All required engineering checks pass with no failed commands or criteria; built-server Cypress 19/19 and unit 22 files/154 tests pass. Validation remains partial because human manual QA is pending and optional gated specs were not run due unset CYPRESS env vars, plus low review hardening findings A1/T1/T2 remain open. No missing audits. What raises confidence: record manual QA confirmation or waiver, optionally run gated specs with env vars, and apply A1/T1 assertions plus T2 wording before release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome partial/escalate: manual QA checklist remains unchecked and cannot be claimed passed without human confirmation or explicit risk acceptance.",
+      "Optional credential/token-gated specs remain unrun because CYPRESS env vars are unset; residual coverage accepted under plan Option A.",
+      "Low non-blocking review findings A1/T1/T2 remain open."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 12,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 4,
+    "verify.criteria_verified": 3,
+    "verify.criteria_not_run": 1,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 86,
+    "verify.audits_missing": 0
+  }
+}
