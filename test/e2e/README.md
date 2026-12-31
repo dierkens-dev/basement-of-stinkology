@@ -31,7 +31,7 @@ Update `EXPECTED_TESTS` in `scripts/check-e2e-results.mjs` in the same change wh
 
 `test/e2e/auth.setup.ts` signs each credential-bearing user in through the real `/sign-in` form and saves one `storageState` file per user under `.e2e/auth/`.
 
-Import `test` and `expect` from `./support/test`; every test gets `harness`:
+Import `test` and `expect` from `./support/test`. Every test gets automatic state reset, network blocking, and browser diagnostics. Use `harness` for seeded users or guests:
 
 ```ts
 import { expect, test, waitForHydration } from "./support/test";
@@ -51,7 +51,7 @@ test("example", async ({ harness }) => {
 
 ## Browser diagnostics and network
 
-The shared fixture wires every page with:
+The shared fixture wires every created page, including the built-in `page` fixture, with:
 
 - Console error capture, hydration warning capture (`/hydration/i`), `pageerror` capture, and unhandled rejection reporting. Any unexpected message fails the test during fixture teardown.
 - A network guard: loopback requests continue; `analytics.dierkens.dev` and `embed.music.apple.com` are fulfilled locally; `image.tmdb.org` and `storage.googleapis.com` images are fulfilled with a local 1x1 PNG; any other external request is aborted and fails diagnostics.

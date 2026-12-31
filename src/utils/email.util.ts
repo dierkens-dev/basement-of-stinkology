@@ -51,7 +51,7 @@ function applyEmailOrigin(link: string, requestHost?: string) {
   } else if (
     sourcePath === "/emulator/action" &&
     emulator &&
-    sourceHost === `${emulator.host}:${emulator.port}`
+    sourceHost === new URL(emulator.url).host
   ) {
     url.pathname = "/users/profile/action";
   }

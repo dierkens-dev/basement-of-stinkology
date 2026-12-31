@@ -1,7 +1,10 @@
 {
   "request": {
     "method": "GET",
-    "urlPath": "/3/search/movie"
+    "urlPath": "/3/search/movie",
+    "queryParameters": {
+      "query": { "contains": "matrix" }
+    }
   },
   "response": {
     "status": 200,

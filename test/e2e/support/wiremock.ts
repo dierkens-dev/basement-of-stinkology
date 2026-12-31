@@ -19,6 +19,12 @@ export type MailjetMessage = {
 
 export async function resetWiremockJournal() {
   const runtime = loadRuntime();
+  const reset = await fetch(`${runtime.wiremockUrl}/__admin/mappings/reset`, {
+    method: "POST",
+  });
+  if (!reset.ok) {
+    throw new Error(`WireMock mapping reset failed: ${reset.status}`);
+  }
   const response = await fetch(`${runtime.wiremockUrl}/__admin/requests`, {
     method: "DELETE",
   });
@@ -100,9 +106,11 @@ export async function getMailjetMessages(): Promise<MailjetMessage[]> {
 }
 
 export function extractActionLink(text: string) {
-  const match = text.match(/https?:\/\/[^\s]+\/users\/profile\/action\?[^\s]+/);
+  const match = text.match(
+    /https?:\/\/[^\s]+(?:\/users\/profile\/action|\/password-update)\?[^\s]+/,
+  );
   if (!match) {
-    throw new Error(`No profile action link found in email text: ${text}`);
+    throw new Error(`No action link found in email text: ${text}`);
   }
   return match[0].replace(/[.)\]]+$/, "");
 }

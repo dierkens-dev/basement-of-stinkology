@@ -6,10 +6,22 @@ useHead({
   title: () => "Watch List - Basement of Stinkology",
 });
 
-const { hash } = useRoute();
+const route = useRoute();
+const isNewId = ref<string | null>(null);
 const { data: watchListMovies } = useFetch(`/api/users/me/watch-list`, {
   key: "/users/me/watch-list",
 });
+
+onMounted(() => {
+  isNewId.value = route.hash.replace("#", "");
+});
+
+watch(
+  () => route.hash,
+  (hash) => {
+    isNewId.value = hash.replace("#", "");
+  },
+);
 
 // Fetch the active event details
 const { data: activeEvent } = useActiveEvent();
@@ -50,7 +62,7 @@ const user = data.value?.user;
           :id="movie.id"
           :key="movie.id"
           :movie="movie"
-          :is-new="hash.replace('#', '') === movie.id"
+          :is-new="isNewId === movie.id"
           tabindex="0"
           class="group"
         >

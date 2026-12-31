@@ -41,9 +41,12 @@ const retryLink = computed(() =>
 
 const completionError = ref<string | null>(null);
 const isCompleting = ref(false);
-const attemptedCompletion = useState(
-  "email-link-signin-attempted",
-  () => false,
+const linkCode = computed(() =>
+  typeof route.query.oobCode === "string" ? route.query.oobCode : "",
+);
+const attemptedCompletionCode = useState<string | null>(
+  "email-link-signin-attempted-code",
+  () => null,
 );
 
 const { signIn } = useAuth();
@@ -83,11 +86,15 @@ async function completeSignIn() {
 }
 
 onMounted(() => {
-  if (!linkMode.value || attemptedCompletion.value) {
+  if (
+    !linkMode.value ||
+    !linkCode.value ||
+    attemptedCompletionCode.value === linkCode.value
+  ) {
     return;
   }
 
-  attemptedCompletion.value = true;
+  attemptedCompletionCode.value = linkCode.value;
   void completeSignIn();
 });
 

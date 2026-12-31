@@ -1,21 +1,11 @@
 import { getDb } from "./support/db";
 import { TEST_USERS } from "./support/fixtures-data";
-import {
-  allowBrowserMessage,
-  expect,
-  test,
-  waitForHydration,
-} from "./support/test";
+import { expect, test, waitForHydration } from "./support/test";
 import { getWiremockRequests } from "./support/wiremock";
 
 test("movie search and add uses stubbed TMDB and persists", async ({
   harness,
-}, testInfo) => {
-  allowBrowserMessage(
-    testInfo,
-    /Hydration completed but contains mismatches/,
-    "Pre-existing watch-list hash new-badge hydration mismatch after Add Movie external reload; tracked as follow-up candidate",
-  );
+}) => {
   const { page } = await harness.asUser("editor");
   await page.goto("/users/me/watch-list/add-movie");
   await waitForHydration(page);
@@ -54,6 +44,10 @@ test("movie search and add uses stubbed TMDB and persists", async ({
 
   const requests = await getWiremockRequests();
   const paths = requests.map((entry) => entry.request.url);
-  expect(paths.some((url) => url.includes("/3/search/movie"))).toBe(true);
+  expect(
+    paths.some(
+      (url) => url.includes("/3/search/movie") && url.includes("query=matrix"),
+    ),
+  ).toBe(true);
   expect(paths.some((url) => url.includes("/3/movie/103"))).toBe(true);
 });

@@ -8,7 +8,11 @@ export default defineConfig({
   retries: 0,
   timeout: 30000,
   expect: { timeout: 5000 },
-  reporter: [["list"], ["json", { outputFile: ".e2e/results.json" }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: ".e2e/results.json" }],
+    ["html", { open: "never", outputFolder: "playwright-report" }],
+  ],
   use: {
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

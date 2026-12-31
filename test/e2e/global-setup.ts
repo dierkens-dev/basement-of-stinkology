@@ -1,6 +1,8 @@
 import { chromium } from "@playwright/test";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
@@ -12,6 +14,7 @@ import type { E2ERuntime } from "./support/runtime";
 const E2E_DIR = path.resolve(".e2e");
 const LOGS_DIR = path.join(E2E_DIR, "logs");
 const AUTH_DIR = path.join(E2E_DIR, "auth");
+const HOME_DIR = path.join(E2E_DIR, "home");
 const RUNTIME_FILE = path.join(E2E_DIR, "runtime.json");
 const FIREBASE_CONFIG = path.join(E2E_DIR, "firebase.json");
 const BUCKET_NAME = "bos-e2e-assets";
@@ -35,13 +38,20 @@ async function freePort() {
   });
 }
 
-async function waitForHttp(url: string, timeoutMs = 60000) {
+async function waitForHttp(
+  url: string,
+  acceptStatus: (status: number) => boolean = (status) => status < 500,
+  timeoutMs = 60000,
+) {
   const deadline = Date.now() + timeoutMs;
   let lastError: unknown;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(url);
-      if (response.status < 500) return;
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (acceptStatus(response.status)) return;
+      lastError = new Error(`status ${response.status}`);
     } catch (error) {
       lastError = error;
     }
@@ -73,12 +83,21 @@ function preflight() {
 }
 
 function cleanEnvForServer() {
+  const excluded = new Set([
+    "FIREBASE_AUTH_EMULATOR_HOST",
+    "STORAGE_EMULATOR_HOST",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "GOOGLE_CLOUD_PROJECT",
+    "GOOGLE_CLOUD_UNIVERSE_DOMAIN",
+    "GOOGLE_CLOUD_QUOTA_PROJECT",
+    "GCE_METADATA_HOST",
+  ]);
   return Object.fromEntries(
     Object.entries(process.env).filter(
       ([key]) =>
         !key.startsWith("BOS_") &&
-        key !== "FIREBASE_AUTH_EMULATOR_HOST" &&
-        key !== "STORAGE_EMULATOR_HOST",
+        !key.startsWith("CLOUDSDK_") &&
+        !excluded.has(key),
     ),
   );
 }
@@ -87,6 +106,7 @@ export default async function globalSetup() {
   preflight();
   fs.mkdirSync(LOGS_DIR, { recursive: true });
   fs.mkdirSync(AUTH_DIR, { recursive: true });
+  fs.mkdirSync(HOME_DIR, { recursive: true });
 
   const containers: Array<{ stop: () => Promise<unknown> }> = [];
   const children: Array<{ child: ChildProcess; fd: number }> = [];
@@ -98,13 +118,26 @@ export default async function globalSetup() {
     cleanedUp = true;
     for (const { child, fd } of children.reverse()) {
       try {
-        if (child.pid) process.kill(-child.pid, "SIGTERM");
-      } catch {
-        try {
-          child.kill("SIGTERM");
-        } catch {
-          // already stopped
+        if (child.exitCode === null) {
+          try {
+            if (child.pid) process.kill(-child.pid, "SIGTERM");
+            else child.kill("SIGTERM");
+          } catch {
+            child.kill("SIGTERM");
+          }
+          await Promise.race([once(child, "exit"), delay(5000)]);
+          if (child.exitCode === null) {
+            try {
+              if (child.pid) process.kill(-child.pid, "SIGKILL");
+              else child.kill("SIGKILL");
+            } catch {
+              child.kill("SIGKILL");
+            }
+            await Promise.race([once(child, "exit"), delay(2000)]);
+          }
         }
+      } catch {
+        // best effort cleanup
       }
       try {
         fs.closeSync(fd);
@@ -120,6 +153,7 @@ export default async function globalSetup() {
       }
     }
     fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+    fs.rmSync(HOME_DIR, { recursive: true, force: true });
     for (const file of tempFiles) {
       fs.rmSync(file, { force: true });
     }
@@ -269,12 +303,13 @@ export default async function globalSetup() {
 
     const serverEnv: NodeJS.ProcessEnv = {
       ...cleanEnvForServer(),
+      HOME: HOME_DIR,
       NODE_ENV: "production",
       HOST: "127.0.0.1",
       PORT: String(serverPort),
       AUTH_ORIGIN: `${baseURL}/api/auth`,
       BOS_DATABASE_URL: databaseUrl,
-      BOS_SESSION_STORAGE_SECRET: "e2e-session-secret-0123456789abcdef",
+      BOS_SESSION_STORAGE_SECRET: randomBytes(32).toString("hex"),
       BOS_TENANT_ID: tenantId,
       BOS_FIREBASE_API_KEY: "test-api-key",
       BOS_FIREBASE_AUTH_DOMAIN: authEmulatorHost,
@@ -295,7 +330,10 @@ export default async function globalSetup() {
       env: serverEnv,
     });
     children.push({ child: server, fd: serverFd });
-    await waitForHttp(`${baseURL}/api/auth/providers`);
+    await waitForHttp(
+      `${baseURL}/api/auth/providers`,
+      (status) => status === 200,
+    );
 
     await seedDatabase();
   } catch (error) {

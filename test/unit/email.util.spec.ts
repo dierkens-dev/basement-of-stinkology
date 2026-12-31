@@ -520,3 +520,54 @@ describe("emulator action links", () => {
     );
   });
 });
+
+describe("emulator action link host normalization", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    for (const key of ENV_KEYS) {
+      if (originalEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = originalEnv[key];
+      }
+    }
+    sendMail.mockReset();
+    setSmtpConfigured(true);
+    vi.stubEnv("AUTH_ORIGIN", "http://localhost:3000");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    sendMail.mockReset();
+  });
+
+  it("rewrites bracketed IPv6 emulator action links", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "[::1]:9099");
+    generateEmailVerificationLink.mockResolvedValue(
+      "http://[::1]:9099/emulator/action?mode=verifyEmail&oobCode=ipv6",
+    );
+    await sendEmailVerification("person@example.com", "localhost:3001");
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "http://localhost:3000/users/profile/action?mode=verifyEmail&oobCode=ipv6",
+        ),
+      }),
+    );
+  });
+
+  it("rewrites uppercase loopback emulator action links", async () => {
+    vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "LOCALHOST:9099");
+    generateEmailVerificationLink.mockResolvedValue(
+      "http://LOCALHOST:9099/emulator/action?mode=verifyEmail&oobCode=upper",
+    );
+    await sendEmailVerification("person@example.com", "localhost:3001");
+    expect(sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining(
+          "http://localhost:3000/users/profile/action?mode=verifyEmail&oobCode=upper",
+        ),
+      }),
+    );
+  });
+});

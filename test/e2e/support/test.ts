@@ -136,11 +136,58 @@ async function wireContext(
   });
 }
 
-export const test = base.extend<{ harness: Harness }>({
-  harness: async ({ browser }, use, testInfo) => {
-    await resetState();
+type Fixtures = {
+  harness: Harness;
+  trackedPages: TrackedPage[];
+  resetAuto: void;
+};
+
+export const test = base.extend<Fixtures>({
+  resetAuto: [
+    async ({ browser }, use) => {
+      void browser;
+      await resetState();
+      await use();
+    },
+    { auto: true },
+  ],
+  trackedPages: [
+    async ({ browser }, use, testInfo) => {
+      void browser;
+      const trackedPages: TrackedPage[] = [];
+      await use(trackedPages);
+      const allowlist = allowlistedPatterns(testInfo);
+      const unexpected = trackedPages.flatMap((tracked) =>
+        tracked.issues.filter(
+          (issue) => !allowlist.some((rx) => rx.test(issue)),
+        ),
+      );
+      if (unexpected.length > 0) {
+        throw new Error(`Browser diagnostics:\n${unexpected.join("\n")}`);
+      }
+    },
+    { auto: true },
+  ],
+  page: async ({ browser, trackedPages, resetAuto }, use) => {
+    void resetAuto;
+    const runtime = loadRuntime();
+    const context = await browser.newContext({ baseURL: runtime.baseURL });
+    await wireContext(context, trackedPages);
+    const page = await context.newPage();
+    const tracked: TrackedPage = { page, issues: [] };
+    trackedPages.push(tracked);
+    attachDiagnostics(page, tracked);
+    await page.addInitScript(() => {
+      window.addEventListener("unhandledrejection", (event) => {
+        console.error(`unhandledrejection: ${String(event.reason)}`);
+      });
+    });
+    await use(page);
+    await context.close().catch(() => undefined);
+  },
+  harness: async ({ browser, trackedPages, resetAuto }, use) => {
+    void resetAuto;
     const contexts: import("@playwright/test").BrowserContext[] = [];
-    const trackedPages: TrackedPage[] = [];
 
     const createSession = async (options: {
       baseURL: string;
@@ -173,19 +220,8 @@ export const test = base.extend<{ harness: Harness }>({
 
     await use(harness);
 
-    const allowlist = allowlistedPatterns(testInfo);
-    const unexpected = trackedPages.flatMap((tracked) =>
-      tracked.issues.filter((issue) => !allowlist.some((rx) => rx.test(issue))),
-    );
-
     for (const context of contexts) {
-      if (context.pages().length >= 0) {
-        await context.close().catch(() => undefined);
-      }
-    }
-
-    if (unexpected.length > 0) {
-      throw new Error(`Browser diagnostics:\n${unexpected.join("\n")}`);
+      await context.close().catch(() => undefined);
     }
   },
 });

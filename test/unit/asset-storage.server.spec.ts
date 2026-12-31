@@ -28,10 +28,17 @@ describe("asset-storage.server", () => {
       }),
     ).toBe("http://127.0.0.1:4443");
     createAssetStorage({ STORAGE_EMULATOR_HOST: "http://127.0.0.1:4443" });
-    expect(StorageSpy).toHaveBeenCalledWith({
-      apiEndpoint: "http://127.0.0.1:4443",
-      projectId: "basement-of-stinkology",
-    });
+    expect(StorageSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiEndpoint: "http://127.0.0.1:4443",
+        projectId: "basement-of-stinkology",
+        authClient: expect.any(Object),
+      }),
+    );
+    const authClient = StorageSpy.mock.calls[0][0].authClient as {
+      constructor: { name: string };
+    };
+    expect(authClient.constructor.name).toBe("PassThroughClient");
   });
 
   it("rejects non-loopback emulator env before constructing a client", () => {

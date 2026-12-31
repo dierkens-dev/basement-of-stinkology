@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/361-e2e-harness (078ed2cd9a597fbab4b6976caf261ab9e6ce090c) round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-361-e2e-harness is on branch feat/361-e2e-harness at HEAD 078ed2cd9a597fbab4b6976caf261ab9e6ce090c matching the reviewed head; git status --porcelain --untracked-files=all was empty before writing this report. Reviewed commits 6206793840f4a5ac3802c904659d46e4d6635f70 (implementation) and 078ed2cd9a597fbab4b6976caf261ab9e6ce090c (implementation report), base b71f124729c7d0d1df3253bbb4798be106fc248e. Diff b71f124..078ed2c is 58 files: harness, seams, specs, unit tests, workflows, docs, plan/spec/ADR/reports."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior-and-plan-conformance (B1-B10), architecture-and-maintainability (A1-A9), tests-and-edge-cases (T1-T7), security-and-data-safety (S1-S2). 28 raw findings were adjudicated: 13 duplicate merges produced 14 accepted findings and 1 rejected finding (A9)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Read active plan docs/plans/2026-12-31-deterministic-e2e-harness.md (challenge round 3 pass/proceed confidence 86, findings 0) and active spec docs/specs/2026-12-31-deterministic-e2e-harness.md (challenge round 4 pass/proceed confidence 86, findings 0), ADR 0003, ticket #361 via gh, and implementation report docs/reports/implement-ticket-361-deterministic-e2e-harness.report.json. Both artifacts are active with recorded human approvals."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Judge read ticket #361, plan, spec, ADR 0003, implementation report, full diff b71f124..078ed2c, and source/tests: src/services/asset-storage.server.ts, src/utils/email.util.ts, src/utils/loopback-url.util.ts, src/pages/sign-in-with-email.vue, src/pages/users/me/watch-list.vue, src/components/movie/Card.vue, test/e2e/**, test/unit/**, scripts/check-e2e-results.mjs, playwright.config.ts, workflows, test/e2e/README.md, and installed @google-cloud/storage build files. Judge verified S1 directly: Storage simple upload path calls storageTransport.makeRequest -> authClient.request -> GoogleAuth.getClient(); running getClient() with empty HOME and no GOOGLE_APPLICATION_CREDENTIALS rejected with \"Could not load the default credentials.\" Judge verified the IPv6/uppercase action-link comparison bug from loopback-url.util.ts and email.util.ts. Judge reran pnpm test: 26 files / 174 tests passed. Judge did not rerun pnpm test:e2e, typecheck, lint, or build; those results come from the implementation report. Verdict partial/revise confidence 90 because S1 is a high block defect and medium fix findings remain."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "One finding rejected: A9 duplicate E2E CI job across pull_request.yml and main.yml, because the spec explicitly requires adding the same job to both workflows and the repo already duplicates Test/Deploy job definitions verbatim. No other rejected findings. Merged duplicates: B1+A4, B2+A5, B4+A8+T4, B5+A6+S2, B6+A1+T5, B7+A2+T1, B8+T6, B10+T7, A3+T3 (13 raw findings merged into 9 groups), plus 5 standalone accepted findings (S1, B3, B9, A7, T2). All accepted findings were checked against cited files, spec lines, and lens evidence."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "Accepted B1/A4 (broad hydration allowlist hides pre-existing watch-list hash new-badge mismatch, conflicting with spec test 11 zero diagnostics), B2/A5 (useState completion guard changes production email-link auth behavior and persists across SPA navigation), and B10/T7 (built-server production-default check, non-loopback startup refusal, partial setup cleanup, CI E2E run, and local built-server Cypress unrun). Core smoke and email/upload proofs match spec tests 7-17 in code; test count in scripts/check-e2e-results.mjs is 12 matching slice 3."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Accepted A2/T1 (harness fixture is opt-in so reset, network guard, and diagnostics are skipped by any spec that omits { harness }; exports differ from spec asUser/newGuestPage), A3/T3 (addWiremockStub mappings leak because reset clears only journal), A7 (playwright-report referenced in CI/docs but no html reporter configured), and merged IPv6/uppercase email rewrite bug. Rejected A9 as spec-conformant duplication. Loopback helper and seam resolvers are otherwise well-factored with unit tests."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted/merged T1, T3, T4, T5, T6, T7 and low advisory T2. Judge reran pnpm test: 26 files / 174 tests passed. Gaps: no no-ADC/decoy-ADC storage test (S1), no IPv6/uppercase email rewrite test, TMDB search stub and journal assertion omit query=matrix, and E2E/CI acceptance verification is incomplete. All 12 E2E tests were not rerun by the judge."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "fail",
+      "evidence": "Accepted S1 high block: createAssetStorage passes apiEndpoint/projectId only, so @google-cloud/storage still resolves Application Default Credentials; local runs with developer ADC can fetch a real OAuth token over the network, and clean CI with no ADC fails uploads with \"Could not load the default credentials.\" cleanEnvForServer strips BOS_*/emulator vars but inherits HOME and GOOGLE_APPLICATION_CREDENTIALS. S2 hardcoded session secret merged with B5/A6. No secrets committed and loopback guards reject non-loopback endpoints."
+    }
+  ],
+  "findings": [
+    {
+      "id": "S1",
+      "severity": "high",
+      "disposition": "block",
+      "confidence": 96,
+      "summary": "fix: GCS emulator client still authenticates with Google Application Default Credentials. createAssetStorage() constructs new Storage({ apiEndpoint, projectId }) without an unauthenticated auth client; the simple upload path used by avatar/backdrop routes (createWriteStream({ resumable: false }) -> storageTransport.makeRequest -> GoogleAuth.getClient/request) resolves ADC. Trigger: running upload specs on a machine with real ADC (sends a live OAuth token request using developer credentials) or clean CI with no ADC (getClient rejects). Consequence: the suite is not offline, can use real developer credentials, and avatar/backdrop upload E2E tests fail in clean CI. Fix: supply an unauthenticated client (for example google-auth-library PassThroughClient) or otherwise disable auth for the loopback storage endpoint, strip/neutralize ADC env such as GOOGLE_APPLICATION_CREDENTIALS from cleanEnvForServer, and add a unit/E2E check with no ADC and a decoy ADC file proving uploads never read credentials.",
+      "evidence": "src/services/asset-storage.server.ts:13-22 passes only apiEndpoint and projectId. node_modules/@google-cloud/storage/build/cjs/src/file.js:1583-1589 asserts universe domain via authClient for options.resumable === false and startSimpleUpload_ at :3706-3768 calls storageTransport.makeRequest; storage-transport.js:65-68 creates GoogleAuth and :230 calls this.authClient.request. Resumable-upload skips auth for custom endpoints at resumable-upload.js:159-167, but simple upload does not. Judge ran getClient() with HOME set to an empty temp dir, GOOGLE_APPLICATION_CREDENTIALS unset, and GCE_METADATA_HOST=127.0.0.1:1: rejected with \"Could not load the default credentials.\" Local ~/.config/gcloud/application_default_credentials.json exists, matching the reported local 12/12 pass. test/e2e/global-setup.ts:88-96 cleanEnvForServer inherits HOME/GOOGLE_APPLICATION_CREDENTIALS; test/unit/asset-storage.server.spec.ts mocks Storage and never tests authentication.",
+      "location": "src/services/asset-storage.server.ts:13-22; test/e2e/global-setup.ts:88-96; test/unit/asset-storage.server.spec.ts"
+    },
+    {
+      "id": "B1/A4",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 94,
+      "summary": "fix: test/e2e/movies.spec.ts allowlists the generic /Hydration completed but contains mismatches/ message for the whole test, hiding a pre-existing watch-list hash new-badge hydration mismatch (watch-list.vue is-new compares route hash during SSR vs client; Card.vue). Spec test 11 requires zero diagnostics and the browser diagnostics policy allows only a specific expected message with explicit justification. Trigger: any hydration mismatch on add-movie or watch-list pages is silently suppressed. Consequence: the known product hydration defect stays masked and new mismatches on those pages are also hidden. Fix: fix the hash/new-badge hydration mismatch or obtain an explicit spec exception and follow-up ticket; at minimum narrow the allowlist so it cannot match arbitrary hydration mismatches.",
+      "evidence": "test/e2e/movies.spec.ts:6-11 calls allowBrowserMessage with /Hydration completed but contains mismatches/; test/e2e/support/test.ts:39-42,69-93 matches annotations against all tracked issues test-wide. src/pages/users/me/watch-list.vue:53 computes is-new from hash.replace(\"#\", \"\") === movie.id; src/components/movie/Card.vue:21 renders the badge. docs/specs/2026-12-31-deterministic-e2e-harness.md test 11 requires zero diagnostics; implementation report I3 flags this as an acceptance decision.",
+      "location": "test/e2e/movies.spec.ts:6-11; src/pages/users/me/watch-list.vue:53; src/components/movie/Card.vue:21"
+    },
+    {
+      "id": "B2/A5",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 92,
+      "summary": "fix: sign-in-with-email completion guard was changed from a local variable to global Nuxt useState(\"email-link-signin-attempted\") and never resets. Trigger: two email-link completion attempts in the same SPA session, or returning to /sign-in-with-email?mode=signIn&oobCode=... client-side after an attempt. Consequence: completeSignIn is skipped and the user sees no completion or error; this also changes production auth page behavior when test env vars are unset, contrary to the plan/spec no-production-behavior-change constraint. Fix: key the guard to the current oobCode/email-link or clear it on completion/error, or address the layout-remount duplicate callback without persistent global state; record a spec/plan decision if a production auth change is accepted.",
+      "evidence": "src/pages/sign-in-with-email.vue:44-47,86-90 uses useState(\"email-link-signin-attempted\", () => false); onMounted sets true and returns for the rest of the Nuxt app session. Diff b71f124..078ed2c changes only those lines; implementation report I1 says it was added to stop a second callback 401 after layout public->signed-in remount. Spec line 2 and plan Scope say no production auth/behavior change when test env vars are absent.",
+      "location": "src/pages/sign-in-with-email.vue:44-47,83-90"
+    },
+    {
+      "id": "B7/A2/T1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 93,
+      "summary": "fix: test/e2e/support/test.ts makes reset, network guard, and browser diagnostics opt-in through the harness fixture instead of an automatic fixture as specified. Trigger: a spec imports test/expect from ./support/test but does not request { harness } or use harness.asUser/guest. Consequence: resetState, non-loopback request blocking, and console/page/hydration assertions are silently skipped, so future specs can pass without baseline isolation or diagnostics. The module also exports harness.asUser/harness.guest instead of spec-required top-level asUser(userKey) and newGuestPage(), and extractActionLink only matches /users/profile/action, not /password-update. Fix: make reset and diagnostics automatic for every test, align or document the helper API, and support both action-link paths in extractActionLink.",
+      "evidence": "test/e2e/support/test.ts:129-190 declares base.extend<{ harness: Harness }> and runs resetState/wireContext/attachDiagnostics only inside the harness fixture; it exports only test and expect plus allowBrowserMessage/waitForHydration, with no asUser/newGuestPage exports. test/e2e/support/wiremock.ts:100-107 extractActionLink regex requires /users/profile/action. docs/specs/2026-12-31-deterministic-e2e-harness.md line 73 specifies an auto fixture and asUser/newGuestPage exports; test/e2e/README.md documents the differing harness API. All current specs request harness, so current coverage is not lost.",
+      "location": "test/e2e/support/test.ts:129-190; test/e2e/support/wiremock.ts:100-107"
+    },
+    {
+      "id": "B10/T7",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: acceptance verification is incomplete. Unrun/unrecorded: built-server production-default startup with test env unset and no test endpoints (ticket manual QA), non-loopback startup refusal against the built server, partial setup failure cleanup, CI E2E workflow run and PR check, and local built-server Cypress non-regression (implementation used dev server). Trigger: release proceeds without proving the manual QA item and failure-recovery paths. Consequence: production-default safety and CI gating remain unproven; CI-only checks must be recorded on the PR. Fix: run and record the local built-server, refusal, partial-cleanup, and Cypress checks before verify/release, and record the CI E2E and Deploy Development gating run on the PR.",
+      "evidence": "Implementation report docs/reports/implement-ticket-361-deterministic-e2e-harness.report.json assumptions say production-default built-server check was not run and Cypress public-shell ran against dev.basementofstinkology.app; ticket #361 implementation text lists CI E2E workflow run, built-server production-default manual check, and release-stage deployed validation as outstanding. Spec Verification commands require built-server production-default check, startup seam refusal, partial setup failure cleanup, and CI verification; test case 18 names manual failure checks.",
+      "location": "docs/reports/implement-ticket-361-deterministic-e2e-harness.report.json; docs/specs/2026-12-31-deterministic-e2e-harness.md Verification commands"
+    },
+    {
+      "id": "B4/A8/T4",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: TMDB search WireMock mapping is keyed only by urlPath /3/search/movie with no queryParameters matcher for query=matrix, and movies.spec.ts only asserts the journal URL includes /3/search/movie. Trigger: app omits or changes the search query parameter. Consequence: stub still returns results and the test cannot prove the app sent query=matrix. Fix: add the queryParameters contains matcher to test/e2e/wiremock/mappings/tmdb-search.json and assert the journal request URL includes query=matrix.",
+      "evidence": "test/e2e/wiremock/mappings/tmdb-search.json:2-5 has only method GET and urlPath /3/search/movie; test/e2e/movies.spec.ts:52-55 asserts url.includes(\"/3/search/movie\") only. Spec WireMock mappings requires GET /3/search/movie with query query=matrix (match contains) and acceptance says WireMock journal contains expected TMDB/Mailjet requests with app-owned payloads.",
+      "location": "test/e2e/wiremock/mappings/tmdb-search.json; test/e2e/movies.spec.ts:52-55"
+    },
+    {
+      "id": "B5/A6/S2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 96,
+      "summary": "fix: global-setup.ts hardcodes BOS_SESSION_STORAGE_SECRET to the literal \"e2e-session-secret-0123456789abcdef\" instead of generating randomBytes(32).toString(\"hex\") per run as the plan/spec require. Consequence: deterministic session secret in the test server, contrary to spec and secret-hygiene rule, although test-only and loopback-bound. Fix: generate the secret per run with crypto.randomBytes(32).toString(\"hex\").",
+      "evidence": "test/e2e/global-setup.ts:277 sets the literal; docs/specs/2026-12-31-deterministic-e2e-harness.md step 8 specifies BOS_SESSION_STORAGE_SECRET=<randomBytes(32).toString(\"hex\")> and plan risks require generating a per-run session secret.",
+      "location": "test/e2e/global-setup.ts:277"
+    },
+    {
+      "id": "B6/A1/T5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 96,
+      "summary": "fix: emulator action-link rewrite host comparison fails for IPv6 and uppercase env hosts. applyEmailOrigin compares url.host to `${emulator.host}:${emulator.port}`, but resolveFirebaseAuthEmulatorHost strips brackets from host (\"::1\") and preserves case, while URL host is \"[::1]:9099\" or lowercased (\"localhost:9099\"). Trigger: FIREBASE_AUTH_EMULATOR_HOST=[::1]:9099 or LOCALHOST:9099 with Admin SDK link http://[::1]:9099/emulator/action?... Consequence: link is not rewritten to /users/profile/action and emulator flows break. Fix: compare normalized hostname (bracket-stripped, lowercased) and port against the parsed link URL, and add unit tests for [::1] and uppercase hosts.",
+      "evidence": "src/utils/loopback-url.util.ts:78-86 strips brackets and keeps raw case; src/utils/email.util.ts:42-58 compares sourceHost === `${emulator.host}:${emulator.port}`. test/unit/loopback-url.util.spec.ts covers [::1] parsing for the resolver, but test/unit/email.util.spec.ts:449-470 tests only 127.0.0.1. Spec test 1/6 include [::1] loopback support and emulator rewrite.",
+      "location": "src/utils/email.util.ts:42-58; src/utils/loopback-url.util.ts:78-86"
+    },
+    {
+      "id": "B3",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 92,
+      "summary": "Advisory: test/e2e/support/db.ts uses a pg Pool with hand-written SQL instead of the spec-required PrismaClient from src/generated/prisma/client because the generated client uses import.meta and conflicts with Playwright CJS transform. Trigger: future Prisma schema/column rename or type change. Consequence: raw SQL inserts/truncates are not typechecked and can drift from schema while unit/E2E tests fail at runtime. Same tables/rows and migrations are used today. Fix note: route a spec revision documenting pg helpers or load the generated client through a compatible loader; keep table/column names aligned with Prisma.",
+      "evidence": "test/e2e/support/db.ts:1-111 uses Pool and raw SQL; docs/specs/2026-12-31-deterministic-e2e-harness.md line 65 requires getDb(): PrismaClient with PrismaPg; implementation report I2 records the Playwright SyntaxError Cannot use import.meta outside a module.",
+      "location": "test/e2e/support/db.ts"
+    },
+    {
+      "id": "B8/T6",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: global-setup cleanup sends SIGTERM to detached child process groups and immediately moves to closing fds/containers with no wait or SIGKILL escalation, while spec step 9 requires SIGTERM then SIGKILL. Trigger: server or firebase-tools emulator ignores SIGTERM or leaves grandchildren after failure. Consequence: leftover child processes/ports after teardown or partial setup failure. Fix: after SIGTERM, wait with a bounded timeout and send SIGKILL to the process group if still alive.",
+      "evidence": "test/e2e/global-setup.ts:107-131 loops children and calls process.kill(-child.pid, \"SIGTERM\") with no wait or SIGKILL; docs/specs/2026-12-31-deterministic-e2e-harness.md step 9 says stop spawned server/firebase child processes (SIGTERM then SIGKILL).",
+      "location": "test/e2e/global-setup.ts:107-131"
+    },
+    {
+      "id": "B9",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 93,
+      "summary": "fix: waitForHttp treats any response status <500 as readiness and calls fetch with no AbortSignal timeout. Trigger: readiness endpoint returns 404/401 while still starting, or a connection accepts and never responds. Consequence: global setup proceeds against a not-ready or wrong service, or a hung fetch ignores the bounded 60s deadline. Fix: accept only expected success statuses per endpoint (for example response.ok or the configured acceptable status) and pass AbortSignal.timeout to fetch.",
+      "evidence": "test/e2e/global-setup.ts:46-61 checks response.status < 500 and calls fetch(url) without timeout; used for firebase root, WireMock admin, fake GCS list, and /api/auth/providers. Spec plan says bounded readiness polls and fails with stage-specific diagnostics.",
+      "location": "test/e2e/global-setup.ts:46-61"
+    },
+    {
+      "id": "A3/T3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 93,
+      "summary": "fix: addWiremockStub posts new mappings but resetState only deletes the WireMock request journal, so test-local mappings leak into later tests. Trigger: a spec calls addWiremockStub for a transient error/latency case. Consequence: later tests can match the stale stub and fail or silently change behavior depending on execution order. Fix: restore baseline mappings during reset (for example POST /__admin/mappings/reset to reload file mappings or delete added mapping ids) in resetWiremockJournal/resetState.",
+      "evidence": "test/e2e/support/wiremock.ts:21-47 resetWiremockJournal only DELETE /__admin/requests and addWiremockStub POSTs /__admin/mappings; test/e2e/support/reset.ts:6-11 calls only resetWiremockJournal. Current specs do not call addWiremockStub yet.",
+      "location": "test/e2e/support/wiremock.ts:21-47; test/e2e/support/reset.ts:6-11"
+    },
+    {
+      "id": "A7",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: CI artifact upload paths and test/e2e/README.md reference playwright-report, but playwright.config.ts configures only list and json reporters, so playwright-report is never produced. Trigger: CI failure artifact upload or a developer looking for the documented HTML report. Consequence: documentation is inaccurate and the HTML report is unavailable despite being listed. Fix: add an html reporter to playwright.config.ts or remove playwright-report from CI upload paths and README.",
+      "evidence": "playwright.config.ts:10 sets reporter: [[\"list\"], [\"json\", { outputFile: \".e2e/results.json\" }]]; .github/workflows/pull_request.yml and main.yml upload playwright-report with if-no-files-found: ignore; test/e2e/README.md commands mention Playwright artifacts under test-results/ and playwright-report/.",
+      "location": "playwright.config.ts:10; test/e2e/README.md; .github/workflows/pull_request.yml; .github/workflows/main.yml"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 88,
+      "summary": "Advisory: allowBrowserMessage annotations apply test-wide and match any number of messages without consuming an allowance, so a broad regex such as the 401 pattern or the hydration pattern can hide more than the one expected failure. Spec test 13 mandates the exact 401 regex and the annotation model is spec-defined, so this is an assertion-strength risk rather than a spec break. Fix note: optionally consume an annotation on first match or scope by page URL/context, and keep regexes as narrow as possible.",
+      "evidence": "test/e2e/support/test.ts:39-42,69-93,180-188 filters all tracked issues across all pages with every annotation regex; test/e2e/account-email.spec.ts:134-138 uses /Failed to load resource: the server responded with a status of 401/i; docs/specs/2026-12-31-deterministic-e2e-harness.md test 13 specifies that regex and line 73 defines the annotation match rule.",
+      "location": "test/e2e/support/test.ts:39-42,69-93,180-188; test/e2e/account-email.spec.ts:134-138"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge reran pnpm test (26 files / 174 tests passed) but did not rerun pnpm test:e2e, typecheck, lint, or build; those results come from the implementation report. S1 was verified by static inspection of the installed @google-cloud/storage upload code path and a direct getClient() run with empty HOME.",
+      "impact": "medium",
+      "validation": "After fixing S1 and the medium findings, rerun pnpm test, pnpm test:e2e on a clean environment with no ADC (or a decoy GOOGLE_APPLICATION_CREDENTIALS), typecheck, lint, build, and the built-server/refusal/partial-cleanup/manual checks."
+    },
+    {
+      "text": "Local 12/12 E2E pass is consistent with developer ADC present at ~/.config/gcloud/application_default_credentials.json, which lets Storage authenticate and may make a live OAuth token request; clean CI without ADC should reproduce the upload failure.",
+      "impact": "high",
+      "validation": "Run the uploads spec with HOME pointed at an empty temp dir and GOOGLE_APPLICATION_CREDENTIALS unset or set to a decoy file; it should pass after the fix and never contact oauth2.googleapis.com."
+    },
+    {
+      "text": "Implementation notes I1-I3 (sign-in-with-email guard, pg helper instead of PrismaClient, hydration allowlist) and the S1 storage auth fix require spec/plan acknowledgment or revision in addition to code changes where they deviate from the approved spec.",
+      "impact": "medium",
+      "validation": "Route the accepted findings through revise/spec update, then rerun a fresh review before verify/release."
+    }
+  ],
+  "openQuestions": [
+    "Should the pre-existing watch-list hash/new-badge hydration mismatch be fixed inside #361, or should the allowlist be explicitly accepted by a spec revision with a follow-up ticket?",
+    "Is the production sign-in-with-email duplicate-completion guard accepted as a behavior fix with a corrected per-link guard, or should the invite flow's duplicate 401 be handled without production auth changes?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Reviewed full plan/spec/ADR/implementation report, ticket #361, diff b71f124..078ed2c, all harness/seam source and specs, installed @google-cloud/storage behavior, and lens findings. Judge reran pnpm test 26 files / 174 tests pass; verified S1 getClient rejects with no ADC and confirmed IPv6/uppercase host comparison bug statically. Not independently rerun by the judge: pnpm test:e2e, typecheck, lint, build, built-server production-default/refusal/partial-cleanup checks, and CI E2E. Missing audits: none. What would raise confidence: fix S1 with an unauthenticated emulator client and no-ADC test, fix the medium findings, rerun full repo and E2E checks cleanly, record CI E2E run, and rerun review. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High block S1: storage emulator client uses ADC; fix unauthenticated client/env isolation and add no-ADC/decoy-ADC verification before CI E2E can pass.",
+      "Out-of-spec production auth change in src/pages/sign-in-with-email.vue and the movies hydration allowlist against spec test 11 need spec/plan acceptance or fixes.",
+      "Acceptance verification remains unrun for built-server production-default, non-loopback startup refusal, partial setup cleanup, local built-server Cypress, and CI E2E."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 28,
+    "review.findings_accepted": 14,
+    "review.findings_rejected": 1,
+    "review.duplicates_merged": 13,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

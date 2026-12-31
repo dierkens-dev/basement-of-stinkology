@@ -1,6 +1,6 @@
 ---
 title: Deterministic multi-role Playwright E2E harness
-status: active
+status: superseded
 date: 2026-12-31
 ---
 
