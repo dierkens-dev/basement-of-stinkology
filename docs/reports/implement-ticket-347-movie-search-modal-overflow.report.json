@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#347 Fix movie search results overflow in Add Movie and Log Movie modals",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-31-movie-search-modal-overflow.md status active; spec docs/specs/2026-12-31-movie-search-modal-overflow.md status active; both approved by Chris on 2026-12-31. Ticket #347 Worktree record matches branch fix/347-movie-search-overflow at .worktrees/fix-347-movie-search-overflow; working tree clean before test/code edits; only ticket worktree edited."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 report pass/proceed confidence 87, findings 0, audits_missing 0. Spec challenge round 3 report pass/proceed confidence 88, findings 0, audits_missing 0. No missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added the spec test cases to cypress/e2e/movie-dto-ui.cy.ts before editing production Vue components and built the baseline app. Baseline server at 3101 run of movie-dto-ui.cy.ts before production code edits: 19 tests, 7 passing, 12 failing. Failures matched missing new result/selected data-cy markers and layout assertions; one test-handler return for makeGate was corrected during test stabilization before final rerun."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Final built-server Cypress run after implementation: pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-dto-ui.cy.ts result 19 passing, 0 failing, 0 pending, 0 skipped. Includes Add Movie and Log Movie layout checks at 320x568, 375x812, 768x1024, 1280x800 before and after selection, visible 1977 year, computed line-clamp 2 with one-to-two line-height bounds, uncredentialed Add/Log search states, selection, failed submit, and Add success POST body."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 22 files/154 tests pass; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0. Optional gated Cypress specs were not run because CYPRESS_BOS_TEST_SESSION_TOKEN, CYPRESS_admin_user, and CYPRESS_admin_password are unset; residual gated navigation hash/session/hydration coverage is explicitly accepted per approved Option A. No missing audits."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only spec touchpoints changed: src/components/movie/AddMovie.vue, src/pages/events/[slug]/log-movie.vue, and cypress/e2e/movie-dto-ui.cy.ts. No API, server, database, schema, auth, dependency, selected-preview class, modal sizing, submit payload, analytics, or navigation changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The uncredentialed Add Movie success test asserts the POST body { moviedbId: 1 } and does not assert the post-reload hash, matching approved plan Option A and Chris's recorded 2026-12-31 acceptance.",
+      "impact": "medium",
+      "validation": "Test passes in movie-dto-ui.cy.ts; credential-gated add-movie.cy.ts and manual QA remain the path for post-reload navigation hash."
+    },
+    {
+      "text": "Optional gated Cypress specs remain unrun locally because their env vars are unset; required gate is movie-dto-ui.cy.ts with 19 passing.",
+      "impact": "medium",
+      "validation": "Env presence checked without printing values: CYPRESS_BOS_TEST_SESSION_TOKEN, CYPRESS_admin_user, CYPRESS_admin_password all unset."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan and spec active with passing checks 87 and 88, no missing audits. All spec test cases and repo checks pass; built-server Cypress 19/19 at all four viewports. Residual uncertainty is limited to visual/manual QA on dev and optional credential/token-gated regression specs, with post-reload navigation hash, session, and hydration checks accepted per approved Option A. What would raise confidence: run gated specs with credentials/token if available and review the change in a fresh review-change context.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 12,
+    "implement.tests_passed": 19,
+    "implement.files_changed": 3,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #347 source artifact None; current checkout is the recorded worktree branch fix/347-movie-search-overflow at .worktrees/fix-347-movie-search-overflow; plan docs/plans/2026-12-31-movie-search-modal-overflow.md has status active and recorded human approval from Chris 2026-12-31 ('approve the recomendation'); no blocking open questions. No existing spec for #347."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest linked plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-movie-search-modal-overflow-round-4.report.json: outcome pass, recommendation proceed, confidence 87, findings 0, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read current AddMovie.vue and log-movie.vue result markup, MovieSearchResult in movie-response.ts, movie-dto-ui.cy.ts 1-191 and local helpers, member-page-fixtures.ts, gated add-movie/log-movie specs, cypress.config.ts, support commands, package/Tailwind/DaisyUI versions, and baseline commit 5c55d838349b7563baf23254e84080c84f4533d7. Baseline in worktree after pnpm install --frozen-lockfile --ignore-scripts and pnpm exec prisma generate: pnpm test 22 files/154 tests pass, typecheck/lint/build pass."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact files and class/marker changes for src/components/movie/AddMovie.vue (results ul/li/button/poster/middle/title/overview/year/selected marker), src/pages/events/[slug]/log-movie.vue (same with log-movie prefixes, existing selected marker unchanged), and cypress/e2e/movie-dto-ui.cy.ts (makeGate import, longSearchMovie fixture, visitAdminArea optional viewport args, layout assertions, uncredentialed regression tests). No API/server/database/auth/dependency touchpoints."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 10 exact test cases with concrete fixtures, selectors, assertions, and failure behavior, covering layout at 320x568/375x812/768x1024/1280x800 for both modals before and after selection, visible 1977 year text, computed two-line clamp with height between lineHeight-1 and lineHeight*2+2, list/row/modal scrollWidth and bounds, Add/Log search states, trimmed query, failed-submit dialog retention, Add success POST body { moviedbId: 1 } without post-reload hash assertion per approved Option A, and unchanged existing tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists exact commands: pnpm install --frozen-lockfile --ignore-scripts when needed, pnpm exec prisma generate, pnpm test (22 files/154 tests), pnpm typecheck, pnpm lint, pnpm build; built server on port 3101 with AUTH_ORIGIN and ignored .env; required pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-dto-ui.cy.ts with all tests passing and 0 pending/skipped; optional gated CYPRESS_BOS_TEST_SESSION_TOKEN and CYPRESS_admin_user/CYPRESS_admin_password runs with instruction to confirm tests ran rather than skipped and never print secrets."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec makes no new product, scope, or behavior decisions. It translates approved plan classes/markers/tests and approved Option A residual coverage acceptance into exact code and test instructions; Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Spec challenge round 3 passed with confidence 88 and no findings; rounds 1-2 findings were fixed in spec revisions before this report.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-movie-search-modal-overflow-round-3.report.json"
+    },
+    {
+      "text": "Computed four-viewport layout and built-server Cypress execution remain for implementation/validation; baseline counts and build checks passed before spec drafting.",
+      "impact": "medium",
+      "validation": "Run verification commands during implement-ticket and validation; review round 1 fresh."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Prerequisite plan active with passing round-4 check 87; spec challenge round 3 passed 88 with no findings and no missing audits; all touchpoints and tests grounded in current repo files. Browser layout and built-server Cypress were not executed in this spec stage; external navigation behavior of the uncredentialed Add Movie success test remains to be exercised. What raises confidence: implement and run movie-dto-ui.cy.ts against built server at all four viewports plus unit/typecheck/lint/build and manual QA on dev.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Chris replied 'approved' on 2026-12-31, approving the spec and marking status active for implement-ticket.",
+      "Accepted residual gated Add Movie navigation hash/session/hydration coverage remains optional/manual per approved plan Option A."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 3,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

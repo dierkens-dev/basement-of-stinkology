@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "fail",
+      "evidence": "Read issue #347 via read-only gh (OPEN, label stage:plan, 0 comments) and the draft plan in full. Plan matches the ticket problem, intended outcome, viewports 320/375/768/1280, both Add Movie and Log Movie components, no API/database/schema/auth/dependency changes, unchanged selection/submit behavior, and base commit 5c55d838349b7563baf23254e84080c84f4533d7 on branch fix/347-movie-search-overflow. Finding F2: plan line 101 acceptance makes the ticket's explicit done criterion 'existing add/log search tests still pass' conditional ('pass when credentials are available and remain recorded as gaps otherwise') without recording a human acceptance of that narrowing or adding uncredentialed equivalents for those tests."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is clear and grounded in repo behavior: constrain ul/li/button, poster, middle column, and year column in place in both duplicated templates; keep ul.menu styling with w-full max-w-full min-w-0; use flex-1 min-w-0 middle column, shrink-0 poster/year, gap-2, and two-line overview clamp; add additive data-cy markers and Cypress layout assertions. Rejected alternatives (remove menu, extract shared component now, hide year/allow horizontal scroll, overflow-hidden only on modal box) are explicit with reasons. Tradeoffs note two copies of classes must stay in sync and are tested in both modals. #354 plan lines 37, 156, 169 and audit follow-up note support deferring shared search UI extraction."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material citations resolve in the worktree. Audit docs/reports/responsive-design-audit-2026-12-27.md:39-45 matches the 3234px list, 3226px buttons, 3337-3374 year position, 320/375/512 modal boxes, and fix direction. AddMovie.vue:137-174 and log-movie.vue:136-173 contain the cited duplicated ul.menu/button/basis-full/nowrap/w-[38px] markup; modal-box is AddMovie.vue:88 and log-movie.vue:87. node_modules/daisyui/components/menu/object.js declares .menu width fit-content and flex-flow column wrap; built CSS .output/public/_nuxt/entry.XnvUO3R1.css places daisyui nested under utilities before direct Tailwind utilities (w-full, max-w-full, min-w-0), supporting the override claim. Tailwind 4.3.5 and DaisyUI 5.8.3 resolve in pnpm-lock.yaml. movie-dto-ui.cy.ts uses visitAdminArea/pushClientRoute with mocked admin session; add-movie.cy.ts guards on admin credentials and log-movie.cy.ts guards on session token. Static unit spec count is 22 and 22 files/154 tests matches recorded #354 verification. Minor non-material wording: line-clamp-2 is not in the baseline built CSS because unused, and versions come from package.json/pnpm-lock.yaml rather than main.css itself."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Agent decisions are recorded with reasons: keep menu and edit both templates in place, two-line clamp for overview, flex-1 min-w-0 middle plus shrink-0 poster/year gap-2, additive data-cy markers including add-movie-selected, extend mocked movie-dto-ui rather than requiring credentials, and no glossary/ADR. They do not contradict settled ticket or audit constraints; ticket allows readable overview or clamped snippet and audit fix direction allows wrap or clamp to two lines. #354 plan deferred shared search UI extraction."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Ticket #347 and the audit settle the desired outcome, widths, two-line clamp/wrap allowance, and in-place fix in both components; #354 plan settles deferred extraction. Remaining implementation choices are routine and reversible and recorded. No product branch is silently assumed under this check; the ticket done-criteria gap is recorded as F2 under plan-ticket-fit and as an open question for the human plan gate."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Normal and edge paths are specified: ul width constrained; each li/button w-full min-w-0 max-w-full; poster and year shrink-0; middle flex-1 min-w-0; title single-line ellipsis; overview line-clamp-2 break-words; row height bounded by poster/list max-height. Failure paths define stop-and-adjust behavior for long title/overview overflow, clamp overlap/clipping, and insist loading, no-results, error/retry, and submit-error states stay unchanged. Selected panel markup/handlers, click behavior, submit payloads, and navigation stay unchanged."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice delivers observable value in both modals with explicit Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on None, and Rollback or stop. The slice edits templates plus markers plus Cypress assertions and can be verified independently by unit/typecheck/lint/build and built-server Cypress at the four viewports."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Verification lists pnpm exec prisma generate, test, typecheck, lint, build, built-server movie-dto-ui Cypress, and conditional token/credential-gated specs. Finding F1: line 102 says to run log-movie.cy.ts and what-to-watch.cy.ts with BOS_TEST_SESSION_TOKEN, but cypress.config.ts reads config.env.BOS_TEST_SESSION_TOKEN via Cypress's CYPRESS_ environment mapping, cypress/support/commands.ts uses cy.env(['BOS_TEST_SESSION_TOKEN']), and repo plans/scripts export CYPRESS_BOS_TEST_SESSION_TOKEN (docs/plans/2026-12-23-member-page-states.md:71,159; docs/specs/2026-12-24-member-page-states.md:623). Setting only BOS_TEST_SESSION_TOKEN leaves hasSessionToken false and token-gated specs skip. Finding F3: line 101 layout acceptance checks scrollWidth and bounds but does not require a fixture with non-null releaseDate or assert year text, the chosen two-line overview clamp/non-zero overview height, or modal-box scrollWidth <= clientWidth; a regression to single-line ellipsis or an empty year span could still pass. F2 also leaves ticket-required existing add/log tests optional when credentials are absent."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover DaisyUI menu intrinsic width with fallback to explicit list class, 320px year visibility and middle column width around 150px, additive selector safety, test environment prisma generate requirement, and recording credential/token-gated gaps rather than claiming pass. Rollback is revert template classes/markers and tests with no data or API rollback. Reversibility is clear. The env-var command defect and conditional done-criteria gap are tracked under verification and ticket fit rather than missing risk coverage."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan records no new glossary term, no ADR needed, and no docs updates required because ticket #347 Manual QA and Follow-up track deployed checks. No accepted current-state doc contradicts the plan; docs/agents/release.md generic changed-flow post-release check covers exercising the flow, and the response audit is already recorded. No migration or generated-file update is proposed."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI lens triggered by Tailwind/template changes in AddMovie.vue and log-movie.vue plus responsive Cypress assertions. Reused pieces resolve in repo: existing modal/search markup in both components, existing data-cy result/selected selectors (log-movie-selected and result lists), visitAdminArea/pushClientRoute and fixtures in movie-dto-ui.cy.ts and member-page-fixtures.ts, and Tailwind flex/min-w-0/w-full/max-w-full/shrink-0/line-clamp utilities. Missing shared pieces is None, no new component/schema/store proposed, and #354 follow-up supports leaving search extraction separate."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches the dated filename 2026-12-31-movie-search-modal-overflow, status draft matches pre-approval state, and date matches. Worktree branch fix/347-movie-search-overflow is at 5c55d838349b7563baf23254e84080c84f4533d7 matching the plan base; git status shows only the untracked plan file. No earlier challenge report exists for key 2026-12-31-movie-search-modal-overflow; this is round 1. docs/reports resolves to the real directory inside the worktree with no symlink redirect; destination did not exist and was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-movie-search-modal-overflow.md:102. Trigger: an implementer follows the verification line literally and sets or exports BOS_TEST_SESSION_TOKEN for Cypress; cypress.config.ts only receives BOS_TEST_SESSION_TOKEN when it is supplied as CYPRESS_BOS_TEST_SESSION_TOKEN or --env BOS_TEST_SESSION_TOKEN=..., so hasSessionToken becomes false and every log-movie and what-to-watch token-gated test skips. Consequence if accepted: the plan reports the token-gated regression run as executed or leaves it silently pending even when a token was present, so existing Log Movie search/selection/submit-error coverage is not actually verified and verification rework is likely. Fix direction: name CYPRESS_BOS_TEST_SESSION_TOKEN (or an explicit --env BOS_TEST_SESSION_TOKEN=... mapping) and CYPRESS_admin_user/CYPRESS_admin_password in Slice 1 verification, and require reading the Cypress passing/pending counts rather than trusting the shell variable name.",
+      "evidence": "Plan line 102: 'run cypress/e2e/log-movie.cy.ts and cypress/e2e/what-to-watch.cy.ts with BOS_TEST_SESSION_TOKEN when present'. cypress.config.ts:8-12 computes hasSessionToken from config.env.BOS_TEST_SESSION_TOKEN; cypress/support/commands.ts:29-35 reads cy.env(['BOS_TEST_SESSION_TOKEN']); cypress/e2e/member-page-fixtures.ts:248-252 skips when hasSessionToken is false; docs/plans/2026-12-23-member-page-states.md:71,159 and docs/specs/2026-12-24-member-page-states.md:623 explicitly use/export CYPRESS_BOS_TEST_SESSION_TOKEN.",
+      "location": "docs/plans/2026-12-31-movie-search-modal-overflow.md:102"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-movie-search-modal-overflow.md:101,112. Trigger: admin credentials and a session token are absent during implementation, so the slice accepts with token/credential-gated add-movie and log-movie specs recorded as gaps. Issue #347 done criteria require 'existing add/log search tests still pass', not just when environment allows, and plan Open questions is None. Consequence if accepted: the slice and later release can pass the plan's acceptance without meeting the ticket's explicit done criterion, and the human gate is not asked to accept that narrowing. Fix direction: either add uncredentialed regression coverage in movie-dto-ui.cy.ts for the existing add/log search, selection, and submit-error behaviors that currently live only in the gated specs so the slice can satisfy the criterion without credentials, or state explicitly in Decisions that the human must accept recorded credential-gated gaps at plan approval and reflect that gap in the ticket/verification record.",
+      "evidence": "Issue #347 done criteria: 'Done when Cypress or layout assertions pass at 320, 375, 768, and 1280px showing no result list or row overflow, release year visible, and existing add/log search tests still pass.' Plan line 101: 'token/credential-gated add/log search tests pass when credentials are available and remain recorded as gaps otherwise.' Plan line 112: 'Credentialed/token-gated Cypress specs may be unavailable locally; record unrun specs rather than claiming they passed.' cypress/e2e/add-movie.cy.ts:8-12 and cypress/e2e/log-movie.cy.ts:43-46/requireSessionToken gate the existing coverage.",
+      "location": "docs/plans/2026-12-31-movie-search-modal-overflow.md:101,112"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-movie-search-modal-overflow.md:25,100-101. Trigger: new layout tests use a long-result fixture whose releaseDate is null or inspect only the outer year container, and an implementation leaves the overview at the baseline single-line nowrap ellipsis or clips it to zero height. The listed assertions (scrollWidth <= clientWidth, bounding boxes inside modal, year non-zero width) can still pass without proving the chosen two-line clamped overview or visible year text, and no assertion checks modal-box scrollWidth after selecting a result. Consequence if accepted: a regression to the old one-line clipping or an empty year passes the planned tests and ships without a readable overview/year. Fix direction: specify a long fixture with non-null releaseDate, long title, and long overview; assert expected year text is visible inside the year column, title and overview boxes have non-zero width/height within the row, overview height/computed line clamp is bounded to two lines, and modal-box scrollWidth <= clientWidth before and after selection at all four viewports.",
+      "evidence": "Plan lines 25, 99-101: 'using a long search result fixture', 'release year has non-zero width and is inside the modal box', 'title and overview are inside the row'. Existing fixtures cypress/e2e/member-page-fixtures.ts:6-20 include noPosterMovie with releaseDate: null and matrixMovie with short overview 'Neo'. Baseline year is an outer span w-[38px] containing an optional inner year span, and overview is currently whitespace-nowrap text-ellipsis (AddMovie.vue:159-162; log-movie.vue:158-161). Plan decision line 65 chooses two-line line-clamp-2, but acceptance does not assert that clamp or year text.",
+      "location": "docs/plans/2026-12-31-movie-search-modal-overflow.md:25,100-101"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The worktree baseline counts 22 unit spec files/154 tests and build/typecheck/lint status were not rerun in this read-only check; the static file count, existing .output build, and recorded #354 verification report agree with the plan.",
+      "impact": "low",
+      "validation": "Run pnpm exec prisma generate, pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation."
+    },
+    {
+      "text": "Built CSS ordering and DaisyUI menu comments were verified statically; actual computed layout at the four viewports was not exercised in a browser during this challenge.",
+      "impact": "medium",
+      "validation": "Run the built-server movie-dto-ui.cy.ts spec and manual QA at 320x568, 375x812, 768x1024, and 1280x800."
+    },
+    {
+      "text": "Repo convention treats CYPRESS_BOS_TEST_SESSION_TOKEN as the Cypress-exposed variable and allows recording credential-gated spec gaps when credentials are unavailable, but issue #347's done criteria still require the human gate to accept any such gap.",
+      "impact": "medium",
+      "validation": "Give a token/admin credentials if available, or confirm gap acceptance at plan approval."
+    }
+  ],
+  "openQuestions": [
+    "If admin credentials or CYPRESS_BOS_TEST_SESSION_TOKEN are unavailable during implementation, does the human accept recorded gaps for the existing add-movie/log-movie specs, or must uncredentialed movie-dto-ui coverage satisfy the ticket's existing add/log search test criterion before implementation?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, issue #347 via read-only gh, the 2026-12-27 responsive audit, both Vue templates, Cypress specs/config/support/fixtures, package and lockfile versions, DaisyUI menu object source and baseline built CSS, repo plans/audit records, and git metadata at 5c55d838349b7563baf23254e84080c84f4533d7. No missing audits were identified for plan stage. Risks left open: the verification command names the wrong Cypress env variable so token-gated specs can skip; the slice acceptance permits the ticket's required existing add/log tests to remain unrun without recorded human acceptance; and the planned layout assertions do not explicitly prove clamped overview height, visible year text, or modal-box horizontal scroll after selection. What would raise confidence: correct the Cypress env variable names, decide and record how existing add/log tests are satisfied without credentials, tighten fixture and assertions for clamp/year/modal-box overflow, then run the built-server Cypress specs and manual QA at the four viewports. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with supported findings F1 (medium verification env var), F2 (medium ticket done-criteria gap for existing add/log tests), and F3 (low layout assertion coverage gap).",
+      "Plan approval is the human gate after revision; this challenge verdict is not an approval.",
+      "Decide whether recorded credential/token-gated gaps are acceptable or require uncredentialed coverage before implementation."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 82,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

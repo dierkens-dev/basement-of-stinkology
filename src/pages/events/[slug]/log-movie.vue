@@ -136,14 +136,21 @@ const { path } = useRoute();
       <ul
         v-else
         data-cy="log-movie-results"
-        class="menu px-1 bg-base-200 max-h-52 rounded-box overflow-y-auto flex-nowrap gap-1"
+        class="menu px-1 bg-base-200 max-h-52 rounded-box overflow-y-auto flex-nowrap gap-1 w-full max-w-full min-w-0"
       >
-        <li v-for="movie in data.results" :key="movie.tmdbId">
+        <li
+          v-for="movie in data.results"
+          :key="movie.tmdbId"
+          class="w-full min-w-0"
+        >
           <button
-            class="flex justify-between w-full items-center p-2"
+            data-cy="log-movie-result"
+            class="flex w-full min-w-0 max-w-full items-center gap-2 p-2"
             @click="() => handleMovieClick(movie)"
           >
-            <div class="w-[44px] h-[60px] shadow-xs overflow-hidden">
+            <div
+              class="w-[44px] h-[60px] shrink-0 shadow-xs overflow-hidden"
+            >
               <NuxtImg
                 v-if="movie.poster"
                 :src="movie.poster"
@@ -151,18 +158,23 @@ const { path } = useRoute();
               />
             </div>
 
-            <span class="basis-full min-w-0 flex flex-col">
-              <span class="overflow-hidden whitespace-nowrap text-ellipsis">{{
-                movie.title
-              }}</span>
+            <span class="min-w-0 flex-1 flex flex-col">
               <span
-                class="overflow-hidden whitespace-nowrap text-ellipsis text-xs"
+                data-cy="log-movie-result-title"
+                class="overflow-hidden whitespace-nowrap text-ellipsis"
+                >{{ movie.title }}</span
+              >
+              <span
+                data-cy="log-movie-result-overview"
+                class="line-clamp-2 break-words text-xs"
                 >{{ movie.overview }}</span
               >
             </span>
 
-            <span class="w-[38px] font-mono text-sm">
-              <span v-if="movie.releaseDate">{{
+            <span
+              class="w-[38px] shrink-0 whitespace-nowrap text-right font-mono text-sm"
+            >
+              <span v-if="movie.releaseDate" data-cy="log-movie-result-year">{{
                 new Date(movie.releaseDate).toLocaleDateString(undefined, {
                   year: "numeric",
                 })

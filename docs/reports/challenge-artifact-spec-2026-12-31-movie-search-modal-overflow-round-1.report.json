@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the draft spec in full (sha256 8b6258c63b554dd58cf07d7827963dc3d0bd46b202e9ad4e00fdb19e581ed075), active plan docs/plans/2026-12-31-movie-search-modal-overflow.md (status active), plan challenge round 4 report (pass/proceed, confidence 87, findings 0, audits_missing 0), issue #347 via read-only gh (OPEN, stage:spec, two comments including the 2026-12-31 Option A approval), the 2026-12-27 responsive audit, both Vue templates, Cypress specs/config/support/fixtures, and package/Tailwind/DaisyUI config at code baseline 5c55d838349b7563baf23254e84080c84f4533d7. The spec carries the plan's in-place class and marker edits in both templates, long fixture and four-viewport layout tests, uncredentialed Add Movie and Log Movie state coverage, and the approved Option A residual gated coverage. Required assertion gaps for post-selection list/row checks and the Add Movie failed-submit modal-open check are recorded under spec-tests rather than missing plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is made. Exact class strings, additive data-cy markers, long fixture values (tmdbId 347, title/overview above 130 characters including an unbroken token, releaseDate 1977-05-25), viewport list 320x568/375x812/768x1024/1280x800, test-only visitAdminArea width/height defaults 1280/800, and verification commands trace to plan lines 42-51, 62-64, 69-75, 109-118, 125-129, and repo conventions. No API, search/TMDB, database, schema, auth, dependency, debounce/request timing, modal sizing/backdrop, selected-panel class, submit payload, analytics, or navigation change. The residual post-reload navigation hash, real-login session, and direct-visit hydration gap is exactly the recorded 2026-12-31 human-approved Option A (plan lines 17, 26-27, 74, 114, 133; issue #347 comment 2). The spec's allowance for local helpers or inline assertions and for a second test or fresh route in Test 8 is routine test-structure flexibility, not an unauthorized behavior decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Class and selector edits match current code at baseline 5c55d83: AddMovie.vue:137-174 and log-movie.vue:136-173 have the cited ul.menu/button/basis-full/nowrap/w-[38px] markup; modal-box is AddMovie.vue:88 and log-movie.vue:87; MovieSearchResult is movie-response.ts:5-11; log-movie-selected exists at log-movie.vue:177; visitAdminArea is movie-dto-ui.cy.ts:65-83 with hard-coded cy.viewport(1280, 800) at line 66. Two low touchpoint defects remain: spec line 54 cites cypress/e2e/movie-dto-ui.cy.ts:1-195 while the file is 191 lines at baseline (and git show 5c55d83 confirms 191), and touchpoint 3 does not instruct adding makeGate to the movie-dto-ui.cy.ts import block (lines 3-10) even though Test 4 requires a makeGate-delayed search handler."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "MovieSearchResult in src/features/movies/movie-response.ts:5-11 matches the spec and stays unchanged; no API request/response, Prisma schema, migration, or storage change. The DOM contract names all new markers in both modals (add-movie-result/log-movie-result, -title, -overview, -year, and add-movie-selected) and preserves existing add-movie-results/log-movie-results, idle, loading, error, no-results, submit-error, and log-movie-selected selectors. Test shapes are exact: longSearchMovie satisfies MovieSearchResult; Add Movie POST /api/users/me/watch-list asserts body { moviedbId: 1 } with 502 failure and success reply { result: { movie: { id: \"movie-uuid-1\" } } }; Log Movie failed POST /api/movies/log uses HTTP 500; year expression stays new Date(...).toLocaleDateString(undefined, { year: \"numeric\" }) with 1977-05-25 matching /1977/. No compatibility ambiguity remains."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests 1 and 2 specify the four viewports, long fixture, modal/ul/li/button/title/overview/year assertions, webkitLineClamp/lineClamp fallback, modal-box check after selection, and a real pre-fix overflow rationale from audit lines 39-45. Tests 3-10 cover the plan's uncredentialed Add Movie and Log Movie idle/whitespace, client-navigation, loading, results, no-results, error retry, clear-to-idle, trimmed query, selection, failed-submit, and Add Movie success POST-body behaviors; Test 7 honors the approved Option A by asserting only the POST body. Two supported assertion gaps remain: (F1) after clicking a result only modal-box scrollWidth is rechecked, dropping plan line 114's requirement that ul, li, and row buttons keep scrollWidth <= clientWidth and row bounds inside the modal box before and after selection; (F2) Test 6 omits plan line 111's requirement that failed Add Movie submit keep the modal open, retaining only submit-error and button re-enabled assertions from movie-dto-ui.cy.ts:114-117 and not the dialog assertion present in gated add-movie.cy.ts:284."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands match package.json scripts (test=vitest run, typecheck=nuxi typecheck, lint=eslint ., build=nuxt build) and repo verification patterns. pnpm install --frozen-lockfile --ignore-scripts followed by pnpm exec prisma generate matches plan line 95. Static unit inventory has 22 .spec.ts files and counts consistent with the previously recorded passing 22 files/154 tests in review-change-354 round 5 (not rerun in this read-only check). The built-server block copies ignored ../../.env (present in main checkout, absent in worktree per .gitignore:21-22), sets AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101, starts .output/server/index.mjs, and runs pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec cypress/e2e/movie-dto-ui.cy.ts with 0 pending/0 skipped expected. Optional gated commands use CYPRESS_BOS_TEST_SESSION_TOKEN for log-movie/what-to-watch (both use requireSessionToken) and CYPRESS_admin_user/CYPRESS_admin_password for add-movie, matching cypress.config.ts:8-12 and commands.ts:28-42; absent-env specs are to be recorded not run. None of these commands were executed in this challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates states None, matching plan line 119 and the absence of a new glossary term, ADR, migration, or generated-file change. Ticket #347 Manual QA already covers post-deploy visual checks at 320, 375, 768, and 1280px. Rollback reverts only the two template class/marker edits and movie-dto-ui.cy.ts additions with no data/API/dependency rollback, and stop points match plan lines 121 and 125-129 plus the approved Option A stop on the uncredentialed Add Movie success POST-body assertion."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to src/components/movie/AddMovie.vue, src/pages/events/[slug]/log-movie.vue, cypress/e2e/movie-dto-ui.cy.ts, and spec verification commands. No shared MovieSearchResults extraction (#354 follow-up stays separate), API/TMDB/search caching, database, schema, auth, dependency, debounce/request timing, loading/error behavior, modal sizing/backdrop, selected-panel layout, submit payload, analytics, navigation, or unrelated responsive audit changes. Mechanical scope is clear except the assertion and touchpoint defects already recorded."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. The only residual gated coverage (post-reload navigation hash /users/me/watch-list#movie-uuid-1, real-login session behavior, direct-visit hydration warning) is the explicit 2026-12-31 human-approved Option A and matches plan lines 26-27, 74, 114, 128, 133 and issue #347 approval comment 2. No hidden product or behavior gap needs routing back to planning; the missing assertions are mechanical fixes within the approved plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "The spec is new and untracked at docs/specs/2026-12-31-movie-search-modal-overflow.md; frontmatter title matches the dated filename, date 2026-12-31 matches the plan and issue, and status draft is correct for an initial spec before human approval per the write-spec skill. Plan status is active; worktree branch is fix/347-movie-search-overflow at 9d5e988, whose only changes over baseline 5c55d838349b7563baf23254e84080c84f4533d7 are the plan, write-plan report, and plan challenge rounds 1-3, so code baseline matches 5c55d83. Earlier dated reports are unchanged and no earlier spec challenge report exists for this key (round 1). Ticket #347 is OPEN with stage:spec. docs/reports resolves to the real directory inside the worktree with no symlink redirect, the destination did not exist and was not a symlink, and the report was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-tests-post-selection-layout-assertions",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-movie-search-modal-overflow.md lines 82-95 (Test cases 1 and 2, specifically lines 90 and 95). Trigger: after clicking the long movie result, the spec reasserts only the modal box scrollWidth <= clientWidth + 1 and the selected panel marker; it does not repeat the ul, li, or row-button scrollWidth and bounding-rect assertions. Plan acceptance criterion line 114 requires ul, every li/row button, and the modal box to have scrollWidth <= clientWidth before and after selection and list/row bounding boxes to stay within the modal box bounds. Consequence: the approved acceptance criterion is only partially tested, so a post-selection regression in list or row width/bounds can pass the spec test and surface in verify-change or manual QA as rework. Fix direction: after clicking the long movie row in both layout tests, re-run the ul/li/button scrollWidth checks and list/row rect-within-modal assertions alongside the existing post-selection modal-box check and selected-panel assertion.",
+      "evidence": "Spec lines 84-90 assert modal box, ul, li, and button widths/bounds before selection; line 90 after selection says only 'assert modal box scrollWidth <= clientWidth + 1 again after selection'. Test 2 line 95 says 'click the long movie row and assert [data-cy=\"log-movie-selected\"] visible with the long title and modal box still has scrollWidth <= clientWidth + 1'. Plan line 114: 'ul, every li/row button, and the modal box have scrollWidth <= clientWidth before and after selection; list and row bounding boxes stay within the modal box bounds'. Plan line 110 requires layout tests before and after selecting a result.",
+      "location": "docs/specs/2026-12-31-movie-search-modal-overflow.md:82-95"
+    },
+    {
+      "id": "spec-tests-add-submit-modal-open",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-movie-search-modal-overflow.md lines 114-116 (Test case 6). Trigger: run Test 6 as written; it keeps the existing movie-dto-ui.cy.ts assertions for add-movie-submit-error visibility/text and button re-enabled, adds the selected-panel assertion and POST body check, and never asserts that the dialog/modal stays open on failed submit. Plan slice scope line 111 requires failed Add Movie submit showing add-movie-submit-error 'while keeping the modal open and button re-enabled'. Consequence: the uncredentialed regression coverage drops an approved behavior check that exists in gated add-movie.cy.ts:280-284 (cy.get(\"dialog\").should(\"exist\")), so a regression that closes the modal on submit failure would pass the new suite and force rework at verification or review. Fix direction: add cy.get(\"dialog\").should(\"exist\") after the submit-error assertion in Test 6 (and optionally assert pathname remains /users/me/watch-list/add-movie).",
+      "evidence": "Spec lines 114-116: keep existing test; assert add-movie-selected; POST intercept asserts req.body deep equals { moviedbId: 1 }, reply 502, 'keep the existing assertions for [data-cy=\"add-movie-submit-error\"] containing Couldn't add this movie. Try again. and button re-enabled.' Current movie-dto-ui.cy.ts:114-117 has only submit-error visible/contain and Add Movie button not disabled; gated add-movie.cy.ts:280-284 asserts the same plus cy.get(\"dialog\").should(\"exist\"). Plan line 111 explicitly says 'while keeping the modal open and button re-enabled'.",
+      "location": "docs/specs/2026-12-31-movie-search-modal-overflow.md:114-116"
+    },
+    {
+      "id": "spec-touchpoints-stale-cypress-range",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-movie-search-modal-overflow.md line 54 (Code touchpoints section 3). Trigger: use the cited range cypress/e2e/movie-dto-ui.cy.ts:1-195 as the current helper/test boundary. The file is 191 lines at baseline 5c55d83, so the citation points past end of file. Consequence: minor traceability error may mis-anchor the extend-this-spec instruction or lead an implementer to expect content that does not exist. Fix direction: cite 1-191 or the exact helper/test ranges (visitAdminArea 65-83, pushClientRoute 42-63, existing tests 86-191).",
+      "evidence": "Spec line 54: 'Current helpers and tests: cypress/e2e/movie-dto-ui.cy.ts:1-195.' wc -l and git show 5c55d838349b7563baf23254e84080c84f4533d7:cypress/e2e/movie-dto-ui.cy.ts both report 191 lines; file ends with the MovieCard null-poster test at lines 169-191.",
+      "location": "docs/specs/2026-12-31-movie-search-modal-overflow.md:54"
+    },
+    {
+      "id": "spec-touchpoints-makegate-import",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-movie-search-modal-overflow.md lines 52-64 (Code touchpoints section 3) and Test 4 line 103. Trigger: implement Test 4 as written using makeGate-delayed search responses. The current movie-dto-ui.cy.ts import block (lines 3-10) imports activeEventFixture, emptyMoviesFixture, eventDetailFixture, matrixMovie, noPosterMovie, and nullImageWhatToWatchFixture from ./member-page-fixtures but not makeGate, and the touchpoint instructions do not list adding it to the imports. Consequence: copied Test 4 code fails typecheck/lint until the implementer adds the missing import, a small but avoidable rework and a touchpoint omission against the mechanical-spec bar. Fix direction: state in touchpoint 3 that Test 4 imports makeGate from ./member-page-fixtures (where it is exported at member-page-fixtures.ts:254-261).",
+      "evidence": "Spec line 103: 'intercept search with a handler that returns makeGate delayed [matrixMovie] for search=matrix and [] for other queries'. Current movie-dto-ui.cy.ts:3-10 imports no makeGate; member-page-fixtures.ts:254-261 exports makeGate; existing log-movie.cy.ts:8 and what-to-watch.cy.ts:6 import it explicitly.",
+      "location": "docs/specs/2026-12-31-movie-search-modal-overflow.md:52-64,103"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Unit baseline counts (22 spec files/154 tests) and pass results for pnpm test, pnpm typecheck, pnpm lint, and pnpm build were not rerun in this read-only challenge. Static inventory has 22 test/unit/*.spec.ts files and prior review-change-354 round 5 records 22 files/154 passing, agreeing with the spec.",
+      "impact": "low",
+      "validation": "Run pnpm exec prisma generate, pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation."
+    },
+    {
+      "text": "Computed layout at 320x568, 375x812, 768x1024, and 1280x800, built-server Cypress, and the uncredentialed Add Movie success navigation handling were not executed. Static inspection confirms DaisyUI 5.8.3 menu width fit-content in node_modules/daisyui/components/menu/object.js and the plan round-4 report records utility order after .menu in built CSS.",
+      "impact": "medium",
+      "validation": "Run the built-server movie-dto-ui.cy.ts suite and manual QA at all four viewports after implementation; if Test 7 external navigation interferes with cy.wait, apply the spec stop point and return to planning."
+    },
+    {
+      "text": "The plan round-4 report in docs/reports and the spec are untracked worktree files, while the active plan and plan rounds 1-3 are committed at 9d5e988 over baseline 5c55d83; the spec Source citation to round 4 pass/proceed confidence 87 matches the report content, and Option A approval matches issue #347 comment 2 and plan lines 17, 74, 133.",
+      "impact": "low",
+      "validation": "Confirmed by read-only gh issue view, git log/show/status, and direct reads of the plan and report files."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh in a context that did not produce the spec, against the draft spec (sha256 8b6258c63b554dd58cf07d7827963dc3d0bd46b202e9ad4e00fdb19e581ed075), active plan, plan challenge round 4 report, issue #347 via read-only gh, responsive audit, both Vue templates, movie-response.ts, movie-dto-ui.cy.ts, member-page-fixtures.ts, add-movie.cy.ts, log-movie.cy.ts, cypress.config.ts, cypress/support/commands.ts, package.json, main.css, DaisyUI menu source, and git metadata at 5c55d838349b7563baf23254e84080c84f4533d7. No missing audits were identified for spec stage. Four supported findings remain: medium spec-tests gaps for post-selection list/row layout assertions and the Add Movie failed-submit modal-open assertion, plus low touchpoint defects for the stale movie-dto-ui.cy.ts line range and the missing makeGate import instruction. Risks left open: computed four-viewport layout and built-server Cypress were not executed; baseline unit/typecheck/lint/build counts were not rerun; duplicated class edits across the two templates can drift after implementation; the uncredentialed Add Movie success external-navigation behavior remains to be exercised in Cypress; credential-gated add-movie/log-movie/what-to-watch residual hash/session/hydration coverage stays optional/manual per accepted Option A. What would raise confidence: fix F1-F4 in a fresh spec revision, then run built-server movie-dto-ui.cy.ts at all four viewports plus unit/typecheck/lint/build and manual QA. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with medium findings F1/F2: missing approved-plan post-selection list/row layout assertions in both modal layout tests and missing modal-open assertion in the Add Movie failed-submit regression test.",
+      "Low findings F3/F4: touchpoint section cites cypress/e2e/movie-dto-ui.cy.ts:1-195 for a 191-line file and omits adding the makeGate import required by Test 4.",
+      "Confidence 78 is below the default 80 automatic progression threshold; a fresh challenge round is needed after producer revisions before spec approval.",
+      "Verification commands, baseline test/build counts, and built-server four-viewport Cypress results were not executed in this read-only check."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 78,
+      "findings_total": 4,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}
