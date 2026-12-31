@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #361 via read-only gh (OPEN, stage:plan, 0 comments), epic #365, the revised draft plan, ADR 0003, and cited repo files. The plan covers the ticket problem, intended outcomes, constraints, and done criteria: clean-checkout pnpm test:e2e with documented prerequisites; PR and main E2E with zero skips and Deploy Development gating; admin/editor/viewer real sessions and role gates; offline TMDB/Mailjet/Firebase/GCS edges; per-test fixture reset and cleanup; docs for commands, fixtures, session helper, fakes, and adding a spec; console/page/hydration error assertions; and existing Cypress non-regression. The ticket suggestion to mint a NextAuth session cookie is replaced by human-approved Firebase Auth emulator real sign-in with no production backdoor, recorded in Decisions and Rejected alternatives. Round 2 F1 invited-fixture contradiction is resolved: invited fixture is Prisma-only and excluded from setup/asUser, Slice 2 invite proof uses a fresh admin-invited email, and Slice 1 asserts isRegistered false."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Real-stack, edge-faked approach is explicit and grounded: Playwright drives the built app against disposable Postgres, Firebase Auth emulator, WireMock TMDB/Mailjet stubs, and fake-gcs-server; loopback-only env seams with shared validation; loopback-only /emulator/action rewrite in email.util; shared fixed-UUID fixture/reset and browser diagnostics/network fixtures; one worker/per-test reset; CI E2E job gating Deploy Development. Tradeoffs (prerequisites without Java, moving parts, single worker, emulator gaps, env seams, CI cost), industry tool audit, and rejected alternatives are recorded. Round 1/2 F1/F6/F2 approach and verification gaps are addressed: loopback action-link rewrite with unit tests, Java removed for the Auth-only emulator, and three-case seam unit tests plus built-server env-unset check."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material citations resolve in the worktree at b71f124: package.json:7-20,37,58,63-86; workflows pull_request.yml:4-18 and main.yml:7-21,22-24 with needs: test at 24; docs/agents/release.md:12; prisma/schema.prisma:13-106 (106 lines); prisma.config.ts:5-11; nuxt.config.ts:27-37,40-42; middleware/auth.ts:1-31; authorization.server.ts:1-103; auth/[...].ts:26-27,107-113,140,187; admin users index.post.ts:13-18; users.get.ts:5-20; users.vue:85; firebase.lib.ts:5-29; firebase-admin.server.ts:1-16 with authForTenant at 16; email.util.ts:45-55,58-95,107,144,172,192 and email.util.spec.ts:164-181; action.get.ts:20-72 with cases at 21,24,30; tmdb.server.ts:31-35,81-88,341 and search.get.ts/movie-catalog.server.ts usage; mailjet.server.ts:1,35; avatar.post.ts:12-13,50,65 and backdrop.post.ts:12-13,71,86; commands.ts:14-45; public-shell.cy.ts:941; cypress.config.ts:11; vitest.config.ts include; .gitignore:1-45; README.md:23-36 without Mailjet keys; GLOSSARY.md only Installed mode. Local prerequisites observed statically/read-only: .nvmrc 24.24.0, Node v26.5.0, Docker 29.7.2, Chromium cache present, firebase-tools absent; 22 unit spec files exist and prior recorded baseline is 154 tests. Round 2 F3 citation drifts are corrected (schema 13-106, action.get.ts:20-72 with verifyEmail at :30, main.yml:7-21 plus :22-24)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions dated 2026-12-31 are recorded and match the supplied grilling answers: Playwright runner approved; Firebase Auth emulator for real seeded-user sign-in, email-link, reset, action-code paths with loopback-only switch and no test routes; TMDB/Mailjet/GCS HTTP-edge fakes refined by industry audit to WireMock and fake-gcs-server; E2E CI job gating Deploy Development. Agent decisions record reasons for Testcontainers, single worker/per-test reset, real /sign-in storageState setup, Cypress retention until #364, loopback-only email link rewrite in email.util.ts, no-skip/browser diagnostics/non-loopback enforcement, and secret/offline acceptance. ADR 0003 matches the plan including action-link rewrite, no Java, invited fixture semantics, and stop points. No decision contradicts an accepted ADR."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, architecture, and hard-to-reverse choices are recorded as human decisions or explicit agent implementation decisions with reasons. No hidden product branch found. Round 2 F1 invited-fixture definition is now a behavior-model correction aligned with repo admin isRegistered semantics and does not alter the human-approved emulator/edge-fake/CI decisions. No open branch remains; Open questions is None."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Normal, failure, recovery, and reset paths are specified: preflight remediation; build reuse flag; disposable Postgres and migrations; emulator tenant creation with password/email-link flags and fixture user seeding; WireMock/fake-gcs lifecycle; per-test DB/auth/journal/GCS reset; invited fixture Prisma-only absent from Auth; fixed UUID NextAuth session continuity via token.sub; setup sign-in and storageState for credential-bearing users only; asUser and fresh login contexts; sign-in/sign-out/callback redirect; role gating; browser non-loopback blocking/fulfillment and console/page/hydration diagnostics with allowlist; zero-skip postcheck; non-loopback refusal; teardown on failure; stop points. Round 2 F1 contradiction is fixed across lines 59, 64-66, 71-73, 190-198 and 205."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three slices are vertical outcomes with observable value, scope, behavior/failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop points. Slice 1 delivers local and CI real-auth smoke with Deploy Development gating; Slice 2 adds WireMock TMDB/Mailjet proofs including invite/email-link, password-reset, and verify-email; Slice 3 adds fake-gcs-server avatar/backdrop proofs. Order 1 to 2 to 3 is valid; each slice is independently verifiable once the named stop-point spikes pass. Slice 1 is broad but remains a vertical harness slice rather than a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Concrete commands and checks are present per slice: pnpm install --frozen-lockfile, playwright install chromium, pnpm test:e2e, induced assertion and console/page/hydration failure runs, cleanup checks, pnpm test/typecheck/lint/build, non-loopback env/action-link refusal, built-server env-unset check on / and /api/auth/providers, existing Cypress spec and pnpm e2e check, WireMock journal assertions, network-blocked run, object byte/content-type checks, invalid-type negative test, and CI runs. Round 2 F2 is fixed: each seam has three-case unit tests (env unset default, loopback override, non-loopback rejection), pure resolvers where module-level init blocks import, and a built-server production-default regression check that records the manual QA item; Slice 1/2/3 acceptance and verification lines 196-197, 207-208, 218-219 include the seam default/override/refusal tests. Round 1 console/hydration, reset/verify action codes, docs, Cypress non-regression, and action-link tests remain covered."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover Auth emulator fidelity and action links including /emulator/action rewrite and reset/verify flows, fake-gcs-server compatibility with @google-cloud/storage 9.1.0 createWriteStream, browser diagnostics determinism, prerequisite/CI cost without Java, port/process flakiness, single-worker shared DB with #363 follow-up, secret/data safety, browser network leakage, Cypress/Playwright transition overlap, and per-slice rollback. No risk is understated; unrun emulator and GCS spikes remain explicit stop points rather than missing risk coverage."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "ADR 0003 exists, is linked from the plan, and matches the plan across Playwright, Testcontainers Postgres/WireMock/fake-gcs-server, Firebase Auth emulator, loopback seams, /emulator/action rewrite, browser diagnostics/network blocking, fixed-UUID reset with Prisma-only invited fixture, CI gating, no-Java Auth-only emulator, and stop points. Plan docs updates cover ticket-required commands, fixtures/reset, session/asUser helpers, fakes, adding a spec/assertions, diagnostics/network rules, root README pointer and missing BOS_MAILJET_* env docs, .gitignore entries, and docs/agents/release.md:12 CI statement. GLOSSARY.md has no new domain term; no generated-file updates expected."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with API and Data lenses triggered by explicit cited paths/reasons and UI lens explicitly not selected because no components/styles/UI states change. Reused pieces cite and resolve: createTmdbGateway options baseUrl/token/fetchImpl (tmdb.server.ts:31-35,81-88); existing NextAuth handler/session callback; middleware/authorization rules; Mailjet send path; storage upload flow/URL shape; dotenv dependency; Prisma schema/migrations/prisma.config.ts/prisma.server.ts; existing workflows. Missing shared pieces (loopback helper, email action-link rewrite, emulator lifecycle/tenant/user helper, fixture/reset module, Playwright config/setup/runtime/storageState/diagnostics/zero-skip scripts, WireMock/fake-gcs helpers, CI/docs) are mapped to Slices 1-3 with recorded justification. No unexplained new shared app primitive/component/schema/store."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename slug, status draft matches pre-approval state, date 2026-12-31 matches; worktree branch feat/361-e2e-harness is at baseline b71f124729c7d0d1df3253bbb4798be106fc248e with only untracked plan/ADR/round-1/round-2 reports before this write; no earlier dated record was rewritten. Artifact hashes checked: plan 817e673ed06e1b748ddce89a64c4e3d8254ef4348c2efa18127299b849d47d68, ADR 2dc05b5051f41de845303306f58af1565df93de16310dc73762ce6ce7cabceae. Round-3 destination docs/reports/challenge-artifact-plan-2026-12-31-deterministic-e2e-harness-round-3.report.json did not exist; docs/reports resolves to the real directory inside the worktree with no symlink redirect, and the report was written through a new temporary file in docs/reports renamed into place."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The human answers recorded in plan Decisions and ADR 0003 match the 2026-12-31 grilling round 1 answers and the earlier Playwright approval; issue #361 has 0 comments and stage:plan label, so human plan approval remains the gate before write-spec.",
+      "impact": "medium",
+      "validation": "Human plan approval after this pass round."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the worktree, plan, ADR, round-1 and round-2 reports, ticket/epic via read-only gh, cited repo source, schema, migrations, tests, workflows, README, GLOSSARY, and installed firebase-admin/@google-cloud/storage sources. No tests, emulators, containers, or packages were run and no files other than this round-3 report were written.",
+      "impact": "low",
+      "validation": "Run the plan's Slice 1-3 verification commands during implementation and validation."
+    },
+    {
+      "text": "Firebase Auth emulator tenant/action-link behavior and fake-gcs-server upload compatibility are feasible based on installed firebase-admin tenant flags and emulator host support, @google-cloud/storage STORAGE_EMULATOR_HOST support, and official Firebase docs for the Auth-only Node emulator without Java; these remain unrun stop-point spikes, not executed in this check.",
+      "impact": "high",
+      "validation": "Slice 1/2 spike: start firebase emulators:start --only auth, create a tenant with allowPasswordSignup and enableEmailLinkSignin, generate invite/reset/verify links, and exercise NextAuth and /users/profile/action. Slice 3 spike: upload through @google-cloud/storage 9.1.0 createWriteStream to fake-gcs-server."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh in a context that did not produce the revision, against the revised plan, ADR 0003, issue #361, epic #365, round-1 and round-2 reports as context, cited repo files, workflows, schema, tests, installed library sources, and official Firebase docs. Round 2 findings were verified fixed: F1 invited fixture is Prisma-only and excluded from setup/asUser with Slice 2 using a fresh invite and Slice 1 asserting isRegistered false; F2 seam unit tests cover env-unset default, loopback override, and non-loopback refusal with pure resolvers plus a built-server production-default check; F3 citation ranges corrected (prisma/schema.prisma:13-106, action.get.ts:20-72 with verifyEmail at :30, main.yml:7-21 plus :22-24). No supported findings remain. Residual risks: unrun Firebase Auth emulator tenant/action-link spike, unrun fake-gcs-server upload compatibility spike, unproven browser zero-error diagnostic determinism against the built server, and unmeasured CI runtime/prerequisite cost. Missing audits: none identified for plan stage. What would raise confidence: run the emulator and fake-gcs spikes, run the induced console/page/hydration failure check against the built server, and complete CI timing validation, then proceed to spec and later validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass with confidence 86: all twelve plan checks pass, no findings remain, no checks are not_run, no audits are missing, and no open questions remain.",
+      "Round 2 findings F1-F3 are resolved in the plan/ADR; no challenge escalation is needed. Human plan approval remains the separate plan gate before write-spec."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

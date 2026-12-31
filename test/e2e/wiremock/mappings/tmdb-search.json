@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPath": "/3/search/movie",
+    "queryParameters": {
+      "query": { "contains": "matrix" }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"results\":[{\"id\":103,\"title\":\"Fake Search Movie\",\"overview\":\"Search fixture overview with a long unbroken token abcdefghijklmnopqrstuvwxyz0123456789\",\"release_date\":\"2026-02-03\",\"poster_path\":\"/fake-poster.jpg\"}]}"
+  }
+}

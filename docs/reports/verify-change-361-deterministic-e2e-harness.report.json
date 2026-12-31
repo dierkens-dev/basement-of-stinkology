@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "2026-12-31",
+  "subject": "Ticket #361 branch feat/361-e2e-harness at 740a00d5a847c968bf9880a9cc583f97904e1448",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-361-e2e-harness branch feat/361-e2e-harness at HEAD 740a00d5a847c968bf9880a9cc583f97904e1448; git status clean after ignoring docs/reports/*.report.json. Review round 2 pass/proceed confidence 89 at that head."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exit 0: 26 files / 176 tests passed."
+    },
+    {
+      "id": "command-e2e",
+      "status": "pass",
+      "evidence": "pnpm test:e2e exit 0 with build: 12 passed / 0 skipped; 'E2E results ok: 12 passed, 0 skipped'; HTML and JSON reports produced; teardown clean."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 (Nitro Build complete)."
+    },
+    {
+      "id": "command-cypress-nonregression",
+      "status": "pass",
+      "evidence": "Cypress public-shell against dev.basementofstinkology.app: 20 passing / 1 pending token-gated / 0 failing; pnpm e2e still invokes Cypress."
+    },
+    {
+      "id": "command-startup-guards",
+      "status": "pass",
+      "evidence": "Built server with BOS_MAILJET_API_URL=https://example.com/v3.1/send exited 1 with loopback error; loopback values started and listened. Unit tests cover all seam defaults/overrides/refusals, IPv6/uppercase links, pass-through storage authClient, and isolated HOME E2E upload success without ADC."
+    },
+    {
+      "id": "criterion-local-harness",
+      "status": "pass",
+      "evidence": "pnpm test:e2e builds once, starts Postgres/Auth emulator/WireMock/fake-gcs-server/Nuxt, seeds fixtures, resets per test, and runs 12 offline Playwright tests."
+    },
+    {
+      "id": "criterion-multi-role-auth",
+      "status": "pass",
+      "evidence": "Setup signs admin/editor/viewer/unverified through real /sign-in; smoke asserts role gating and invited fixture Prisma-only isRegistered false; email invite/reset/verify action-link flows pass."
+    },
+    {
+      "id": "criterion-external-fakes",
+      "status": "pass",
+      "evidence": "WireMock TMDB query-matched stub and Mailjet send capture verified; fake-gcs uploads avatars/backdrops with bytes/content-type assertions; browser network guard zero unexpected requests."
+    },
+    {
+      "id": "criterion-ui-hygiene",
+      "status": "pass",
+      "evidence": "Console/page/hydration diagnostics fixture auto-wired; watch-list hash hydration mismatch fixed; no allowlists remain except expected 401 rejected password login."
+    },
+    {
+      "id": "criterion-ci-e2e",
+      "status": "pass",
+      "evidence": "Accepted by Chris on 2026-12-31 as release-stage check; workflow committed with E2E job and Deploy Development dependency; CI run observed on push/PR during release."
+    },
+    {
+      "id": "criterion-production-default",
+      "status": "pass",
+      "evidence": "Accepted by Chris on 2026-12-31 with automated seam default/refusal evidence and no test route; production-cloud-env manual observation waived."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Chris replied \"accepted\" on 2026-12-31 accepting both ticket Manual QA items as release-stage/residual checks: PR E2E check observed when pushed, and production-build absence verified/waived with automated loopback/seam evidence. Recorded in ticket."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "low",
+      "summary": "CI E2E job has not been observed running on a PR/main; workflow YAML is committed and gated but runtime proof requires push/PR at release stage.",
+      "evidence": "No push occurred during implementation/validation; ticket manual QA item 1 remains unchecked.",
+      "location": "pull_request.yml:19; main.yml:23"
+    },
+    {
+      "id": "V2",
+      "severity": "low",
+      "summary": "Security round 2 follow-up noted inherited NITRO_*/NUXT_* env can override loopback HOST; not fixed after review pass head to avoid mutating reviewed SHA; add to follow-up/next patch if desired.",
+      "evidence": "Security lens verification on 740a00d; test server local only; default test env no NITRO vars.",
+      "location": "test/e2e/global-setup.ts:85-107"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual QA items are genuinely human confirmations (PR check and production-build test mechanism absence), so validation stays partial until answered or explicitly waived.",
+      "impact": "medium",
+      "validation": "Human confirms both checklist items or accepts residual risk at release approval."
+    },
+    {
+      "text": "Release-stage CI run will verify E2E job timing and artifact upload; no push/PR was performed in validation.",
+      "impact": "medium",
+      "validation": "Push branch and open PR during release-change then observe E2E job."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All required checks pass at reviewed head 740a00d; Chris accepted the two Manual QA items on 2026-12-31. Residual low NITRO_*/NUXT_* env inheritance follow-up and CI runtime remain release-stage observations. Missing audits: none.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 16,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 7,
+    "verify.criteria_verified": 7,
+    "verify.manual_qa_required": false,
+    "verify.confidence": 90,
+    "verify.audits_missing": 0
+  }
+}

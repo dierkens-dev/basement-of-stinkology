@@ -1,6 +1,6 @@
-import { Storage } from "@google-cloud/storage";
 import crypto from "node:crypto";
 import { Readable } from "node:stream";
+import { createAssetStorage } from "~/services/asset-storage.server";
 import { prisma } from "~/services/prisma.server";
 import { invariant } from "~/utils/invariant";
 
@@ -9,7 +9,7 @@ invariant(
   "BOS_ASSET_BUCKET_NAME should be set",
 );
 
-const storage = new Storage();
+const storage = createAssetStorage();
 const bucket = storage.bucket(process.env.BOS_ASSET_BUCKET_NAME);
 
 export default defineEventHandler(async (event) => {

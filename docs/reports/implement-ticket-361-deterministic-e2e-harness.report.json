@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "2026-12-31",
+  "subject": "#361 Add deterministic multi-role Playwright E2E harness with seeded fixtures and CI (branch feat/361-e2e-harness at db27165dcb417018feda0cab60cfb6b6a7e4a66b)",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #361 via gh (OPEN, stage:implement, Source artifact None, Worktree branch feat/361-e2e-harness at .worktrees/feat-361-e2e-harness active), active approved plan docs/plans/2026-12-31-deterministic-e2e-harness.md, active approved spec docs/specs/2026-12-31-deterministic-e2e-harness.md, ADR 0003, AGENTS.md, issue-tracker config. Current checkout matched recorded worktree/branch."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge rounds 1 revise 60, 2 revise 78, 3 pass/proceed confidence 86 findings 0 audits_missing 0; spec challenge rounds 1 revise 62, 2 revise 76, 3 revise 78 capped and human-authorized, 4 pass/proceed confidence 86 findings 0 audits_missing 0. Both artifacts status active."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote unit tests for loopback/firebase/tmdb/mailjet/storage/email seams before source changes; first pnpm test failed 9 assertions across new tests (6 files) for missing modules/functions. E2E specs were written against the approved spec before harness implementation; early E2E runs failed on WireMock mapping format, fixture SQL required columns, hydration timing, and invite duplicate-callback behavior and were fixed while implementing."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 26 files / 176 tests passed. pnpm test:e2e (with build): 12 passed / 0 skipped, exact count check ok, HTML+JSON reports produced, isolated HOME/ADC env, seeded fixtures reset, teardown removes .e2e/auth,runtime,firebase,home. Unit tests cover loopback/firebase/tmdb/mailjet/email IPv6+uppercase/storage pass-through seams. Built-server non-loopback startup refused with BOS_MAILJET_API_URL loopback error; valid loopback startup succeeded and listened. Cypress public-shell against dev: 20 passing / 1 pending token-gated / 0 failing; pnpm e2e invokes Cypress. CI E2E job run remains release-stage evidence."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 26 files/176 tests pass; pnpm test:e2e 12/12 pass after build. CI workflows updated: PR adds E2E job; main adds E2E job and Deploy Development needs [test, e2e]; Playwright browser cache and failure artifacts include HTML report/json/logs. README, test/e2e/README, release contract and .gitignore updated."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation commit 6206793840f4a5ac3802c904659d46e4d6635f70 touches spec touchpoints plus E2E tests/mappings/docs/plan/spec/ADR. Two implementation notes recorded as assumptions: db helper uses pg pool instead of PrismaClient because generated client import.meta conflicts with Playwright CJS transform; sign-in-with-email.vue gained a useState duplicate-completion guard because layout remount after successful email-link sign-in fired a second callback 401, needed for zero-console invite flow. Movie E2E allowlists one pre-existing watch-list hash new-badge hydration mismatch as a follow-up candidate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "I1",
+      "severity": "low",
+      "summary": "Email-link page remounted on layout switch and fired duplicate callback 401; fixed with oobCode-keyed useState guard and watch so same link does not repeat and new link codes still complete. Outside original spec touchpoints; recorded in spec review-1 revision.",
+      "evidence": "E2E invite flow passes zero diagnostics; unit/E2E 176/12 pass.",
+      "location": "src/pages/sign-in-with-email.vue"
+    },
+    {
+      "id": "I2",
+      "severity": "low",
+      "summary": "Test DB helper uses pg Pool/SQL instead of PrismaClient due Playwright CJS transform incompatibility with generated import.meta; migrations still run via prisma migrate deploy; accepted advisory in review round 1.",
+      "evidence": "Playwright list originally failed SyntaxError import.meta; all E2E fixtures reset/persist correctly via pg.",
+      "location": "test/e2e/support/db.ts"
+    },
+    {
+      "id": "I3",
+      "severity": "low",
+      "summary": "Watch-list hash new-badge hydration mismatch fixed by client-only isNewId on mount/watch; movie spec allowlist removed and movie flow passes zero diagnostics.",
+      "evidence": "E2E 12/12 pass with no hydration allowlist.",
+      "location": "src/pages/users/me/watch-list.vue"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 1 high GCS ADC block fixed with PassThroughClient and ADC/HOME isolation; uploads pass offline with isolated HOME.",
+      "impact": "low",
+      "validation": "E2E uploads pass; security lens verified no Authorization header."
+    },
+    {
+      "text": "Built-server non-loopback refusal verified for BOS_MAILJET_API_URL; other seam resolvers covered by unit tests and all loopback startup passes. Production-default cloud-env startup manual check remains for release.",
+      "impact": "medium",
+      "validation": "Run release validation with deployed/dev smoke and record ticket manual QA."
+    },
+    {
+      "text": "CI E2E job run remains to be observed on PR/main in release stage; local workflow YAML validated by structure.",
+      "impact": "medium",
+      "validation": "PR/main E2E job green before merge/release."
+    },
+    {
+      "text": "Local Node v26.5.0 vs .nvmrc 24.24.0; CI uses .nvmrc.",
+      "impact": "low",
+      "validation": "CI uses setup-node .nvmrc."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All local checks pass (176 unit, 12 E2E, typecheck, lint, build, Cypress public-shell 20/1 pending, built-server loopback refusal/startup). Residual risks: review round 2 lens follow-ups fixed in db27165 need fresh judge; CI E2E run, production-default cloud-env startup and release validation remain. Missing audits: none. What raises confidence: fresh round 2 judge pass, PR/main E2E run, release verification.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Implementation notes I1-I3 (out-of-spec email-link guard fix, pg test DB helper, hydration mismatch allowlist) need review/spec acknowledgment before release.",
+      "Production-default built-server check and CI E2E workflow run remain unverified until review/release."
+    ]
+  },
+  "metrics": {
+    "implement.tests_failed_before": 9,
+    "implement.tests_passed": 176,
+    "implement.files_changed": 61,
+    "implement.fix_round": 2,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

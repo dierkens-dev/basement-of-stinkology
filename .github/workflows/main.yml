@@ -19,9 +19,41 @@ jobs:
       - run: pnpm test
       - run: pnpm typecheck
       - run: pnpm lint
+  e2e:
+    name: E2E
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.3.0
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4.1.0
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e
+          path: |
+            .e2e/results.json
+            .e2e/logs
+            test-results
+            playwright-report
+          if-no-files-found: ignore
   deploy:
     name: Deploy Development
-    needs: test
+    needs: [test, e2e]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4.3.0

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read docs/releases/2026-12-31-deterministic-e2e-harness.md in full (sha256 4b59911305a11d78b04d90de7a56f84697cdf930012c12f85904a188f12bcb6b), docs/agents/release.md (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), and workflows main.yml, pull_request.yml, and version_tag.yml. Contract alignment holds: merge to main runs Test and E2E then Deploy Development (Pulumi stack dev; needs [test, e2e]); pull request runs Test, E2E, and Preview Development (Pulumi preview stack dev); version_tag.yml tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.29 and runs Migrate Production (Cloud SQL proxy against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6 then pnpm prisma migrate deploy), Deploy Production, and Publish Release Notes from a matching CHANGELOG.md section; rollback matches release.md:15; no feature flag system or traffic splitting exists; observability and 24h follow-up match release.md. Verified anchors: origin/main and production v1.5.28 peel to b71f124729c7d0d1df3253bbb4798be106fc248e; branch feat/361-e2e-harness at e0820eb7f18d02c5497d88be5ef926eb153cbff9; v1.5.29 absent locally and via git ls-remote; no open PR; recent Main and Version Tag runs succeeded; ticket #361 is OPEN at label stage:release. No contract disagreement remains; release-notes and release-actions findings are classified under their own checks."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #361 is OPEN with label stage:release; both Manual QA boxes are checked with Chris's 2026-12-31 acceptance recorded as release-stage/residual checks. Active plan docs/plans/2026-12-31-deterministic-e2e-harness.md is active (challenge round 3 pass/proceed confidence 86, 0 findings, audits_missing 0); active spec docs/specs/2026-12-31-deterministic-e2e-harness-review-1.md is active and supersedes the original spec (original spec challenge round 4 pass/proceed 86, 0 findings, audits_missing 0; review round 2 notes review-1 is a mechanical revision). Review round 2 docs/reports/review-change-361-deterministic-e2e-harness-round-2.report.json is pass/proceed confidence 89 at reviewed head 740a00d5a847c968bf9880a9cc583f97904e1448 with 0 missing audits and only three low advisories. Validation docs/reports/verify-change-361-deterministic-e2e-harness.report.json is pass/proceed confidence 90 with 0 missing audits, 7/7 criteria verified, pnpm test 26 files/176 tests, pnpm test:e2e 12 passed/0 skipped, typecheck/lint/build exit 0, Cypress public-shell 20 pass/1 pending, and loopback refusal/startup checks. Worktree HEAD e0820eb adds only review round 2 and validation reports after 740a00d; ticket Worktree record matches branch feat/361-e2e-harness, path .worktrees/feat-361-e2e-harness, Status active, Reviewed head none, Cleanup none. CI E2E and production-cloud-env manual checks are accepted release-stage gates in the plan; production tag/deploy still requires separate explicit approval."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-status b71f124729c7d0d1df3253bbb4798be106fc248e..e0820eb7f18d02c5497d88be5ef926eb153cbff9 contains no prisma/, schema, migration, seed, or data files. Plan line 32 records no schema or backfill changes and expects production Migrate Production to report no pending migrations. Testcontainers Postgres in test/e2e/global-setup.ts applies repo migrations only to a disposable test database. No migration dry run or data rollback is required for this release range; rollback has no data-loss caveat."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Release diff contains no infrastructure/, Pulumi config, .env, secret, Nuxt config, or permission files; workflows changed only to add E2E jobs and Deploy Development dependency, and package.json adds devDependencies plus the test:e2e script. infrastructure/app/compute/web-cloud-run.ts injects only existing BOS_*/AUTH_ORIGIN envs, and Pulumi stack configs contain no FIREBASE_AUTH_EMULATOR_HOST, BOS_TMDB_BASE_URL, BOS_MAILJET_API_URL, or STORAGE_EMULATOR_HOST values. The new code seams are unset in production, and src/server/plugins/validate-test-env.ts plus loopback resolvers reject non-loopback values. README.md documents BOS_MAILJET_API_KEY/SECRET and pnpm test:e2e; no secret values appear in the diff. Repo has no feature flag system, matching release.md:14. Plan line 15's no-env-var wording is imprecise against line 33's new seams, but no deployed config, secret, permission, or flag change is required or unsafe."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 30, 33-34 and steps 3-5 define a flagless staged rollout: PR to main with Refs #361 and no closing keyword, wait for Test/E2E/Preview Development, squash merge with matched head, Main Test/E2E then Deploy Development to dev, dev verification, then separate explicit production approval before annotated tag v1.5.29 triggers Version Tag. Production traffic moves to the new Cloud Run revision after successful deploy with no canary or flag controls in the repo. The disable path is the contract rollback; no migration or data risk exists. Ordering is appropriate for a harness, CI, and small app-fix change."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 34 matches docs/agents/release.md:15: dev rollback reverts the merge commit on main and lets main.yml redeploy dev; production rollback reverts commit(s) on main and pushes the next patch tag (for example v1.5.30) or routes Cloud Run production traffic to the previous revision after owner confirmation. No migrations need reverting and no production data loss is introduced. Stop points lines 50-53 cover preflight mismatch, dirty tree, failed checks, PR head mismatch, readiness failure, dev verification failure, missing approval, post-tag failure, and pre-close closure. No rollback finding remains."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan lines 35, 43-45 and 52 cover workflow job results (Test/E2E/Deploy Development; Migrate Production/Deploy Production/Publish Release Notes), dev and production readbacks for /, /privacy, /changelog, /faq, /sign-in, /install, missing path 404, /api/auth/providers, Cloud Run service revision/traffic and ERROR/5xx logs, Cypress public-shell.cy.ts (20 pass/1 pending) plus changelog.cy.ts (3) and faq.cy.ts (10 pass/1 pending), GitHub Release skip-warning check, and 24h follow-up. Cypress public-shell covers the contract's landing Sign in link, signed-in hub, FAQ links, and shell responsiveness checks. However the plan never exercises the two changed production app paths in dev or production: the oobCode-keyed email-link completion guard in src/pages/sign-in-with-email.vue and the client-only watch-list hash new-badge hydration in src/pages/users/me/watch-list.vue. Existing deployed Cypress specs do not target sign-in-with-email completion or the watch-list new badge, leaving F6."
+    },
+    {
+      "id": "release-notes",
+      "status": "fail",
+      "evidence": "Plan lines 25, 31 and 34 claim no user-facing change, no CHANGELOG.md v1.5.29 section, and expected Publish Release Notes skip with /changelog staying at v1.5.28. docs/agents/release.md:13 requires a newest-first section for notable changes visitors or members can see or do and excludes only refactors, architecture, dependencies, CI, database, test, and internal process changes. Branch diff b71f124..e0820eb includes two production app behavior fixes: src/pages/sign-in-with-email.vue changes email-link completion from a one-shot component flag to an oobCode-keyed persisted guard with watcher (allowing a new link in the same SPA session while guarding duplicate same-code completion), and src/pages/users/me/watch-list.vue changes hash-based new-badge rendering to client-only mount/watch state (fixing SSR/client hydration mismatch). Both are user-visible behavior/UI fixes, not CI/test/refactor changes, so the no-user-facing-change claim is unsupported; Publish Release Notes would skip GitHub Release v1.5.29. F1 applies."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified anchors: branch feat/361-e2e-harness at e0820eb; reviewed head 740a00d; origin/main and v1.5.28 at b71f124; v1.5.29 absent locally and via git ls-remote; no open PR; ticket stage:release; main checkout /Users/chris/Code/Personal/basement-of-stinkology is at 9d40945 behind origin/main by 32 commits and dirty with unrelated tracked/untracked files; skills CLI /Users/chris/Code/Personal/skills/dist/cli.mjs exists. Plan production tag, workflow watch, and stop points are directionally sound, but four action defects remain: F2 omits exact runnable commands/environment for deployed Cypress and push/PR/merge/tag steps; F3 omits worktree auto-removal/cwd handling and exact cleanup command/path; F4 has preflight/commit ordering and diff-scope contradictions; F5 leaves before-close reminder timing unspecified. Steps 4 and 6 rely on Cypress against deployed URLs while cypress.config.ts defaults baseUrl to http://localhost:3000. Steps 3-7 assume worktree paths exist after a --delete-branch squash merge that issue-tracker.md:70 defines. Step 1 asks for post-commit clean tree and PR head match before step 2 makes the commit and step 3 opens the PR."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets a 24-hour window after production deploy with immediate and before-close checks. Plan line 36 sets the window to 24 hours after Deploy Production completion, keeps #361 open at stage:follow-up until pass or explicit risk acceptance, and stop point line 53 forbids closing before follow-up or risk acceptance. Step 6 performs immediate production readbacks, Cypress, GitHub Release, and Cloud Run log checks; dev verification is a gate before production approval and does not start the window. Window length and start are present and suitable; the missing before-close reminder timing is recorded as F5 under release-actions."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: release plan lines 15, 24-25, 31, 34 (Change, Release notes gate, Release contract alignment). Trigger: release proceeds as written with no CHANGELOG v1.5.29 entry. Consequence: the branch ships two production user-facing app fixes (oobCode-keyed email-link completion guard in src/pages/sign-in-with-email.vue and client-only watch-list new-badge hydration in src/pages/users/me/watch-list.vue), but the plan claims no user-facing change, Publish Release Notes skips GitHub Release v1.5.29, and /changelog remains at v1.5.28, contrary to docs/agents/release.md:13 if the fixes are notable. Fix direction: evaluate both fixes against the notable user-facing bar; if notable, add '## v1.5.29 - 2026-12-31' newest-first with user-facing bullets, update plan expected Publish Release Notes/changelog results and steps 4/6 readbacks, and rerun or update changelog Cypress coverage; if judged non-notable, record explicit rationale and remove the definitive 'no user-facing change' claim rather than leaving the contract rationale unsupported.",
+      "evidence": "Plan line 25 says 'Release notes gate: no user-facing change; no CHANGELOG.md section added' and line 31 expects Publish Release Notes skipped; lines 15 and 34 acknowledge 'email-link sign-in duplicate-callback guard keyed by oobCode' and 'client-only watch-list hash new-badge hydration state' plus 'app fixes are small and revertible.' Diff b71f124..e0820eb shows src/pages/sign-in-with-email.vue replaces let attemptedCompletion with linkCode/useState attemptedCompletionCode + tryCompleteSignIn + watch, and src/pages/users/me/watch-list.vue replaces route hash expression with isNewId ref set onMounted and watch(route.hash). docs/agents/release.md:13 requires CHANGELOG entries for notable member/visitor changes and excludes CI/test/refactor/architecture changes. CHANGELOG.md currently starts at v1.5.28; .github/workflows/version_tag.yml:67-77 skips publishing when no section matches.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 15, 24-25, 31, 34"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: release plan lines 40-46 (Release actions steps 3-6). Trigger: operator runs the actions from the plan as written. Consequence: the plan omits exact runnable commands, working directories, and environment for push, PR create, squash merge, annotated tag/push, and especially deployed Cypress checks; steps 4 and 6 say run public-shell.cy.ts, changelog.cy.ts, and faq.cy.ts against dev/production without a baseUrl, while cypress.config.ts defaults baseUrl to http://localhost:3000. A plain cypress run tests localhost or fails, so deploy verification can pass against the wrong app or fail unnecessarily and invalidate the dev gate. Fix direction: add exact commands with cwd and arguments for branch push, gh pr create with Refs #361 and no closing keyword, gh pr merge --squash --delete-branch --match-head-commit \"$BRANCH_HEAD\" (or deliberately chosen merge flags), tagged tag create/push with peeled-target check, and deployed Cypress runs with explicit --config baseUrl=https://dev.basementofstinkology.app,video=false (and production URL) plus spec paths and expected pass/pending counts; include exact readback/curl/gh commands and side effects.",
+      "evidence": "Plan line 42 says only 'squash merge with --match-head-commit \"$BRANCH_HEAD\"' without a command; line 43 says run public-shell.cy.ts (20 pass/1 pending), changelog.cy.ts (3), faq.cy.ts (10 pass/1 pending) against dev; line 44 says create annotated tag v1.5.29, verify peeled target, push tag; line 45 says run Cypress public-shell, changelog, faq against production; no baseUrl or --config appears in the plan. cypress.config.ts:11 sets baseUrl: 'http://localhost:3000'. docs/agents/issue-tracker.md:70 defines merge as gh pr merge <number> --squash --delete-branch --match-head-commit <sha>. Prior release plans docs/releases/2026-12-31-tmdb-gateway-movie-cache.md and 2026-12-31-movie-search-modal-overflow.md supply explicit baseUrl/video=false/tag commands to prevent this.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 40-46"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: release plan lines 42-46 (Release actions steps 3, 4, 7). Trigger: operator follows issue-tracker merge semantics with --delete-branch from the main checkout, or reaches cleanup after gh has already removed the clean linked worktree and branch. Consequence: step 3 does not state cwd or the cleanup consequence; step 4 dev verification and step 7 release report path assume .worktrees/feat-361-e2e-harness exists; step 7 invokes skills CLI without exact path or absence check and maps any cleanup failure to cleanup-pending. If gh auto-removes the worktree, report writing and cleanup fail/misrecord even though cleanup succeeded; if operator verifies from the current main checkout, it is 32 commits behind origin/main and dirty. Fix direction: specify step 3 cwd, keep a checkout of the merged origin/main (or surviving worktree) for dev verification, and before step 7 cleanup run git worktree list and branch existence checks. If worktree/branch are already absent, record Status removed and Cleanup removed with git evidence and write the release report in main checkout docs/reports without invoking CLI; if active remains, run exact node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat/361-e2e-harness --merged-head \"$BRANCH_HEAD\" with full 40-character post-docs SHA. Record removed/pending: <evidence> accurately and do not roll back release on cleanup failure.",
+      "evidence": "Plan line 42 omits cwd/--delete-branch; line 43 does dev verification after merge; line 46 writes docs/reports/release-change-2026-12-31-deterministic-e2e-harness.report.json then runs 'skills CLI worktree --remove feat/361-e2e-harness --merged-head \"$BRANCH_HEAD\"' from main checkout without full CLI path or existence check. docs/agents/issue-tracker.md:70 includes --delete-branch; gh 2.103 worktree-aware merge behavior and prior repo release reports (for example challenge-artifact-release-2026-12-31-movie-search-modal-overflow-round-3.report.json) record auto-removal of clean linked worktrees when merge runs from main checkout. Current main checkout git status shows 9d40945 behind origin/main and dirty with unrelated modifications/untracked files; .worktrees/feat-361-e2e-harness exists at e0820eb. /Users/chris/Code/Personal/skills/dist/cli.mjs exists and remove-worktree requires branch plus 40-char merged-head equal to worktree HEAD.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 42-46"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: release plan lines 40-41 (Release actions steps 1-2). Trigger: operator runs step 1 read-only preflight and step 2 docs commit literally. Consequence: step 1 asks to confirm the worktree HEAD after release docs commit is clean and PR head matches branch head before step 2 creates the commit and step 3 opens the PR; the worktree currently has untracked release plan and will contain this challenge report, so a literal clean-tree preflight stops on its own pending release docs. Step 2 says verify diff from 740a00d is docs/reports only, but the release plan is under docs/releases, and no explicit git add/commit command or no-edit-after-commit BRANCH_HEAD rule is stated. Fix direction: preflight should allow expected pending release docs (release plan and challenge reports) and defer clean-tree/PR-head checks to after step 2 commit and step 3 PR creation; step 2 should list exact git add/commit paths, verify diff 740a00d..HEAD covers docs/releases plus docs/reports only, then capture full 40-character BRANCH_HEAD and record it in the release report/ticket without editing the committed plan.",
+      "evidence": "Plan line 40 says in read-only preflight 'confirm worktree HEAD after release docs commit is clean' and 'PR head matches branch head'; current gh pr list is empty and git status --porcelain --untracked-files=all shows only untracked docs/releases/2026-12-31-deterministic-e2e-harness.md (this report will add docs/reports/challenge-artifact-release-2026-12-31-deterministic-e2e-harness-round-1.report.json). Plan line 41 says 'verify diff from 740a00d is docs/reports only; record full 40-char BRANCH_HEAD' even though docs/releases/2026-12-31-deterministic-e2e-harness.md is in the release docs commit; current e0820eb adds only docs/reports reports after 740a00d.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 40-41"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: release plan lines 36 and 46 (Follow-up window and step 7). Trigger: operator schedules the '24h follow-up reminder' at or after the 24-hour boundary. Consequence: the before-close check can land at or after window close, leaving almost no second observation point, contrary to docs/agents/release.md:24 requiring checks immediately after deploy and again before the window closes. Fix direction: record Deploy Production completion timestamp and the +24h close deadline; schedule the reminder at +23h or otherwise explicitly before close with the follow-up checks listed; keep immediate step 6 production readbacks and Cypress checks.",
+      "evidence": "docs/agents/release.md:24 requires a 24-hour follow-up window with immediate and before-close checks. Plan line 36 sets 24 hours after Deploy Production completion and line 46 only says 'schedule 24h follow-up reminder' without a +23h or before-close timestamp; step 6 covers immediate readbacks. Prior repo release reports (for example challenge-artifact-release-2026-12-25-private-group-access-phase-2-round-1.report.json) classify a +24h boundary reminder as a defect and require +23h scheduling.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 36, 46"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: release plan lines 35, 43, 45 (Observability/health, steps 4 and 6). Trigger: dev and production verification follow the listed readbacks and Cypress specs. Consequence: deployed checks cover public shell, /api/auth/providers, /faq, /changelog, 404, Cloud Run status/logs, and workflow jobs, but none exercises the two changed production app paths: email-link completion guard in src/pages/sign-in-with-email.vue and watch-list new-badge hydration in src/pages/users/me/watch-list.vue. A regression in those user flows could ship unobserved, contrary to docs/agents/release.md:22 requiring the changed flow be exercised in the deployed environment. Fix direction: add an explicit dev verification and production immediate check for watch-list new-badge rendering (mocked session or test account) and email-link completion behavior (dev action link or duplicate/new-code check), or record explicit accepted residual risk with rationale if live verification is not feasible.",
+      "evidence": "Plan lines 35, 43, 45 name only route readbacks and Cypress public-shell.cy.ts, changelog.cy.ts, faq.cy.ts. cypress/e2e contains no sign-in-with-email spec and no watch-list new-badge assertion (grep found no is-new/new-badge coverage in cypress/e2e; public-shell covers shell/session/FAQ/responsive checks). Diff b71f124..e0820eb changes src/pages/sign-in-with-email.vue and src/pages/users/me/watch-list.vue. docs/agents/release.md:22 requires exercising the changed flow in the deployed environment and checking Cloud Run logs. Local test/e2e/movies.spec.ts and account-email.spec.ts cover local builds, not deployed dev/production.",
+      "location": "docs/releases/2026-12-31-deterministic-e2e-harness.md lines 35, 43, 45"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Reviewed code head 740a00d5a847c968bf9880a9cc583f97904e1448 remains the source committed for release; e0820eb adds only review round 2 and validation reports, and the pending release plan/challenge report are docs-only. No source/runtime/config diff occurred after review or validation.",
+      "impact": "low",
+      "validation": "Before push, confirm git diff --name-only 740a00d..HEAD after the release docs commit lists only docs/releases/2026-12-31-deterministic-e2e-harness.md and docs/reports/*.report.json, with no source/config/test changes."
+    },
+    {
+      "text": "Plan challenge round 3, original spec challenge round 4, review round 2, validation report, and Chris's recorded 2026-12-31 Manual QA acceptance are valid evidence; this fresh challenge did not rerun pnpm test, pnpm test:e2e, typecheck, lint, build, Cypress, or live GCP checks and relied on read-only repo/ticket/workflow inspection.",
+      "impact": "medium",
+      "validation": "Observe PR and Main E2E runs and dev/production readbacks after human approval; rerun any command if evidence freshness is doubted."
+    },
+    {
+      "text": "New loopback-only seams remain unset in dev and production; Pulumi stack configs and web-cloud-run.ts confirmed no such envs are injected, and startup validation rejects non-loopback values. Setting a loopback seam in production would enable test behavior, so deployment configs must remain unchanged.",
+      "impact": "medium",
+      "validation": "Recheck Pulumi dev/production env lists and Cloud Run service envs after deploy; confirm startup validation logs/behavior remain unchanged."
+    },
+    {
+      "text": "Ticket #361 Manual QA checkboxes reflect Chris's acceptance as release-stage/residual checks, and this challenge does not grant release approval. Explicit human release approval remains required before push/merge/dev deploy, with a separate explicit production approval after dev verification.",
+      "impact": "medium",
+      "validation": "Record explicit approval in ticket/release report before outward actions; stop if approval is absent."
+    }
+  ],
+  "openQuestions": [
+    "Should the email-link duplicate-callback guard and watch-list new-badge hydration fix ship as notable user-facing changes with a v1.5.29 CHANGELOG/GitHub Release entry, or be documented as non-notable with explicit rationale?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2026-12-31-deterministic-e2e-harness.md in full (sha256 4b59911305a11d78b04d90de7a56f84697cdf930012c12f85904a188f12bcb6b), docs/agents/release.md (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, ticket #361 via read-only gh (body, labels, checkboxes, worktree record), active plan (sha256 2b00abc397c3c981e35e0138bf380b95eb69660b3943ee2a334168fc1d12ecf3), active review-1 spec (sha256 f55f6aef70a9a1b75fe88e218733ca50a4434b330201e24a22835d3fa6653bf3), plan round 3 and spec round 4 challenge reports, review round 2 (sha256 39445f20feaaa3bad8e0cf2705943644f3cf873ea356a5bd158b99b958ada639), validation report (sha256 446a66f43aa3ead015cf8e2b64a98e36fb98a9cad607e9bdbc57506e6725ffe7), CHANGELOG.md, package.json, Dockerfile, all three workflows, Cypress config/specs, source diff for sign-in-with-email/watch-list/seams, Pulumi config/web-cloud-run.ts, git refs/tags/worktrees/status, gh open PR and recent workflow runs, and skills CLI presence/prior cleanup evidence. Verified state: branch feat/361-e2e-harness at e0820eb with reviewed head 740a00d; origin/main and v1.5.28 at b71f124; v1.5.29 absent locally and remotely; no open PR; recent Main and Version Tag runs success; ticket stage:release; no prisma/migration/infrastructure/secret diff; workflows gate Deploy Development on test+e2e and Version Tag release-notes skip path matches plan. Findings F1-F6: F1 medium release-notes no-user-facing-change claim contradicts two production app fixes and would skip GitHub Release/changelog; F2 medium missing exact commands/environment for deployed Cypress and push/PR/merge/tag actions; F3 medium PR merge worktree auto-removal/cwd cleanup state unhandled; F4 low preflight/commit ordering and diff-scope contradictions; F5 low follow-up reminder before-close timing unspecified; F6 low deployed checks omit changed email-link and watch-list app flows. Risks left open: PR/Main E2E runs not yet observed; human release approval not yet obtained; dev and production deploy/readbacks/Cypress and 24h follow-up unexecuted; main checkout behind/dirty and gh merge worktree outcome unverified; changed app fixes not exercised post-deploy; low residual NITRO_*/NUXT_* env inheritance accepted as follow-up. Named missing audits: 0. What would raise confidence: revise F1-F6, rerun a fresh challenge round, observe PR and Main E2E green, execute dev verification with explicit baseUrl and changed-flow checks, obtain separate explicit production approval, complete production readbacks and before-close follow-up, and record cleanup outcome. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is partial/revise with six findings (F1-F3 medium, F4-F6 low): release planning defects affect notes/contract compliance, deployed verification commands, worktree cleanup handling, preflight ordering, follow-up timing, and changed-flow observability.",
+      "Confidence 74 is below the default repo threshold of 80 and the release-notes classification question remains open; revise the plan and rerun a fresh challenge before human release approval.",
+      "Release approval is still required before outward actions; production tag/deploy remains separately gated after dev verification."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 74,
+      "findings_total": 6,
+      "risks_open": 6,
+      "audits_missing": 0
+    }
+  }
+}

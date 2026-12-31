@@ -41,7 +41,13 @@ const retryLink = computed(() =>
 
 const completionError = ref<string | null>(null);
 const isCompleting = ref(false);
-let attemptedCompletion = false;
+const linkCode = computed(() =>
+  typeof route.query.oobCode === "string" ? route.query.oobCode : "",
+);
+const attemptedCompletionCode = useState<string | null>(
+  "email-link-signin-attempted-code",
+  () => null,
+);
 
 const { signIn } = useAuth();
 
@@ -79,14 +85,28 @@ async function completeSignIn() {
   }
 }
 
-onMounted(() => {
-  if (!linkMode.value || attemptedCompletion) {
+const mounted = ref(false);
+
+function tryCompleteSignIn() {
+  if (
+    !mounted.value ||
+    !linkMode.value ||
+    !linkCode.value ||
+    attemptedCompletionCode.value === linkCode.value
+  ) {
     return;
   }
 
-  attemptedCompletion = true;
+  attemptedCompletionCode.value = linkCode.value;
   void completeSignIn();
+}
+
+onMounted(() => {
+  mounted.value = true;
+  tryCompleteSignIn();
 });
+
+watch([linkMode, linkCode], tryCompleteSignIn);
 
 const validationSchema = toTypedSchema(
   z.object({

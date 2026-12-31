@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "sha256:write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-31-deterministic-e2e-harness.md is active, approved by Chris on 2026-12-31; plan challenge round 3 passed at confidence 86 with audits_missing 0. Ticket #361 has Worktree branch feat/361-e2e-harness at .worktrees/feat-361-e2e-harness and stage:spec; blocked label removed after human cap decision."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Read latest plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-deterministic-e2e-harness-round-3.report.json: pass/proceed, confidence 86, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec touchpoints verified against worktree at b71f124: package scripts/deps, prisma schema/models, nuxt auth config, Firebase client/admin modules, email action route and rewrite, TMDB gateway baseUrl options, Mailjet endpoint, avatar/backdrop storage routes, admin users routes, event index Apple Music embed URL, auth pages/selectors, workflow files, README, release contract, and installed firebase-admin 14.7.0/@google-cloud/storage/Nitro behavior."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec challenge rounds 1-3 mechanical findings fixed; round 4 pass/proceed confidence 86 verifies F1-F4 from round 3: createTenant uses emailSignInConfig matching firebase-admin 14.7.0, .e2e directories created before writes and temp files cleaned, db/auth helpers lazy getDb()/getTenantAuth(), auth.setup imports shared fixture and contexts pass baseURL/network/diagnostics. Earlier rounds fixed AUTH_ORIGIN /api/auth, zero-skip exact counts per slice, TMDB /3 path, Apple Music embed stub, 401 allowlist, partial setup cleanup, fixed event IDs/smoke spec, Nitro default plugin export."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 18 numbered test cases: unit cases for loopback/firebase/tmdb/mailjet/storage/email seams; E2E smoke role/login/logout zero-diagnostic tests; slice 2 movie add/invite/reset/verify flows; slice 3 avatar/backdrop/invalid-type uploads; and manual failure checks. Round 4 challenge passed spec-tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands cover install, test, e2e exact count checks (5/9/12 by slice), typecheck/lint/build, built-server defaults, Cypress non-regression, induced assertion/skip/diagnostic failures, startup seam refusal and valid loopback startup, partial setup cleanup, network block, CI, and docs checks; round 4 passed spec-verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec makes no product/scope/behavior decisions beyond the approved plan; round 4 passed spec-plan-fit, spec-design-decisions, spec-scope, and spec-gaps."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Plan remains approved and active; spec execution requires normal spec approval before implementation.",
+      "impact": "low",
+      "validation": "Human replies approve to mark spec active and hand off to implement-ticket."
+    },
+    {
+      "text": "Runtime stop points for Firebase Auth emulator, fake-gcs-server, browser diagnostics, and CI cost remain unverified until implementation spikes.",
+      "impact": "medium",
+      "validation": "Run emulator/GCS stop-point spikes and pnpm test:e2e at slice boundaries during implementation."
+    }
+  ],
+  "openQuestions": ["Approve the draft spec for implementation?"],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Spec challenge rounds 1-3 found and fixed mechanical mismatches; round 4 passed all 10 spec checklist ids at confidence 86 with no findings and no required missing audits. Evidence tested: issue #361, approved plan and challenge reports, ADR 0003, cited repo files/tests/workflows/README, and installed firebase-admin/@google-cloud/storage/Nitro behavior. Open implementation stop points: Firebase Auth emulator tenant/action-code flows, fake-gcs-server createWriteStream compatibility, browser diagnostics determinism, CI timing. What would raise confidence: run stop-point spikes and full pnpm test:e2e at slice boundaries. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is required before implementation.",
+      "Implementation stop points remain for Firebase Auth emulator, fake-gcs-server uploads, browser diagnostics determinism, and CI timing."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 18,
+    "spec.touchpoints": 34,
+    "spec.confidence": 86,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

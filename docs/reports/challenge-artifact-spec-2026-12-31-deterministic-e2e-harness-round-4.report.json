@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read ticket #361 (gh issue view 361, including the round 4 human cap authorization), approved active plan, ADR 0003, round 1-3 reports, draft spec, and cited repo files. All three plan slices, seams, fixtures, reset/cleanup, browser diagnostics/network rules, CI jobs, docs, and stop points trace into the spec. Round 3 findings F1-F4 are fixed: line 56 now calls createTenant({ displayName: \"E2E\", emailSignInConfig: { enabled: true, passwordRequired: false } }), which matches installed firebase-admin 14.7.0 CreateTenantRequest and maps to allowPasswordSignup=true and enableEmailLinkSignin=true; line 50 creates .e2e, .e2e/logs, and .e2e/auth after preflight before writes while cleanup removes .e2e/auth, runtime.json, and firebase.json; lines 59, 68-69 specify lazy getDb()/getTenantAuth() with no module-top runtime/client initialization; lines 48, 73-74 specify baseURL and shared network/diagnostics wiring for asUser, newGuestPage, and auth.setup importing ./support/test."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision replaces routing to planning. Mechanics trace to approved plan Decisions lines 138-150 and ADR 0003: loopback-only seams, real Auth emulator via NextAuth credentials, WireMock TMDB/Mailjet, fake-gcs-server storage, fixed fixtures/reset, zero-skip exact-count check, single worker, browser diagnostics allowlist with justification, and production behavior unchanged when test env vars are unset (spec lines 18-24, 30-43, 46-75, 171-180; plan lines 138-150; ADR lines 13-31)."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited paths and contracts resolve in the worktree at b71f124: src/utils/email.util.ts local isLoopbackHostname (:6-14) and applyEmailOrigin (:45-55), src/features/auth/lib/firebase.lib.ts (:5-29), src/services/firebase-admin.server.ts (:1-16), src/server/lib/tmdb.server.ts baseUrl default (:81-84) and singleton (:341), src/services/mailjet.server.ts endpoint (:1) and fetch (:35), avatar/backdrop Storage setup (avatar.post.ts:12-13,50,65; backdrop.post.ts:12-13,71,86), auth action route modes (action.get.ts:20-72), admin users API isRegistered (users.get.ts:5-20), invite/verify/reset/update/sign-in/sign-in-with-email/email-verified/profile/event/upload pages and selectors, workflows, release.md:12, README env block, .gitignore, package scripts, and unit test files. F1-F4 touchpoint/fixture defects are resolved in spec lines 48-59, 68-69, 73-74. Nitro eagerly runs plugin default exports (round 2 F7 fix retained at line 35), handlers are lazy-loaded so Slice 1-2 can omit BOS_ASSET_BUCKET_NAME, and installed firebase-admin 14.7.0 accepts the corrected emailSignInConfig shape."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Runtime JSON shape, loopback resolver signatures, env seams, fixture UUIDs/emails/password/links, Mailjet payload fields, allowlist annotation with mandatory justification, and GCS object paths match repo code and plan. Verified installed firebase-admin 14.7.0 node_modules/firebase-admin/lib/auth/tenant.d.ts (CreateTenantRequest = UpdateTenantRequest; UpdateTenantRequest.emailSignInConfig?: EmailSignInProviderConfig) and auth-config.d.ts/.js (EmailSignInProviderConfig { enabled, passwordRequired? }; buildServerRequest maps enabled->allowPasswordSignup and !passwordRequired->enableEmailLinkSignin), confirming line 56 is valid and the prior top-level allowPasswordSignup/enableEmailLinkSignin shape is rejected by Tenant.validate. Verified lazy helper shapes at lines 59, 68-69 remove the module-top runtime/client init contradiction. Verified asUser/newGuestPage context options include baseURL and auth wiring at line 73. Global setup step 7 writes runtime before seeding/server start and sets E2E_RUNTIME_FILE; loadRuntime defaults to path.resolve(\".e2e/runtime.json\") so workers resolve the same file."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases #7-#17 were checked against repo source and selectors: admin users table and isRegistered derivation (admin/users.get.ts:5-20, users.vue:44-89), editor/viewer 400 Unauthorized denial (authorization.server.ts:34-103), watch-list add-movie link visibility (watch-list.vue:25-32), sign-in inputs and mobile drawer/sign-out flow matching cypress/e2e/auth.cy.ts:13-26, /events Apple Music iframe stub (events/index.vue:104; spec line 73), add-movie selectors and TMDB /3/search/movie and /3/movie/103 paths (AddMovie.vue, watch-list.post.ts, tmdb.server.ts:252-285), invite form role/email and submit text, password reset/update and failed sign-in 401 allowlist (next-auth callback.js:371), verification modal Confirm and action route redirects (action.get.ts:20-72), profile/event upload links and Upload buttons, invalid upload data.file text (avatar.post.ts:31-41), and fake-gcs object checks. Counts 5/9/12 match 1 setup + 4/4/3 chromium tests. Test #15 download/upload paths and content-type assertions align with avatar.post.ts:43-68 and backdrop.post.ts:64-89."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are concrete repo commands (pnpm install --frozen-lockfile, playwright install chromium, pnpm test, pnpm test:e2e, typecheck/lint/build, built-server production-default check, Cypress non-regression, induced assertion/skip/console checks, startup seam refusal for all four seams, partial setup failure cleanup, network-block check, workflow YAML check, docs check) with expected outcomes. With F1-F4 fixed, the documented pnpm test:e2e path no longer contradicts firebase-admin types, missing .e2e directories, lazy helper order, or baseURL/guard wiring. Clean-checkout expected counts 5/9/12 match spec test cases and script rules."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are grounded: new test/e2e/README.md sections cover prerequisites (Node 24.24/.nvmrc, Docker, Chromium, no Java, firebase-tools), commands including E2E_SKIP_BUILD and exact-count/zero-skip check, fixture catalog with fixed IDs and Prisma-only invited user, reset/session asUser/login/sign-out and multi-context use, adding a spec and importing ./support/test, diagnostics and allowBrowserMessage justification with expected-401 example, network stubs including Apple Music/TMDB/storage, seam env vars/loopback guards/startup validation, Slice 2 WireMock/Mailjet/TMDB, Slice 3 GCS, and stop points (spec line 100). Root README lacks BOS_MAILJET_API_KEY/BOS_MAILJET_API_SECRET and Testing pointer as verified; docs/agents/release.md:12 exact old sentence matches planned replacement; .gitignore and pnpm-lock updates covered; no generated Prisma/migration edits; no CHANGELOG entry per release.md:13 (spec lines 98-103, 160-169)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Slice attribution is explicit and mechanical: global-setup runs steps 1-4 and 7-9 in Slice 1, adds step 5 WireMock in Slice 2 and step 6 GCS in Slice 3; reset.ts, test.ts, and server env list slice additions are marked (spec lines 49-58, 70-73, 80, 91, 107). Scope stays within the approved three slices, Cypress and pnpm e2e remain until #364, no work beyond the plan is introduced, and no production behavior changes when test env vars are unset. Fixes F1-F4 are mechanical corrections inside approved scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is explicitly None (spec line 180) and runtime compatibility stop points from plan lines 224-235 are retained as implementation gates (spec lines 171-176): Firebase Auth emulator tenant credentials/action links and fake-gcs-server createWriteStream compatibility, with per-slice rollback. No hidden product/behavior decision needs routing to planning; no new findings remain after F1-F4 fixes."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching filename slug, status draft (pre-approval), date 2026-12-31, and Source cites ticket #361 stage:spec, active plan, accepted ADR 0003, branch feat/361-e2e-harness at base b71f124729c7d0d1df3253bbb4798be106fc248e. Worktree HEAD is b71f124729c7d0d1df3253bbb4798be106fc248e on branch feat/361-e2e-harness; spec, plan, ADR, and prior reports are untracked additions, not rewritten dated records. Existing spec reports are rounds 1-3; round 4 is the next round. docs/reports realpath resolves inside the worktree with no symlink redirect and no existing round 4 destination; this report was written via a new temporary file renamed into place without modifying any other file."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Static inspection only: no build, Playwright run, Docker container, Firebase emulator, or browser was executed; only this round 4 report was written. Findings rely on the revised spec, approved plan, ticket, ADR, repo source, and installed dependency source.",
+      "impact": "medium",
+      "validation": "After implementation, run pnpm test, pnpm test:e2e at each slice boundary, induced failure/skip/console/setup-failure checks, and clean-checkout verification."
+    },
+    {
+      "text": "Installed firebase-admin 14.7.0 accepts createTenant({ displayName: \"E2E\", emailSignInConfig: { enabled: true, passwordRequired: false } }) per tenant.d.ts and maps it to allowPasswordSignup=true and enableEmailLinkSignin=true per auth-config.js; the Auth emulator accepting that tenant request remains a runtime stop point.",
+      "impact": "medium",
+      "validation": "Run global setup step 7 against firebase-tools 16.0.1 emulator and assert tenant flags plus credentials sign-in and action-code flows."
+    },
+    {
+      "text": "Playwright JSON reporter top-level stats are expected to count the setup project test plus chromium tests so EXPECTED_TESTS is 5, 9, and 12 per slice; E2E_RUNTIME_FILE does not need cross-process propagation because loadRuntime defaults to path.resolve(\".e2e/runtime.json\") from the repo root.",
+      "impact": "low",
+      "validation": "Run pnpm test:e2e at each slice and inspect .e2e/results.json stats; confirm worker cwd resolution."
+    },
+    {
+      "text": "Runtime stop points remain implementation gates and were not executed: Firebase Auth emulator tenant/email-link/reset/verify action-code behavior and fake-gcs-server compatibility with @google-cloud/storage 9.1.0 createWriteStream; log/secret handling should keep only generated test values and avoid printing session secrets in captured failure logs.",
+      "impact": "medium",
+      "validation": "Run the Slice 1-3 stop-point spikes and spec verification commands, including built-server startup refusal and partial setup cleanup."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against ticket #361, epic #365, the approved active plan, ADR 0003, round 1-3 reports, repository source and workflows, and installed firebase-admin/@google-cloud/storage/next-auth/firebase-auth source. All four round 3 findings F1-F4 are fixed and verified: createTenant uses the installed firebase-admin 14.7.0 emailSignInConfig shape mapping to password sign-up and email-link flags, .e2e directories are created after preflight before writes, lazy getDb/getTenantAuth wording is consistent, and auth.setup/asUser/newGuestPage include baseURL plus shared network/diagnostics wiring. No supported findings remain. Risks still open are implementation stop points, not missing audits: Firebase Auth emulator tenant/email-link/reset/verify action-code behavior, fake-gcs-server createWriteStream compatibility, browser diagnostics determinism against the built server, and CI runtime cost. Missing audits: none identified for spec stage. What would raise confidence: execute the Slice 1-3 stop-point spikes, run pnpm test:e2e from a clean checkout, and exercise the induced failure/skip/diagnostics/setup-cleanup and seam-refusal checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass at confidence 86 with no findings, no not_run checks, no missing audits, and no open questions; the human spec approval gate before implement-ticket remains the next lifecycle stop."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 4,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

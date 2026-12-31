@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-deterministic-e2e-harness.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #361 (OPEN, stage:plan, 0 comments via read-only gh), epic #365, the revised draft plan, ADR 0003, and cited repo files. The plan covers the ticket problem, intended outcomes, done criteria, constraints, and manual QA paths: clean-checkout pnpm test:e2e, PR/main E2E with zero skips and Deploy Development gating, admin/editor/viewer sessions and role gates, offline TMDB/Mailjet/Firebase/GCS edge fakes, per-test fixture reset, docs for commands/fixtures/session helper/fakes/adding a spec, console/page/hydration error assertions, and existing Cypress non-regression. Replacement of the ticket suggestion to mint a session cookie by human-approved real Firebase Auth emulator sign-in with no production backdoor is recorded in Decisions and Rejected alternatives. The invited-fixture representation ambiguity is recorded under plan-behavior-paths/plan-evidence as F1 rather than as a dropped requirement."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The real-stack, edge-faked approach is explicit and grounded: Playwright drives the built app against disposable Postgres, Firebase Auth emulator, WireMock TMDB/Mailjet stubs, and fake-gcs-server; loopback-only env seams and action-link rewrite keep production paths unchanged; shared fixture/reset and browser diagnostics/network fixtures are specified. Tradeoffs (prerequisites without Java, moving parts, single worker, real-auth emulator gaps, env seams, CI cost), industry tool audit, and rejected alternatives are recorded. Round 1 F1/F6 approach gaps are addressed: loopback /emulator/action rewrite is planned with unit tests, and Java is removed for the Auth-only Node emulator."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most revised citations resolve: package.json:7-20,37; workflows pull_request.yml:4-18 and main.yml:7-21,24; docs/agents/release.md:12; prisma/schema.prisma models 13-105 and prisma.config.ts:5-11; nuxt.config.ts:27-37,40-42; middleware/auth.ts:1-31; authorization.server.ts:1-103; auth/[...].ts:26-27,107-113,140,187; firebase.lib.ts:5-29; firebase-admin.server.ts:1-16; email.util.ts:45-55,58-95,107,144,172,192; test/unit/email.util.spec.ts:164-181; mailjet.server.ts:1,35; tmdb.server.ts:81-88,341; avatar.post.ts:12-13,50,65 and backdrop.post.ts:12-13,71,86; cypress/support/commands.ts:14-45; public-shell.cy.ts:941; cypress.config.ts:11; vitest.config.ts; .gitignore:1-45; README.md:23-36 with no Mailjet keys; local Node v26.5.0, .nvmrc 24.24.0, Docker 29.7.2, Chromium cache present, firebase-tools absent. Failures: (1) plan line 71 claims seeded users are created in both Prisma and Firebase Auth with matching verified flags, but repo invited-state semantics are Prisma-only users absent from Firebase Auth (admin/users.get.ts:5-20 computes isRegistered from adminAuth.listUsers emails; admin/users/index.post.ts:13-18 creates only the Prisma user before sending an email-link invitation; admin/users.vue:85 renders Registered from isRegistered), so the invited fixture claim contradicts repo behavior (F1). (2) minor citation ranges drift: email.util.ts claim cites action.get.ts:20-29 for resetPassword/signIn/verifyEmail but verifyEmail case begins at line 30; prisma/schema.prisma:13-120 exceeds the 106-line file; main.yml:7-24 includes the Deploy Development job header although only Test steps at 18-21 run test/typecheck/lint (F3)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions dated 2026-12-31 are recorded and consistent with the supplied grilling answers: Playwright; Firebase Auth emulator with loopback-only switch and no test routes; HTTP-edge fakes refined by industry audit to WireMock and fake-gcs-server; E2E CI job gating Deploy Development. Agent decisions record reasons for Testcontainers, single worker/per-test reset, real /sign-in storageState setup, Cypress retention until #364, loopback-only email link rewrite in email.util.ts, no-skip and browser diagnostics enforcement, and secret/offline acceptance. No decision contradicts an accepted ADR; ADR 0003 matches revised plan (including action-link rewrite and no Java)."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, and hard-to-reverse choices are recorded as human decisions or explicit agent implementation choices with reasons. No hidden product branch found. The invited-fixture definition detail in F1 is a behavior-model correction, not an unrecorded product branch; the human-approved emulator and edge-fake decisions remain intact."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Most paths are specified: preflight remediation; build reuse flag; migrations; emulator tenant/user seed and readiness; WireMock/fake-gcs lifecycle; per-test DB/auth/journal/GCS reset; fixed-UUID NextAuth session continuity; sign-in/sign-out/callback redirect; role gating; browser non-loopback blocking/fulfillment; browser console/page/hydration capture with allowlist; zero-skip post-check; non-loopback refusal; teardown on failure; stop points. Failure: F1. The invited fixture is listed (line 64) but line 71 says seeded users are created in both Prisma and Firebase Auth with matching verified flags, and line 59 says the setup project signs in each fixture user via the credentials form. Repo invited state is a Prisma user with no Firebase Auth account (not registered) and no password; implementing line 71 literally erases that state and/or makes setup sign-in impossible for an invited fixture. Recap/email-verification flows are otherwise specified."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three slices are vertical outcomes with observable value, explicit scope, behavior/failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop points: Slice 1 delivers local+CI real-auth smoke and Deploy Development gating; Slice 2 delivers WireMock TMDB/Mailjet proofs including invite/email-link, password-reset, and verify-email action codes; Slice 3 delivers fake-gcs-server upload proofs. Order 1 to 2 to 3 is valid and each slice is independently verifiable once fixture/setup detail F1 and verification detail F2 are addressed. Slice 1 is broad but remains a vertical harness slice rather than a horizontal layer."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Concrete commands and checks are present per slice: pnpm install --frozen-lockfile, playwright install, pnpm test:e2e, induced failure runs, cleanup checks, pnpm test/typecheck/lint/build, non-loopback refusal test, existing Cypress spec run and pnpm e2e check, WireMock journal assertions, network-blocked run, object bytes/content-type checks, invalid-type negative test, CI runs. Round 1 F2/F3/F4/F7 verification gaps are largely closed: smoke asserts zero console/page/hydration errors with induced-failure checks; Slice 2 names password-reset and verify-email proof specs; docs updates include fixtures/helpers/adding-a-spec; Cypress run is in Slice 1 verification. Remaining gap F2: acceptance criteria require production env behavior unchanged when test variables are absent (lines 15, 192, 203, 214) and ticket manual QA asks to confirm the test mechanism cannot be enabled in a normal production build, but verification names only a non-loopback refusal test and pnpm test; no seam unit tests are specified for env-unset production defaults in firebase.lib.ts, firebase-admin.server.ts, tmdb.server.ts singleton, or the new storage helper, and test/unit currently has no tests importing firebase.lib or storage upload routes. Existing mailjet.server.spec.ts covers the unset default Mailjet URL, and tmdb.spec.ts covers gateway options, but not the Firebase/storage seams. F1 also leaves setup sign-in scope for invited fixtures unverified."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover auth emulator fidelity/action links (now including /emulator/action rewrite and reset/verify flows), fake-gcs compatibility with @google-cloud/storage 9.1.0 createWriteStream, browser error diagnostics determinism, prerequisite/CI cost without Java, process/port flakiness, shared DB single worker follow-up, secret/data safety, browser network leakage, Cypress/Playwright overlap, and per-slice rollback. F1 is a fixture/setup behavior gap and F2 a verification gap, not missing risk coverage."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "ADR 0003 exists, is linked from the plan, and is synchronized with the revision: Playwright, Testcontainers Postgres/WireMock/fake-gcs-server, Firebase Auth emulator, loopback seams, loopback-only /emulator/action rewrite, browser diagnostics/network blocking, fixed-UUID reset, CI gating, no-Java Auth-only emulator, and stop points. Plan docs updates cover ticket-required commands, fixtures/reset, session/asUser helpers, fakes, adding a spec/assertions, diagnostics/network rules, root README pointer and missing BOS_MAILJET_* env docs, .gitignore entries, and docs/agents/release.md:12 CI statement. GLOSSARY.md has no new term needed; no generated-file updates expected."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with API and Data lenses triggered by explicit cited paths/reasons and UI lens explicitly not selected because no components/styles/UI states change. Reused pieces cite and resolve: createTmdbGateway options (tmdb.server.ts:31-35,81-88); existing NextAuth handler/session callback; middleware/authorization rules; Mailjet send path; storage upload flow and URL shape; dotenv dependency; Prisma schema/migrations/prisma.config.ts/prisma.server.ts; existing workflows. Missing shared pieces (loopback helper, email action-link rewrite, emulator lifecycle/tenant/user helper, fixture/reset module, Playwright config/setup/runtime/storageState/diagnostics/zero-skip scripts, WireMock/fake-gcs helpers, CI/docs) are mapped to Slices 1-3 with recorded justification. No unexplained new shared app primitive/component/schema/store."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename slug, status draft matches pre-approval state, date 2026-12-31 matches; worktree branch feat/361-e2e-harness is at baseline b71f124729c7d0d1df3253bbb4798be106fc248e with only untracked docs/plans/2026-12-31-deterministic-e2e-harness.md, docs/adr/0003-deterministic-e2e-test-infrastructure.md, and round-1 report before this write; no earlier dated record was rewritten. Artifact hashes checked: plan 73458434961ef944c4cc4580f6a652aab00feeeac24aab3dfce1162cc2977081, ADR c24e19a2dab1d42fe67707e0b8983be75b0f2e9201bbe801f15675da8bd4b95d. docs/reports resolves to the real directory inside the worktree with no symlink redirect; round-2 destination did not exist and this report was written through a new temporary file renamed into place without overwriting earlier rounds."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 59, 64-65, 71-72, 190, 201. Trigger: an implementer follows line 71 (all seeded users created in both Prisma and Firebase Auth with matching verified flags) and line 59 (setup project signs in each fixture user via the /sign-in credentials form). Repo invited state is a Prisma user with no Firebase Auth account: admin invite creates only the Prisma row then emails a sign-in link, and the admin users page distinguishes registered users by checking whether the email exists in Firebase Auth. Consequence: the advertised invited fixture is either seeded as registered (losing the invited state and making the admin Registered column false-state untested), or if seeded Prisma-only as the app requires, the setup project cannot sign it in and the stated setup/fixture contract breaks; fixture/reset/setup code needs rework during spec or implementation. Fix direction: define the invited fixture as Prisma-only (fixed UUID, role/VIEWER, emailVerified false, no Firebase Auth account so isRegistered is false), state that the baseline auth reset creates only the credential-bearing fixtures (verified ADMIN/EDITOR/VIEWER and unverified VIEWER) and leaves invited absent from the emulator, limit setup sign-in/storageState/asUser to credential-bearing users, and state whether Slice 2 invite proof uses a fresh admin-invited user or the seeded invited fixture; add an assertion that the admin users view/API shows the invited fixture as not registered.",
+      "evidence": "Plan line 64 lists invited user among fixture users; line 71 says 'Seeded users are created in both Prisma and the Firebase Auth emulator with matching email and verified flag'; line 59 says the setup project signs in each fixture user; line 72 defines asUser for fixture users. src/server/api/admin/users/index.post.ts:13-18 creates the Prisma user and calls sendEmailInvitation without creating a Firebase Auth user. src/server/api/admin/users.get.ts:5-20 calls adminAuth.listUsers() and returns isRegistered based on whether the Firebase Auth email list contains the Prisma user email. src/pages/admin/users.vue:85 renders the Registered indicator from user.isRegistered. No unit test covers this state; Slice 1 line 190 smoke covers admin/editor/viewer only.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:59,64-65,71-72,190,201; src/server/api/admin/users/index.post.ts:13-18; src/server/api/admin/users.get.ts:5-20; src/pages/admin/users.vue:85"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 15, 78-82, 192-193, 203-204, 214-215. Trigger: implementation adds loopback seams in firebase.lib.ts, firebase-admin.server.ts, tmdb.server.ts, mailjet.server.ts, email.util.ts, and a new storage helper, then runs the listed verification: pnpm test plus a non-loopback env/action-link refusal test. Acceptance criteria require production behavior unchanged when test env vars are absent and ticket manual QA asks to confirm the test mechanism cannot be enabled in a normal production build, but no verification step tests env-unset default behavior for the new Firebase web/admin or storage seams, and existing test/unit has no tests importing firebase.lib.ts or avatar/backdrop upload storage setup. Consequence: a seam could call connectAuthEmulator, fail ADC initialization, or configure a non-default endpoint when env vars are absent and still pass the named verification, leaving a ticket constraint and production-auth guarantee unproven. Fix direction: specify unit tests for the shared loopback helper and each seam covering three cases (env unset keeps production default client/endpoint, loopback override applied, non-loopback rejected) and add an explicit built-server or manual QA check with test env unset confirming production auth paths and endpoints are used; add these to Slice 1/2/3 verification and acceptance evidence.",
+      "evidence": "Plan line 15 and Slice 1 acceptance line 192 require production env without test variables unchanged; Slice 2 line 203 says app behavior with test env unset matches baseline; Slice 3 line 214 says production behavior with env unset unchanged. Verification lines 193, 204, 215 name pnpm test plus non-loopback refusal and proof specs. test/unit contains 22 spec files; mailjet.server.spec.ts asserts the default https://api.mailjet.com/v3.1/send URL, tmdb.spec.ts tests createTmdbGateway(options) but not the singleton env branch, email.util.spec.ts mocks firebase-admin and covers production link origin/path behavior, and no unit test imports src/features/auth/lib/firebase.lib.ts, src/services/firebase-admin.server.ts, or upload storage helper behavior. src/features/auth/lib/firebase.lib.ts:5-27 and src/services/firebase-admin.server.ts:1-16 are startup-time init code with no current emulator branch test.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:15,78-82,192-193,203-204,214-215; test/unit/"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-deterministic-e2e-harness.md lines 166, 167, 171. Trigger: a reader checks cited lines. Three citations drift: action.get.ts:20-29 is cited as handling resetPassword, signIn, and verifyEmail but the verifyEmail case starts at line 30; prisma/schema.prisma:13-120 cites past end of the 106-line file; main.yml:7-24 is cited as running only pnpm test/typecheck/lint but lines 22-24 begin the Deploy Development job and the Test steps are 18-21. Consequence: low traceability noise for reviewers and implementers checking those ranges. Fix direction: correct ranges to action.get.ts:20-70 (or 20-30 for the switch/case list), prisma/schema.prisma:13-106, and main.yml:7-21 plus :24.",
+      "evidence": "src/server/routes/users/profile/action.get.ts:20 switch(mode), 21 case resetPassword, 24 case signIn, 30 case verifyEmail. wc -l prisma/schema.prisma = 106; models span lines 13-105. .github/workflows/main.yml:7-21 Test job, 22 deploy job start, 24 needs: test.",
+      "location": "docs/plans/2026-12-31-deterministic-e2e-harness.md:166,167,171"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The human answers recorded in plan Decisions and ADR 0003 match the 2026-12-31 grilling round 1 answers and the earlier Playwright approval; issue #361 has 0 comments and stage:plan label, so human plan approval remains the gate.",
+      "impact": "medium",
+      "validation": "Human plan approval after this revise round."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the worktree, plan, ADR, round-1 report, ticket/epic via read-only gh, repo source, workflows, schema, tests, README, node_modules Vue/firebase-admin/@sidebase sources, and official Firebase emulator docs; no tests, containers, emulators, or packages were run and no files other than this round-2 report were written.",
+      "impact": "low",
+      "validation": "Run pnpm test/typecheck/lint/build, a Firebase Auth emulator tenant/action-link spike, and a fake-gcs-server upload spike during Slice 1/2/3 validation."
+    },
+    {
+      "text": "Firebase Auth emulator Admin SDK action links use the emulator loopback host at /emulator/action?mode=...&oobCode=... (confirmed in official Firebase Auth emulator docs and firebase-tools operations source), the Auth-only emulator runs in Node without Java (confirmed in Firebase docs), and email-link sign-in creates a new user when none exists (confirmed in firebase-tools operations.ts and Admin SDK docs), so the planned loopback rewrite and invite flow are feasible pending a runtime spike.",
+      "impact": "high",
+      "validation": "Slice 1/2 spike: start firebase emulators:start --only auth on a machine without Java, create a tenant with allowPasswordSignup and enableEmailLinkSignin, generate invite/verify/reset links, and exercise signInWithEmailLink/signInWithEmailAndPassword/confirmPasswordReset/applyActionCode through NextAuth and /users/profile/action."
+    },
+    {
+      "text": "Vue 3.5.48 production runtime still calls console.error('Hydration completed but contains mismatches.') via logMismatchError in runtime-core, so asserting zero browser console errors against the pnpm build output can catch hydration mismatches even though detailed Vue hydration warnings are dev-only; this was checked statically in node_modules and not run in a browser.",
+      "impact": "medium",
+      "validation": "Run the induced hydration-mismatch failure check in Slice 1 acceptance against the built server."
+    }
+  ],
+  "openQuestions": [
+    "Should the seeded invited fixture be Prisma-only (isRegistered false) and excluded from setup sign-in, while Slice 2 creates a fresh admin-invited user for the email-link proof, or should Slice 2 reuse the seeded invited fixture?",
+    "Should env-unset production behavior verification be unit tests per seam, a built-server smoke with no test env, or both?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh in a context that did not produce the revision, against the revised plan, ADR 0003, issue #361, epic #365, round-1 report as context, cited repo files, node_modules library behavior, and official Firebase docs. The revision resolves round-1 F1-F7: loopback /emulator/action rewrite with unit tests and tenant flags, console/hydration diagnostics fixture, reset and verify-email proof specs, docs coverage for fixtures/helpers/adding a spec, corrected citations and README Mailjet fact, Java removed for Auth-only emulator, and existing Cypress verification. Remaining findings: medium F1 invited fixture/setup sign-in contradiction with repo isRegistered semantics; low F2 missing env-unset production verification for new seams; low F3 citation range drifts. No required audits are missing for plan stage. Risks still open: unrun Firebase Auth emulator tenant/action-code spike, unrun fake-gcs-server @google-cloud/storage upload spike, browser diagnostics determinism against the built server, and the F1 fixture/setup correction path. What would raise confidence: fix F1-F3 in plan/ADR (or plan only), run a small emulator and fake-gcs spike, then fresh plan challenge. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with medium finding F1: the plan says seeded users are created in both Prisma and Firebase Auth and setup signs in each fixture user, but invited state is a Prisma-only user absent from Firebase Auth (admin isRegistered semantics), so the invited fixture/state contract is contradictory and needs correction before spec.",
+      "Low findings F2 and F3: missing explicit env-unset production verification for new Firebase/storage seams and minor citation range drift.",
+      "Confidence 78 is below the 80 automatic-progression threshold, and human plan approval is required after this second consecutive revise round.",
+      "Runtime emulator tenant/action-link and fake-gcs compatibility spikes remain unrun stop points."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 3,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

@@ -2,16 +2,10 @@ import { adminAuth } from "~/services/firebase-admin.server";
 import { sendMailjetEmail } from "~/services/mailjet.server";
 import { safeLocalCallbackUrl } from "~/utils/callback-url.util";
 import { normalizeEmail } from "~/utils/email-address.util";
-
-function isLoopbackHostname(hostname: string) {
-  const normalized = hostname.replace(/^\[|\]$/g, "").toLowerCase();
-
-  return (
-    normalized === "localhost" ||
-    normalized === "127.0.0.1" ||
-    normalized === "::1"
-  );
-}
+import {
+  isLoopbackHostname,
+  resolveFirebaseAuthEmulatorHost,
+} from "~/utils/loopback-url.util";
 
 function resolveEmailOrigin(requestHost?: string) {
   const configured = process.env.AUTH_ORIGIN;
@@ -45,10 +39,20 @@ function resolveEmailOrigin(requestHost?: string) {
 function applyEmailOrigin(link: string, requestHost?: string) {
   const origin = resolveEmailOrigin(requestHost);
   const url = new URL(link);
+  const sourceHost = url.host;
+  const sourcePath = url.pathname;
+  const emulator = resolveFirebaseAuthEmulatorHost();
+
   url.protocol = origin.protocol;
   url.host = origin.host;
 
-  if (url.pathname === "/__/auth/action") {
+  if (sourcePath === "/__/auth/action") {
+    url.pathname = "/users/profile/action";
+  } else if (
+    sourcePath === "/emulator/action" &&
+    emulator &&
+    sourceHost === new URL(emulator.url).host
+  ) {
     url.pathname = "/users/profile/action";
   }
 

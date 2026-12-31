@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/361-e2e-harness (740a00d5a847c968bf9880a9cc583f97904e1448) round 2",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-361-e2e-harness is on branch feat/361-e2e-harness at HEAD 740a00d5a847c968bf9880a9cc583f97904e1448 matching the reviewed head; base b71f124729c7d0d1df3253bbb4798be106fc248e. git status --porcelain --untracked-files=all was empty before writing this report. Round 2 delta 078ed2c..740a00d covers commits 1989eb1 (review fixes), db27165 (follow-ups), cd74533 (implementation report), and 740a00d (harness page tracking and no passing-test video retention): 19 files changed, 556 insertions, 105 deletions. Full branch diff b71f124..740a00d is 61 files."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran across round 2/3: behavior-and-plan-conformance, architecture-and-maintainability, tests-and-edge-cases, and security-and-data-safety. Security lens was clean after verifying PassThroughClient sends no Authorization/token with isolated HOME, random per-run session secret, and loopback guards. Behavior, architecture, and tests lenses reported follow-ups that were fixed in db27165/740a00d: signal-aware cleanup wait, ADC/GOOGLE_CLOUD_* prefix env isolation, non-empty shadow removed via clean env, context fixture plus page/network tracking, harness context.on('page') second-page tracking, per-context network attribution, google-auth-library PassThroughClient import, keyed email-link watch, removal of hardcoded recordVideo/video retention so passing tests retain no video, and updated acceptance evidence. Three low residual findings remain and are accepted as advisories."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read ticket #361 via gh, active plan docs/plans/2026-12-31-deterministic-e2e-harness.md, active revision spec docs/specs/2026-12-31-deterministic-e2e-harness-review-1.md, superseded original spec, round 1 review report, implementation report, ADR 0003, diff 078ed2c..740a00d and full branch context. Judge inspected src/services/asset-storage.server.ts, src/utils/email.util.ts, src/utils/loopback-url.util.ts, src/pages/sign-in-with-email.vue, src/pages/users/me/watch-list.vue, test/e2e/**, test/unit/**, playwright.config.ts, scripts/check-e2e-results.mjs, workflows, and installed google-auth-library/@google-cloud/storage code. Judge reran pnpm test (26 files / 176 tests passed), pnpm typecheck (exit 0), and pnpm lint (exit 0). Judge did not rerun pnpm test:e2e, pnpm build, Cypress, or built-server manual checks; those results come from the implementation report. All round 1 high, medium, and low fix findings are addressed or reduced to accepted low advisories; verdict pass/proceed at confidence 89."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No round 2 finding was rejected or duplicate-merged. Three residual findings (R2-1 context fixture bypass of test.use options, R2-2 missing two-distinct-link guard test, R2-3 release-stage CI/production-default acceptance evidence) were each checked against cited code, spec, and evidence and accepted as low advisories. Earlier round 1 rejection of A9 remains unchanged."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2026-12-31-deterministic-e2e-harness.md is active with challenge round 3 pass/proceed confidence 86, findings 0, audits_missing 0. Original spec docs/specs/2026-12-31-deterministic-e2e-harness.md is superseded and passed challenge round 4 at confidence 86, findings 0, audits_missing 0. Active review-1 spec docs/specs/2026-12-31-deterministic-e2e-harness-review-1.md is a mechanical revision for round 1 findings and records open gaps for pg helper and CI E2E; no separate challenge artifact exists for this revision, so the judge inspected it directly against the original challenged spec and round 1 report."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Round 1 behavior findings verified fixed: watch-list isNewId is computed onMounted and watched on route.hash so SSR/client hydration matches and movie test hydration allowlist is removed; sign-in-with-email completion guard is keyed by oobCode with mounted flag and watch; TMDB search mapping matches query contains matrix and movie spec asserts query=matrix in journal; per-run randomBytes(32) session secret is generated; cleanup waits for SIGTERM exit, escalates to SIGKILL, and waits; waitForHttp uses AbortSignal.timeout and status predicates with server readiness requiring 200; WireMock mappings reset before journal clear; HTML reporter configured; extractActionLink matches both action paths; auto resetAuto/trackedPages fixtures run for every spec; migration uses clean env with BOS_SHADOW_DATABASE_URL absent. Acceptable behavior remains within approved plan/spec. Residual R2-3 tracks release-stage CI and production-default evidence."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "PassThroughClient is imported from a direct google-auth-library devDependency in package.json/lock and passed as Storage authClient; cleanEnvForServer centralizes ADC/CLOUD prefix stripping; global setup HOME_DIR is isolated and removed on teardown. Harness auto fixtures share per-context issues arrays, attach diagnostics to every context page, track built-in page via context override, and close all harness contexts. Round 1 architecture items are resolved. Residual R2-1 notes the context override and harness createSession bypass Playwright test.use context options; advisory only because no current spec uses test.use and review-1 spec only requires runtime baseURL."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Judge reran pnpm test: 26 files / 176 tests passed, including new IPv6 [::1] and uppercase LOCALHOST email-link rewrite tests and PassThroughClient storage assertion. Round 1 test gaps for TMDB query matcher, IPv6/uppercase rewrite, storage pass-through, action-link extraction, and hydration allowlist removal are closed. Residual R2-2 notes no test covers two distinct email-link codes in one SPA session; the invite E2E covers single-link completion and inspected keyed guard logic is sound. Judge did not rerun E2E, typecheck/lint passed, and E2E 12/12 with HTML+JSON reports and isolated HOME/no ADC is reported by implementation evidence."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens clean: createAssetStorage passes PassThroughClient authClient for loopback emulator so uploads send no Authorization header or token request and never resolve ADC; cleanEnvForServer strips GOOGLE_APPLICATION_CREDENTIALS, GCE_METADATA_HOST, CLOUDSDK_*, GOOGLE_CLOUD_* prefixes and all BOS_*, and server runs with isolated HOME under .e2e/home; BOS_SESSION_STORAGE_SECRET uses randomBytes(32).toString(hex) per run; loopback guards reject non-loopback endpoints; no secrets committed; external browser requests are aborted except explicitly fulfilled host allowlist."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 92,
+      "summary": "advisory: test/e2e/support/test.ts overrides Playwright's built-in context fixture with browser.newContext({ baseURL }) and the harness createSession also calls browser.newContext with only baseURL/storageState, so test.use(...) context options such as viewport, locale, storageState, or contextOptions are bypassed for any spec importing ./support/test. Trigger: a future spec configures shared context options through test.use and expects them applied. Consequence: the test silently runs with default context options, which can make later specs flaky or wrong. Current specs are unaffected: the active review-1 spec only requires per-test baseURL from runtime, no current spec uses test.use, and the mobile smoke flow calls page.setViewportSize directly. Fix note: spread configured contextOptions/baseURL into newContext or build on Playwright's options fixture in later harness work; not blocking for this pass.",
+      "evidence": "test/e2e/support/test.ts:169-174 creates the context fixture with only { baseURL: runtime.baseURL }; lines 194-200 harness createSession passes only baseURL/storageState. No test.use or contextOptions usage exists under test/e2e. test/e2e/smoke.spec.ts:73-95 uses page.setViewportSize({ width: 375, height: 812 }) for the mobile sign-out flow. Spec review-1 B7/A2/T1 fix only requires auto reset/diagnostics and guarded built-in page fixture.",
+      "location": "test/e2e/support/test.ts:169-200"
+    },
+    {
+      "id": "R2-2",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 90,
+      "summary": "advisory: the oobCode-keyed sign-in-with-email completion guard has no test proving two distinct email-link codes complete in the same SPA session. Trigger: a future refactor removes watch([linkMode, linkCode]) or mounted gating, or breaks reuse of a second distinct oobCode. Consequence: only single-link fresh-page completion is covered by E2E, so a regression in the multi-link SPA path could pass the suite. The guard logic is inspected as sound: linkCode comes from route.query.oobCode, attemptedCompletionCode is keyed by code, mounted is set onMounted, watch retries tryCompleteSignIn, and same-code duplicate completion remains guarded. Spec review-1 does not require an extra test. Fix note: add component/unit or E2E coverage for a second distinct code and same-code duplicate if the guard is touched later.",
+      "evidence": "src/pages/sign-in-with-email.vue:44-50,88-109 implements linkCode, attemptedCompletionCode useState, mounted flag, tryCompleteSignIn, and watch. test/e2e/account-email.spec.ts:29-77 opens one fresh guest page per invite link and asserts completion; no test reuses a second distinct oobCode in the same SPA session and no unit spec targets sign-in-with-email guard behavior.",
+      "location": "src/pages/sign-in-with-email.vue:44-50,88-109; test/e2e/account-email.spec.ts:29-77"
+    },
+    {
+      "id": "R2-3",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 90,
+      "summary": "advisory: release-stage acceptance evidence remains unobserved: the CI E2E job run on pull requests/main and production-default cloud-env built-server startup/manual QA are not yet recorded. Local evidence now covers 12/12 E2E with isolated HOME/no ADC, HTML+JSON reports, built-server non-loopback refusal and loopback startup, teardown cleanup, and Cypress public-shell 20 pass/1 pending against dev. Trigger: release proceeds without a green PR/main E2E run or production-default build check. Consequence: CI gating and production-default safety are proven only locally/structurally until release validation records them. Spec review-1 open gaps and implementation assumptions explicitly route these to release validation; not blocking this review pass.",
+      "evidence": "docs/specs/2026-12-31-deterministic-e2e-harness-review-1.md open gaps line 46 says CI E2E workflow execution remains to be observed in release/PR validation. docs/reports/implement-ticket-361-deterministic-e2e-harness.report.json assumptions record CI E2E job run remains release-stage evidence and production-default cloud-env startup manual check remains for release; ticket #361 Done criteria and Manual QA items for PR E2E check and production build unreachability remain unchecked.",
+      "location": "docs/specs/2026-12-31-deterministic-e2e-harness-review-1.md; docs/reports/implement-ticket-361-deterministic-e2e-harness.report.json; ticket #361"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Judge reran pnpm test (26 files / 176 tests passed), pnpm typecheck, and pnpm lint; pnpm test:e2e, pnpm build, Cypress public-shell, and built-server refusal/startup checks were not independently rerun by the judge and come from the implementation report and lens evidence.",
+      "impact": "medium",
+      "validation": "verify-change and release validation should rerun full repo, E2E, build, Cypress, and built-server checks."
+    },
+    {
+      "text": "The active review-1 spec has no separate challenge artifact; it is treated as a mechanical revision of the round-4-challenged original spec plus direct judge inspection of its fixes and open gaps.",
+      "impact": "low",
+      "validation": "If the repo workflow requires a review-fix spec challenge artifact, run challenge-artifact for the spec revision before release."
+    },
+    {
+      "text": "Failure video recording was removed from playwright.config.ts and custom contexts to stop retaining passing-test videos; failure traces, screenshots, HTML report, JSON results, and logs remain, but plan line 59 mentions videos retained on failure. The active review-1 spec does not require video retention.",
+      "impact": "low",
+      "validation": "verify-change or release acceptance can accept traces/screenshots as failure evidence or authorize failure-only video retention later."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge read ticket #361, active plan, active review-1 spec, superseded original spec, round 1 review report, implementation report, ADR 0003, diff 078ed2c..740a00d, and source/tests for storage, email rewrite, watch-list, sign-in-with-email, harness fixtures, wiremock reset, playwright config, workflows, and scripts. Judge reran pnpm test 26 files/176 tests pass, pnpm typecheck exit 0, and pnpm lint exit 0; verified PassThroughClient import and no-auth passthrough behavior in installed google-auth-library/@google-cloud/storage code. Not independently rerun by judge: pnpm test:e2e, pnpm build, Cypress public-shell, non-loopback refusal, loopback startup, and partial-cleanup checks. Residual risks: R2-1 context options bypass, R2-2 missing two-distinct-link guard test, R2-3 release-stage CI E2E and production-default cloud-env startup evidence, and removed failure video retention relative to plan wording. Missing audits: none. What would raise confidence: PR/main E2E job green, production-default built-server startup/manual QA recorded, and optional context-option support plus two-link guard test. Calibration is uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Release-stage evidence remains before release: CI E2E job run on PR/main, production-default cloud-env built-server startup/manual QA, and deployed validation. No blocking review findings; three low advisories require no code change for this pass."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 89,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
