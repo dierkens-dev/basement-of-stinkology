@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-movie-search-modal-overflow.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #347 via read-only gh (OPEN, label stage:plan, 0 comments) and the revised plan in full. Problem (3234px list, 3226px buttons, release year at x=3337 to 3374), intended outcome (fit at 320/375/768/1280, visible title and year, readable or clamped overview, selection usable, submit unchanged, same layout in both components), and constraints (no API/database/schema/auth/dependency changes) match the ticket, branch fix/347-movie-search-overflow, and base commit 5c55d838349b7563baf23254e84080c84f4533d7. The revision adds the Add Movie client-navigation and success POST body/hash checks to the uncredentialed coverage list (lines 26, 109-110, 112) and scopes out only the direct-visit hydration warning and real-login session behavior with rationale (lines 26, 73), so round-2 F4's coverage omissions are addressed in scope. The feasibility of the newly added success-navigation assertion is recorded as F5 under plan-verification."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "The in-place Tailwind fix in both duplicated templates is grounded in the repo: keep ul.menu with w-full max-w-full min-w-0; li w-full min-w-0; button flex w-full min-w-0 max-w-full items-center gap-2 p-2; poster shrink-0; middle min-w-0 flex-1; year shrink-0 whitespace-nowrap text-right; overview line-clamp-2 break-words text-xs. Rejected alternatives (remove menu, extract shared component now, hide year or allow horizontal scrolling, overflow-hidden only on modal box, accept credential gates) are explicit with reasons. #354 plan lines 37, 156, 169 support deferring shared search extraction. Static CSS evidence supports the override: DaisyUI 5.8.3 menu object sets width fit-content and flex-flow column wrap, and built .output/public/_nuxt/entry.XnvUO3R1.css places .menu inside @layer daisyui.l1.l2.l3 before direct Tailwind utilities .w-full/.max-w-full/.min-w-0 in @layer utilities. Risk and stop point cover fallback to an explicit list class. The infeasible uncredentialed success-navigation assertion is a verification design defect tracked as F5 under plan-verification."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material repo citations resolve in the worktree: docs/reports/responsive-design-audit-2026-12-27.md:39-45 matches the 3234px list, 3226px buttons, 3337-3374 year position, 320/375/512 modal boxes, and fix direction; AddMovie.vue:137-174 and log-movie.vue:136-173 contain the cited ul.menu/button/basis-full/nowrap/w-[38px] markup; modal-box is AddMovie.vue:88 and log-movie.vue:87; node_modules/daisyui/components/menu/object.js 5.8.3 sets width fit-content, flex-flow column wrap, and grid-auto-columns minmax(auto, max-content) auto max-content; built CSS order supports the utility override claim. cypress/e2e/movie-dto-ui.cy.ts:42-83 uses pushClientRoute/visitAdminArea, and the gated coverage inventory in line 90 matches add-movie.cy.ts:63-306 and log-movie.cy.ts:44-226. cypress.config.ts:8-12 and cypress/support/commands.ts:29-42 match the CYPRESS_ env naming claims. package.json scripts and Tailwind/DaisyUI versions resolve, 22 vitest spec files match the plan's file count, and prisma generate/baseline counts were not rerun in this read-only check. F5 is a test-feasibility contradiction with auth behavior tracked under plan-verification, not a cited-fact resolution defect."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Agent decisions are recorded with reasons: keep menu and edit both templates in place; two-line clamp overview; flex-1 min-w-0 middle plus shrink-0 poster/year and gap-2; additive data-cy markers including add-movie-selected with the year marker inside v-if; uncredentialed movie-dto-ui coverage for the listed behaviors instead of narrowing done criteria; scope out only the direct-visit hydration warning and real-login session behavior; optional gated specs; no glossary or ADR. They do not contradict the ticket, audit, or #354 plan. F5 is a feasibility flaw in the planned success-navigation assertion, not an unrecorded routine choice."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Ticket #347 and the audit settle the outcome, widths, clamp/wrap allowance, and in-place fix in both components; #354 settles deferred shared search extraction. The decision to add uncredentialed equivalents rather than narrow the done criterion is recorded and avoids a hidden product/scope tradeoff; remaining layout and test choices are routine and reversible. F5 may require a human choice between stubbing the destination document in the uncredentialed spec or accepting a credential-gated navigation check, which is captured in openQuestions and humanReview."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Normal and edge paths are specified: ul width constrained; each li/button w-full min-w-0 max-w-full; poster and year shrink-0; middle flex-1 min-w-0; title single-line ellipsis; overview line-clamp-2 break-words; list bounded by max-height and vertical scroll. Failure paths define stop/adjust behavior for long title, long unbroken word, overflow at 320px, and clamp overlap/clipping, and require idle, loading, no-results, error/retry, clear-to-idle, failed-submit, and selection states to render unchanged. Selected panel markup and click/submit handlers stay unchanged. The SSR auth redirect is pre-existing behavior of external navigation, not a changed modal behavior path; its effect on the planned uncredentialed success test is F5 under plan-verification."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice delivers observable value in both modals with explicit Value, Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on None, and Rollback or stop. It edits both templates, adds additive markers, and extends the Cypress spec, and can be verified independently by unit/typecheck/lint/build and built-server Cypress across the four viewports. F5 affects one verification assertion inside the slice and is tracked under plan-verification."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Verification includes prisma generate, test, typecheck, lint, build, built-server uncredentialed movie-dto-ui Cypress, and conditional token/credential commands with correct CYPRESS_ names. Round-1 F1/F3 and round-2 F4 are addressed in scope: the long fixture has releaseDate 1977-05-25, year text and line-clamp/height assertions, modal-box scrollWidth checks before and after selection, uncredentialed Add Movie client-navigation and success POST body plus /users/me/watch-list#movie-uuid-1 navigation, uncredentialed Log Movie states, and hydration/real-login session scoped out with rationale. Finding F5 remains: line 109 and line 112 require the uncredentialed Add Movie success test to assert navigation to /users/me/watch-list#movie-uuid-1, but AddMovie.vue:42-73 computes parentPath and navigates with navigateTo({path: parentPath, hash: '#movie-uuid-1'}, {external: true}), a full page reload, and /users/me/watch-list is protected server-side by @sidebase/nuxt-auth global middleware (nuxt.config.ts:40-43 auth.globalAppMiddleware true; node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:51-55 registers the auth middleware globally; middleware/sidebase-auth.js:12-44 redirects unauthenticated access). visitAdminArea at cypress/e2e/movie-dto-ui.cy.ts:65-83 only intercepts /api/auth/session in the browser and sets no session cookie, so the reload is SSR with no session and redirects to sign-in; cy.url() cannot include the watch-list hash URL. Line 73 scopes out real-login session behavior while lines 109 and 112 require an authenticated reload. The fix direction is in F5."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover DaisyUI menu intrinsic width with fallback to an explicit list class, 320px year visibility and the middle column around 150px, additive selector safety, test environment prisma generate and gated env vars with passing/pending counts, and overview clamp property spelling. Rollback is reverting template classes/markers and Cypress changes with no data or API rollback and no migration. F5's consequence, a failing uncredentialed success navigation check, is a verification design defect tracked under plan-verification; the plan does not name the SSR auth reload constraint as a risk."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "The plan records no new glossary term, no ADR needed, and no docs updates required; ticket #347 Manual QA and Follow-up cover deployed visual checks at 320, 375, 768, and 1280px. No accepted current-state doc contradicts the plan, and no migration or generated-file update is proposed."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI lens triggered by Tailwind class and template changes in AddMovie.vue and log-movie.vue plus responsive Cypress assertions. Reused pieces resolve in the repo: existing modal/search markup in both components, existing result selectors and log-movie-selected, visitAdminArea/pushClientRoute and fixtures in movie-dto-ui.cy.ts and member-page-fixtures.ts, and existing Tailwind flex/min-w-0/w-full/max-w-full/shrink-0 utilities. line-clamp-2 is a core Tailwind v4 utility even though absent from the baseline built CSS because unused. Missing shared pieces is None, no new component/schema/store is proposed, and the #354 plan supports keeping shared extraction separate."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches the dated filename 2026-12-31-movie-search-modal-overflow, status draft matches the pre-approval state, and date is 2026-12-31. Worktree branch fix/347-movie-search-overflow is at 5c55d838349b7563baf23254e84080c84f4533d7 matching the plan base. git status --porcelain shows only the untracked plan and round-1/round-2 reports; round-1 sha256 cb2b1d69b4b93895d4e478430187000ad1db7764cd680576a7df37d4a44c00ae matches the round-2 record, and round-2 sha256 e0ae8026537727a1e17e0fda72a9a627e984ba60da066db703bd80453e1979d1 is unchanged. docs/reports resolves to the real directory inside the worktree with no symlink redirect; this round-3 destination did not exist and was written through a new temporary file renamed into place. No earlier dated record was rewritten."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F5",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-movie-search-modal-overflow.md:109-112 (also lines 26, 56, 72-73). Trigger: an implementer follows acceptance literally and writes the new uncredentialed movie-dto-ui Add Movie success test using visitAdminArea/pushClientRoute, intercepting POST /api/users/me/watch-list, then expecting navigation to /users/me/watch-list#movie-uuid-1. AddMovie.vue:42-73 navigates with navigateTo({path: parentPath, hash: '#movie-uuid-1'}, {external: true}), which forces a full page load to the auth-protected watch-list route. The reload is rendered server-side with no session cookie because visitAdminArea only intercepts /api/auth/session in the browser; @sidebase/nuxt-auth global middleware redirects the unauthenticated SSR request to sign-in, so the URL/hash assertion cannot pass. Consequence if accepted: the slice's required uncredentialed acceptance cannot be met as written; the implementer must either invent an undocumented document-navigation stub or fall back to credential-gated/manual QA, reopening the coverage gap F4 was meant to close, and the line 73 scope-out of real-login session behavior contradicts the authenticated reload required by lines 109 and 112. Fix direction: revise the success test to state how the external reload is handled without credentials (for example, stub the destination document request and assert the URL/hash without real SSR auth, or assert only the POST body and selected state and record navigation as unverified there), or keep the navigation hash check in the credential-gated add-movie.cy.ts spec and manual QA and explicitly ask the human to accept that remaining gated check; align lines 26, 56, 72-73, 109, and 112 with the chosen option.",
+      "evidence": "Plan lines 109, 112 require uncredentialed Add Movie success asserting POST body { moviedbId: 1 } and navigation to /users/me/watch-list#movie-uuid-1, and line 26 says the gated checks not duplicated are only the direct-visit hydration warning and real-login session behavior. src/components/movie/AddMovie.vue:42-44 sets parentPath from the current route and 54-73 POSTs /api/users/me/watch-list then calls navigateTo with external: true and hash #movie-uuid-1. nuxt.config.ts:40-43 sets auth.globalAppMiddleware true. node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:28-32 fetches the session server-side on initial load and 51-55 adds the auth route middleware globally; node_modules/@sidebase/nuxt-auth/dist/runtime/composables/commonAuthState.js:13-20 marks the state unauthenticated without session data; node_modules/@sidebase/nuxt-auth/dist/runtime/middleware/sidebase-auth.js:9-58 redirects unauthenticated protected routes to sign-in. cypress/e2e/movie-dto-ui.cy.ts:65-83 visitAdminArea visits public /, intercepts GET /api/auth/session in the browser, and triggers visibility refresh, with no cy.setCookie or session token. cypress/e2e/auth.cy.ts:11-18 shows an unauthenticated direct visit to protected /events redirects to /sign-in?callbackUrl=..., and cypress/e2e/add-movie.cy.ts:221-240 uses real cy.loginAsAdmin before the existing external-navigation success test.",
+      "location": "docs/plans/2026-12-31-movie-search-modal-overflow.md:109-112"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The baseline test counts (22 spec files/154 tests) and pass results for pnpm test, typecheck, lint, and build were not rerun in this read-only challenge; the static 22 spec file count and prior recorded verification agree with the plan.",
+      "impact": "low",
+      "validation": "Run pnpm exec prisma generate, pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation."
+    },
+    {
+      "text": "Built CSS layering/order and DaisyUI menu source were verified statically; actual computed layout at the four viewports and the built-server Cypress run were not executed in this challenge.",
+      "impact": "medium",
+      "validation": "Implement the slice and run built-server movie-dto-ui.cy.ts plus manual QA at 320x568, 375x812, 768x1024, and 1280x800."
+    },
+    {
+      "text": "The SSR sign-in redirect on an uncredentialed full reload to /users/me/watch-list is inferred from nuxt.config auth.globalAppMiddleware, the sidebase-auth runtime plugin/middleware sources, and the absence of any session cookie in visitAdminArea; it was not exercised in a browser here.",
+      "impact": "medium",
+      "validation": "Run the planned uncredentialed success test or a direct unauthenticated Cypress visit to /users/me/watch-list to confirm the redirect before revising the test design."
+    }
+  ],
+  "openQuestions": [
+    "Should the uncredentialed Add Movie success test stub the destination document request to assert the URL/hash, or should the navigation hash assertion stay in the credential-gated add-movie.cy.ts spec and manual QA with the human accepting that remaining gated check?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the revised plan, issue #347 via read-only gh, the 2026-12-27 responsive audit, both Vue templates, Cypress specs/config/support/fixtures, package and lockfile versions, DaisyUI menu source and baseline built CSS, @sidebase/nuxt-auth runtime plugin/middleware/commonAuthState source, and git metadata at 5c55d838349b7563baf23254e84080c84f4533d7. Round-1 findings F1-F3 and round-2 finding F4 are resolved in scope: correct CYPRESS_ env names, layout fixture/year/clamp/modal-box assertions, and uncredentialed Add/Log regression coverage including client navigation and success POST body. Risks left open: F5 high verification feasibility gap for the uncredentialed Add Movie success navigation across an external reload into an auth-protected route; the remaining uncredentialed tests and layout assertions were not executed in a browser in this challenge; gated specs remain optional with the hydration warning and real-login session behavior extra/manual QA; duplicated class drift remains covered by tests. No missing audits were identified for plan stage. What would raise confidence: revise the success-navigation test mechanism or explicitly scope that check to credential-gated/manual QA with human acceptance, then run the built-server movie-dto-ui spec and manual QA at 320x568, 375x812, 768x1024, and 1280x800. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: rounds 1 and 2 were outcome partial/revise, so this third consecutive revise maps to outcome fail and recommendation escalate.",
+      "High finding F5: the newly added uncredentialed Add Movie successful-submit navigation assertion cannot pass under the mocked-session pattern because external navigation reloads an auth-protected route server-side and redirects to sign-in without a session cookie.",
+      "Open question on whether to stub the destination document in the uncredentialed success test or move the navigation hash assertion to credential-gated/manual QA and accept that residual gap."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 76,
+      "findings_total": 1,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
