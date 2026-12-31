@@ -187,8 +187,11 @@ describe("movie API routes", () => {
     });
     expect(ensureMovie).not.toHaveBeenCalled();
 
-    readBody.mockResolvedValue({ moviedbId: 0 });
-    await expect(handler(event)).rejects.toMatchObject({ statusCode: 400 });
+    for (const moviedbId of [0, -1, 1.5]) {
+      readBody.mockResolvedValue({ moviedbId });
+      await expect(handler(event)).rejects.toMatchObject({ statusCode: 400 });
+    }
+    expect(ensureMovie).not.toHaveBeenCalled();
 
     readBody.mockResolvedValue({ moviedbId: 42 });
     prisma.activeEvent.findFirst.mockResolvedValue({ eventId: "event-1" });
@@ -209,10 +212,37 @@ describe("movie API routes", () => {
         select: { movie: { select: movieSummarySelect } },
       }),
     );
+
+    ensureMovie.mockClear();
+    prisma.userWatchListMovie.findFirst.mockResolvedValue({
+      id: "existing-watch",
+    });
+    prisma.userWatchListMovie.findUniqueOrThrow.mockResolvedValue({
+      movie: summaryRow,
+    });
+    const existingResult = (await handler(event)) as {
+      result: { movie: typeof mappedSummary };
+    };
+    expect(ensureMovie).toHaveBeenCalledWith(42);
+    expect(existingResult.result.movie).toEqual(mappedSummary);
+    expectNoRawMovieFields(existingResult.result.movie);
+    expect(
+      prisma.userWatchListMovie.findUniqueOrThrow,
+    ).toHaveBeenLastCalledWith({
+      where: { id: "existing-watch" },
+      select: { movie: { select: movieSummarySelect } },
+    });
   });
 
   it("movie log checks event/lock before ensureMovie and maps DTO", async () => {
     const handler = await loadHandler("~/server/api/movies/log.post");
+    for (const moviedbId of [0, -1, 1.5]) {
+      readBody.mockResolvedValue({ moviedbId, eventSlug: "stinkfest" });
+      await expect(handler()).rejects.toMatchObject({ statusCode: 400 });
+    }
+    expect(ensureMovie).not.toHaveBeenCalled();
+    expect(prisma.event.findFirst).not.toHaveBeenCalled();
+
     readBody.mockResolvedValue({ moviedbId: 42, eventSlug: "stinkfest" });
 
     prisma.event.findFirst.mockResolvedValue(null);

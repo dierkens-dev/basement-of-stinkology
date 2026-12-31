@@ -222,7 +222,13 @@ export async function refreshMoviesBatch(
             },
           });
           return { status: "updated" };
-        } catch {
+        } catch (saveError) {
+          log({
+            operation: "saveRefreshResult",
+            movieId: candidate.id,
+            tmdbId: candidate.themoviedbId,
+            errorKind: saveError instanceof Error ? saveError.name : "unknown",
+          });
           return {
             status: "failed",
             failure: { tmdbId: candidate.themoviedbId, reason: "save_failed" },

@@ -208,6 +208,24 @@ describe("TMDB gateway", () => {
     expect(sleep).toHaveBeenCalledTimes(1);
   });
 
+  it("maps two fetch rejections with retries 1 to unavailable after two attempts", async () => {
+    const fetchImpl = vi.fn().mockRejectedValue(new Error("network down"));
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const gateway = createTmdbGateway({
+      token: "test-token",
+      fetchImpl,
+      retries: 1,
+      sleep,
+      log: () => {},
+    });
+
+    await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+  });
+
   it("maps 5xx and 429 after one retry to unavailable", async () => {
     for (const status of [500, 429]) {
       const fetchImpl = vi.fn().mockResolvedValue(response(status, {}));
@@ -357,12 +375,14 @@ describe("TMDB gateway", () => {
     }
   });
 
-  it("never logs or includes the token in error messages", async () => {
+  it("never logs or includes the token, query, or response body in error messages", async () => {
     const token = "super-secret-token";
+    const query = "query-sentinel";
+    const bodySentinel = "body-sentinel";
     const log = vi.fn();
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(response(500, { secret: token }));
+      .mockResolvedValue(response(500, { secret: token, body: bodySentinel }));
     const gateway = createTmdbGateway({
       token,
       fetchImpl,
@@ -371,11 +391,34 @@ describe("TMDB gateway", () => {
       log,
     });
 
-    await expect(gateway.getMovieDetails(42)).rejects.toMatchObject({
-      kind: "unavailable",
-    });
-    const error = await gateway.getMovieDetails(42).catch((err) => err);
+    const error = await gateway.searchMovies(query).catch((err) => err);
     expect(String(error)).not.toContain(token);
-    expect(JSON.stringify(log.mock.calls)).not.toContain(token);
+    expect(String(error)).not.toContain(query);
+    expect(String(error)).not.toContain(bodySentinel);
+    const logged = JSON.stringify(log.mock.calls);
+    expect(logged).not.toContain(token);
+    expect(logged).not.toContain(query);
+    expect(logged).not.toContain(bodySentinel);
+
+    const schemaLog = vi.fn();
+    const schemaBody = "schema-body-sentinel";
+    const schemaFetch = vi.fn().mockResolvedValue(
+      response(200, {
+        results: "not-array",
+        leaked: schemaBody,
+      }),
+    );
+    const schemaGateway = createTmdbGateway({
+      token,
+      fetchImpl: schemaFetch,
+      sleep: async () => {},
+      log: schemaLog,
+    });
+    const schemaError = await schemaGateway
+      .searchMovies(query)
+      .catch((err) => err);
+    expect(String(schemaError)).not.toContain(token);
+    expect(String(schemaError)).not.toContain(schemaBody);
+    expect(JSON.stringify(schemaLog.mock.calls)).not.toContain(schemaBody);
   });
 });

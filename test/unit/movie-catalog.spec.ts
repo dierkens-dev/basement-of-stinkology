@@ -304,6 +304,7 @@ describe("movie catalog refreshMoviesBatch", () => {
 
   it("records fetch and save failures without aborting other candidates", async () => {
     const now = new Date("2026-12-31T00:00:00.000Z");
+    const log = vi.fn();
     prisma.movie.findMany.mockResolvedValue([
       { id: "m1", themoviedbId: 1 },
       { id: "m2", themoviedbId: 2 },
@@ -327,6 +328,7 @@ describe("movie catalog refreshMoviesBatch", () => {
     const result = await refreshMoviesBatch(3, {
       gateway,
       now: () => now,
+      log,
     });
 
     expect(getMovieDetails).toHaveBeenCalledTimes(3);
@@ -352,6 +354,40 @@ describe("movie catalog refreshMoviesBatch", () => {
       ]),
     );
     expect(result.failed).toHaveLength(2);
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({
+        operation: "saveRefreshResult",
+        movieId: "m2",
+        tmdbId: 2,
+        errorKind: "Error",
+      }),
+    );
+    expect(JSON.stringify(log.mock.calls)).not.toContain(
+      "database write failed",
+    );
+  });
+
+  it("records invalid_response refresh failures and stamps attemptedAt only", async () => {
+    const now = new Date("2026-12-31T00:00:00.000Z");
+    prisma.movie.findMany.mockResolvedValue([{ id: "m4", themoviedbId: 4 }]);
+    const { gateway } = makeGateway(async () => {
+      throw new TmdbGatewayError("invalid_response", "bad payload");
+    });
+    prisma.movie.update.mockResolvedValue({});
+
+    await expect(
+      refreshMoviesBatch(1, { gateway, now: () => now }),
+    ).resolves.toEqual({
+      checked: 1,
+      updated: 0,
+      failed: [{ tmdbId: 4, reason: "invalid_response" }],
+      deferred: 0,
+    });
+    expect(prisma.movie.update).toHaveBeenCalledTimes(1);
+    expect(prisma.movie.update).toHaveBeenCalledWith({
+      where: { id: "m4" },
+      data: { detailsRefreshAttemptedAt: now },
+    });
   });
 
   it("keeps the fetch failure and logs metadata when marking attemptedAt fails", async () => {
