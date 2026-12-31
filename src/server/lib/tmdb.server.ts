@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { movieImageUrl, type MovieSearchResult } from "~/features/movies";
+import {
+  movieImageUrl,
+  sanitizeWatchProviderLink,
+  sanitizeWatchProviderLogoPath,
+  type MovieSearchResult,
+  type WatchProviderCategory,
+} from "~/features/movies";
 import { resolveLoopbackUrlOverride } from "~/utils/loopback-url.util";
 
 export type TmdbMovieDetails = {
@@ -17,6 +23,29 @@ export type TmdbMovieDetails = {
 
 export type TmdbGatewayErrorKind =
   "not_found" | "unavailable" | "invalid_response";
+
+export type TmdbRequestOptions = {
+  timeoutMs?: number;
+  retries?: number;
+};
+
+export type TmdbWatchProvider = {
+  id: number;
+  name: string;
+  logoPath: string | null;
+  displayPriority: number | null;
+};
+
+export type TmdbWatchProviderGroup = {
+  category: WatchProviderCategory;
+  providers: TmdbWatchProvider[];
+};
+
+export type TmdbMovieWatchProviders = {
+  region: string;
+  link: string | null;
+  groups: TmdbWatchProviderGroup[];
+};
 
 export class TmdbGatewayError extends Error {
   constructor(
@@ -42,10 +71,15 @@ export type TmdbGatewayOptions = {
 export type TmdbGateway = {
   searchMovies: (query: string) => Promise<MovieSearchResult[]>;
   getMovieDetails: (tmdbId: number) => Promise<TmdbMovieDetails>;
+  getMovieWatchProviders: (
+    tmdbId: number,
+    region: string,
+    options?: TmdbRequestOptions,
+  ) => Promise<TmdbMovieWatchProviders>;
 };
 
 type LogEntry = {
-  endpoint: "search" | "details";
+  endpoint: "search" | "details" | "watch_providers";
   attempt: number;
   status?: number;
   latencyMs: number;
@@ -103,9 +137,10 @@ export function createTmdbGateway(
   };
 
   async function requestJson(
-    endpoint: "search" | "details",
+    endpoint: "search" | "details" | "watch_providers",
     path: string,
     query: Record<string, string>,
+    overrides?: TmdbRequestOptions,
   ): Promise<RequestResult> {
     const token = options.token ?? process.env.BOS_THE_MOVIE_DB_API_TOKEN;
     if (!token) {
@@ -123,11 +158,13 @@ export function createTmdbGateway(
       url.searchParams.set(key, value);
     }
 
-    const attempts = retries + 1;
+    const effectiveTimeoutMs = overrides?.timeoutMs ?? timeoutMs;
+    const effectiveRetries = Math.max(0, overrides?.retries ?? retries);
+    const attempts = effectiveRetries + 1;
     for (let attempt = 0; attempt < attempts; attempt += 1) {
       const startedAt = Date.now();
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const timer = setTimeout(() => controller.abort(), effectiveTimeoutMs);
       try {
         const response = await fetchImpl(url, {
           headers: {
@@ -148,7 +185,7 @@ export function createTmdbGateway(
         }
         if (!response.ok) {
           const retryable = response.status === 429 || response.status >= 500;
-          if (retryable && attempt < retries) {
+          if (retryable && attempt < effectiveRetries) {
             logFailure({
               endpoint,
               attempt: attempt + 1,
@@ -182,7 +219,7 @@ export function createTmdbGateway(
             (error instanceof Error &&
               (error.name === "AbortError" || error.name === "TimeoutError"));
           if (aborted) {
-            if (attempt < retries) {
+            if (attempt < effectiveRetries) {
               logFailure({
                 endpoint,
                 attempt: attempt + 1,
@@ -223,7 +260,7 @@ export function createTmdbGateway(
         if (error instanceof TmdbGatewayError) {
           throw error;
         }
-        if (attempt < retries) {
+        if (attempt < effectiveRetries) {
           logFailure({
             endpoint,
             attempt: attempt + 1,
@@ -247,6 +284,26 @@ export function createTmdbGateway(
       }
     }
     throw new TmdbGatewayError("unavailable", "TMDB request failed");
+  }
+
+  function invalidWatchProvidersResponse(
+    response: RequestResult,
+  ): never {
+    logFailure({
+      endpoint: "watch_providers",
+      attempt: response.attempt,
+      status: response.status,
+      latencyMs: response.latencyMs,
+      errorKind: "invalid_response",
+    });
+    throw new TmdbGatewayError(
+      "invalid_response",
+      "TMDB response was invalid",
+    );
+  }
+
+  function isPlainRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
   }
 
   return {
@@ -335,6 +392,119 @@ export function createTmdbGateway(
             : null,
         genres,
       };
+    },
+
+    async getMovieWatchProviders(
+      tmdbId: number,
+      region: string,
+      options?: TmdbRequestOptions,
+    ): Promise<TmdbMovieWatchProviders> {
+      const response = await requestJson(
+        "watch_providers",
+        `/movie/${tmdbId}/watch/providers`,
+        { language: "en-US" },
+        options,
+      );
+      if (!isPlainRecord(response.body)) {
+        invalidWatchProvidersResponse(response);
+      }
+      const body = response.body;
+      if (
+        typeof body.id !== "number" ||
+        !Number.isInteger(body.id) ||
+        body.id !== tmdbId
+      ) {
+        invalidWatchProvidersResponse(response);
+      }
+      const emptyResult: TmdbMovieWatchProviders = {
+        region,
+        link: null,
+        groups: [],
+      };
+      if (body.results === undefined || body.results === null) {
+        return emptyResult;
+      }
+      if (!isPlainRecord(body.results)) {
+        invalidWatchProvidersResponse(response);
+      }
+      const regionValue = body.results[region];
+      if (regionValue === undefined || regionValue === null) {
+        return emptyResult;
+      }
+      if (!isPlainRecord(regionValue)) {
+        invalidWatchProvidersResponse(response);
+      }
+
+      const link = sanitizeWatchProviderLink(regionValue.link);
+      const categoryMap: Array<
+        [string, WatchProviderCategory]
+      > = [
+        ["flatrate", "stream"],
+        ["rent", "rent"],
+        ["buy", "buy"],
+        ["free", "free"],
+      ];
+      const groups: TmdbWatchProviderGroup[] = [];
+
+      for (const [tmdbCategory, category] of categoryMap) {
+        const categoryValue = regionValue[tmdbCategory];
+        if (categoryValue === undefined || categoryValue === null) {
+          continue;
+        }
+        if (!Array.isArray(categoryValue)) {
+          invalidWatchProvidersResponse(response);
+        }
+        const byId = new Map<number, TmdbWatchProvider>();
+        for (const entry of categoryValue) {
+          if (!isPlainRecord(entry)) {
+            continue;
+          }
+          const providerId = entry.provider_id;
+          if (
+            typeof providerId !== "number" ||
+            !Number.isInteger(providerId) ||
+            providerId <= 0
+          ) {
+            continue;
+          }
+          if (
+            typeof entry.provider_name !== "string" ||
+            entry.provider_name.trim() === ""
+          ) {
+            continue;
+          }
+          if (byId.has(providerId)) {
+            continue;
+          }
+          byId.set(providerId, {
+            id: providerId,
+            name: entry.provider_name,
+            logoPath: sanitizeWatchProviderLogoPath(entry.logo_path),
+            displayPriority:
+              typeof entry.display_priority === "number" &&
+              Number.isFinite(entry.display_priority)
+                ? entry.display_priority
+                : null,
+          });
+        }
+        const providers = [...byId.values()].sort((a, b) => {
+          if (a.displayPriority === b.displayPriority) {
+            return a.name.localeCompare(b.name);
+          }
+          if (a.displayPriority === null) {
+            return 1;
+          }
+          if (b.displayPriority === null) {
+            return -1;
+          }
+          return a.displayPriority - b.displayPriority;
+        });
+        if (providers.length > 0) {
+          groups.push({ category, providers });
+        }
+      }
+
+      return { region, link, groups };
     },
   };
 }

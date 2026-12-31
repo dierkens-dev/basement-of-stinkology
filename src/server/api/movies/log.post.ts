@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { movieSummarySelect, toMovieSummary } from "~/features/movies";
 import { ensureMovie } from "~/server/utils/movie-catalog.server";
+import { ensureMovieWatchProviders } from "~/server/utils/watch-providers.server";
 import { prisma } from "~/services/prisma.server";
 
 const movieLogPostBodySchema = z.object({
@@ -29,6 +30,7 @@ export default defineValidatedEventHandler(
     }
 
     const movie = await ensureMovie(moviedbId);
+    await ensureMovieWatchProviders(movie);
 
     const movieViewing = await prisma.movieViewing.create({
       data: {

@@ -19,7 +19,7 @@ test("movie search and add uses stubbed TMDB and persists", async ({
 
   const db = getDb();
   const movieResult = await db.query(
-    'select id, title, overview, runtime, genres from "Movie" where "themoviedbId" = $1',
+    'select id, title, overview, runtime, genres, "watchProvidersRegion", "watchProvidersFetchedAt", "watchProvidersJson" from "Movie" where "themoviedbId" = $1',
     [103],
   );
   expect(movieResult.rows).toHaveLength(1);
@@ -36,6 +36,29 @@ test("movie search and add uses stubbed TMDB and persists", async ({
     genres: ["Fixture Genre"],
   });
   expect(movie.overview).toContain("Search fixture overview");
+  const movieWithProviders = movieResult.rows[0] as {
+    watchProvidersRegion: string | null;
+    watchProvidersFetchedAt: Date | null;
+    watchProvidersJson: unknown;
+  };
+  expect(movieWithProviders.watchProvidersRegion).toBe("US");
+  expect(movieWithProviders.watchProvidersFetchedAt).not.toBeNull();
+  expect(movieWithProviders.watchProvidersJson).toMatchObject({
+    link: "https://www.justwatch.com/us/movie/fake-search-movie",
+    groups: [
+      {
+        category: "stream",
+        providers: [
+          {
+            id: 8,
+            name: "Netflix",
+            logoPath: "/netflix.jpg",
+            displayPriority: 1,
+          },
+        ],
+      },
+    ],
+  });
   const watchList = await db.query(
     'select id from "UserWatchListMovie" where "userId" = $1 and "movieId" = $2',
     [TEST_USERS.editor.id, movie.id],
@@ -50,4 +73,7 @@ test("movie search and add uses stubbed TMDB and persists", async ({
     ),
   ).toBe(true);
   expect(paths.some((url) => url.includes("/3/movie/103"))).toBe(true);
+  expect(
+    paths.some((url) => url.includes("/3/movie/103/watch/providers")),
+  ).toBe(true);
 });

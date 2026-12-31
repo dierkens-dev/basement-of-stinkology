@@ -22,6 +22,7 @@ const prisma = vi.hoisted(() => ({
   },
 }));
 const ensureMovie = vi.hoisted(() => vi.fn());
+const ensureMovieWatchProviders = vi.hoisted(() => vi.fn());
 const refreshMoviesBatch = vi.hoisted(() => vi.fn());
 const tmdb = vi.hoisted(() => ({ searchMovies: vi.fn() }));
 
@@ -40,6 +41,10 @@ vi.mock("~/server/utils/movie-catalog.server", () => ({
 vi.mock("~/server/lib/tmdb.server", () => ({
   tmdbGateway: tmdb,
   TmdbGatewayError: FakeTmdbGatewayError,
+}));
+vi.mock("~/server/utils/watch-providers.server", () => ({
+  ensureMovieWatchProviders,
+  WATCH_PROVIDERS_REGION: "US",
 }));
 
 const readBody = vi.fn();
@@ -78,6 +83,10 @@ function expectNoRawMovieFields(value: unknown) {
   expect(value).not.toHaveProperty("backdropPath");
   expect(value).not.toHaveProperty("detailsFetchedAt");
   expect(value).not.toHaveProperty("detailsRefreshAttemptedAt");
+  expect(value).not.toHaveProperty("watchProvidersJson");
+  expect(value).not.toHaveProperty("watchProvidersRegion");
+  expect(value).not.toHaveProperty("watchProvidersFetchedAt");
+  expect(value).not.toHaveProperty("watchProvidersRefreshAttemptedAt");
 }
 
 describe("movie API routes", () => {
@@ -85,6 +94,8 @@ describe("movie API routes", () => {
     vi.clearAllMocks();
     tmdb.searchMovies.mockReset();
     ensureMovie.mockReset();
+    ensureMovieWatchProviders.mockReset();
+    ensureMovieWatchProviders.mockResolvedValue({ status: "skipped" });
     refreshMoviesBatch.mockReset();
     readBody.mockReset();
     getQuery.mockReset();
@@ -195,7 +206,8 @@ describe("movie API routes", () => {
 
     readBody.mockResolvedValue({ moviedbId: 42 });
     prisma.activeEvent.findFirst.mockResolvedValue({ eventId: "event-1" });
-    ensureMovie.mockResolvedValue({ id: "movie-1", themoviedbId: 42 });
+    const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
+    ensureMovie.mockResolvedValue(ensuredMovie);
     prisma.userWatchListMovie.findFirst.mockResolvedValue(null);
     prisma.userWatchListMovie.create.mockResolvedValue({
       movie: summaryRow,
@@ -205,6 +217,7 @@ describe("movie API routes", () => {
       result: { movie: typeof mappedSummary };
     };
     expect(ensureMovie).toHaveBeenCalledWith(42);
+    expect(ensureMovieWatchProviders).toHaveBeenCalledWith(ensuredMovie);
     expect(result.result.movie).toEqual(mappedSummary);
     expectNoRawMovieFields(result.result.movie);
     expect(prisma.userWatchListMovie.create).toHaveBeenCalledWith(
@@ -214,6 +227,11 @@ describe("movie API routes", () => {
     );
 
     ensureMovie.mockClear();
+    ensureMovieWatchProviders.mockClear();
+    ensureMovieWatchProviders.mockResolvedValue({
+      status: "failed",
+      reason: "unavailable",
+    });
     prisma.userWatchListMovie.findFirst.mockResolvedValue({
       id: "existing-watch",
     });
@@ -224,6 +242,7 @@ describe("movie API routes", () => {
       result: { movie: typeof mappedSummary };
     };
     expect(ensureMovie).toHaveBeenCalledWith(42);
+    expect(ensureMovieWatchProviders).toHaveBeenCalledWith(ensuredMovie);
     expect(existingResult.result.movie).toEqual(mappedSummary);
     expectNoRawMovieFields(existingResult.result.movie);
     expect(
@@ -257,7 +276,12 @@ describe("movie API routes", () => {
       id: "event-1",
       isLocked: false,
     });
-    ensureMovie.mockResolvedValue({ id: "movie-1", themoviedbId: 42 });
+    const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
+    ensureMovie.mockResolvedValue(ensuredMovie);
+    ensureMovieWatchProviders.mockResolvedValue({
+      status: "failed",
+      reason: "unavailable",
+    });
     const viewingTime = new Date("2026-12-31T02:00:00.000Z");
     prisma.movieViewing.create.mockResolvedValue({
       viewingTime,
@@ -268,6 +292,7 @@ describe("movie API routes", () => {
       result: { viewingTime: Date; movie: typeof mappedSummary };
     };
     expect(ensureMovie).toHaveBeenCalledWith(42);
+    expect(ensureMovieWatchProviders).toHaveBeenCalledWith(ensuredMovie);
     expect(result.result.viewingTime).toBe(viewingTime);
     expect(result.result.movie).toEqual(mappedSummary);
     expectNoRawMovieFields(result.result.movie);
@@ -330,6 +355,12 @@ describe("movie API routes", () => {
     const mappedSummaryWithCount = {
       ...mappedSummary,
       _count: { movieViewing: 0, watchListMovies: 1 },
+      watchProviders: {
+        status: "unknown",
+        region: "US",
+        link: null,
+        groups: [],
+      },
     };
     prisma.userWatchListMovie.findMany.mockResolvedValue([
       {
@@ -364,6 +395,64 @@ describe("movie API routes", () => {
     expect(watchListsSelect.movie.select).toEqual(movieSummaryWithCountSelect);
   });
 
+  it("watch-lists endpoint maps provider DTO with w92 logos and hides internal columns", async () => {
+    prisma.activeEvent.findFirst.mockResolvedValue({ eventId: "event-1" });
+    prisma.userWatchListMovie.findMany.mockResolvedValue([
+      {
+        movie: {
+          ...summaryRow,
+          watchProvidersJson: {
+            link: "https://www.justwatch.com/us/movie/heat",
+            groups: [
+              {
+                category: "stream",
+                providers: [
+                  {
+                    id: 8,
+                    name: "Netflix",
+                    logoPath: "/n.jpg",
+                    displayPriority: 1,
+                  },
+                ],
+              },
+            ],
+          },
+          watchProvidersRegion: "US",
+          watchProvidersFetchedAt: new Date("2026-12-31T02:00:00.000Z"),
+          _count: { movieViewing: 0, watchListMovies: 1 },
+        },
+        movieId: "movie-1",
+        user: { id: "user-1" },
+      },
+    ]);
+    const handler = await loadHandler("~/server/api/watch-lists/movies.get");
+    const result = (await handler()) as {
+      results: Record<
+        string,
+        { movie: { watchProviders: Record<string, unknown> } }
+      >;
+    };
+    expect(result.results["movie-1"]?.movie.watchProviders).toEqual({
+      status: "available",
+      region: "US",
+      link: "https://www.justwatch.com/us/movie/heat",
+      groups: [
+        {
+          category: "stream",
+          providers: [
+            {
+              id: 8,
+              name: "Netflix",
+              logo: "https://image.tmdb.org/t/p/w92/n.jpg",
+              displayPriority: 1,
+            },
+          ],
+        },
+      ],
+    });
+    expectNoRawMovieFields(result.results["movie-1"]?.movie);
+  });
+
   it("admin refresh route validates limit and delegates to the catalog service", async () => {
     const handler = await loadHandler("~/server/api/admin/movies/refresh.post");
     const zeroResult = {
@@ -371,6 +460,12 @@ describe("movie API routes", () => {
       updated: 0,
       failed: [],
       deferred: 0,
+      watchProviders: {
+        checked: 0,
+        updated: 0,
+        failed: [],
+        deferred: 0,
+      },
     };
     refreshMoviesBatch.mockResolvedValue(zeroResult);
 

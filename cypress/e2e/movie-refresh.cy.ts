@@ -79,7 +79,18 @@ describe("Admin movie refresh", () => {
       expect(req.body).to.deep.equal({});
       return gate.then(() => {
         req.reply({
-          body: { checked: 2, updated: 2, failed: [], deferred: 0 },
+          body: {
+            checked: 2,
+            updated: 2,
+            failed: [],
+            deferred: 0,
+            watchProviders: {
+              checked: 1,
+              updated: 1,
+              failed: [],
+              deferred: 0,
+            },
+          },
         });
       });
     }).as("refresh");
@@ -95,11 +106,12 @@ describe("Admin movie refresh", () => {
 
     cy.contains("Movie data refreshed").should("be.visible");
     cy.contains("2 movies updated.").should("be.visible");
+    cy.contains("Streaming availability: 1 updated.").should("be.visible");
     cy.get('[data-cy="refresh-movie-json-mobile"]').should("not.be.disabled");
     cy.get("@oldSync.all").should("have.length", 0);
   });
 
-  it("shows the up-to-date toast when no stale movies exist", () => {
+  it("shows the up-to-date toast when no stale movies exist (legacy response without watchProviders)", () => {
     cy.intercept("POST", "/api/admin/movies/refresh", {
       body: { checked: 0, updated: 0, failed: [], deferred: 0 },
     }).as("refresh");
@@ -119,6 +131,12 @@ describe("Admin movie refresh", () => {
         updated: 1,
         failed: [{ tmdbId: 2, reason: "unavailable" }],
         deferred: 1,
+        watchProviders: {
+          checked: 1,
+          updated: 0,
+          failed: [{ tmdbId: 9, reason: "invalid_response" }],
+          deferred: 0,
+        },
       },
     }).as("refresh");
     visitAdminHome();
@@ -126,9 +144,10 @@ describe("Admin movie refresh", () => {
     cy.get('[data-cy="refresh-movie-json-mobile"]').click();
     cy.contains("Movie refresh finished").should("be.visible");
     cy.contains(
-      "1 updated, 1 failed, 1 deferred. Refresh again to continue.",
+      "1 updated, 1 failed, 1 deferred. Refresh again to continue. Streaming availability: 0 updated, 1 failed.",
     ).should("be.visible");
     cy.get("body").should("not.contain", "unavailable");
+    cy.get("body").should("not.contain", "invalid_response");
   });
 
   it("shows a request failure toast and re-enables the button", () => {
@@ -144,13 +163,48 @@ describe("Admin movie refresh", () => {
     cy.get('[data-cy="refresh-movie-json-mobile"]').should("not.be.disabled");
   });
 
+  it("shows provider-only success when core data is up to date", () => {
+    cy.intercept("POST", "/api/admin/movies/refresh", {
+      body: {
+        checked: 0,
+        updated: 0,
+        failed: [],
+        deferred: 0,
+        watchProviders: {
+          checked: 2,
+          updated: 2,
+          failed: [],
+          deferred: 0,
+        },
+      },
+    }).as("refresh");
+    interceptOldSync();
+    visitAdminHome();
+
+    cy.get('[data-cy="refresh-movie-json-mobile"]').click();
+    cy.contains("Streaming availability refreshed").should("be.visible");
+    cy.contains("2 updated.").should("be.visible");
+    cy.get('[data-cy="refresh-movie-json-mobile"]').should("not.be.disabled");
+  });
+
   it("works from the desktop admin dropdown", () => {
     const { gate, release } = makeGate();
     cy.intercept("POST", "/api/admin/movies/refresh", (req) => {
       expect(req.body).to.deep.equal({});
       return gate.then(() => {
         req.reply({
-          body: { checked: 1, updated: 1, failed: [], deferred: 0 },
+          body: {
+            checked: 1,
+            updated: 1,
+            failed: [],
+            deferred: 0,
+            watchProviders: {
+              checked: 0,
+              updated: 0,
+              failed: [],
+              deferred: 0,
+            },
+          },
         });
       });
     }).as("refresh");

@@ -2,6 +2,7 @@ import limit from "promise-limit";
 import type {
   MovieRefreshFailure,
   MovieRefreshResult,
+  WatchProvidersRefreshResult,
 } from "~/features/movies";
 import {
   tmdbGateway,
@@ -9,6 +10,11 @@ import {
   type TmdbGateway,
   type TmdbMovieDetails,
 } from "~/server/lib/tmdb.server";
+import {
+  getWatchProviderRefreshCandidates,
+  processWatchProviderCandidate,
+  type WatchProviderRefreshOutcome,
+} from "~/server/utils/watch-providers.server";
 import { prisma } from "~/services/prisma.server";
 
 export const MOVIE_DETAILS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -18,7 +24,7 @@ export const MOVIE_REFRESH_CONCURRENCY = 3;
 export const MOVIE_REFRESH_WALL_TIME_MS = 120000;
 
 export type MovieCatalogDeps = {
-  gateway?: Pick<TmdbGateway, "getMovieDetails">;
+  gateway?: Pick<TmdbGateway, "getMovieDetails" | "getMovieWatchProviders">;
   now?: () => Date;
   budgetMs?: number;
   log?: (entry: Record<string, unknown>) => void;
@@ -142,11 +148,78 @@ type RefreshOutcome =
   | { status: "failed"; failure: MovieRefreshFailure }
   | { status: "deferred" };
 
+type BatchOutcome =
+  | { kind: "details"; outcome: RefreshOutcome }
+  | { kind: "providers"; outcome: WatchProviderRefreshOutcome };
+
 function refreshFailureReason(error: unknown): MovieRefreshFailure["reason"] {
   if (error instanceof TmdbGatewayError) {
     return error.kind;
   }
   return "unavailable";
+}
+
+async function processDetailsCandidate(
+  candidate: { id: string; themoviedbId: number },
+  context: {
+    gateway: Pick<TmdbGateway, "getMovieDetails">;
+    nowFn: () => Date;
+    deadline: number;
+    log: (entry: Record<string, unknown>) => void;
+  },
+): Promise<RefreshOutcome> {
+  const { gateway, nowFn, deadline, log } = context;
+  if (nowFn().getTime() >= deadline) {
+    return { status: "deferred" };
+  }
+
+  let details: TmdbMovieDetails;
+  try {
+    details = await gateway.getMovieDetails(candidate.themoviedbId);
+  } catch (error) {
+    const reason = refreshFailureReason(error);
+    try {
+      await prisma.movie.update({
+        where: { id: candidate.id },
+        data: { detailsRefreshAttemptedAt: nowFn() },
+      });
+    } catch (markError) {
+      log({
+        operation: "markRefreshAttempted",
+        movieId: candidate.id,
+        tmdbId: candidate.themoviedbId,
+        errorKind: markError instanceof Error ? markError.name : "unknown",
+      });
+    }
+    return {
+      status: "failed",
+      failure: { tmdbId: candidate.themoviedbId, reason },
+    };
+  }
+
+  const attemptedAt = nowFn();
+  try {
+    await prisma.movie.update({
+      where: { id: candidate.id },
+      data: {
+        ...movieDetailData(details),
+        detailsFetchedAt: attemptedAt,
+        detailsRefreshAttemptedAt: attemptedAt,
+      },
+    });
+    return { status: "updated" };
+  } catch (saveError) {
+    log({
+      operation: "saveRefreshResult",
+      movieId: candidate.id,
+      tmdbId: candidate.themoviedbId,
+      errorKind: saveError instanceof Error ? saveError.name : "unknown",
+    });
+    return {
+      status: "failed",
+      failure: { tmdbId: candidate.themoviedbId, reason: "save_failed" },
+    };
+  }
 }
 
 export async function refreshMoviesBatch(
@@ -165,7 +238,7 @@ export async function refreshMoviesBatch(
       console.warn("[movie-catalog]", entry);
     });
 
-  const candidates = await prisma.movie.findMany({
+  const detailsCandidates = await prisma.movie.findMany({
     where: {
       OR: [{ detailsFetchedAt: null }, { detailsFetchedAt: { lt: cutoff } }],
     },
@@ -177,84 +250,85 @@ export async function refreshMoviesBatch(
     take: batchLimit,
     select: { id: true, themoviedbId: true },
   });
-
-  const limiter = limit<RefreshOutcome>(MOVIE_REFRESH_CONCURRENCY);
-  const outcomes = await Promise.all(
-    candidates.map((candidate) =>
-      limiter(async (): Promise<RefreshOutcome> => {
-        if (nowFn().getTime() >= deadline) {
-          return { status: "deferred" };
-        }
-
-        let details: TmdbMovieDetails;
-        try {
-          details = await gateway.getMovieDetails(candidate.themoviedbId);
-        } catch (error) {
-          const reason = refreshFailureReason(error);
-          try {
-            await prisma.movie.update({
-              where: { id: candidate.id },
-              data: { detailsRefreshAttemptedAt: nowFn() },
-            });
-          } catch (markError) {
-            log({
-              operation: "markRefreshAttempted",
-              movieId: candidate.id,
-              tmdbId: candidate.themoviedbId,
-              errorKind:
-                markError instanceof Error ? markError.name : "unknown",
-            });
-          }
-          return {
-            status: "failed",
-            failure: { tmdbId: candidate.themoviedbId, reason },
-          };
-        }
-
-        const attemptedAt = nowFn();
-        try {
-          await prisma.movie.update({
-            where: { id: candidate.id },
-            data: {
-              ...movieDetailData(details),
-              detailsFetchedAt: attemptedAt,
-              detailsRefreshAttemptedAt: attemptedAt,
-            },
-          });
-          return { status: "updated" };
-        } catch (saveError) {
-          log({
-            operation: "saveRefreshResult",
-            movieId: candidate.id,
-            tmdbId: candidate.themoviedbId,
-            errorKind: saveError instanceof Error ? saveError.name : "unknown",
-          });
-          return {
-            status: "failed",
-            failure: { tmdbId: candidate.themoviedbId, reason: "save_failed" },
-          };
-        }
-      }),
-    ),
+  const providerCandidates = await getWatchProviderRefreshCandidates(
+    batchLimit,
+    startedAt,
   );
+
+  const limiter = limit<BatchOutcome>(MOVIE_REFRESH_CONCURRENCY);
+  const tasks: Array<() => Promise<BatchOutcome>> = [];
+  const taskCount = Math.max(
+    detailsCandidates.length,
+    providerCandidates.length,
+  );
+  for (let index = 0; index < taskCount; index += 1) {
+    const detailsCandidate = detailsCandidates[index];
+    if (detailsCandidate) {
+      tasks.push(async () => ({
+        kind: "details",
+        outcome: await processDetailsCandidate(detailsCandidate, {
+          gateway,
+          nowFn,
+          deadline,
+          log,
+        }),
+      }));
+    }
+    const providerCandidate = providerCandidates[index];
+    if (providerCandidate) {
+      tasks.push(async () => ({
+        kind: "providers",
+        outcome: await processWatchProviderCandidate(providerCandidate, {
+          gateway,
+          now: nowFn,
+          deadline,
+          log,
+        }),
+      }));
+    }
+  }
+  const outcomes = await Promise.all(tasks.map((task) => limiter(task)));
 
   let updated = 0;
   const failed: MovieRefreshFailure[] = [];
   let deferred = 0;
-  for (const outcome of outcomes) {
-    if (outcome.status === "updated") {
-      updated += 1;
-    } else if (outcome.status === "failed") {
-      failed.push(outcome.failure);
+  let providerUpdated = 0;
+  const providerFailed: MovieRefreshFailure[] = [];
+  let providerDeferred = 0;
+  for (const batchOutcome of outcomes) {
+    if (batchOutcome.kind === "details") {
+      const outcome = batchOutcome.outcome;
+      if (outcome.status === "updated") {
+        updated += 1;
+      } else if (outcome.status === "failed") {
+        failed.push(outcome.failure);
+      } else {
+        deferred += 1;
+      }
     } else {
-      deferred += 1;
+      const outcome = batchOutcome.outcome;
+      if (outcome.status === "updated") {
+        providerUpdated += 1;
+      } else if (outcome.status === "failed") {
+        providerFailed.push(outcome.failure);
+      } else {
+        providerDeferred += 1;
+      }
     }
   }
+
+  const watchProviders: WatchProvidersRefreshResult = {
+    checked: providerUpdated + providerFailed.length,
+    updated: providerUpdated,
+    failed: providerFailed,
+    deferred: providerDeferred,
+  };
 
   return {
     checked: updated + failed.length,
     updated,
     failed,
     deferred,
+    watchProviders,
   };
 }

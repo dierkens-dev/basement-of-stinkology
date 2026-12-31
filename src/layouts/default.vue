@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
+import { buildMovieRefreshToast } from "~/features/movies";
 import type { MovieRefreshResult } from "~/features/movies";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
@@ -63,35 +64,7 @@ async function refreshMovies() {
       },
     );
 
-    if (result.checked === 0 && result.deferred === 0) {
-      await $toast.show({
-        title: "Movie data is up to date",
-        message: "No stale movies to refresh.",
-      });
-      return;
-    }
-
-    if (result.failed.length === 0 && result.deferred === 0) {
-      await $toast.show({
-        title: "Movie data refreshed",
-        message: `${result.updated} ${result.updated === 1 ? "movie" : "movies"} updated.`,
-      });
-      return;
-    }
-
-    const parts = [`${result.updated} updated`];
-    if (result.failed.length > 0) {
-      parts.push(`${result.failed.length} failed`);
-    }
-    if (result.deferred > 0) {
-      parts.push(`${result.deferred} deferred`);
-    }
-    await $toast.show({
-      title: "Movie refresh finished",
-      message: `${parts.join(", ")}.${
-        result.deferred > 0 ? " Refresh again to continue." : ""
-      }`,
-    });
+    await $toast.show(buildMovieRefreshToast(result));
   } catch {
     await $toast.show({
       title: "Couldn't refresh movie data",
