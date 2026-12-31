@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #354 via read-only gh (OPEN, label stage:plan, 0 comments, body, constraints, done criteria, worktree active) and the draft plan, audit, and ADR in full. The plan covers every ticket problem, intended outcome, and done criterion: one server TMDB gateway with Zod/timeout/retry/mapped errors, explicit Movie columns with backfill and detailsFetchedAt, explicit selects/DTOs excluding moviedbJson and raw TMDB fields, shared upsert for add/log, bounded POST refresh replacing GET full sync with counts/failed IDs and toast feedback, removal of both generated clients/moviedb-promise/predev codegen, null-safe images, tests, and audit follow-up notes. Non-goals match ticket constraints and the confirmed human decisions (keep legacy moviedbJson unused this release, no watch providers #355, no new runtime dependency, no auth/nav/relation changes, no automatic page-render refresh). Worktree branch feat/354-tmdb-gateway-movie-cache and HEAD ddb24bbb6b15d0cf1e2caed2e305897502c9f135 match the plan base; static count confirms 18 unit spec files and 116 test cases (113 declarations plus 3 extra it.each cases) and 17 Cypress specs. The unsupported AddMovie submit-error claim and missing null-image/migration verification are recorded under plan-evidence, plan-behavior-paths, and plan-verification rather than as a scope contradiction."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Chosen approach is clear and grounded in cited repo behavior: Movie schema at prisma/schema.prisma:69-80, moviedbJson projection at src/services/prisma.server.ts:41-125, unbounded GET sync at src/server/api/admin/sync/sync.get.ts:5-45, generated client construction and unused BOS_TENANT_ID invariant at src/server/lib/moviedb.lib.ts:1-8, codegen scripts at package.json:8,19-20, token injection at infrastructure/app/compute/web-cloud-run.ts:21-23,162-164, verified-admin policy at src/server/middleware/auth.ts and authorization.server.ts, body validation at src/server/utils/validated-handler.server.ts, and $toast at src/plugins/toaster.ts. Rejected alternatives (validated JSON cache, keeping generated client, background queue, render-time refresh, dropping moviedbJson immediately, parallel DTO routes) are explicit with reasons. The main approach tradeoffs are stated; the Cloud Run timeout feasibility gap and behavior-contract gaps are recorded as findings F4 and F1/F2/F3/F5/F6 under risk/behavior/verification."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve exactly: prisma/schema.prisma:69-80 Movie; prisma.config.ts schema/migrations and generated client path src/generated/prisma; src/services/prisma.server.ts:41-125 extension and poster/backdrop interpolation; src/server/lib/moviedb/services/DefaultService.ts 10385 lines and src/features/movies/lib/moviedb/services/DefaultService.ts 10372 lines with no source imports; package.json:8,19-20 predev/precodegen/codegen and :81 moviedb-promise; scripts/normalize-moviedb-client.cjs; src/server/api/admin/sync/sync.get.ts:5-45 and only promise-limit user; src/layouts/default.vue:48-57,163-165,307-313 and $toast usage; src/server/api/movies/search.get.ts:1-15; AddMovie.vue:14-52,162-216; log-movie.vue:14-51,165-220; watch-list.post.ts:14-29 and log.post.ts:15-44; raw movie:true lines watch-list.get.ts:20, default.get.ts:10, movies/[id].get.ts:27, events/[slug]/watch-list.get.ts:25, movie-viewings/[id].get.ts:12; explicit selects list; what-to-watch.vue:193-202; Card.vue:3,26-32; validated-handler/auth/authorization; cloud run :21-23,162-164; Cypress fixtures and public-shell.cy.ts:1218-1220,1366-1368; baseline 18 unit files/116 cases and 17 Cypress specs verified statically. Finding F2 contradicts repo behavior: plan line 76 claims TMDB failure during add/log shows the existing generic submit error, but AddMovie.vue has no catch or submit-error state/alert (lines 61-91, 188-227)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Three human decisions dated 2026-12-31 grilling round 1 are recorded and match the caller's confirmed decisions and ADR 0002: explicit columns + expand/contract migration keeping legacy moviedbJson unused this release, hand-written server fetch+Zod gateway replacing generated clients/codegen, and bounded POST batch refresh (default 20, max 50, 30-day stale, concurrency 3, counts/failed IDs, loading/toast; no automatic page-render refresh). Agent decisions record reasons and rejected alternatives. Finding F1: plan line 38 says no automatic TMDB refresh on page render or add/log cache hit and line 63 returns an existing row whenever detailsFetchedAt is present, while plan line 138 says missing/stale/null details fetch once and accepted ADR 0002 line 23 says rows are refreshed when add/log sees a stale row; this contradicts an accepted decision and leaves the cache-hit/staleness policy ambiguous."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "fail",
+      "evidence": "The three major product/architecture decisions are recorded as human decisions with date and match the confirmed grilling round 1 outcomes; issue #354 has 0 comments, so the dated record and human plan gate are the validation path. No other product branch remains except the add/log cache-hit/stale refresh behavior in finding F1: the confirmed human decision settled no automatic page-render refresh, but plan line 38 silently extends that to no add/log cache-hit refresh while ADR 0002 line 23 says add/log refreshes a stale row. That behavior affects TMDB calls and latency on member add/log actions and needs either alignment to the confirmed scope or an explicit human/agent decision record."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Many normal/failure paths are specified: gateway 10s timeout, 2 retries on network/429/5xx/invalid, immediate 400/401/404, metadata-only logs; search DTO/null poster/502 and existing UI states; details mapping and id match; add/log event checks, concurrent create re-read, no partial rows; admin limit validation, stale selection, concurrency 3, failure reason codes, cached row preservation, loading/toast/disabled; rollout order and rollback caveat; null guards in What to Watch/Card. Supported gaps remain: F1 add/log stale cache-hit contradiction; F2 AddMovie has no submit-error path although line 76 claims one; F3 batch refresh update persistence failure path and mapped-field update are unspecified; F5 detailsFetchedAt is set for any non-null moviedbJson while line 77 claims missing/invalid legacy JSON rows have null detailsFetchedAt and are refreshed next add/log or admin refresh; F6 nullable title column conflicts with DTO/UI string types without a fallback decision."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three slices are vertical outcomes with observable value, explicit scope, behavior/failure paths, acceptance criteria, verification commands, docs updates, dependencies, and rollback/stop points. Slice 1 delivers gateway + search DTO cutover and keeps generated client only for remaining details/sync; Slice 2 delivers typed columns/backfill/upsert/DTO-only reads/null guards and depends on Slice 1; Slice 3 delivers bounded POST refresh/feedback and generated-client cleanup and depends on Slice 1/2 so all client usages are migrated before deletion. Ordering is valid and each slice can be verified independently. Omitted scope items from F2/F8/F9 are recorded under behavior and verification rather than slice layering or ordering."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Verification names concrete commands and coverage: pnpm test/typecheck/lint/build, prisma validate and migration SQL review/dry run on safe shadow/local DB, Cypress affected search/movie/watch-list/event/home/public-shell specs, pnpm install lockfile check, and dev script smoke. Slice tests cover gateway timeout/retry/error mapping, mapper, null images, upsert cache hit/fetch/conflict/error, route selects/no-blob responses, limit validation, stale selection, concurrency/result aggregation, failure reasons, and UI feedback/disabled state. Findings F8 and F9: ticket done criterion 'null posters/backdrops render correctly' has no named null-image UI fixture/assertion for What to Watch/Card/search (existing what-to-watch fixtures use non-null poster/backdrop at cypress/e2e/member-page-fixtures.ts:102-103, and search mocks use poster_path), and Slice 2 backfill guard acceptance has no concrete fixture/assertion/command beyond 'migration SQL review/dry run'. F3 persistence failure and F4 worst-case timeout budget also lack planned tests/checks."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover rollout migration, rollback caveat (accepted in ADR 0002), TMDB schema drift, UI null paths, admin UX responsive shell, and scope creep, with additive migration and revertable slices. Finding F4 leaves the bounded refresh risk understated: plan allows limit up to 50 with 10s timeout and 2 retries at concurrency 3, so worst-case all-timeout batch is roughly 17 waves * (3*10s + backoff) ~ 500s+, while infrastructure/app/compute/web-cloud-run.ts:120-199 configures no Cloud Run request timeout (default 300s); request can be killed mid-batch without counts/failed IDs. Finding F5 also leaves malformed non-null legacy JSON stale for up to 30 days despite line 77 claiming next add/log or admin refresh populates it."
+    },
+    {
+      "id": "plan-docs",
+      "status": "fail",
+      "evidence": "ADR 0002 exists, records the three confirmed decisions and consequences, Slice 3 adds implementation/follow-up notes to docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, Slice 2 records migration/rollback notes for the release plan later, and no new glossary term is needed (GLOSSARY.md only defines Installed mode). However accepted ADR 0002 line 23 says rows are refreshed by an admin batch or when add/log sees a stale row, contradicting plan line 38/63 no add/log cache-hit refresh and ensureMovie presence check (finding F1); align ADR and plan before approval."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "## Planning lenses is present with API, Data, and UI lenses, reasons, reused pieces, and missing shared pieces mapped to Slice 1/2/3. Reused pieces mostly resolve: defineValidatedEventHandler at src/server/utils/validated-handler.server.ts, zod, auth middleware/authorization.server.ts, src/features/movies/home-preview.ts and index.ts, src/features/watch-lists/watch-list-response.ts, Cypress fixtures, existing Movie model/unique themoviedbId, Prisma migration folder, promise-limit, $toast at src/plugins/toaster.ts, MovieCard auto-import from src/components/movie/Card.vue, TextField.tsx, SubmitButton.tsx, NuxtImg. Finding F7: the selected lenses list areas and reasons but omit trigger paths per lens (prior plans name explicit trigger files), and several reused pieces are named without exact paths, so the checklist requirement for trigger paths and resolved reuse citations is unmet; add explicit trigger paths for API/Data/UI and exact reuse paths."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename date 2026-12-31, status draft matches pre-approval state, and date matches. Worktree branch feat/354-tmdb-gateway-movie-cache at HEAD ddb24bbb6b15d0cf1e2caed2e305897502c9f135 matches the plan worktree base; git status shows only untracked docs/adr/0002-tmdb-gateway-and-movie-cache.md and docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, so no earlier dated record was rewritten. No earlier challenge report exists for artifact key 2026-12-31-tmdb-gateway-movie-cache; this round-1 destination did not exist, docs/reports resolves to a real directory inside the worktree with no symlink redirect, and the report was written through a temporary file renamed into place without overwriting any earlier round."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 38, 63, 138 and docs/adr/0002-tmdb-gateway-and-movie-cache.md line 23. Trigger: an existing Movie row has detailsFetchedAt older than 30 days and is added/logged again. The plan's non-goal and ensureMovie say no automatic refresh on add/log cache hit and return whenever detailsFetchedAt is present, while Slice 2 behavior says missing/stale/null details fetch once and accepted ADR 0002 says rows are refreshed when add/log sees a stale row. Consequence: implementers and tests can choose either presence-only or 30-day staleness behavior; one choice violates the plan non-goal and the other contradicts the ADR and Slice 2 behavior, changing TMDB calls and add/log latency for members. Fix direction: choose one policy, preferably matching the confirmed no-automatic-refresh scope if stale rows are admin-batch-only (return only when detailsFetchedAt is non-null regardless of age), update plan line 138 and ADR line 23 to match line 38/63, and add tests for fresh, stale, and null detailsFetchedAt; otherwise record the stale-on-add/log decision and update non-goal, ensureMovie, and ADR consistently.",
+      "evidence": "Plan line 38 'No automatic TMDB refresh on page render or add/log cache hit'; line 63 ensureMovie 'return it when detailsFetchedAt is present; otherwise fetch'; line 138 'existing movie with non-null detailsFetchedAt makes no TMDB call; missing/stale/null details fetch once'; ADR 0002 line 23 'refreshed by an admin batch or when add/log sees a stale row'; human confirmed decision in ADR line 16 and plan line 84 only defers automatic page-render refresh; ticket #354 body has 0 comments and intended outcome says no change to existing member-visible features.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:38,63,138; docs/adr/0002-tmdb-gateway-and-movie-cache.md:23"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md line 76 (also lines 14, 126, 137). Trigger: TMDB is unavailable or returns 404/502 when a member submits Add Movie from AddMovie.vue. The plan says TMDB failure during add/log shows the existing generic submit error, but Add Movie has no catch, submitError state, or error alert; only Log Movie has the inline submit error and What to Watch has actionError. Consequence: the planned behavior cannot pass as written for Add Movie; an implementer either leaves a failed add as an unhandled rejection with no feedback or adds an unplanned UI change and tests. Fix direction: decide and specify Add Movie failure UI (add catch + submitError alert matching Log Movie/What to Watch and include it in Slice 2 scope, acceptance, and Cypress), or correct line 76 to state Log Movie/What to Watch behavior and record whether Add Movie keeps its current unhandled failure or gets feedback.",
+      "evidence": "Plan line 76 'TMDB unavailable during add/log shows the existing generic submit error'; src/components/movie/AddMovie.vue:61-91 handleAddMovieClick has try/finally with no catch and no error ref; template lines 188-227 has no submit-error alert; src/pages/events/[slug]/log-movie.vue:53,64,89,224-229 has submitError alert and cypress/e2e/log-movie.cy.ts:179-198 asserts it; src/pages/movies/what-to-watch.vue:48-65,108-114 has actionError and cypress/e2e/what-to-watch.cy.ts:198-201 asserts it; cypress/e2e/add-movie.cy.ts:213-232 only tests successful add POST.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:76"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 64, 69, 149-150. Trigger: a batch refresh candidate's TMDB detail fetch succeeds but the Prisma update fails (transient DB error, connection drop, constraint) or the update only sets detailsFetchedAt. The plan says collect each failure as { tmdbId, reason } with only not_found/unavailable/invalid_response and 'One failure never aborts the batch', does not define persistence-failure handling, and only explicitly says update each success with detailsFetchedAt = now rather than updating all mapped detail columns. Consequence: implementation may swallow update failures like the old sync, abort the batch, or emit an untyped reason; refreshed rows may keep stale title/overview/poster fields; checked/updated/failed counts and tests become inconsistent. Fix direction: state that success updates all mapped columns plus detailsFetchedAt, increment updated only after commit, and define persistence failure behavior (for example per-item catch with an explicit reason added to the response union and tests, or abort the batch with a 500 and documented no-partial-response contract).",
+      "evidence": "Plan line 64 refreshMoviesBatch only says 'update each success with detailsFetchedAt = now' and failure reasons not_found/unavailable/invalid_response with 'One failure never aborts the batch'; line 69 response failed union has only those three reasons; old sync at src/server/api/admin/sync/sync.get.ts:31-43 catches and swallows update failures as recorded in audit F2 lines 31-34; Slice 3 tests list limit validation, stale selection, concurrency/aggregation, and failure reasons but no persistence failure or mapped-field update assertion.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:64,69,149-150"
+    },
+    {
+      "id": "F4",
+      "severity": "high",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 49, 64, 69; infrastructure/app/compute/web-cloud-run.ts:120-199. Trigger: admin or caller requests limit 50 while TMDB is slow or down so detail requests hit the 10-second timeout and retry twice. With concurrency 3, 50 movies take about 17 waves * (3*10s + backoff) ~ 500s or more, but the Cloud Run v2 service config sets no request timeout (platform default 300s). Even default 20 has a worst case near 220-240s. Consequence: Cloud Run can terminate the request mid-batch, returning no counts/failed IDs and leaving some rows updated and others not, so the bounded refresh and visible failure feedback fail exactly during a TMDB outage. Fix direction: add an overall batch wall-clock budget or lower max limit/timeout/retry budget so worst case stays well under the configured request timeout, or set the Cloud Run timeout explicitly with margin; cancel remaining work and report skipped/failed counts, and add a test/calculation covering the timeout budget and risk/stop point.",
+      "evidence": "Plan line 49 10-second AbortSignal timeout and up to 2 retries on timeout/network/429/5xx; line 64 concurrency 3 via promise-limit; line 69 limit max 50/default 20; infrastructure/app/compute/web-cloud-run.ts:120-199 defines gcp.cloudrunv2.Service template with containers/env/vpcAccess/volumes but no timeout field; Cloud Run default request timeout is 300s; Slice 3 verification has no worst-case runtime or timeout-budget check.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:49,64,69"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 57, 63, 77, 138. Trigger: an existing Movie row has non-null moviedbJson that is malformed, empty, JSON null/non-object, or missing fields so backfill type guards leave columns null. Line 57 sets detailsFetchedAt from updatedAt whenever moviedbJson is non-null, but line 77 claims missing/invalid legacy JSON rows have null detailsFetchedAt and are populated by next add/log or admin refresh. Consequence: those rows have null columns and a recent non-null detailsFetchedAt, so ensureMovie returns without fetching and refreshMoviesBatch skips them until 30 days pass; fallback UI persists and planned behavior/acceptance is false. Fix direction: define usable-JSON backfill criteria (for example set detailsFetchedAt only for object JSON with usable fields, otherwise leave null so refresh selects them) or treat rows with missing required fields as stale/refreshable; align lines 57, 77, 138 and add migration fixtures for empty/malformed/missing-field JSON.",
+      "evidence": "Plan line 57 'detailsFetchedAt is set from updatedAt only when moviedbJson was non-null; rows without JSON keep null columns and null timestamp'; line 77 'Existing rows with missing/invalid legacy JSON have null columns and null detailsFetchedAt ... next add/log or admin refresh populates them'; line 63 ensureMovie returns whenever detailsFetchedAt is present; line 64 refresh selects only null or older than 30 days; line 138 repeats rows with missing JSON null fields/refreshable.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:57,63,77,138"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 56, 59, 138; src/features/watch-lists/watch-list-response.ts:38; src/features/movies/home-preview.ts:3,14. Trigger: a row has title null (rows without legacy JSON keep null columns per line 57, or legacy JSON missing title) and a route maps it to the DTO. The schema makes title String? nullable, but the DTO section explicitly makes only poster/backdrop nullable while existing WatchListMovie.title and HomePreviewApiItem.title are string and templates/aria labels render movie.title. Consequence: mapper/typecheck must either invent an unstated fallback or change shared types and UI to nullable; plan acceptance for existing templates/types is ambiguous and likely causes rework. Fix direction: record the title contract, preferably make title non-null default empty string in schema/backfill or map title: row.title ?? '' with mapper tests, or make DTO title string|null and update WatchListMovie, HomePreviewApiItem, and consumers consistently.",
+      "evidence": "Plan line 56 title String? nullable; line 57 rows without JSON keep null columns; line 59 DTO lists title among existing UI names and only says poster/backdrop are string | null; line 138 rows with missing JSON have null fields; src/features/watch-lists/watch-list-response.ts:38 title: string; src/features/movies/home-preview.ts:3,14 title: string; src/pages/movies/what-to-watch.vue:207 renders movie.title; src/pages/users/me/watch-list.vue:71 and src/pages/events/[slug].vue:252,265 use movie.title.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:56,59,138"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 117-119 (Planning lenses). Trigger: plan-reuse checklist requires every selected lens to list trigger paths and reasons and reused pieces to cite resolved paths. The plan lists API/Data/UI lenses with reasons/areas but no explicit trigger paths per lens, and reused pieces include names such as MovieCard/TextField/SubmitButton/NuxtImg without exact file paths in that section. Consequence: spec/implementer must infer lens coverage and reuse citations, weakening traceability. Fix direction: add trigger paths for each lens (for example API: src/server/api/movies/search.get.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/log.post.ts, src/server/api/admin/sync/sync.get.ts, new src/server/lib/tmdb.server.ts and admin refresh route; Data: prisma/schema.prisma, prisma/migrations, src/services/prisma.server.ts, new src/features/movies/movie-response.ts and src/server/utils/movie-catalog.server.ts; UI: src/layouts/default.vue, src/components/movie/AddMovie.vue, src/components/movie/Card.vue, src/pages/events/[slug]/log-movie.vue, src/pages/movies/what-to-watch.vue, Cypress fixtures/specs) and cite exact paths for reused components.",
+      "evidence": "Plan lines 117-119 Lenses/Reused pieces/Missing shared pieces; compare prior accepted plans docs/plans/2026-12-24-access-hardening-phase-1.md:159, docs/plans/2026-12-25-private-group-access-phase-2.md:143, and docs/plans/2026-12-29-zoomed-viewport-shell.md:70 which list explicit trigger paths; reused files exist (src/server/utils/validated-handler.server.ts, src/plugins/toaster.ts, src/components/movie/Card.vue, src/components/TextField.tsx, src/components/SubmitButton.tsx, src/features/movies/home-preview.ts, src/features/watch-lists/watch-list-response.ts) but are not all cited by path in the section.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:117-119"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 137-140, 161 (also ticket done criterion line 15). Trigger: implementation adds null poster/backdrop guards in What to Watch and changes search DTO poster to nullable, but Slice 2/1 verification only names unit tests for mapper/null images and existing Cypress fixtures whose poster/backdrop are non-null. No planned Cypress/component assertion exercises a null poster or backdrop in What to Watch, MovieCard, or search results, despite risk line 161 'Stop if null fixtures render broken images'. Consequence: a broken NuxtImg src such as /undefined or /null or missing guard can pass all planned tests, leaving the ticket done criterion 'null posters/backdrops render correctly' unproven. Fix direction: add explicit null-image fixtures/assertions in Slice 1 and Slice 2 scope/acceptance/verification (What to Watch card with poster null and backdrop null asserts no img src containing undefined/null and layout remains; MovieCard with poster null hides image; search result with poster null renders safely).",
+      "evidence": "Plan lines 137-140 scope/acceptance/verification name null guards and unit tests for mapper/null images but no null UI fixture/assertion; line 161 stop point references null fixtures; cypress/e2e/member-page-fixtures.ts:102-103 baseMovie poster '/m.jpg' backdrop '/b.jpg'; cypress/e2e/what-to-watch.cy.ts uses whatToWatchSuccessFixture/baseMovie with non-null images; cypress/e2e/add-movie.cy.ts:43-45,98-100 and member-page-fixtures.ts:6-12 matrixMovie use non-null poster_path; home.cy.ts:284-312 and home-preview.cy.ts:126-149 already cover null home preview poster.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:137-140,161"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-tmdb-gateway-movie-cache.md lines 57, 139-140, 158. Trigger: production migration job runs the backfill before deploy and rollback does not revert migrations; acceptance requires backfilling representative JSON with numeric/array guards without dropping moviedbJson, but verification only says prisma validate and migration SQL review/dry run on a safe shadow/local database with no concrete fixture rows, assertions, or commands. Consequence: implementer may review SQL without exercising null/missing JSON, wrong-type runtime/vote_average, malformed genres, null poster/backdrop, or detailsFetchedAt behavior; a bad cast or guard can abort the production migration or mangle data. Fix direction: specify a shadow/local DB backfill test with fixture rows covering valid TMDB JSON, null/empty/non-object JSON, null/string/numeric runtime and vote_average, missing/null/malformed genres, and null poster/backdrop; assert backfilled columns, detailsFetchedAt rule, and moviedbJson unchanged, and list the exact commands.",
+      "evidence": "Plan line 57 migration backfill rule; line 139 acceptance 'backfills representative JSON with numeric/array guards without dropping moviedbJson'; line 140 verification only 'prisma validate and migration SQL review/dry run on a safe shadow or local database'; line 158 risk says migration must be additive and tested without mutating production; no test file/command/fixture rows named; existing migrations under prisma/migrations have no automated tests.",
+      "location": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md:57,139-140,158"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The 2026-12-31 grilling round 1 human decisions recorded in the plan and ADR 0002 match the confirmed decisions supplied to this check; issue #354 has 0 comments, so the plan gate remains the human validation path.",
+      "impact": "medium",
+      "validation": "Human approval at the plan gate and confirmation of the add/log stale-refresh question in F1."
+    },
+    {
+      "text": "Baseline commands on main ddb24bb were not rerun in this fresh check to avoid mutating the worktree; the plan's 18 files/116 tests baseline was verified statically (18 spec files, 113 it/test declarations plus 3 extra it.each cases) and 17 Cypress specs exist.",
+      "impact": "low",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation and release validation."
+    },
+    {
+      "text": "Cloud Run v2 default request timeout is 300 seconds and the service template in infrastructure/app/compute/web-cloud-run.ts sets no timeout override, so the F4 worst-case calculation uses the platform default.",
+      "impact": "high",
+      "validation": "Inspect the deployed Cloud Run service timeout in GCP or set an explicit timeout in Pulumi and verify worst-case batch duration."
+    },
+    {
+      "text": "Nitro copies traced external runtime packages including promise-limit into .output/server/node_modules during build even though promise-limit is declared in devDependencies; verified locally in the existing .output build, so no dependency feasibility finding is recorded.",
+      "impact": "low",
+      "validation": "Verify production image build/runtime for the new refresh route during Slice 3."
+    }
+  ],
+  "openQuestions": [
+    "Should add/log fetch TMDB for an existing movie whose detailsFetchedAt is older than 30 days, or only when detailsFetchedAt is null with stale rows refreshed only by the admin batch?",
+    "Should Add Movie show an inline submit error on failed add (matching Log Movie and What to Watch), or is the current unhandled failure acceptable?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, ADR 0002, audit, issue #354 via read-only gh (OPEN, stage:plan, 0 comments), and cited repo files: prisma/schema.prisma, prisma.config.ts, migrations, src/services/prisma.server.ts, all movie/search/watch-list/event/movie-viewing/admin API routes, src/server/lib/moviedb.lib.ts and generated line counts, package.json/scripts, src/layouts/default.vue, src/plugins/toaster.ts, src/components/movie/AddMovie.vue and Card.vue, src/pages/movies/what-to-watch.vue, log-movie.vue, edit/remove pages, feature response types, validated-handler/auth/authorization, web-cloud-run.ts, Cypress specs/fixtures, and unit test count. One high finding remains: max batch 50 with 10s timeout/2 retries at concurrency 3 can exceed the unconfigured 300s Cloud Run request timeout. Eight medium/low findings remain: add/log stale cache-hit contradiction between plan and ADR, AddMovie submit-error claim contradicted by source, batch persistence failure/mapped-field update unspecified, migration detailsFetchedAt rule contradicting invalid-JSON refresh claim, nullable title vs DTO/UI string types, planning lenses missing trigger paths, missing null-image UI assertions, and missing concrete backfill migration fixtures/commands. Missing audits: none identified for plan stage. Risks left open: Cloud Run timeout under TMDB outage, production backfill behavior on malformed/non-object JSON, AddMovie error UX scope, untested null-image rendering, batch DB update failure semantics, and title nullability across types/templates. What would raise confidence: revise the plan to resolve F1-F6 and F9, add trigger paths (F7) and null-image UI assertions (F8), then re-run fresh plan challenge and implement with the listed unit/typecheck/lint/build, migration dry-run, and built-server Cypress checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with one high finding F4 (max batch worst case can exceed Cloud Run default 300s timeout, risking mid-batch termination without counts/failed IDs) and medium findings F1-F3/F5/F6/F8/F9 requiring plan changes before spec.",
+      "The add/log stale cache-hit refresh behavior (F1) is an open product/behavior branch recorded inconsistently between plan and accepted ADR 0002 and is not covered by the confirmed human decisions beyond no automatic page-render refresh.",
+      "Add Movie failure UI (F2) is either a missing member-visible behavior or an incorrect repo claim and needs an explicit scope decision.",
+      "Planning lenses lack trigger paths (F7) and verification omits concrete null-image UI assertions (F8) and backfill migration fixtures/commands (F9).",
+      "Confidence 62 is below the 80 automatic-progression threshold, and human plan approval is required after this revise round."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 62,
+      "findings_total": 9,
+      "risks_open": 6,
+      "audits_missing": 0
+    }
+  }
+}

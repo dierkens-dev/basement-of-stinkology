@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af5646db1013f19afba9dce2497a9addb0d0a55664078bb00d1b9e549",
+  "subject": "docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md (sha256 29cd59d49be70a9898ea51481b4ff4293ab301ae2d824727b4bb6200b15b6850) in full, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md (sha256 e4183aedd776573747295e52749bb5ac02aed5fbb91bbd9e8ff184065aa809ae), review-1 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md (sha256 ceb0570d487fa63f543a1124006dd4ffd634e08d3dcf83fb2621032ccef689cb), review round 2 report docs/reports/review-change-354-tmdb-gateway-movie-cache-round-2.report.json (sha256 7dd686ac31c908fb2ff666d5ad67be01c1960d63086b5880b5b0d089dc009038), ADR 0002, and issue #354 via read-only gh (OPEN, stage:spec). The review-2 spec is a mechanical revision of review-1: diff review-1..review-2 changes only frontmatter/source metadata and the five accepted round 2 findings. AR1 save-failure metadata log operation saveRefreshResult plus test (spec touchpoint line 60, tests line 175); AR2 eslint.config.mjs and .prettierignore stale moviedb ignore removal plus static check (lines 91, 209); T1 fetch twice-rejection exhaustion and search query/body sentinel leak tests (lines 95, 167); T2 existing watch-list findUniqueOrThrow branch and invalid add/log ids 0/-1/1.5 tests (lines 95, 173); T3 invalid_response refresh reason and attemptedAt-only update test (lines 95, 176). All previously approved plan scope and review-1 fixes remain intact. Rejected round 1 finding A4 remains untouched with literal max 50."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is introduced. All five deltas are accepted low review fixes: AR1 adds a metadata-only saveRefreshResult log matching the adjacent markRefreshAttempted log contract (no behavior change to save_failed or row state), AR2 deletes stale config ignores for already-deleted directories, and T1-T3 add exact assertions for existing source branches. Log field contract (operation saveRefreshResult, candidate movie id, tmdbId, error kind/name) is an implementation observability detail consistent with the existing markRefreshAttempted contract, not a product choice. Leftover behavior conflicts still route to write-plan via Stop points."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified every revision touchpoint against current worktree HEAD 21e9f9aab9e988715eae57d3010f00e0b4b7b676. AR1 gap confirmed: src/server/utils/movie-catalog.server.ts:214-230 succeeds fetch then catches prisma.movie.update persistence errors with an empty catch returning save_failed; adjacent markRefreshAttempted log at :199-207. AR2 gap confirmed: eslint.config.mjs:20-21 lists src/features/movies/lib/moviedb and src/server/lib/moviedb; .prettierignore:4 lists src/features/movies/lib/moviedb; both directories are absent (src/server/lib contains tmdb.server.ts only). T1 gap confirmed: test/unit/tmdb.spec.ts:190-227 covers reject-once-then-success and 500/429 exhaustion, not reject-twice exhaustion; :360-380 checks token only via details endpoint. T2 gap confirmed: test/unit/movie-routes.spec.ts:179-212 sets findFirst to null and tests only moviedbId 0; :214-252 tests only valid id 42; source src/server/api/users/me/watch-list.post.ts:39-55 implements the existing findUniqueOrThrow branch and log.post.ts:6-9 validates positive int before ensureMovie. T3 gap confirmed: test/unit/movie-catalog.spec.ts:305-384 throws only unavailable and not_found; src/server/utils/movie-catalog.server.ts:145-150 returns error.kind for all TmdbGatewayError kinds including invalid_response. All other cited files, paths, constants, selects, routes, and tests exist as described."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "All interface and data shapes remain complete and consistent with the plan and review-2 fix directions: saveRefreshResult log shape mirrors markRefreshAttempted (operation, movieId, tmdbId, errorKind/name; no raw SQL/payload/token); save_failed failure reason unchanged; movieSummarySelect assertion for existing watch-list branch; invalid moviedbId boundaries 0, -1, 1.5 align with z.coerce.number().int().positive() at watch-list.post.ts:7 and log.post.ts:7; search query/body sentinels fit existing metadata-only log contract at tmdb.server.ts:93-95, 252-278; refresh failure reason invalid_response aligns with MovieRefreshFailureReason and refreshFailureReason at movie-catalog.server.ts:145-150; config cleanup targets exact stale paths. No ambiguous or missing shape in the revision."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Each accepted finding maps to an exact test requirement in the revised test cases and test file touchpoints. Test 4 (line 167) requires fetch rejects twice with retries 1 -> unavailable after 2 calls and 1 sleep, and logs/thrown errors for search/details contain no token, query string, or response body field. Test 10 (line 173) requires both existing watch-list item via findUniqueOrThrow and new item via create plus log create mapped through toMovieSummary with movieSummarySelect asserted and no raw/internal keys, and invalid moviedbId 0/-1/1.5 returns 400 for both watch-list and log without calling ensureMovie. Test 13 (line 175) requires explicit invalid_response refresh failure updating only detailsRefreshAttemptedAt, and saveRefreshResult metadata-only log with candidate ids/error kind and no SQL/payload/token on save failure. Config cleanup carries a static verification check (line 209). Each case fails before its fix because the current tests lack these branches and the current save catch has no log. Test 1-20 remaining coverage is unchanged from the passing review-1 spec."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo scripts and conventions: prisma validate, disposable postgres:15 migration fixture with oversized id 99999999999999, huge vote_average 1e400, negative/exponent -1.5e2, and malformed fixtures (unchanged from passing review-1 spec), pnpm install lockfile check, pnpm test, pnpm typecheck, pnpm lint, pnpm build, built-server Cypress with explicit baseUrl http://localhost:3101 for the listed specs, and static cleanup checks now including no stale moviedb ignore paths in eslint.config.mjs or .prettierignore. Expected outcomes state baseline plus new cases green with 0 failing and credential-gated specs pending as before. The new unit assertions run under pnpm test and the eslint/prettier check under pnpm lint/static check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are unchanged and adequate: additive migration prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, regenerated Prisma client via pnpm prisma generate without hand edits under src/generated/prisma, audit follow-up note in docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md (ticket #354 resolution, #355 next, moviedbJson cleanup follow-up), no CHANGELOG entry during implementation, rollback caveat for new rows lacking moviedbJson, and stop points. No doc update is needed for the five mechanical review fixes beyond the spec itself."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Diff review-1..review-2 is limited to metadata, AR1 logging parity, AR2 config ignore cleanup, T1-T3 test additions, and the corresponding static check. No watch providers, shared search UI, server search cache, automatic TTL refresh, new dependency, auth/navigation/relation change, or other feature is added. AR1 logs metadata only and keeps save_failed and unchanged-row semantics. Rejected A4 remains untouched; refresh route literal max 50 is unchanged. Scope is mechanical and clear."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None and every accepted round 2 finding (AR1, AR2, T1, T2, T3) is mapped to a touchpoint, test, or verification check; no rejected finding is reintroduced. Stop points continue to route any newly discovered behavior or scope conflict back to write-plan. No hidden gap remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the body, status draft, date 2026-12-31, and Supersedes docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md; review-1 spec remains active and unmodified at HEAD; original spec remains superseded; approved plan remains active and unmodified; ticket #354 carries stage:spec. Worktree HEAD 21e9f9a has only the review-2 report and review-2 spec untracked before this report. No prior challenge report exists for artifact key 2026-12-31-tmdb-gateway-movie-cache-review-2, so this is round 1. docs/reports realpath is /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat-354-tmdb-gateway-movie-cache/docs/reports, a real directory with no symlink redirect, and the round 1 destination did not exist before writing."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only; pnpm test, typecheck, lint, build, disposable Postgres migrations, and Cypress were not rerun. Repo state, tests, and config were inspected from worktree HEAD 21e9f9aab9e988715eae57d3010f00e0b4b7b676, with the review-2 spec and round 2 review report as untracked target-state artifacts.",
+      "impact": "medium",
+      "validation": "Implement the five review-2 fixes, then run pnpm test/typecheck/lint and the static ignore check, followed by fresh review-change and verify-change."
+    },
+    {
+      "text": "The review-2 spec is a full replacement target-state spec applied on top of existing implementation HEAD 21e9f9a, so Add/Modify wording describes the intended state after the review fixes; only the five delta items need new implementation.",
+      "impact": "low",
+      "validation": "Implement only the AR1, AR2, T1, T2, T3 deltas and verify via diff against HEAD plus fresh review-change."
+    },
+    {
+      "text": "AR1 logging parity is an observability addition accepted by review round 2 at confidence 80; it does not change refresh result shape, failure reason, or row state, and remains inside approved plan logging intent.",
+      "impact": "low",
+      "validation": "Add the saveRefreshResult metadata log with its test, then confirm in round 3 review that no raw SQL/payload/token is logged."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the review-2 spec (sha256 29cd59d49be70a9898ea51481b4ff4293ab301ae2d824727b4bb6200b15b6850), review-1 spec diff, active plan, ADR 0002, audit, review round 2 report and its five accepted findings, issue #354 via read-only gh, and current source/tests/config at HEAD 21e9f9a. Every accepted finding maps to an exact spec delta, and no supported defect remains. Residual risks: review-2 fixes are not implemented or run yet; unit/lint/build/Cypress and migration checks were not rerun here; live TMDB schema drift remains a release-time check; credentialed Cypress specs stay pending as baseline. Missing audits: none. What would raise confidence: implement the five deltas with tests, rerun pnpm test/typecheck/lint/build and built-server Cypress, then pass fresh review-change round 3 and verify-change before release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

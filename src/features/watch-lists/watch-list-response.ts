@@ -1,3 +1,5 @@
+import type { MovieSummaryWithCount } from "../movies/movie-response";
+
 export const watchListUserSelect = {
   id: true,
   avatar: true,
@@ -32,19 +34,7 @@ export type WatchListUser = {
   name?: string | null;
 };
 
-export type WatchListMovie = {
-  id: string;
-  themoviedbId: number;
-  title: string;
-  poster: string;
-  backdrop: string;
-  genres: string[];
-  runtime: number | null;
-  releaseDate: string | null;
-  tagline: string | null;
-  voteAverage: number | null;
-  _count: { movieViewing: number; watchListMovies?: number };
-};
+export type WatchListMovie = MovieSummaryWithCount;
 
 export type WatchListResultItem = {
   movieId: string;

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/354-tmdb-gateway-movie-cache (e78aeb07a30d0d710d5115550f7f5c5e36824ce7) round 1",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-354-tmdb-gateway-movie-cache is on branch feat/354-tmdb-gateway-movie-cache at HEAD e78aeb07a30d0d710d5115550f7f5c5e36824ce7 matching the reviewed head. git status --porcelain --untracked-files=all was empty before writing this report. Ticket #354 Worktree record names the same branch and path based on main ddb24bbb6b15d0cf1e2caed2e305897502c9f135. Diff ddb24bb..HEAD touches 75 files: gateway, catalog service, refresh route, movie response module, migration/schema, read/write routes, UI components, tests/fixtures, dependency and generated-client removals, and docs/plan/spec/audit/reports."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at e78aeb0: behavior-and-plan-conformance (1 finding B1), architecture-and-maintainability (6 findings A1-A6), tests-and-edge-cases (6 findings T1-T6), security-and-data-safety (2 findings S1-S2). 15 raw findings; five duplicates merged (T1=A3=S1, T2=A1, T3=A5, S2=A6) to 10 distinct findings; 9 accepted, 1 rejected (A4). No risk-specific lens was required beyond the four default lenses."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #354 via read-only gh, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, active spec docs/specs/2026-12-31-tmdb-gateway-movie-cache.md, ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, implementation report, plan challenge round 3 report (pass/proceed confidence 86, findings 0, audits_missing 0), spec challenge round 2 report (pass/proceed confidence 86, findings 0, audits_missing 0), diff ddb24bb..HEAD, and current source/tests: src/server/lib/tmdb.server.ts, src/server/utils/movie-catalog.server.ts, src/server/api/admin/movies/refresh.post.ts, src/features/movies/movie-response.ts, prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, read/write routes, test/unit/tmdb.spec.ts, movie-catalog.spec.ts, movie-routes.spec.ts, and package.json. Judge accepted 9 distinct findings (4 medium fix, 5 low fix), rejected 1 (A4), merged 5 duplicates. Verdict partial/revise at confidence 86 because B1 and A3 are supported conformance/correctness defects in the gateway retry/error mapping and migration casts, plus missing required logs, select coverage, and spec test cases."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "One finding rejected: A4 - refresh route hardcodes limit max 50 while MOVIE_REFRESH_MAX_LIMIT is exported unused. Location: src/server/api/admin/movies/refresh.post.ts:8 and src/server/utils/movie-catalog.server.ts:17. Reason: weak/hypothetical drift claim, not a supported defect; spec line 76 explicitly prescribes the literal schema `limit: z.number().int().min(1).max(50).optional()`, the current max equals MOVIE_REFRESH_MAX_LIMIT (50), and movie-routes.spec.ts:347-351 verifies 51 and 0 are rejected with 400. Evidence: spec line 76, refresh.post.ts:8, movie-catalog.server.ts:17, movie-routes.spec.ts:329-352. Duplicates merged, not rejected: T1 and S1 into A3 (migration unguarded numeric casts); T2 into A1 (swallowed attempt-mark failure without log); T3 into A5 (missing gateway failure metadata logs); S2 into A6 (unused rimraf dependency)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 86, findings 0, audits_missing 0. Spec challenge round 2 report pass/proceed, confidence 86, findings 0, audits_missing 0. Both meet the repo threshold of 80 and record no missing audits; plan, ADR 0002, and spec are status active with recorded human approval on 2026-12-31."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "Most behavior matches plan/spec: search DTO and 502 mapping, read/write DTO selects and mappers excluding raw/internal fields, ensureMovie cache hit/null-timestamp/error mapping, refresh selection order, rotation, save_failed semantics, checked = updated + failed.length, wall-budget deferral, refresh route validation/default 20, admin UI toast/disabled states, null image guards, and Add Movie submit error. Judge accepted B1: an abort/timeout during response body read is caught by the inner JSON catch and misclassified as non-retried invalid_response instead of retrying as unavailable, contradicting spec line 30 retry/error mapping. Plan conformance gaps in logging (A1, A5) also fail explicit plan lines 49, 64 and risk line 166."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Judge confirmed gateway factory/error class, shared client-safe movie-response module, movieSummarySelect/WithCount mappers, single catalog service, and refresh route reuse of defineValidatedEventHandler and admin middleware fit existing patterns. Accepted maintainability defects: A1 empty catch on attempt-mark persistence failure with no metadata log (movie-catalog.server.ts:173-180) against plan line 64/spec line 54; A2 ensureMovie queries and returns full Prisma Movie rows including legacy moviedbJson with no select (movie-catalog.server.ts:76-115, 112-118), contradicting the plan's moviedbJson-not-read intent and widening the hot-path contract; A5 gateway missing-token and schema/id-mismatch failures emit no metadata log (tmdb.server.ts:102-105, 212-218, 232-238); A6 rimraf remains an unused dependency after its only precodegen use was removed (package.json:84, pnpm-lock.yaml:70,9889). Rejected A4 as hypothetical drift. A3 (migration casts) is also an architecture/data robustness defect, scored under security/data safety."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Implementation report records 22 unit files/147 tests, typecheck/lint/build pass, disposable Postgres migration fixture pass, and built-server Cypress pass for new/changed specs; judge inspected tests statically and did not rerun them. Accepted test gaps against exact spec test cases: T4 (spec test 11) read-route tests assert selects only for watch-list.get and watch-lists/movies.get; default.get, movies/[id].get, events/[slug]/watch-list.get, events/[slug]/movies.get, and movie-viewings/[id].get assert mapping only while mocks return summaryRow regardless of select, so raw-select regressions and null image paths are undetected; T5 (spec test 15) wall-budget test only covers budgetMs 0 with all candidates deferred and no advancing clock or mixed started/deferred outcome proving checked invariant; T6 (spec tests 4 and 8) timeout test uses retries:0 so timeout retry is unverified, 401 non-retry untested, P2002 tested only top-level with winner, no nested cause case, and no missing-winner rethrow case. Accepted behavior/architecture findings A1, A5, A3 also note missing log/cast assertions; T1-T3 were duplicates of those."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "fail",
+      "evidence": "No token leakage or raw-payload exposure found in the diff: gateway logs omit token/query/body, no moviedbJson reference remains under src excluding src/generated, read/write routes use explicit selects and mappers, admin refresh stays behind existing verified-admin middleware, and the migration leaves moviedbJson untouched. Accepted security/data-safety finding A3 (merged from T1 and S1): migration.sql:87 casts regex-valid huge id strings with ::INTEGER without range guard and migration.sql:64 casts vote_average with ::DOUBLE PRECISION without finite/range guard, so a malformed out-of-range numeric row can raise an overflow error and abort the backfill migration (runtime column at :37-49 is range-guarded; id and voteAverage are not). Accepted A6 (merged S2): unused runtime dependency rimraf remains. Confidence high in the SQL behavior, impact bounded to migration abort/deploy block with no data loss; no critical or escalate finding."
+    }
+  ],
+  "findings": [
+    {
+      "id": "B1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Abort/timeout during response body read is misclassified as invalid_response and not retried. Location: src/server/lib/tmdb.server.ts:157-174. Trigger: the response headers arrive before timeoutMs, then the body read is aborted by the same AbortController timer (or otherwise hangs past timeout) and response.json() rejects with AbortError. Consequence: the inner catch at :159 wraps every rejection as TmdbGatewayError invalid_response with a log entry, the outer catch at :175-178 rethrows TmdbGatewayError without retrying, and callers see a non-retried invalid_response instead of a retried unavailable, contradicting spec line 30 (retry on abort/timeout; invalid_response is only JSON parse/schema mismatch). Fix: in the response.json() catch, distinguish abort/timeout (e.g., signal.aborted or AbortError name) from JSON parse failure and route abort/timeout through the same retry/unavailable path as fetch rejections; keep SyntaxError as non-retried invalid_response; add gateway tests for body-read abort with retry and for JSON parse errors.",
+      "evidence": "src/server/lib/tmdb.server.ts:115-116 creates the AbortController timer that stays active through response.json(); :157-174 catches all errors from response.json() and throws TmdbGatewayError(\"invalid_response\"); :175-178 rethrows any TmdbGatewayError immediately, skipping retry. Spec line 30 states retry on network/abort/timeout, 429, or 5xx and map timeout/network to unavailable, invalid JSON/schema to invalid_response (no retry). test/unit/tmdb.spec.ts:220-244 mocks response-only timeouts and uses retries:0.",
+      "location": "src/server/lib/tmdb.server.ts:157-174"
+    },
+    {
+      "id": "A1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Attempt-mark persistence failure is swallowed with no metadata log. Location: src/server/utils/movie-catalog.server.ts:173-180. Trigger: gateway fetch fails for a candidate and the best-effort prisma.movie.update of detailsRefreshAttemptedAt rejects. Consequence: the empty catch keeps the fetch failure reason (correct) but emits no log, violating plan line 64 and spec line 54 (log metadata-only persistence failure while preserving fetch reason), leaving operators blind to bookkeeping failures that can prevent rotation. Fix: keep the fetch failure reason and log metadata-only persistence context (candidate id/tmdbId, error kind/name; no raw SQL or payload) before returning the failure; add a test asserting the log and returned reason. Merged from A1 and T2.",
+      "evidence": "src/server/utils/movie-catalog.server.ts:173-180 has an empty catch with only a comment; plan line 64 says 'if that attempt-mark update fails, keep the fetch failure and log metadata-only persistence failure'; spec line 54 says 'ignore attempt-mark failure after logging metadata-only, keeping the fetch failure reason'; test/unit/movie-catalog.spec.ts:327-343 asserts only the returned reason, not any log.",
+      "location": "src/server/utils/movie-catalog.server.ts:173-180"
+    },
+    {
+      "id": "A2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: ensureMovie reads and returns full Prisma Movie rows including legacy moviedbJson. Location: src/server/utils/movie-catalog.server.ts:76-115 (also 112-118). Trigger: every add/log call runs findUnique/update/create without a select, so Prisma fetches all Movie columns including moviedbJson and all internal timestamps. Consequence: the hot path transfers the legacy JSON blob the plan says new code does not read (plan line 56), and the function returns a wide Movie type whose raw/internal fields could leak into future callers; current callers only use movie.id. Fix: choose a narrow select/return type covering only what ensureMovie and callers need (e.g., id, detailsFetchedAt, themoviedbId as appropriate) on findUnique, create, and the P2002 winner re-read, update movie-catalog and route tests accordingly.",
+      "evidence": "src/server/utils/movie-catalog.server.ts:76-78 findUnique has no select; :98-101 update has no select; :105-110 create has no select; :113-115 winner findUnique has no select. Callers src/server/api/users/me/watch-list.post.ts:28 and src/server/api/movies/log.post.ts:31 use only movie.id. Plan line 56 says moviedbJson 'is not read or written by new code'; spec line 52 does not require select but the shared DTO/select intent in spec lines 34-35 and 61-66 is explicit selects everywhere else.",
+      "location": "src/server/utils/movie-catalog.server.ts:76-115"
+    },
+    {
+      "id": "A3",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Migration id and voteAverage casts are unguarded against out-of-range numeric JSON and can abort the backfill. Location: prisma/migrations/20261231020000_add_movie_details_columns/migration.sql:84-92 (line 87) and :60-68 (line 64). Trigger: an existing row with a JSON object payload whose id is a regex-valid digit string larger than int4 (e.g. 99999999999999 with matching title), or whose vote_average is a numeric string matching the regex but outside float8 range (e.g. 1e400); both pass their text regex guards and then fail the ::INTEGER / ::DOUBLE PRECISION cast with an out-of-range error. Consequence: the UPDATE aborts and the additive migration fails, blocking deploy; unlike runtime at :37-49, these two casts have no range guard. Fix: guard the id value with a safe numeric range check before ::INTEGER (or compare ::numeric/bigint safely against themoviedbId) and guard vote_average with a finite/range check (or cast ::numeric then bound/check finite) before ::DOUBLE PRECISION; add disposable Postgres fixtures for oversized id, huge vote_average, and negative/exponent numerics asserting no error and expected NULL/detailsFetchedAt behavior. Merged from A3, T1, S1.",
+      "evidence": "migration.sql:86-87 requires only regex '^[0-9]+$' before ::INTEGER; migration.sql:63-64 regex allows exponents and casts directly to DOUBLE PRECISION; runtime at :37-49 guards with BETWEEN -2147483648 AND 2147483647 then ROUND/::INTEGER. Plan line 57 requires guarded casts and stop point line 162 says stop if backfill SQL errors or mishandles malformed JSON; spec line 43 says guard runtime and voteAverage using safe numeric casts; spec test 1 fixtures do not include out-of-range numerics. Postgres int4/float8 out-of-range casts raise errors rather than returning NULL.",
+      "location": "prisma/migrations/20261231020000_add_movie_details_columns/migration.sql:60-68,84-92"
+    },
+    {
+      "id": "A5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 85,
+      "summary": "fix: Gateway config and schema-validation failures emit no metadata log. Location: src/server/lib/tmdb.server.ts:102-105, 212-218, 232-238. Trigger: missing BOS_THE_MOVIE_DB_API_TOKEN throws unavailable before the attempt loop with no log; search results or details envelope/id mismatch fail safeParse after a 200 response with no failure log. Consequence: operators cannot distinguish config failure or TMDB schema drift from a transient outage in logs (JSON parse invalid_response does log, making logging inconsistent), contrary to plan line 49 metadata logging and risk line 166 'log invalid payload kind without secrets'. Fix: emit metadata-only log entries (endpoint, attempt 1 or validation stage, latency where available, errorKind unavailable/invalid_response; never token, query, or body) on missing-token and schema/id-mismatch paths, and add tests asserting these log calls plus no token/body leakage. Merged from A5 and T3.",
+      "evidence": "src/server/lib/tmdb.server.ts:102-105 throws without calling logFailure; :212-218 and :232-238 throw invalid_response without logging; only :160-166 (JSON parse) and HTTP/network branches log. Plan line 49 lists logging fields and says never token/raw body; plan risk line 166 says log invalid payload kind without secrets; test/unit/tmdb.spec.ts:246-261 tests missing token only for no fetch and error class, and :125-153 schema/invalid tests pass log: () => {} without assertions.",
+      "location": "src/server/lib/tmdb.server.ts:102-105,212-218,232-238"
+    },
+    {
+      "id": "A6",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Unused runtime dependency rimraf remains after precodegen removal. Location: package.json:84 and pnpm-lock.yaml:70,9889,18269,18448. Trigger: precodegen was the only caller of rimraf and was removed with the generated-client cleanup. Consequence: an unused runtime dependency stays installed and in the lockfile, leaving package cleanup incomplete relative to the ticket's dependency removal scope. Fix: remove rimraf from package.json and prune pnpm-lock.yaml via pnpm install; confirm no script/source reference remains. Merged from A6 and S2.",
+      "evidence": "package.json:84 lists rimraf 6.1.6; grep of package.json scripts, scripts/, src/, cypress/, test/ finds no rimraf use; main ddb24bb package.json:19 used rimraf only in precodegen, which is removed at package.json; spec line 86 requires removing dependencies/pruning lockfile and ticket done criteria include cleanup of the codegen path.",
+      "location": "package.json:84; pnpm-lock.yaml:70,9889"
+    },
+    {
+      "id": "T4",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Five read-route tests do not assert their Prisma movie selects or null image paths. Location: test/unit/movie-routes.spec.ts:254-327,354-399 and route mocks returning summaryRow regardless. Trigger: a route regresses to movie: true or omits the shared summary select in default.get, movies/[id].get, events/[slug]/watch-list.get, events/[slug]/movies.get, or movie-viewings/[id].get. Consequence: mock rows always contain prebuilt summary fields, so response assertions pass even when the route selected raw columns including moviedbJson; only watch-list.get (:267-270) and watch-lists/movies.get (:323-326) assert select, contrary to spec test 11 requiring select assertions for all seven routes and poster/backdrop null-or-sized-URL coverage. Fix: assert findMany/findFirst/findFirstOrThrow select.movie.select equals movieSummarySelect for each uncovered route, and add a null poster/backdrop row fixture asserting mapped poster/backdrop are null with no raw keys.",
+      "evidence": "test/unit/movie-routes.spec.ts:254-327 asserts select only for watch-list.get and watch-lists/movies.get; :272-290 (default.get, movies/[id].get) and :354-399 (event watch-list/movies, movie-viewings) assert responses only; all mocks supply summaryRow (lines 257-259,296-305,358-360,368-376,386-390). Spec test 11 (line 168) requires unit tests for all seven routes asserting Prisma selects use shared summary selects, null or sized URLs, and no raw/internal keys. Current route sources do use movieSummarySelect.",
+      "location": "test/unit/movie-routes.spec.ts:254-327,354-399"
+    },
+    {
+      "id": "T5",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Wall-budget test only covers immediate full deferral, not a mixed started/deferred batch. Location: test/unit/movie-catalog.spec.ts:417-436. Trigger: budget expires after some candidates have started, or the deadline check moves after fetch launch, or counts drift when updated/failed and deferred coexist. Consequence: the test passes with a fixed clock and budgetMs 0 (all 3 deferred, checked 0), so it cannot catch deferring already-started work, counting started work as deferred, or breaking checked = updated + failed.length with a nonzero updated/failed mix; spec test 15 requires started items to finish and counts to hold under an injected advancing clock. Fix: add a test with advancing now() (or gateway that advances the clock) and budgetMs between candidates asserting earlier candidates fetch/update/fail, later candidates are not called and count as deferred, and checked still equals updated + failed.length.",
+      "evidence": "test/unit/movie-catalog.spec.ts:417-436 fixes now to a constant and budgetMs 0, expects all deferred with no gateway/update calls. Spec test 15 (line 172) requires 'a batch whose wall budget expires returns unstarted candidates in deferred without gateway calls; started items finish and counts still satisfy checked = updated + failed.length; verify budgetMs small/zero and fake clock behavior'. Source movie-catalog.server.ts:160-206 checks nowFn() before fetch and computes checked = updated + failed.length at :221-226, so the behavior exists but the mixed path is unverified.",
+      "location": "test/unit/movie-catalog.spec.ts:417-436"
+    },
+    {
+      "id": "T6",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Several spec-required gateway and ensureMovie failure branches lack tests. Location: test/unit/tmdb.spec.ts:176-244 and test/unit/movie-catalog.spec.ts:138-156. Trigger: regressions in timeout retry, 401 non-retry, nested P2002 cause detection, or missing-winner rethrow would not fail tests. Consequence: spec test 4 requires 400/401/404 no-retry and abort/timeout unavailable after one retry, but the timeout test passes retries:0 and 401 is untested; spec test 8 requires P2002 on nested cause and rethrow when the conflict row is absent, but only top-level P2002 with a winner is covered. Fix: add retries:1 timeout test asserting two attempts and one sleep, a 401 single-attempt unavailable test, a nested cause { cause: { code: 'P2002' } } winner re-read test, and a conflict-without-winner rethrow test; align the timeout/body-abort case with the B1 fix.",
+      "evidence": "test/unit/tmdb.spec.ts:220-244 creates gateway with retries:0 and asserts one fetch, so timeout retry is unverified; :194-218 covers 404 and 400 only, no 401; test/unit/movie-catalog.spec.ts:138-156 throws { code: 'P2002' } with a winner only, no nested cause or missing winner. Spec test 4 (line 161) and test 8 (line 165) explicitly list these cases; source tmdb.server.ts:135-155 treats 401 as unavailable no-retry and movie-catalog.server.ts:57-66,111-121 implements nested cause and rethrow.",
+      "location": "test/unit/tmdb.spec.ts:176-244; test/unit/movie-catalog.spec.ts:138-156"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge did not rerun pnpm test, typecheck, lint, build, disposable Postgres migration tests, or Cypress; verification counts (22 unit files/147 tests, built-server Cypress pass, migration fixture pass) come from the implementation report and static inspection of the diff and tests.",
+      "impact": "medium",
+      "validation": "verify-change reruns repo checks, migration fixtures, and built-server Cypress after the revise fixes."
+    },
+    {
+      "text": "B1 assumes standard fetch/AbortSignal semantics where aborting the signal during response.json() rejects that promise with an AbortError; existing unit mocks return plain response objects whose json() resolves immediately, so this path is not exercised.",
+      "impact": "medium",
+      "validation": "Add a gateway test whose response.json() rejects on abort and verify retry/unavailable behavior."
+    },
+    {
+      "text": "A3 assumes Postgres raises an out-of-range error for ::INTEGER on oversized numeric text and for ::DOUBLE PRECISION on values like 1e400, aborting the migration transaction rather than returning NULL. The cast guards are plainly absent in the SQL; the exact error was not executed against Postgres in this review.",
+      "impact": "medium",
+      "validation": "Add oversized id/vote_average rows to the disposable Postgres 16 migration fixture and assert migration success plus NULL/expected values."
+    },
+    {
+      "text": "Accepted fixes stay inside approved plan/spec behavior (gateway retry classification, logging, guarded migration casts, narrow select, required tests, dependency cleanup); none changes product behavior or scope, so revise routes to write-spec rather than write-plan.",
+      "impact": "low",
+      "validation": "write-spec updates the touchpoints/tests for B1, A1-A3, A5, A6, T4-T6 and a fresh review runs after implement-ticket."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge read ticket #354, active plan/spec, ADR 0002, audit, implementation report, passing plan/spec challenge reports (confidence 86, 0 findings, 0 missing audits), full diff ddb24bb..HEAD, and the changed source and tests. All 15 lens findings were checked against source: 9 distinct findings accepted (B1, A2, A3, T4, T5 medium fix; A1, A5, A6, T6 low fix) and 1 rejected (A4). Evidence tested: static inspection of tmdb.server.ts, movie-catalog.server.ts, migration.sql, refresh.post.ts, movie-response.ts, all movie routes, movie-routes/movie-catalog/tmdb specs, package.json/lockfile, and clean HEAD match at e78aeb0. Residual risks: judge did not rerun unit/typecheck/lint/build/Cypress or the disposable Postgres migration; live TMDB schema drift and production migration execution remain release-time checks; body-read abort and SQL overflow behavior were reasoned from standard fetch/Postgres semantics rather than executed. Missing audits: none. What would raise confidence: fix B1 and A3 (with body-abort and out-of-range migration tests), add the required logging/select/wall-budget/gateway test cases, remove rimraf, rerun pnpm test/typecheck/lint/build and migration/Cypress verification, then rerun fresh multi-lens review. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No critical finding, low confidence, missing audit, blocked review, fix-loop cap, or unresolved question. Revise routes accepted findings B1, A1-A3, A5, A6, T4-T6 to write-spec, then implement-ticket, then a fresh review."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 15,
+    "review.findings_accepted": 9,
+    "review.findings_rejected": 1,
+    "review.duplicates_merged": 5,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#354 final human-authorized test-only patch closing TS1 residual",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Human authorized one final tiny test-only patch for TS1 residual after round 4 fail/escalate; active review-2 spec unchanged; no runtime/source changes authorized."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated test/unit/tmdb.spec.ts: log assertions now include attempt:1, details 500 sentinel checks language=en-US/query absence in error/log, details invalid_response id-mismatch includes body sentinel and query/body absence. Verification: pnpm test 22 files/154 tests passed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test 22 files/154 passed; pnpm typecheck, pnpm lint, pnpm build exit 0. Prior movie-refresh Cypress 5 passing and migration PG15 fixture unchanged."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test, typecheck, lint, build all pass."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only test/unit/tmdb.spec.ts changed in this patch; no runtime/plan/spec changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All TS1 residual assertions added and 154 unit tests pass; typecheck/lint/build pass. Residual risk: fresh review round 5 and release verification. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 154,
+    "implement.files_changed": 1,
+    "implement.fix_round": 4,
+    "implement.confidence": 97,
+    "implement.audits_missing": 0
+  }
+}

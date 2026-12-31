@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md (sha256 1c8785d539d71bc218a749f279e8c2dd0669324aaf4fb31edbb7d7e04949a762) in full, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md (sha256 e4183aedd776573747295e52749bb5ac02aed5fbb91bbd9e8ff184065aa809ae), ADR 0002, original active spec docs/specs/2026-12-31-tmdb-gateway-movie-cache.md (sha256 839d5971b0904bf8829f090d72bdb34e643115d8a2ba8131209ca35c2ab63e02), review round 1 report docs/reports/review-change-354-tmdb-gateway-movie-cache-round-1.report.json (sha256 a240c786cfa5a62173eb7f259862dbb6a2fc7ebbc314e434f76498f88b542c1d), and issue #354 via read-only gh (OPEN, stage:spec). The spec keeps all approved plan behavior and scope and maps every accepted review finding: B1 body-read abort/timeout retry vs JSON syntax invalid_response (lines 32, 166); A1 MovieCatalogDeps.log and metadata-only markRefreshAttempted failure log with test (lines 56, 59, 175); A2 narrow ensureMovie selects/returns and P2002 cases (lines 57, 168-170); A3 bounded id guard and PostgreSQL 15-compatible vote_average numeric range guard with oversized, huge, and negative/exponent fixtures (lines 48, 163, 189); A5 missing-token and schema/id-mismatch metadata logs with tests (lines 33-34, 165-166); A6 rimraf removal and lockfile/static check (lines 91, 190, 208); T4 all-seven-route select assertions and null image fixture (line 173); T5 mixed advancing-clock/gated wall-budget test (line 177); T6 retries 1 timeout, 401 non-retry, nested P2002 cause, and missing-winner rethrow tests (lines 166, 170). Rejected A4 stays untouched: refresh route literal max 50 remains at line 81 and no new refresh behavior is added."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is added beyond the approved plan and ADR 0002. The review-fix spec specifies mechanical corrections for already approved behavior: abort/timeout classification required by plan retry mapping; metadata-only logging required by plan line 49 and risk line 166; narrow ensureMovie rows supporting the plan's moviedbJson-not-read intent; guarded backfill casts matching plan line 57; rimraf cleanup matching ticket dependency cleanup; exact tests for existing branches. The revised vote_average guard uses only PostgreSQL 15 standard SQL (NUMERIC range check before DOUBLE PRECISION) and explicitly prohibits PostgreSQL 16-only functions such as pg_input_is_valid, so it removes the prior design-compatibility defect without choosing new behavior. Postgres 15 verification matches the existing infrastructure major version and accepted review fix direction."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified cited current worktree HEAD e78aeb07a30d0d710d5115550f7f5c5e36824ce7 files and symbols: src/server/lib/tmdb.server.ts response.json catch at lines 157-174, missing token at 102-105, schema/id checks at 212-218 and 232-238; src/server/utils/movie-catalog.server.ts MovieCatalogDeps at 21-25, ensureMovie no-select calls at 76-78, 98-101, 105-110, 113-115, and empty attempt-mark catch at 173-180; prisma/migrations/20261231020000_add_movie_details_columns/migration.sql runtime guard at 37-49, vote_average cast at 60-68, id cast at 84-92; prisma/schema.prisma Movie columns; src/services/prisma.server.ts plain prisma export at 41; all seven read routes use movieSummarySelect or movieSummaryWithCountSelect and mappers (watch-lists/movies.get.ts:22, users/me/watch-list.get.ts:21, default.get.ts:11, movies/[id].get.ts:28, events/[slug]/watch-list.get.ts:26, events/[slug]/movies.get.ts:14, movie-viewings/[id].get.ts:13); write routes use ensureMovie and toMovieSummary; refresh.post.ts literal max(50) at line 8; src/features/movies/movie-response.ts shared types, selects, and mappers; package.json rimraf at line 40; infrastructure/shared/database/bos-postgresql.ts:13 databaseVersion POSTGRES_15; test/unit/tmdb.spec.ts, movie-response.spec.ts, movie-catalog.spec.ts, movie-routes.spec.ts, and cypress/e2e/movie-refresh.cy.ts exist, and the cleanup targets (moviedb lib directories, normalize script, sync route) are already absent. No touchpoint path or symbol required by the review fixes is missing or misnamed."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round 1 finding spec-shapes-pg16-vote-average-guard is fixed. Spec line 48 now requires a bounded integer-safe id guard (regex ^[0-9]{1,10}$ plus ::BIGINT equality or ::NUMERIC equality) and for vote_average a PostgreSQL 15-compatible nested CASE that casts regex-guarded jsonb text to NUMERIC and only casts to DOUBLE PRECISION when the numeric value is within -1.7976931348623157e308 to 1.7976931348623157e308, yielding NULL out of range, and explicitly says not to use PostgreSQL 16-only functions such as pg_input_is_valid. Spec lines 163 and 187-189 run migration fixtures on postgres:15 matching production POSTGRES_15, optionally repeating on postgres:16, with oversized id 99999999999999, huge vote_average 1e400, and negative/exponent -1.5e2 fixtures. Remaining shapes are complete and consistent with the plan: narrow ensureMovie select/return {id, themoviedbId, detailsFetchedAt}, MovieCatalogDeps.log, P2002 nested cause plus missing-winner rethrow, metadata-only log fields, batch checked invariant, DTO/select ownership, and all review-fix test shapes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-20 carry exact assertions for every accepted finding. Test 1 (line 163) pins fixture execution to postgres:15 matching production and adds oversized id 99999999999999, huge vote_average 1e400, and negative/exponent -1.5e2 with expected guarded/null values, detailsFetchedAt null for oversized id, and unchanged moviedbJson. Tests 3-4 (lines 165-166) cover id-mismatch/nonnumeric invalid_response metadata log, invalid JSON syntax vs schema mismatch metadata log, body-read abort/TimeoutError with retries 1 -> two attempts and one sleep -> unavailable, SyntaxError non-retry, missing token unavailable metadata with no fetch, and no token/query/body in logs or errors, plus 400/401/404 non-retry. Tests 6-8 (lines 168-170) assert narrow ensureMovie select/returns on every Prisma operation, top-level and nested cause P2002 winner re-read, and missing-winner rethrow. Test 11 (line 173) asserts select.movie.select equals movieSummarySelect/movieSummaryWithCountSelect for all seven named routes plus null poster/backdrop fixture. Test 13 (line 175) asserts attempt-mark failure keeps fetch reason and emits metadata-only log without SQL/payload/token. Test 15 (line 177) adds mixed advancing-clock/gated started/deferred case asserting gateway calls, deferred count, checked = updated + failed.length, plus zero budget. Fails-before rationale remains valid for each branch."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Round 1 verification finding is fixed. Verification commands lines 187-189 prescribe a disposable postgres:15 Docker container matching production major version and the docker run command uses postgres:15, with optional postgres:16 repeat; fixture seeding includes oversized id 99999999999999, huge vote_average 1e400, negative/exponent numeric, sparse valid, and null/malformed JSON. Other commands match repo scripts and prior conventions: pnpm exec prisma validate, pnpm install with lockfile removal check including rimraf, pnpm test, pnpm typecheck, pnpm lint, pnpm build, built-server Cypress with explicit baseUrl http://localhost:3101 for the listed specs, and static cleanup checks including rimraf absence in package.json. Expected outcomes state baseline plus new cases green with 0 failing and credential-gated specs pending as before."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates match repo needs: additive Prisma migration prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, regenerated Prisma client via pnpm prisma generate with no hand edit under src/generated/prisma, audit follow-up note in docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md (ticket #354 resolution, #355 next, moviedbJson cleanup follow-up), no CHANGELOG entry during implementation, release rollback caveat for rows created without moviedbJson, rollback by slice, and stop points. No doc gap introduced by the review-fix edits."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Diff between original active spec and review-1 spec shows only mechanical review-fix deltas: status/title/Supersedes/Source metadata, B1/A1/A2/A3/A5/A6/T4/T5/T6 touchpoints and tests, PostgreSQL 15-compatible migration guard, postgres:15 verification, and rimraf cleanup. No watch providers, shared search UI, server search cache, automatic TTL refresh, new dependency, auth/navigation/relation change, or other feature is added. Rejected A4 is respected by keeping the refresh route literal max 50 and adding no new route behavior. Approved plan behavior and scope are unchanged."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None and no accepted review finding is left unmapped. The only round 1 finding, PG16-only guard and postgres:16 verification, is fixed in the revised spec. Rejected A4 remains deliberately untouched. Stop points continue to route newly discovered behavior conflicts back to write-plan, and no hidden behavior or scope gap remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter has title matching the body, status draft, date 2026-12-31, and Supersedes docs/specs/2026-12-31-tmdb-gateway-movie-cache.md; original spec stays active and unmodified at HEAD; approved plan stays active and unmodified; ticket #354 carries stage:spec and active worktree record. Worktree HEAD e78aeb07a30d0d710d5115550f7f5c5e36824ce7 has only review report, review-1 spec, and round 1 challenge report untracked before this report. Prior round 1 challenge report exists for artifact key 2026-12-31-tmdb-gateway-movie-cache-review-1, so this is round 2 and round 1 remains unmodified. docs/reports realpath is /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat-354-tmdb-gateway-movie-cache/docs/reports, a real directory with no symlink redirect, and the round 2 destination did not exist before writing."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only; pnpm test, typecheck, lint, build, disposable Postgres migrations, and Cypress were not rerun. Repo state, tests, and infrastructure were inspected from worktree HEAD e78aeb07a30d0d710d5115550f7f5c5e36824ce7, with the review-1 spec as the untracked target-state revision.",
+      "impact": "medium",
+      "validation": "Implement the review-fix delta, run the disposable migration fixture on postgres:15 (optionally postgres:16), then run pnpm test/typecheck/lint/build and built-server Cypress."
+    },
+    {
+      "text": "Production and development both use the shared bosPostgresInstance in infrastructure/shared/database/bos-postgresql.ts with databaseVersion POSTGRES_15; no alternate PostgreSQL 16 production instance was found. The revised NUMERIC range guard and postgres:15 fixture are compatible with that major version.",
+      "impact": "medium",
+      "validation": "Confirm deployed Cloud SQL major version before release if infrastructure changed, then run the migration fixture against postgres:15 as specified."
+    },
+    {
+      "text": "The revised vote_average guard was reasoned from PostgreSQL 15 SQL semantics (numeric supports the 1e400 fixture and bound literals, and DOUBLE PRECISION is only cast inside the bounded branch); the migration SQL itself was not executed in this check.",
+      "impact": "medium",
+      "validation": "Run migration fixture test 1 on postgres:15 with the oversized id, 1e400, -1.5e2, and malformed rows and assert migration success plus expected columns."
+    },
+    {
+      "text": "The review-1 spec is a full replacement target-state spec applied on top of existing implementation HEAD e78aeb0, so its Add/Modify wording describes the intended implementation state after the review fixes.",
+      "impact": "low",
+      "validation": "Implement only the review-fix delta and verify via git diff against HEAD plus fresh review-change and verify-change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the review-1 spec (sha256 1c8785d539d71bc218a749f279e8c2dd0669324aaf4fb31edbb7d7e04949a762), active plan, original spec, ADR 0002, review round 1 report and all nine accepted findings plus rejected A4, issue #354 via read-only gh, current source/tests/migration/package files at HEAD e78aeb0, and infrastructure config. All checks pass and no supported finding remains after the PG15-compatible guard and postgres:15 fixture fix. Residual risks: review-fix implementation and revised tests are not written or run yet; migration SQL was not executed here; live TMDB schema drift remains a release-time check; credentialed Cypress specs stay pending as baseline. Missing audits: none. What would raise confidence: implement the review fixes, run the migration fixture on postgres:15 (optionally postgres:16), run pnpm test/typecheck/lint/build and built-server Cypress, then fresh review-change and verify-change before release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

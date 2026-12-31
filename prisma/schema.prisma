@@ -75,6 +75,18 @@ model Movie {
 
   moviedbJson Json?
 
+  title                      String?
+  overview                   String?
+  tagline                    String?
+  releaseDate                String?
+  runtime                    Int?
+  posterPath                 String?
+  backdropPath               String?
+  voteAverage                Float?
+  genres                     String[] @default([])
+  detailsFetchedAt           DateTime?
+  detailsRefreshAttemptedAt  DateTime?
+
   themoviedbId    Int                  @unique
   watchListMovies UserWatchListMovie[]
 }

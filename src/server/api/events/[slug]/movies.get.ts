@@ -1,3 +1,4 @@
+import { movieSummarySelect, toMovieSummary } from "~/features/movies";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async (event) => {
@@ -10,16 +11,7 @@ export default defineEventHandler(async (event) => {
         select: {
           id: true,
           viewingTime: true,
-          movie: {
-            select: {
-              id: true,
-              title: true,
-              releaseDate: true,
-              tagline: true,
-              overview: true,
-              poster: true,
-            },
-          },
+          movie: { select: movieSummarySelect },
         },
         orderBy: {
           viewingTime: "asc",
@@ -28,7 +20,17 @@ export default defineEventHandler(async (event) => {
     },
   });
 
+  if (!data) {
+    return { data: null };
+  }
+
   return {
-    data,
+    data: {
+      ...data,
+      movieViewing: data.movieViewing.map((view) => ({
+        ...view,
+        movie: toMovieSummary(view.movie),
+      })),
+    },
   };
 });

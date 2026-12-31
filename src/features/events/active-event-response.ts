@@ -5,7 +5,7 @@ export type ActiveEventResponseInput = {
     year: number;
     isLocked: boolean;
     _count: { movieViewing: number };
-    movieViewing: Array<{ movie: { runtime: unknown } }>;
+    movieViewing: Array<{ movie: { runtime: number | null } }>;
   };
 };
 

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/354-tmdb-gateway-movie-cache (5f8d9163c4b23c6f413880471ba9f16e79bd07de) round 6",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-354-tmdb-gateway-movie-cache is on branch feat/354-tmdb-gateway-movie-cache at HEAD 5f8d9163c4b23c6f413880471ba9f16e79bd07de matching the reviewed head. git status --porcelain --untracked-files=all was empty before writing this report. Ticket #354 Worktree record names the same branch and path based on main ddb24bbb6b15d0cf1e2caed2e305897502c9f135. Diff ddb24bb..HEAD is the full implementation plus review-fix commits 21e9f9a, 7bcb823, ac9660a, 325669f, 2a905c6, and 5f8d916. Diff 2a905c6..HEAD touches only docs/reports/implement-ticket-354-tmdb-gateway-movie-cache-review-5.report.json, docs/reports/review-change-354-tmdb-gateway-movie-cache-round-5.report.json, and the JSON syntax-error test in test/unit/tmdb.spec.ts; no source, prisma, plan, or spec file changed after 325669f."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 5f8d9163c4b23c6f413880471ba9f16e79bd07de: behavior-and-plan-conformance returned clean with no defects (TS1b closed by attempt:1 and token/query/body sentinel assertions in the JSON syntax-error test; diff is test-only plus reports; ran pnpm test 22 files/154 tests pass); architecture-and-maintainability returned clean with no defects; security-and-data-safety returned clean with no defects; tests-and-edge-cases returned clean with no defects (TS1b closed, no remaining meaningful test gaps or pass-for-wrong-reason cases; ran pnpm test 22 files/154 tests pass). 0 raw findings, 0 duplicates merged, 0 accepted, 0 rejected. No risk-specific lens was required beyond the four default lenses; this was the human-authorized one-test assertion patch after round 5."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Independent judge read ticket #354 via read-only gh, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, active review-2 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md, ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, round 1-5 review reports, implement-ticket reports including review-5, plan challenge round 3 report (pass/proceed 86, findings 0, audits_missing 0), review-2 spec challenge round 1 report (pass/proceed 90, findings 0, audits_missing 0), diff ddb24bb..HEAD and 2a905c6..HEAD at clean HEAD 5f8d916, and source/tests: src/server/lib/tmdb.server.ts, test/unit/tmdb.spec.ts at lines 370-410. Judge reran pnpm test: 22 files/154 tests passed. TS1b is closed: the JSON syntax-error test now asserts log metadata endpoint details, attempt 1, errorKind invalid_response, and verifies the thrown error and all log calls omit the token sentinel, language=en-US query sentinel, and response body sentinel; source tmdb.server.ts logs attempt and fixed messages without token/query/body. No accepted, rejected, or open findings remain. The change stays inside approved plan and review-2 spec behavior, the diff is test-only after the round 5 review commit, and the prior clean behavior, architecture, and security lenses still apply. Outcome pass, recommendation proceed."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings were reported by any lens in round 6, so nothing needed merging or rejection. Judge independently checked the TS1b closure claim against the diff and test lines: test/unit/tmdb.spec.ts:370-410 defines token, query (language=en-US), and bodySentinel, injects a SyntaxError containing bodySentinel, asserts expect.objectContaining({ endpoint: \"details\", attempt: 1, errorKind: \"invalid_response\" }), and asserts String(error) and JSON.stringify(log.mock.calls) exclude token, query, and bodySentinel. Source src/server/lib/tmdb.server.ts:206-212 emits attempt: 1 for the validation failure and details requests use language=en-US, so the assertions match real behavior and would fail on a regression. No weak or unsupported claims were present."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 86, findings 0, audits_missing 0. Review-2 spec challenge round 1 report pass/proceed, confidence 90, findings 0, audits_missing 0. Both meet the repo threshold of 80 and record no missing audits; plan is active and review-2 spec is active with recorded approvals."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Round 6 behavior lens found no supported defects. Diff 2a905c6..HEAD is test and report edits only, so all prior behavior fixes remain intact at 5f8d916. TS1b now covers the JSON syntax-error failure path required by review-2 spec line 34 (metadata log with endpoint, attempt 1, status/latency where available, errorKind; never token, query, or body) and test case 4 line 167 (invalid JSON syntax maps to invalid_response with one call and no token/query/body in thrown errors or logs). Judge reran pnpm test: 22 files/154 tests pass."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Round 6 architecture lens found no supported defects and the judge confirmed no source, schema, or config changed after 325669f. Gateway factory and error boundaries, client-safe movie-response module, movieSummarySelect mappers, movie catalog service, refresh route validation, and generated-client cleanup remain as approved in plan and ADR 0002."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Round 6 tests lens found no supported defects: TS1b is closed and no meaningful test gaps or pass-for-wrong-reason cases remain. The added assertions use distinct sentinels and the thrown SyntaxError message includes bodySentinel, so the absence checks can fail if a regression leaks token, query/language, or body. All round 3-5 findings (TS1, TS1 residual, TS1b, TS2, TS3, TS4) are now addressed. Judge reran pnpm test: 22 files/154 tests pass; typecheck, lint, build, migration fixture, and Cypress were not rerun by the judge and are reported by the implement-ticket review-5 report."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Round 6 security lens found no supported defects. No runtime or migration code changed after 325669f; the earlier security verification of guarded Postgres 15 backfill, metadata-only gateway logs in src/server/lib/tmdb.server.ts:46-52,111-116,139-168,206-212,260-297, narrow ensureMovie selects, explicit DTO selects/mappers, and admin middleware still applies. The new test asserts that invalid JSON syntax errors and their log entries never expose the token, request query/language value, or response body."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The judge reran pnpm test (22 files/154 tests passed) but did not rerun typecheck, lint, build, disposable Postgres migration, or Cypress in this round; those results come from the lens reports and implement-ticket review-5 report (typecheck/lint/build pass, prior Cypress and migration unchanged).",
+      "impact": "low",
+      "validation": "Run full repo checks plus migration and built-server Cypress during verify-change before release."
+    },
+    {
+      "text": "Round 6 changes are test-only plus reports and stay inside approved plan and review-2 spec behavior; TS1b was the last open item and does not change product behavior, DTOs, routes, or scope.",
+      "impact": "low",
+      "validation": "verify-change validates the built result against plan acceptance criteria."
+    },
+    {
+      "text": "Rounds 1-2 were partial/revise and round 3 reached the three-round fix cap and escalated; the human authorized test-only rounds 4, 5, and 6 to close TS1-TS4 and TS1 residuals. Round 6 is clean, so no further cap escalation or fix round is needed.",
+      "impact": "low",
+      "validation": "Proceed to verify-change and release review per the human-authorized flow."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Independent judge read ticket #354, active plan, active review-2 spec, ADR 0002, audit, round 1-5 reports, implement-ticket reports including review-5, passing plan/spec challenge reports (86 and 90, 0 findings, 0 missing audits), full diff ddb24bb..HEAD and 2a905c6..HEAD at clean HEAD 5f8d916, and source/tests (tmdb.server.ts, tmdb.spec.ts). Judge reran pnpm test 22 files/154 tests pass, confirmed TS1b is closed with attempt:1 and token/query/body sentinels in both thrown error and logs, and confirmed the final patch is test-only plus reports. Evidence tested: static inspection of the diff and cited test lines, log fields against source, and clean HEAD match; runtime pnpm test run. Residual risks: typecheck, lint, build, Cypress, and the disposable Postgres migration were not rerun by the judge in this round; live TMDB schema drift and production migration execution remain release-time checks. Missing audits: none. What would raise confidence: rerun typecheck, lint, build, the Postgres 15 migration fixture, and built-server Cypress in verify-change before release. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 6,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

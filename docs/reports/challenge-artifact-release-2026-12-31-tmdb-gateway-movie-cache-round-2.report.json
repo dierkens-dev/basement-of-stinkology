@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/releases/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read revised release plan docs/releases/2026-12-31-tmdb-gateway-movie-cache.md lines 1-57 in full, docs/agents/release.md lines 1-24, docs/agents/issue-tracker.md, and .github/workflows/main.yml, pull_request.yml, version_tag.yml. Plan now matches the contract: main.yml runs Test then Deploy Development (needs: test, Pulumi up stack dev) on push to main and has no migration step; pull_request.yml runs Test and Preview Development (Pulumi preview stack dev); version_tag.yml matches v[12].[0-9]+.[0-9]+ (v1.5.27 matches) and runs Migrate Production (mattes/gce-cloudsql-proxy-action against basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6, env BOS_DATABASE_URL, pnpm prisma migrate deploy) before Deploy Production (needs: migrate, Pulumi up stack production) and Publish Release Notes from CHANGELOG.md. Plan lines 31-32 state dev deploy does not run migrations (infrastructure/app contains only network, storage, Cloud Run service and Pulumi files; Dockerfile entrypoint is pnpm start) and that only version_tag.yml migrates production, resolving F1's false Pulumi claim. Rollback, release-note, no-flag, observability and 24h follow-up language matches release.md:13-24. Base origin/main ddb24bbb6b15d0cf1e2caed2e305897502c9f135, tag v1.5.26 peeling to 1e58876fac31835d59665fec1d2405c36db5e0e9, local/remote v1.5.27 absent, and prisma.config.ts reading process.env.BOS_DATABASE_URL verified."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #354 is OPEN with label stage:release, 4 unchecked Manual QA items, Worktree active/Reviewed head none/Cleanup none at read time, matching plan line 27. Active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md (challenge round 3 pass/proceed 86, 0 findings, 0 missing audits), active review-2 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md (challenge round 1 pass/proceed 90), accepted ADR 0002, review round 6 docs/reports/review-change-354-tmdb-gateway-movie-cache-round-6.report.json pass/proceed 93, 0 findings, 0 missing audits at reviewed HEAD 5f8d9163c4b23c6f413880471ba9f16e79bd07de, and validation report docs/reports/verify-change-354-tmdb-gateway-movie-cache.report.json partial/escalate 86, 0 missing audits, 0 failed checks, 4 manual QA and 6 credential-gated Cypress checks not_run. Worktree HEAD is 9c89eb355a15aff7c4982b8ead01e0b1487d13df; git diff 5f8d916..HEAD lists only docs/reports/review-change-354-tmdb-gateway-movie-cache-round-6.report.json. Plan lines 20-22 record Chris's 2026-12-31 'follow your recommendation' decision accepting remaining validation gaps for dev verification only, with production tag/deploy explicitly unauthorized until dev results are recorded or risk accepted and separate explicit approval is given. Prerequisites are complete for the dev verification gate."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "prisma/migrations/20261231020000_add_movie_details_columns/migration.sql is additive ALTER TABLE ADD COLUMN for the 11 Movie columns plus guarded JSONB backfill; moviedbJson is retained and not modified, detailsRefreshAttemptedAt starts NULL, and Prisma datasource URL comes from BOS_DATABASE_URL via prisma.config.ts. Verification report records disposable Postgres 15 13-row fixture pass with unchanged moviedbJson. Dev DB preflight evidence (read-only Cloud SQL proxy, caller-confirmed 2026-12-31) records target bos-postgres-development-database-0710bd3 with only pre-migration Movie columns and no _prisma_migrations row for 20261231020000_add_movie_details_columns. F1 fix verified in steps 1-2 and stop points: step 1 confirms dev DB target read-only and stops if proxy/auth or target fails; step 2 gives exact cloud-sql-proxy command, builds proxy URL from .env BOS_DATABASE_URL by rewriting host/port with database-name assertion and no secret printing, runs BOS_DATABASE_URL=\"<proxy dev URL>\" pnpm exec prisma migrate deploy, pnpm exec prisma migrate status, and an information_schema.columns readback naming all 11 new columns plus moviedbJson; step 2 applies migration before merge/deploy (additive and compatible with old dev revision); stop points line 53-54 stop before merge/deploy on migration/readback failure. Production version_tag.yml Migrate Production applies the migration before Deploy Production; rollback caveat is in ADR 0002 and plan lines 33, 36, 56."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "git diff --name-only ddb24bb..5f8d916 contains no .github/, infrastructure/, nuxt.config, env, secret, or config changes; package.json/lockfile only remove generated-client/codegen/unused dependencies and add no runtime dependency; eslint.config.mjs and .prettierignore only remove stale generated paths. Plan lines 34-35 state no config, env, secret, IAM, or feature flag changes. BOS_THE_MOVIE_DB_API_TOKEN key is present in infrastructure/app/Pulumi.dev.yaml and Pulumi.production.yaml (key presence observed without reading values) and infrastructure/app/compute/web-cloud-run.ts injects it server-side and sets AUTH_ORIGIN for dev/production. source gateway is server-only. No feature flag system/canary exists, matching release.md:14. No config finding."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan steps 2-5 and line 35 define a staged flagless rollout: apply and read back additive dev migration before merge, PR merge to main triggers Main Test then Deploy Development, run dev readbacks/public-shell/changelog/live TMDB manual QA, stop before production tag on failure or unresolved manual QA, present results and request separate explicit Chris approval, then tag v1.5.27 on merged main triggering Migrate Production -> Deploy Production -> Publish Release Notes. Production migration precedes new revision deploy and old revision remains compatible (additive columns, moviedbJson retained). No traffic splitting/canary in repo; production traffic moves to the new revision on successful deploy; disable path is contract rollback. F1's unsafe dev rollout is fixed by pre-merge dev migration and explicit readback gate."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 36 matches docs/agents/release.md:15: dev revert release merge commit on main to redeploy dev; production revert release commit(s) on main and push next patch tag (for example v1.5.28) to redeploy, or route Cloud Run production traffic to previous revision after owner confirmation. Migrations are not reverted by rollback; additive columns and retained moviedbJson keep the old revision working, and the caveat that new rows created by the new revision leave moviedbJson null until refilled/restored is recorded in ADR 0002 Consequences and plan lines 33, 36, 56. User/watch-list relations are not lost. Stop points lines 53-56 cover pre-dev, pre-deploy, pre-tag, and post-tag failures. Dev rollback with additive columns remains safe."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan line 37 and steps 4 and 6 now name all contract post-release checks for both dev and production, resolving F2: GitHub Version Tag job conclusions (Migrate Production, Deploy Production, Publish Release Notes); dev/production `/`, `/faq`, `/privacy`, `/changelog` (200, v1.5.27 on changelog, footer links), `/sign-in`, `/install`, `/api/auth/providers` expected credentials,email,google, signed-out 404 public shell; signed-in home hub; `/faq` Help & FAQ content and FAQ links from public and signed-in shells; shell responsiveness (public header brand fits without horizontal scroll at 320 and 360px, signed-in navbar at 1024/1280px does not cover content, signed-in drawer reaches Sign Out at 360x640); dev ticket #354 Manual QA with live TMDB data (search/add/log, cards/null poster, bounded admin refresh feedback, network DTO-only/no token); production `public-shell.cy.ts` (20 passing/1 pending/0 failing) and `changelog.cy.ts` (3 passing); GitHub Release v1.5.27; Cloud Run service revision/traffic and ERROR/5xx logs since deploy. No in-repo dashboards/alerts exist, matching release.md:16. The optional 'if appropriate' qualifier is removed; verification report covers signed-in mode and responsive Cypress tests statically."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "CHANGELOG.md has `## v1.5.27 - 2026-12-31` at top newest-first with two user-facing bullets (no broken image for movies without poster/backdrop across search results, watch lists, events, What to Watch; clearer admin movie refresh progress/updated/failure counts) and no internal/refactor/dependency/CI/database/security implementation details, matching release.md:13. 6 entries v1.5.27 through v1.5.22 present. version_tag.yml Publish Release Notes awk pattern matches `## v1.5.27` and creates/updates GitHub Release v1.5.27. Plan line 24 and step 3 gate on local built-server changelog.cy.ts on the 6-entry tree (caller reports 3/3 pass 2026-12-31); verification report records built-server changelog 3/3. Audit follow-up note is present in docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md lines 159-162. Release report name docs/reports/release-change-2026-12-31-tmdb-gateway-movie-cache.report.json follows repo convention."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "F3 and F4 fixes verified against repo facts. Step 1 preflight matches current state: origin/main ddb24bb is ancestor of branch; worktree HEAD 9c89eb3; pending changes are M CHANGELOG.md plus untracked release plan, verify report, and challenge release round reports; diff 5f8d916..HEAD outside docs/reports is empty; local and remote v1.5.27 absent (gh api matching-refs shows only v1.5.26); v1.5.26 peels to 1e58876. Step 2 dev migration command/readback/stop points are present and exact. Step 3 commits CHANGELOG.md, release plan, verify report, and all challenge release round reports together (glob covers round 1 and round 2; excludes post-deploy release-change report), checks docs-only diff and clean tree, reruns built-server changelog Cypress if not recorded, captures full BRANCH_HEAD, pushes, opens PR `--base main --head feat/354-tmdb-gateway-movie-cache` referencing `Refs #354` with no closing keyword, waits Test and Preview Development, recomputes BRANCH_HEAD and confirms PR head and origin/main, then runs `gh pr merge <pr> --squash --delete-branch --match-head-commit \"$BRANCH_HEAD\"` matching issue-tracker.md:53,70,73. Step 5 annotated tag command, peeled target check, Version Tag watch, and failure stops are sound. Step 7 writes release report with required evidence, schedules +23h reminder, updates #354 label/worktree record (Reviewed head 5f8d916...), verifies worktree exists, runs exact `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat/354-tmdb-gateway-movie-cache --merged-head \"$BRANCH_HEAD\"` from main checkout (skills CLI verified to accept --remove <branch> --merged-head <40-char sha>, require exact worktree head match, move untracked docs/reports report artifacts, and delete branch); plan distinguishes BRANCH_HEAD from reviewed code SHA and squash merge SHA, verifies absence, sets removed/removed or cleanup-pending with evidence without rolling back, and skips if record missing/already removed. Main checkout .worktrees ignore via .git/info/exclude, origin/HEAD main, and remove-mode CLI not gating on main checkout cleanliness were statically verified."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 requires 24 hours after production deploy with a check immediately after deploy and again before close. Plan line 39 sets 24 hours after production deploy completion, checks immediately in step 6 and again before close; step 7 schedules reminder at +23h from Deploy Production completion; plan line 39 and line 57 keep #354 open at stage:follow-up until 24h follow-up passes or explicit risk acceptance per production-follow-up. Production tag/deploy is not authorized yet, so the window has not started. Contract post-release checks for signed-in/FAQ/responsive are carried into both dev verification and production immediate/follow-up checks."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris's 2026-12-31 reply 'follow your recommendation' authorizes dev verification with live TMDB data only; production tag/deploy remains unauthorized pending recorded dev results or explicit risk acceptance and separate explicit approval.",
+      "impact": "medium",
+      "validation": "Plan lines 21-22 and 55 gate the production tag on dev results and separate explicit Chris approval; stop if approval is missing at step 5."
+    },
+    {
+      "text": "Caller-reported 2026-12-31 read-only Cloud SQL proxy preflight (dev database bos-postgres-development-database-0710bd3 missing 20261231020000_add_movie_details_columns and new Movie columns) and local built-server changelog Cypress 3/3 pass on the 6-entry tree were not rerun in this check to avoid writes; repo files show prisma.config.ts reads BOS_DATABASE_URL and .env contains BOS_DATABASE_URL, and the migration SQL matches the plan's readback column list.",
+      "impact": "low",
+      "validation": "Plan step 2 reruns proxy target checks, migrate deploy/status, and column readback before merge/deploy; plan step 3 reruns local built-server changelog.cy.ts if not recorded on final tree."
+    },
+    {
+      "text": "BOS_THE_MOVIE_DB_API_TOKEN exists as a Pulumi config key in both dev and production stacks and is injected server-side; actual secret decryptability and live TMDB token validity cannot be confirmed statically without reading secrets and are covered by dev live-TMDB manual QA before production approval.",
+      "impact": "medium",
+      "validation": "Complete ticket #354 Manual QA on dev (live search/add/log, cards/null poster, bounded refresh, DTO-only network/no token) and stop before production tag if token or TMDB calls fail."
+    },
+    {
+      "text": "The skills CLI worktree --remove path from the main checkout can tolerate the existing unrelated main-checkout tracked modification and untracked docs/reports files; static inspection shows remove mode does not invoke mainCheckoutGuard, moves untracked docs/reports artifacts, and .worktrees/ is ignored via .git/info/exclude with origin/HEAD set to origin/main.",
+      "impact": "low",
+      "validation": "Execute plan step 7 cleanup; on failure record Status cleanup-pending and Cleanup evidence without rolling back the release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read revised release plan lines 1-57 in full, docs/agents/release.md lines 1-24, docs/agents/issue-tracker.md, ticket #354 body/labels/comments/worktree/validation via read-only gh, active plan, active review-2 spec, round 6 review report (pass/proceed 93, 0 findings, 0 audits missing), verify report (partial/escalate 86, 0 missing audits, 0 failed checks), CHANGELOG.md and changelog.cy.ts, public-shell.cy.ts test list, migration SQL, prisma/schema.prisma and prisma.config.ts, package.json scripts, all three workflows, infrastructure/app file list and Pulumi token key presence, ADR 0002, audit follow-up note, git status/HEAD/diff names/refs (origin/main ddb24bb ancestor, worktree HEAD 9c89eb3, v1.5.26 peels to 1e58876, v1.5.27 absent locally and via gh matching-refs), skills CLI removeWorktree option parsing/source, and prior release challenge reports. Round 1 findings F1-F4 are fixed: exact dev migration command/readback before merge/deploy with stop points; explicit contract post-release checks for dev and production including signed-in home hub, /faq content and FAQ links in both shells, and 320/360/1024/1280/360x640 responsiveness; exact skills CLI cleanup command with full post-docs BRANCH_HEAD distinct from reviewed code SHA plus removed/cleanup-pending evidence; release docs commit/PR/merge/tracker rules including Refs #354, --delete-branch, --match-head-commit with recomputed post-docs BRANCH_HEAD, and docs-only diff check. No new supported findings. Risks left open: dev migration step 2, PR merge/checks, dev deploy/readbacks, live TMDB manual QA, and credential-gated Cypress specs are unexecuted; production tag/Migrate Production/Deploy Production/Publish Release Notes, production readbacks, and 24h follow-up are unauthorized and unexecuted; live TMDB token validity and secret decryptability unverified statically; pending docs commit and worktree cleanup outcome uncertain; caller-reported preflight and local changelog Cypress pass not independently rerun. Named missing audits: 0; validation gaps are acceptance-tracked for dev verification under the 2026-12-31 human decision and gate production approval. What would raise confidence: execute dev read-only preflight, dev migration and schema readback, merged dev deploy, dev readbacks/Cypress, live TMDB Manual QA and credentialed Cypress specs, record results on #354, then obtain separate explicit production approval and complete tag/deploy, production readbacks, and 24h follow-up. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 88,
+      "findings_total": 0,
+      "risks_open": 5,
+      "audits_missing": 0
+    }
+  }
+}

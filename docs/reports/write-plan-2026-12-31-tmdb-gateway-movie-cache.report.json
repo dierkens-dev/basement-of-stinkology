@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "47dcf0e8ac4f3e1e39b1ef0c7731008283ff8b6513b1517937e3def05c85439e",
+  "subject": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #354 via gh: OPEN, stage:plan, Source artifact None, worktree branch feat/354-tmdb-gateway-movie-cache at .worktrees/feat-354-tmdb-gateway-movie-cache, status active. Read AGENTS.md, GLOSSARY.md, docs/agents/issue-tracker.md, docs/adr/0001-google-sign-in-via-nextauth-oauth.md, and audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md. Direct ticket, discovery none; no source challenge required."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected current main ddb24bb source: prisma schema/migrations/prisma.config.ts, Prisma movie extension, all movie/search/add/log/watch-list/event/movie-viewing/admin sync handlers, generated TMDB client directories and package scripts/deps, layout refresh/toast, AddMovie/log-movie/What to Watch/Card components, feature response types, auth/validation helpers, Cloud Run config, unit/Cypress fixtures and specs. Baseline: pnpm test 18 files/116 tests pass; pnpm typecheck, pnpm lint, pnpm build exit 0; 17 Cypress specs exist. Plan cites exact paths and line ranges."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 resolved all three human architecture decisions on 2026-12-31: explicit Movie columns with guarded backfill and legacy moviedbJson kept unused for rollout; hand-written server fetch+Zod TMDB gateway replacing generated clients/codegen; bounded admin POST batch refresh default 20/max 50/30-day stale/concurrency 3 with loading and toast feedback and no automatic refresh on read. Routine reversible choices recorded for DTO shapes, image sizes, error mapping, ensureMovie null-timestamp-only fetch policy, detailsRefreshAttemptedAt batch rotation, 8-second timeout/1 retry, 120-second wall budget, deferred/save_failed semantics, title fallback, null-image guards, and Add Movie submit error. Open questions None."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan has draft frontmatter date 2026-12-31, Ticket, Scope and non-goals, Behavior and systems model, Decisions, Rejected alternatives, Repo facts, Planning lenses (API/Data/UI triggers, reused paths, missing pieces mapped to slices), 3 vertical slices with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, Open questions None. ADR 0002 written with human confirmation."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 3 passed with confidence 86, findings 0, audits_missing 0 (docs/reports/challenge-artifact-plan-2026-12-31-tmdb-gateway-movie-cache-round-3.report.json). Rounds 1 and 2 findings were fixed: bounded Cloud Run request budget, consistent ensureMovie staleness policy, AddMovie submit error UI, refresh persistence failure/deferred semantics, exact legacy JSON backfill criteria including sparse valid rows, title fallback, lens triggers, null-image assertions, concrete disposable Postgres migration fixtures, and detailsRefreshAttemptedAt rotation preventing persistent-failure starvation."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term resolved; internal gateway/cache concepts are not user-domain terms. ADR docs/adr/0002-tmdb-gateway-and-movie-cache.md written with Status accepted, Date 2026-12-31, Context, Decision, Consequences, recording the human's round 1 confirmation of the three architecture choices."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The disposable Postgres migration fixture verification and all new unit/Cypress tests are planned but not yet executed during planning.",
+      "impact": "medium",
+      "validation": "Slice 2 and Slice 3 verification must run the Docker Postgres fixtures plus pnpm test, typecheck, lint, build, and affected Cypress specs before release."
+    },
+    {
+      "text": "Cloud Run's default request timeout is assumed to remain 300 seconds; the 8-second timeout, one retry, and 120-second batch wall budget keep in-flight work around the mid-100s range without changing infrastructure.",
+      "impact": "medium",
+      "validation": "Implementation tests must prove the deadline stops new starts and returns deferred counts; confirm deployed Cloud Run request timeout during release."
+    },
+    {
+      "text": "New rows created after deploy will not populate legacy moviedbJson, so rolling back to the old revision after new adds can leave those rows without computed fields until restored or refreshed.",
+      "impact": "low",
+      "validation": "Recorded in ADR 0002 and plan risks; keep legacy column in place for rollout compatibility and document rollback caveat in release plan."
+    },
+    {
+      "text": "A row-specific persistent Prisma save failure leaves the row unchanged and is retried on later batches; a full database outage is expected to fail requests through normal server error handling.",
+      "impact": "low",
+      "validation": "Covered by save_failed unit coverage and existing error handling; monitor during release follow-up."
+    }
+  ],
+  "openQuestions": [
+    "Approve the draft plan for write-spec, or name revisions."
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh plan challenge round 3 passed with confidence 86, no findings, no missing audits. Repository baseline tests/typecheck/lint/build pass on ddb24bb. Remaining residual risks are implementation verification not yet run (Docker migration fixtures, new tests, live TMDB schema drift, deployed Cloud Run timeout, rollback caveat for new rows without legacy JSON). What raises confidence: execute the slice verification commands and recorded fixtures during implementation, then confirm Cloud Run timeout at release. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec.",
+      "Three architecture decisions were confirmed in grilling round 1; approval authorizes the draft plan and slice order."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 86,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 1
+  }
+}

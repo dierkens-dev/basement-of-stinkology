@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the draft spec in full, approved plan, ADR 0002, audit, issue #354 via read-only gh (OPEN, label stage:spec), and cited repo files. The spec carries all three plan slices: TMDB fetch+Zod gateway and search DTO cutover; explicit Movie columns with additive guarded backfill, extension removal, shared selects/mappers, ensureMovie, DTO-only reads, null image guards, and AddMovie submit error; bounded POST admin refresh with rotation, wall budget, toast feedback, deletion of GET sync, generated clients, codegen scripts and unused deps; audit note and release rollback caveat. Non-goals (providers #355, legacy moviedbJson removal, shared search UI, automatic render refresh) stay out. Mechanical translation defects are recorded in F1-F4 under touchpoints, shapes, and verification, not as dropped scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior branch is decided. Gateway defaults (8s timeout, 1 retry, 250ms backoff, 502/404 messages), ensureMovie null-timestamp refill only, refresh selection/order/budget/result reasons, nullable DTO fields with title fallback, w185/w342/w780 image sizes, exact visitor-facing error/toast copy, and the admin desktop data-cy all trace to plan Decisions and behavior sections, ADR 0002, or existing repo conventions. No watch provider or other new TMDB feature is introduced. F2 is a type-boundary ambiguity, not a product decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Current repo touchpoints resolve: prisma/schema.prisma Movie, all read routes listed, search/log/watch-list add routes, AddMovie.vue, log-movie.vue, what-to-watch.vue, Card.vue, layouts/default.vue, validated-handler.server.ts, auth authorization prefix, $toast plugin, package.json scripts/deps, generated client dirs, cypress config/specs, and 18 unit spec files. Two concrete touchpoint gaps remain. F1: spec lines 58-59 send watch-list.post.ts and movies/log.post.ts through movieSummarySelect but never call toMovieSummary, so raw posterPath/backdropPath return and poster/backdrop are absent, contradicting spec lines 33-34, 150, 166 and plan line 61. F4: spec lines 68 and 71 replace AddMovie/log-movie Movie interfaces with MovieSearchResult (which has no id) but do not update the existing :key=\"movie.id\" in both templates (AddMovie.vue:154, log-movie.vue:157)."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Movie columns, migration guards, search/detail DTOs, MovieSummary/MovieSummaryWithCount, refresh result, HTTP status mapping, and checked/deferred invariants are otherwise explicit and align with plan and ADR (baseline pnpm test 18 files/116 tests passes). F2: MovieSearchResult is defined in src/server/lib/tmdb.server.ts (spec line 26) while src/features/movies/movie-response.ts is told to re-export or import it yet stay free of server imports (line 32), and MovieRefreshResult is defined in src/server/utils/movie-catalog.server.ts (line 50) while client layout default.vue must type $fetch<MovieRefreshResult> (line 80). The spec leaves the shared/client-safe type location unresolved and permits a server import in a shared client file or client imports from .server modules."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-20 cover migration fixtures/assertions including sparse valid rows and unchanged moviedbJson; gateway search/details mapping, retry/timeout/error classes, no token leaks, and injected fetch/sleep; image helper and mapper fallbacks; ensureMovie cache hit, null-timestamp fetch/update, error mapping, no row on gateway failure, and P2002 conflict re-read/rethrow; search and add/log route wiring order and validation; read-route DTO projections; refresh selection, success, failure semantics (attempt-only stamp, save_failed unchanged row), rotation across batches, wall budget/deferred, route validation/wiring/default 20; AddMovie/log-movie/null-image/refresh Cypress cases and regression/build/static checks. Tests are exact enough to fail before implementation and test 10 would catch F1 if implemented."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands present and repo-grounded: pnpm exec prisma validate; disposable Postgres 16 Docker start, prior migrations, eight fixtures, new migration and assertions; pnpm install lockfile check; pnpm test/typecheck/lint/build; static cleanup checks. Existing baseline pnpm test was run and passed 18 files/116 tests. F3: line 189 starts the built server on port 3101 but gives no runnable Cypress command or baseUrl override. cypress.config.ts sets baseUrl http://localhost:3000, and prior specs use pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec ... (docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md:74-78). Running Cypress as implied hits port 3000 and fails."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec updates match repo needs: new migration prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, regenerated Prisma client via pnpm prisma generate with no hand edit under src/generated/prisma, audit follow-up note in docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, no CHANGELOG edit during implementation, and release note rollback caveat for rows created without moviedbJson. README already documents BOS_THE_MOVIE_DB_API_TOKEN, so no doc change needed. Rollback by slice and stop points are present."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan: gateway/search cutover, schema/migration/DTO/select/mapper/upsert/read/UI slice, refresh route/UI and generated-client cleanup. No watch provider storage/UI, shared search component extraction, server search cache, new dependency, or auth/navigation/relation changes are added. Added test-only factory options (fetchImpl/sleep/log/now/budgetMs) and exact copy are mechanical verification hooks, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states none and plan open questions are none. F1-F4 are mechanical spec contradictions or missing commands with clear fixes inside approved plan decisions; none needs a new product or behavior choice or a return to write-plan. Spec stop point routes any newly discovered behavior conflict back to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec file is new and untracked at docs/specs/2026-12-31-tmdb-gateway-movie-cache.md, frontmatter title matches slug, date matches filename and plan/ADR 2026-12-31, status draft is appropriate before human spec approval, and ticket #354 carries stage:spec with worktree active branch feat/354-tmdb-gateway-movie-cache at HEAD 45bec46. No earlier dated record was rewritten. No prior challenge-artifact-spec report exists for this key, so this check writes round 1 to a new destination inside the real docs/reports directory (no symlink redirect), through a temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:58-59 (also 33-34, 150, 166). Trigger: implement watch-list.post.ts and movies/log.post.ts exactly as written, selecting movieSummarySelect on the movie relation and returning the row. Consequence: selected rows contain raw posterPath/backdropPath and lack poster/backdrop DTO fields, so both endpoints leak internal columns, contradict plan line 61 and spec line 150, and fail test 10's no-posterPath/no-internal-timestamp assertion; the spec never says to map these two write-route responses. Fix direction: state in both route bullets that the selected movie relation is mapped through toMovieSummary before returning (for example result: { ...row, movie: toMovieSummary(row.movie) }), and assert poster/backdrop URL/null mapping plus absence of posterPath/backdropPath/moviedbJson/details timestamps in test 10.",
+      "evidence": "Spec lines 33-34 define movieSummarySelect with raw posterPath/backdropPath and toMovieSummary as the DTO mapper; lines 58-59 only say select movieSummarySelect; line 150 says add/log response movie is a MovieSummary-subset and never posterPath; line 166 expects no posterPath in successful responses. Plan line 61 says no response contains posterPath, backdropPath, detailsFetchedAt, or moviedbJson. Current src/server/api/users/me/watch-list.post.ts:59-69,85-95 and src/server/api/movies/log.post.ts:54-64 return Prisma select results directly, so without mapping the raw select keys are serialized.",
+      "location": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:58-59"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:26,32,50,80. Trigger: follow line 32's option to re-export/import MovieSearchResult from the gateway type while keeping movie-response.ts free of server imports, or import MovieRefreshResult from the .server catalog into src/layouts/default.vue. Consequence: the spec leaves a client/server type ownership choice open; movie-response.ts is imported by client components and cannot import server-only modules without breaking the stated boundary or risking Nuxt server-module import/build errors, while layout has no shared type source for its typed $fetch. Fix direction: define client-safe movie DTO types (MovieSearchResult, MovieRefreshFailure/Result or a refresh response type) in a shared module such as src/features/movies/movie-response.ts or a new shared types file; import them into src/server/lib/tmdb.server.ts, src/server/utils/movie-catalog.server.ts, AddMovie.vue, log-movie.vue, and default.vue; remove the 're-exported or imported' choice and the conditional feature-index re-export sentence.",
+      "evidence": "Spec line 26 defines MovieSearchResult in src/server/lib/tmdb.server.ts; line 32 says it is re-exported or imported from the gateway type and the shared file stays free of server imports; lines 68 and 71 have AddMovie.vue/log-movie.vue use the shared MovieSearchResult; line 50 defines MovieRefreshResult in src/server/utils/movie-catalog.server.ts; line 80 types layout default.vue $fetch<MovieRefreshResult>. Plan line 58 describes src/features/movies/movie-response.ts as a shared feature module defining DTOs; current src/features/movies/index.ts only exports movie schema/home preview, and client components do not import .server modules.",
+      "location": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:26-32,50,80"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:189. Trigger: start the built server with the exact command shown (PORT=3101) and run Cypress for the listed specs as written. Consequence: cypress.config.ts defaults baseUrl to http://localhost:3000, and the spec omits both the pnpm exec cypress run invocation and --config baseUrl=http://localhost:3101, so the listed specs run against the wrong port and fail; this makes the built-server regression gate non-runnable as written. Fix direction: add explicit commands such as pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/<spec>.cy.ts for each listed spec (matching prior specs in docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md:74-78) or one command with comma-separated specs, and consider including remove-movie-modal.cy.ts and active-event-response.cy.ts since both touch movie/active-event response shapes.",
+      "evidence": "Spec line 189 gives only 'AUTH_ORIGIN=http://localhost:3101/api/auth PORT=3101 node --env-file=.env .output/server/index.mjs' plus spec names. cypress.config.ts:9 sets baseUrl http://localhost:3000. Prior repo verification commands pass --config baseUrl=http://localhost:3101 --spec ... (docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md:74-78; docs/plans/2026-12-29-responsive-shell-navigation.md:124). Existing cypress/e2e/remove-movie-modal.cy.ts and active-event-response.cy.ts exercise movie/active-event fixtures and builder.",
+      "location": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:189"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:68,71. Trigger: replace the local Movie interface in AddMovie.vue and log-movie.vue with MovieSearchResult, which has tmdbId and no id, while following the field lists in the spec. Consequence: both result lists still bind :key=\"movie.id\" (AddMovie.vue:154, log-movie.vue:157), producing a template typecheck error if result data is typed or duplicate undefined keys and Vue list patching warnings at runtime. Fix direction: explicitly list changing both v-for keys to :key=\"movie.tmdbId\" and include that in test 17's updated DTO fixture check.",
+      "evidence": "Spec line 68 lists movie.tmdbId, movie.poster, movie.releaseDate, movie.title, movie.overview to use; line 71 lists tmdbId, poster, releaseDate; neither mentions the existing list keys. Current src/components/movie/AddMovie.vue:154 and src/pages/events/[slug]/log-movie.vue:157 use :key=\"movie.id\"; MovieSearchResult shape at spec lines 114-120 has tmdbId only.",
+      "location": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md:68,71"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #354 stage:spec, active worktree branch feat/354-tmdb-gateway-movie-cache, plan active, and ADR 0002 accepted status were read as the current gate inputs; no tracker writes were made.",
+      "impact": "low",
+      "validation": "Ticket and worktree metadata were verified with read-only gh and git branch/status reads."
+    },
+    {
+      "text": "Existing baseline unit suite passes (18 files, 116 tests) as run during this check; migration Docker verification, Cypress, typecheck/lint/build were not executed because the spec precedes implementation and this check must not mutate files or run implementation commands.",
+      "impact": "low",
+      "validation": "pnpm test was run read-only and passed; implementation must run the spec verification commands."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the draft spec, approved plan, ADR 0002, audit, issue #354 via read-only gh, and current repo files. Four supported findings remain: F1 high write-route DTO mapping omission contradicts spec shape/test and plan no-raw-column rule; F2 medium unresolved client/server ownership for MovieSearchResult and MovieRefreshResult; F3 medium built-server Cypress command omits the port 3101 baseUrl override; F4 low AddMovie/log-movie list keys still reference removed movie.id. Residual risks: live TMDB schema drift against hand-written Zod schemas; migration and Cypress not run in this check; Cypress admin/session fixtures require credentials or session intercepts. Missing audits: none required for spec stage. What would raise confidence: revise F1-F4 as specified, then rerun fresh spec check; after implementation run disposable Postgres migration fixture assertions and built-server Cypress with explicit baseUrl. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict with high finding F1: the spec omits DTO mapping on watch-list.post.ts and movies/log.post.ts, which would leak raw posterPath/backdropPath and fail its own test 10 and plan no-raw-field rule.",
+      "Medium findings F2 (unresolved shared type ownership across client and server modules) and F3 (built-server Cypress command lacks baseUrl 3101), plus low finding F4 (search list keys still movie.id).",
+      "Confidence 76 is below the default 80 automatic progression threshold; spec approval by a human is required before implementation.",
+      "Existing baseline pnpm test passed 18 files/116 tests, but migration Docker verification and Cypress were not run in this check."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 4,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

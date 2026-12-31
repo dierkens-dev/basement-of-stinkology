@@ -5,7 +5,6 @@
   "scripts": {
     "pulumi": "pulumi --cwd infrastructure/app",
     "build": "nuxt build",
-    "predev": "pnpm codegen",
     "e2e": "cypress run",
     "cypress": "cypress open",
     "test": "vitest run",
@@ -16,8 +15,6 @@
     "postinstall": "nuxt prepare && prisma generate",
     "start": "node .output/server/index.mjs",
     "typecheck": "nuxi typecheck",
-    "precodegen": "rimraf src/features/movies/lib/moviedb",
-    "codegen": "openapi -i \"https://developer.themoviedb.org/openapi/tmdb-api.json\" -o src/features/movies/lib/moviedb --useOptions --useUnionTypes --name MovieDbClient && node scripts/normalize-moviedb-client.cjs",
     "prepare": "husky install",
     "migrate": "prisma migrate dev",
     "lint": "eslint ."
@@ -42,7 +39,6 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "lint-staged": "^17.7.1",
-    "openapi-typescript-codegen": "0.25.0",
     "prettier": "^3.10.3",
     "prettier-plugin-organize-imports": "4.3.0",
     "promise-limit": "2.7.0",
@@ -78,7 +74,6 @@
     "firebase-admin": "14.7.0",
     "folder-hash": "4.0.4",
     "husky": "^8.0.3",
-    "moviedb-promise": "4.0.8",
     "next-auth": "4.21.1",
     "nodemailer": "6.9.7",
     "nuxt": "4.7.1",
@@ -86,7 +81,6 @@
     "pg": "^8.23.1",
     "postcss-custom-properties": "13.3.2",
     "prisma": "^7.10.1",
-    "rimraf": "6.1.6",
     "vee-validate": "4.15.1",
     "vue": "^3.5.48",
     "zod": "4.6.7"

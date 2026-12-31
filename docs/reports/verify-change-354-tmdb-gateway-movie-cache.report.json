@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "0e3734420c14795b51f9b2fd8d2fb442ff765352de905ae2c0a0d0c689b2af80",
+  "subject": "feat/354-tmdb-gateway-movie-cache",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Branch feat/354-tmdb-gateway-movie-cache. Reviewed code HEAD 5f8d9163c4b23c6f413880471ba9f16e79bd07de (review round 6 pass/proceed confidence 93, 0 findings, 0 audits missing). Worktree HEAD 9c89eb355a15aff7c4982b8ead01e0b1487d13df consists of 5f8d916 plus commit 9c89eb3 adding only docs/reports/review-change-354-tmdb-gateway-movie-cache-round-6.report.json; `git diff 5f8d916..HEAD -- . ':!docs/reports'` empty. `git status --porcelain --untracked-files=all` clean. Matches ticket Worktree record `.worktrees/feat-354-tmdb-gateway-movie-cache`."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "`pnpm test` exit 0: 22 files, 154 tests passed (Vitest 5.1.2). Covers TMDB gateway schema/retry/timeout/leak/fallback, movie DTO selects/mappers, movie-catalog upsert/refresh/concurrency/budget/rotation/failure, movie routes DTO-only and validation, admin refresh route, watch-list projection, event/movie-viewing routes."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "`pnpm typecheck` exit 0 (nuxi typecheck; only expected ESM config warning)."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "`pnpm lint` exit 0 (eslint .)."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "`pnpm build` exit 0: Nuxt/Nitro production build complete, 33.44 MB output."
+    },
+    {
+      "id": "command-prisma-validate",
+      "status": "pass",
+      "evidence": "`pnpm exec prisma validate` exit 0: schema at prisma/schema.prisma valid."
+    },
+    {
+      "id": "command-lockfile",
+      "status": "pass",
+      "evidence": "`pnpm install --frozen-lockfile --ignore-scripts` exit 0: lockfile up to date; removed generated-client/codegen/rimraf dependencies absent from package.json and lockfile."
+    },
+    {
+      "id": "command-migration-fixture-pg15",
+      "status": "pass",
+      "evidence": "Disposable `postgres:15` container bos-m354-pg matched production major version; applied all migrations through prior migration, seeded 13 Movie rows (full valid, null poster/backdrop, wrong scalar types/mixed genres, mismatched id, missing title, whitespace title, sparse valid, oversized id 99999999999999, huge vote_average 1e400, negative/exponent vote_average -1.5e2, null JSON, JSON array, JSON scalar), applied 20261231020000_add_movie_details_columns/migration.sql, ran assertions: MIGRATION_ASSERTIONS_OK. Verified guarded columns exact, sparse row other columns NULL/empty, fetchedAt=updatedAt only for matching id + non-blank title rows, null for mismatched/missing/blank/null/array/scalar rows, detailsRefreshAttemptedAt NULL for all, moviedbJson column present and text unchanged on all rows. Container removed."
+    },
+    {
+      "id": "command-admin-route-smoke",
+      "status": "pass",
+      "evidence": "Built server on port 3101 with AUTH_ORIGIN=http://localhost:3101/api/auth: POST /api/admin/movies/refresh without session returns 403 (existing admin middleware gate), including invalid limit body; GET /api/admin/sync/sync returns 403 via middleware and the route file is deleted (`find src/server/api/admin` shows only movies/refresh.post.ts and admin user routes)."
+    },
+    {
+      "id": "command-cypress-built-server",
+      "status": "pass",
+      "evidence": "Built server port 3101, `pnpm exec cypress run --config baseUrl=http://localhost:3101,video=false --spec movie-refresh,movie-dto-ui,watch-list-response,home-preview,changelog,public-shell`: 40 tests, 39 passing, 1 pending (public-shell signed-in token-gated test), 0 failing. movie-refresh 5/5 (mobile + desktop refresh feedback, disabled state, partial/deferred, error, no old GET sync), movie-dto-ui 4/4 (Add Movie null poster + submit error, Log Movie DTO search/selection, What to Watch null poster/backdrop, MovieCard null poster), watch-list-response 3/3, home-preview 4/4, changelog 3/3, public-shell 20/1 pending."
+    },
+    {
+      "id": "command-cypress-credentialed",
+      "status": "not_run",
+      "evidence": "add-movie.cy.ts, log-movie.cy.ts, what-to-watch.cy.ts, events.cy.ts, events-states.cy.ts, home.cy.ts require admin credentials (`CYPRESS_admin_user`/`CYPRESS_admin_password`) or `CYPRESS_BOS_TEST_SESSION_TOKEN`; none provided. Attempt to generate a read-only session token via local .env dev DB timed out (dev database unreachable from this environment), so the token-prerequisite step could not be satisfied. Changed UI paths are covered by passing mocked-session Cypress movie-dto-ui.cy.ts and movie-refresh.cy.ts plus unit tests; live credential-gated specs remain unverified."
+    },
+    {
+      "id": "command-static-cleanup",
+      "status": "pass",
+      "evidence": "`grep -rn moviedbJson src --exclude-dir=generated` returns no matches; `src/server/lib` contains only tmdb.server.ts; `src/features/movies/lib` absent; `src/server/api/admin/sync` absent; package.json has no predev/precodegen/codegen scripts or moviedb-promise/openapi-typescript-codegen/rimraf deps; eslint.config.mjs and .prettierignore have no stale moviedb paths; audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md has Implementation follow-up note (2026-12-31) naming dropped moviedbJson follow-up, shared search component follow-up, and #355 watch providers."
+    },
+    {
+      "id": "command-dev-codegen-inspect",
+      "status": "pass",
+      "evidence": "package.json scripts inspected: no predev/precodegen/codegen hooks; no remote TMDB OpenAPI fetch path exists; build+start server on generated .output works with no generated client directories. Full `pnpm dev` long-running smoke not started (static script/dependency check plus build/start smoke)."
+    },
+    {
+      "id": "criterion-1-gateway-contract",
+      "status": "pass",
+      "evidence": "test/unit/tmdb.spec.ts covers fetch-based Zod gateway for search and details: 8s timeout abort, one retry with backoff, retry exhaustion -> unavailable, schema/id mismatch -> invalid_response, HTTP status mapping, token missing, scalar/genre guards with title fallback, metadata-only logs and no token/query/body leaks in errors/logs including JSON syntax errors."
+    },
+    {
+      "id": "criterion-2-search-dto",
+      "status": "pass",
+      "evidence": "test/unit/movie-routes.spec.ts search route test asserts app DTO keys only (tmdbId/title/poster/overview/releaseDate), invalid input 400, upstream failure 502; movie-dto-ui.cy.ts renders Add Movie/Log Movie search results with DTO fixtures including null poster and no undefined/null image src."
+    },
+    {
+      "id": "criterion-3-migration-backfill",
+      "status": "pass",
+      "evidence": "Postgres 15 disposable fixture command passed 13-row assertions (valid/sparse/wrong-type/oversized/huge/negative-exponent/null/array/scalar/mismatched/missing/blank title); columns added, moviedbJson unchanged, detailsRefreshAttemptedAt null."
+    },
+    {
+      "id": "criterion-4-upsert-service",
+      "status": "pass",
+      "evidence": "movie-catalog.spec covers ensureMovie cache hit with no TMDB call, null detailsFetchedAt fetch/write, conflict re-read, 404/502 mapping, concurrent create handling, cache hit and narrow selects; movie-routes.spec covers add/log route validation, event/lock ordering, DTO/select mapping."
+    },
+    {
+      "id": "criterion-5-dto-selects",
+      "status": "pass",
+      "evidence": "movie-response.spec asserts explicit select columns exclude raw/internal fields and mappers omit moviedbJson/posterPath/backdropPath/detailsFetchedAt; movie-routes.spec covers all read routes watch-list/default/movies/[id]/event watch-list/event movies/movie-viewing/events active/index DTO mapping and selects; watch-list-projection/build output covered by watch-list-response and home-preview Cypress."
+    },
+    {
+      "id": "criterion-6-title-null-images",
+      "status": "pass",
+      "evidence": "movie-response.spec asserts title string fallback '', null poster/backdrop -> null, sized URL construction, null genres -> []; movie-dto-ui.cy.ts renders Add Movie, Log Movie, What to Watch and MovieCard with null poster/backdrop asserting no img src containing undefined/null; home-preview.cy.ts normalizes missing poster/releaseDate to null."
+    },
+    {
+      "id": "criterion-7-refresh-service",
+      "status": "pass",
+      "evidence": "movie-catalog.spec covers default 20/max 50 selection, staleness window, rotation order, detailsRefreshAttemptedAt rotation update, failed reason codes not_found/unavailable/invalid_response/save_failed, save_failed metadata logging and no row mutation on save failure, persistent failure not starving later batches, wall-budget deferral with checked=updated+failed.length, and gated concurrency limit exactly 3 over 7 candidates."
+    },
+    {
+      "id": "criterion-8-refresh-route",
+      "status": "pass",
+      "evidence": "movie-routes.spec covers POST /api/admin/movies/refresh limit validation 1..50, invalid body 400, delegation to refreshMoviesBatch, no movie rows in response; built-server anonymous POST returns 403; old sync.get.ts deleted; movie-refresh.cy.ts asserts no legacy sync GET and POST body {}."
+    },
+    {
+      "id": "criterion-9-refresh-ui",
+      "status": "pass",
+      "evidence": "movie-refresh.cy.ts 5/5 covers mobile and desktop button click, POST body {}, disabled while pending, success toast count, up-to-date toast, partial failure/deferred count toast without reason leak, request-failure toast and re-enable; public-shell.cy.ts keeps button label/data-cy assertions 20 passing/1 pending."
+    },
+    {
+      "id": "criterion-10-cleanup",
+      "status": "pass",
+      "evidence": "Static cleanup command verified generated client dirs, codegen script, sync route, moviedb-promise/openapi-typescript-codegen/rimraf deps and stale ignore paths removed; audit follow-up note recorded; lockfile frozen install passes."
+    },
+    {
+      "id": "criterion-11-regression-gate",
+      "status": "pass",
+      "evidence": "pnpm test 22/154 pass; pnpm typecheck, pnpm lint, pnpm build, prisma validate, frozen lockfile exit 0; built-server Cypress 6 specs 39 passing/1 pending/0 failing covering refresh UI, DTO UI, watch-list response, home preview, changelog, public shell."
+    },
+    {
+      "id": "criterion-12-add-log-flow-regression",
+      "status": "not_run",
+      "evidence": "Credential-gated cypress/e2e/add-movie.cy.ts and log-movie.cy.ts could not run without admin credentials/session token. New DTO search, selection, null poster, and submit-error paths are covered by movie-dto-ui.cy.ts 4/4 and unit route tests; full state matrix (idle/whitespace/loading/error retry/no-results) remains unverified in browser."
+    },
+    {
+      "id": "criterion-13-event-home-flow-regression",
+      "status": "not_run",
+      "evidence": "Credential-gated cypress/e2e/events.cy.ts, events-states.cy.ts, home.cy.ts could not run without admin credentials/session token. Event/home response shapes and preview behavior covered by unit tests, watch-list-response.cy.ts 3/3, home-preview.cy.ts 4/4; full browser regression remains unverified."
+    },
+    {
+      "id": "criterion-14-manual-live-tmdb-flows",
+      "status": "not_run",
+      "evidence": "Requires human confirmation on dev with live TMDB data per ticket Manual QA checklist (search/add/log movie, watch lists/events/What to Watch/home cards and null poster, admin refresh, network raw payload/token check). Not claimed as passed."
+    },
+    {
+      "id": "manual-qa-search-add-log-live",
+      "status": "not_run",
+      "evidence": "Ticket Manual QA item 1: search, add, and log a movie on dev with live TMDB data. Awaiting human confirmation."
+    },
+    {
+      "id": "manual-qa-cards-images-null-poster",
+      "status": "not_run",
+      "evidence": "Ticket Manual QA item 2: open watch lists, event detail, What to Watch, and home preview; confirm cards/images render including a movie with no poster. Awaiting human confirmation."
+    },
+    {
+      "id": "manual-qa-admin-refresh-safe",
+      "status": "not_run",
+      "evidence": "Ticket Manual QA item 3: trigger admin refresh in a safe environment; confirm limited scope, feedback, and failed-item reporting. Awaiting human confirmation."
+    },
+    {
+      "id": "manual-qa-network-token-leak",
+      "status": "not_run",
+      "evidence": "Ticket Manual QA item 4: confirm no raw TMDB payload appears in browser network responses and no token is exposed. Awaiting human confirmation."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Credential/session-gated Cypress specs (add-movie, log-movie, what-to-watch, events, events-states, home) were not run in local verification; manual QA on dev with live TMDB data is still pending.",
+      "evidence": "No admin credentials or BOS_TEST_SESSION_TOKEN were available; generating a read-only token via local .env failed because the dev database connection timed out. Built-server mocked-session specs cover the changed refresh/DTO UI paths, and unit tests cover route/service logic, but live browser flows and dev-environment admin refresh remain unverified.",
+      "location": "cypress/e2e/add-movie.cy.ts, cypress/e2e/log-movie.cy.ts, cypress/e2e/what-to-watch.cy.ts, cypress/e2e/events.cy.ts, cypress/e2e/events-states.cy.ts, cypress/e2e/home.cy.ts; ticket #354 Manual QA"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Production database major version is Postgres 15 per approved plan, so migration verification ran on postgres:15 rather than the Postgres 16 mentioned in the slice 2 verification sentence.",
+      "impact": "low",
+      "validation": "Approved plan states production database is POSTGRES_15 and requires Postgres 15-compatible migration SQL; disposable postgres:15 fixture passed 13-row assertions."
+    },
+    {
+      "text": "Worktree HEAD includes docs-only report commits after the reviewed code commit; reviewed code is identical at 5f8d916 and HEAD 9c89eb3.",
+      "impact": "low",
+      "validation": "Diff 5f8d916..HEAD restricted to files outside docs/reports is empty; git status clean."
+    }
+  ],
+  "openQuestions": [
+    "Can Chris or an admin run ticket #354 Manual QA items on dev with live TMDB data and confirm results (search/add/log, cards/null poster, admin refresh, no raw payload/token in network)?",
+    "Should credential-gated Cypress specs remain recorded as unrun for this release or be run later with admin credentials/session token?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Automated verification at reviewed code HEAD 5f8d916 passed: unit 22 files/154 tests, typecheck/lint/build, prisma validate, frozen lockfile, Postgres 15 13-row migration fixture with unchanged moviedbJson, built-server Cypress 39 passing/1 pending/0 failing, static cleanup, and admin route smoke. Review round 6 passed confidence 93 with 0 findings/0 missing audits. Gaps: ticket Manual QA on dev with live TMDB data not confirmed; credential/session-gated Cypress specs add-movie, log-movie, what-to-watch, events, events-states, home not run (dev DB timeout prevented token generation); full pnpm dev long-running smoke not started. No missing audits known. What raises confidence: human manual QA on dev, and running credentialed Cypress specs with admin credentials/session token.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA on dev with live TMDB data is pending human confirmation (4 checklist items).",
+      "Credential/session-gated Cypress specs were not run due missing admin credentials/session token and unreachable dev database for token generation.",
+      "Verification outcome is partial; no failure observed in run checks."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 32,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 14,
+    "verify.criteria_verified": 12,
+    "verify.manual_qa_required": true,
+    "verify.confidence": 86,
+    "verify.audits_missing": 0
+  }
+}

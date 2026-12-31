@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #354 via read-only gh (OPEN, label stage:plan, 0 comments, body, constraints, done criteria, manual QA, active worktree), the draft plan, accepted ADR 0002, and the audit in full. Plan covers every ticket problem and done criterion: server TMDB gateway with Zod, 8s timeout, 1 retry, mapped errors and metadata-only logs; explicit Movie columns with guarded backfill and detailsFetchedAt; explicit selects and DTOs excluding moviedbJson and raw fields; shared add/log upsert with concurrent-create handling; bounded POST admin refresh with counts, failed IDs, deferred count, timeout budget and UI feedback replacing GET full sync; removal of both generated clients, moviedb-promise, normalize script and predev codegen; null-safe sized images; unit/typecheck/lint/build/Cypress verification; audit follow-up notes. Non-goals preserve legacy moviedbJson for rollout, defer #355 providers/shared search UI/automatic render refresh, keep nav/auth/relations and admin labels. Branch feat/354-tmdb-gateway-movie-cache at HEAD ddb24bbb6b15d0cf1e2caed2e305897502c9f135 matches the plan base; static counts confirm 18 unit spec files and 17 Cypress specs."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is explicit and grounded in cited repo behavior: typed gateway (fetch + Zod) replacing generated clients/codegen, additive typed Movie columns plus guarded backfill keeping legacy moviedbJson unused, shared catalog service with ensureMovie and refreshMoviesBatch, explicit DTO selects, and bounded POST refresh. Rejected alternatives are recorded with reasons. Batch bounds remain feasible: max 50, concurrency 3, 8s timeout with at most 1 retry, 120s wall budget checked before each candidate launch, worst case in-flight work around the mid-100s, well below Cloud Run's default 300s timeout. Batch selection ordering (detailsRefreshAttemptedAt asc nulls first, detailsFetchedAt asc nulls first, id asc) is specified and gives a concrete rotation mechanism."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material citations resolve against the repo at the plan base: prisma/schema.prisma:69-80 Movie; src/services/prisma.server.ts:41-125 projection and undefined/null image interpolation; src/server/api/admin/sync/sync.get.ts:5-45 unbounded GET and only promise-limit user; package.json:8,19-20 predev/precodegen/codegen, :45 openapi-typescript-codegen, :48 promise-limit, :81 moviedb-promise, :92 zod; generated client line counts 10385 (server) and 10372 (unused feature copy); src/layouts/default.vue:48-57,163-165,307-313 refresh handler and button labels with public-shell.cy.ts:1220,1368 assertions; src/server/api/movies/search.get.ts; AddMovie.vue no catch/alert and raw poster_path keys; what-to-watch.vue:193-202 unguarded NuxtImg; Card.vue v-if poster; watch-list.post.ts/log.post.ts duplicate find/fetch/create; validated-handler.server.ts, auth middleware and authorization.server.ts verified-admin gating; $toast plugin; audit findings and line references; baseline 18 unit spec files and 17 Cypress specs. No material citation contradicts the plan."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Three human decisions dated 2026-12-31 grilling round 1 match ADR 0002: explicit columns with additive migration and unused legacy moviedbJson, hand-written fetch+Zod gateway replacing generated clients/codegen, and bounded POST batch refresh (default 20, max 50, 30-day staleness, concurrency 3, counts/failed IDs, loading/toast, cached-only pages). Agent decisions record reasons for 8s timeout/1 retry/120s budget, null-only add/log refill, title string fallback, AddMovie submit error, action reasons including save_failed/deferred, and the new detailsRefreshAttemptedAt rotation (plan line 91). Plan and ADR agree on add/log staleness, fetch-failure rotation, atomic success update, unchanged row on save failure, and exact migration criteria."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "All product, scope, and architecture branches are recorded as human decisions from grilling round 1 or as explicit agent implementation decisions with reasons in the plan and ADR. The new detailsRefreshAttemptedAt mechanism is an internal implementation detail of the accepted bounded refresh behavior, recorded in Decisions line 91 and ADR lines 16 and 24 rather than silently assumed. No open product branch remains and no hidden human-level tradeoff is introduced."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "F1 is fixed: detailsRefreshAttemptedAt DateTime? is added (migration default null), refresh selection filters stale/null detailsFetchedAt rows and orders by detailsRefreshAttemptedAt asc nulls first, then detailsFetchedAt asc nulls first, then id asc; success atomically updates mapped fields, detailsFetchedAt and attemptedAt; fetch failure records not_found/unavailable/invalid_response and best-effort stamps attemptedAt only so the row rotates behind unattempted or older-attempted stale rows, with metadata-only logging if the mark fails; save failure records save_failed and leaves prior columns/timestamps unchanged as an explicit retry policy (DB outage covered as server error, risk line 164); deferred counts unstarted candidates; checked equals updated plus failed length. F2 is fixed: exact criteria (JSON object, numeric id matching themoviedbId, non-empty string title) are consistent in plan lines 57, 77, 141, 143 and ADR line 23; sparse valid objects keep detailsFetchedAt=updatedAt with null/empty other columns; missing/non-object/malformed/mismatched-or-non-numeric-id/missing-or-empty-title rows get null detailsFetchedAt even if columns were safely copied; no 'incomplete' wording remains. Other paths remain specified: gateway retry/timeout/error classes, search 502, add/log event checks and concurrent create re-read, no partial rows, DTO title fallback, nullable poster/backdrop with null guards in What to Watch/Card/search, AddMovie catch and alert, admin toast/disabled states, rollout and rollback caveat."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Three vertical slices each deliver observable value with scope, behavior/failure paths, acceptance criteria, verification, docs updates, dependencies, and rollback/stop points. Slice 1 cuts search over to the gateway and search DTO while temporarily keeping the generated client for details/sync; Slice 2 adds typed columns/detailsRefreshAttemptedAt, guarded backfill migration, shared ensureMovie, DTO-only reads, null guards and AddMovie error handling; Slice 3 adds bounded refresh with rotation and feedback then removes GET sync, both generated clients, codegen scripts and dependencies. Slice 2 depends on Slice 1 and Slice 3 on Slices 1-2, so removal of the generated client happens only after all usages migrate. Ordering is valid and each slice can be verified independently."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Verification is concrete and closes the prior gaps. Slice 1 covers gateway unit tests with fake fetch for one retry, timeout abort, schema rejection, error mapping and no token leak, plus search null-poster Cypress assertion. Slice 2 specifies disposable Postgres 16 Docker commands and fixtures (1) full valid details, (2) null poster/backdrop paths, (3) wrong-type runtime/vote_average and genres with null/non-string names, (4) mismatched id, (5) missing or empty title, (6) sparse valid object with matching numeric id and non-empty title only, (7) null JSON, (8) array/scalar; assertions include rows 1, 2 and 6 getting guarded columns and detailsFetchedAt=updatedAt, fixture 6 keeping non-null title/detailsFetchedAt with other columns SQL NULL/empty and not treated as malformed, rows 4, 5, 7, 8 keeping detailsFetchedAt IS NULL, detailsRefreshAttemptedAt NULL for all rows, moviedbJson unchanged, and null-image/submit-error Cypress coverage. Slice 3 adds deterministic fake-clock deadline/deferred tests, persistent-failure rotation across batches with mocked gateway, mocked gateway/Prisma save_failed test, lockfile/typecheck/lint/build checks, and built-server Cypress refresh feedback for up-to-date/success/partial failure/deferred/request error."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover rollout migration with non-mutating disposable DB test and intact moviedbJson, rollback caveat for new rows after deploy, accurate Cloud Run worst-case bound, batch fairness now tied to detailsRefreshAttemptedAt rotation with the explicit stop point that a failing row must not block later stale rows across batches and logging/retention if the attempt-mark update fails, TMDB schema drift with sparse nullable schemas and recorded fixtures, UI null paths, admin responsive shell preservation, and scope creep. Finding F1's previously unstated stalled-backlog risk is now addressed in plan lines 64, 91, 152, 154 and 164 and ADR lines 16 and 24."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "ADR 0002 is present and accepted, records the three confirmed decisions and rollout/rollback consequences, and now aligns with the plan: line 16 includes the attempted-time rotation ordering with nulls first, line 23 states the exact backfill criteria (object with numeric matching id and non-empty title; sparse objects valid; missing/non-object/malformed/mismatched-or-non-numeric-id/missing-or-empty-title null) with no 'incomplete' wording, and line 24 records detailsRefreshAttemptedAt on success/fetch failure and unchanged row on persistence failure. Plan line 57, 77, 141, 143 and ADR line 23 are consistent. Slice 3 updates the audit with follow-up notes, Slice 2 records release migration/rollback notes later, and no new glossary term is needed."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with API, Data, and UI lenses and explicit trigger paths that resolve in the repo: API search.get.ts, users/me/watch-list*.ts, log.post.ts, sync.get.ts, new refresh.post.ts, new tmdb.server.ts, new movie-response.ts; Data prisma/schema.prisma, new prisma/migrations/*_add_movie_details/migration.sql, prisma.server.ts, new movie-catalog.server.ts; UI AddMovie.vue, log-movie.vue, what-to-watch.vue, Card.vue, default.vue. Reused paths resolve: validate-body helper defineValidatedEventHandler in src/server/utils/validated-handler.server.ts, auth middleware and authorization.server.ts, watch-list-response.ts and home-preview.ts projection patterns, src/services/prisma.server.ts, prisma.config.ts/migrations, unique themoviedbId and relations, promise-limit in package.json, $toast in src/plugins/toaster.ts, existing refresh button/data-cy in default.vue, Card.vue null guard, existing AddMovie/Log Movie/What to Watch states, and NuxtImg. Missing shared pieces (gateway, DTO/selects/mappers, catalog service, migration/columns including attempt timestamp, refresh route, UI error/guards/toast state) are mapped to Slices 1-3 and justified by recorded decisions; detailsRefreshAttemptedAt is justified in Decisions line 91, and no new provider cache or shared search component is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches the filename slug and date 2026-12-31, status draft matches the pre-approval state, and worktree branch feat/354-tmdb-gateway-movie-cache at HEAD ddb24bbb6b15d0cf1e2caed2e305897502c9f135 matches the plan base. Only untracked plan, ADR and challenge report files exist; no earlier dated record was rewritten. Round 1 and round 2 reports remain in place with outcome partial; round 3 destination docs/reports/challenge-artifact-plan-2026-12-31-tmdb-gateway-movie-cache-round-3.report.json did not exist, docs/reports resolves to the real directory inside the worktree with no symlink redirect, and the report was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The 2026-12-31 grilling round 1 human decisions recorded in plan and ADR 0002 match the confirmed decisions; issue #354 has 0 comments, so the human plan approval gate remains the validation path before write-spec.",
+      "impact": "medium",
+      "validation": "Human approval at the plan gate."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the repo, plan, ADR, audit, and ticket. Tests, Docker Postgres backfill, and Cypress were not executed because the artifact is a pre-implementation plan and this check must not mutate the worktree.",
+      "impact": "low",
+      "validation": "Run the plan's Slice 1-3 verification commands during implementation and release validation."
+    },
+    {
+      "text": "Cloud Run default request timeout is 300 seconds and infrastructure/app/compute/web-cloud-run.ts does not override it, so the 120s batch budget plus at most one 8s retry wave stays within platform timeout.",
+      "impact": "low",
+      "validation": "Confirm the deployed service timeout or set it explicitly in Pulumi during implementation/release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the revised draft plan, ADR 0002, audit, issue #354 via read-only gh (OPEN, stage:plan, 0 comments), and cited repo files. Round 2 findings were treated as claims and verified fixed: F1 now has detailsRefreshAttemptedAt with nulls-first ascending selection, atomic success update, fetch-failure best-effort attempt stamping, explicit save_failed unchanged-row retry policy, updated risk/stop point, and persistent-failure rotation plus persistence-failure tests; F2 now uses exact object/numeric-id/non-empty-title criteria consistently in plan and ADR, removes 'incomplete' wording, and adds sparse valid fixture row 6 with guarded-column/detailsFetchedAt assertions plus detailsRefreshAttemptedAt NULL assertions for all rows. Residual open risks: live TMDB schema drift against hand-written Zod schemas; deployed Cloud Run timeout configuration; rollback compatibility for new rows created without moviedbJson; and a row-specific persistent save failure is left unchanged for retry rather than rotated (DB outage is covered as a server error and fetch failures rotate, so this is a bounded low-probability residual, not a supported finding). Missing audits: none identified for plan stage. What would raise confidence: implementation runs the disposable Postgres backfill verification and built-server Cypress suites, confirms recorded TMDB fixtures, and confirms the deployed Cloud Run timeout. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 3,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

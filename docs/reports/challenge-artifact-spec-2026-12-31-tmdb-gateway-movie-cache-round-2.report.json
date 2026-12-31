@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/specs/2026-12-31-tmdb-gateway-movie-cache.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read the revised draft spec in full, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md (challenge round 3 pass 86), accepted ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, issue #354 via read-only gh (OPEN, label stage:spec, plan approval comments), and cited repo files. Spec carries all three plan slices: server fetch+Zod gateway with 8s timeout/1 retry/metadata logs and search DTO cutover; explicit Movie columns with additive guarded backfill, extension removal, shared client-safe selects/mappers, ensureMovie upsert with conflict re-read, DTO-only reads, null image guards, and AddMovie submit error; bounded POST admin refresh with rotation, 120s budget, toast feedback, deletion of GET sync, generated clients, codegen scripts and unused deps; audit note and release rollback caveat. Non-goals (providers #355, legacy moviedbJson removal, shared search UI, automatic render refresh, new dependency) stay out. All round-1 findings are fixed (see touchpoints/shapes/verification)."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior branch is decided. Gateway defaults (8s timeout, 1 retry, 250ms backoff, error kinds, 502/404 messages), ensureMovie null-timestamp refill only, refresh selection/order/budget/result reasons, nullable DTO fields with title fallback, w185/w342/w780 image sizes, exact error/toast copy, and admin desktop data-cy all trace to plan Decisions/behavior, ADR 0002, or existing repo conventions. Round-1 F2 is resolved as a mechanical shared-module placement matching plan line 58 rather than a product choice."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "F1 fixed: spec lines 58-59 now require mapping the selected movie relation through toMovieSummary in watch-list.post.ts and movies/log.post.ts before returning, and test 10 (line 166) asserts successful responses map selected rows through toMovieSummary, expose poster (sized URL or null) and backdrop, and contain no moviedbJson/posterPath/backdropPath/detailsFetchedAt/detailsRefreshAttemptedAt. F4 fixed: spec lines 68 and 71 require :key=\"movie.tmdbId\" in both AddMovie.vue and log-movie.vue result lists, and test 17 (line 173) asserts templates key lists by movie.tmdbId. All cited touchpoints resolve in the repo: prisma/schema.prisma Movie; src/services/prisma.server.ts getValueAtPath and $extends result extension; all raw movie:true routes (users/me/watch-list.get, default.get, movies/[id].get, events/[slug]/watch-list.get, movie-viewings/[id].get); explicit-select routes (watch-lists/movies.get, watch-list.post, log.post, events/[slug]/movies.get, events/active.get, events/index.get); feature types (watch-list-response.ts, home-preview.ts, active-event-response.ts, features/movies/index.ts); AddMovie.vue (no catch/alert, :key movie.id, local Movie interface), log-movie.vue (:key movie.id, submitError), what-to-watch.vue unguarded NuxtImg, Card.vue Serialize<Movie> import, layouts/default.vue refresh handler and both admin buttons; validated-handler.server.ts, auth middleware, $toast plugin; package.json predev/precodegen/codegen, openapi-typescript-codegen, moviedb-promise, promise-limit; generated client dirs and normalize script; cypress.config.ts baseUrl 3000 and 17 specs; 18 unit spec files."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "F2 fixed: spec line 30 defines client-safe src/features/movies/movie-response.ts with no .server.ts imports, imported by server gateway/catalog/routes and client components/layout; line 32 makes it the sole owner of MovieSearchResult, MovieSummary, MovieSummaryWithCount, MovieRefreshFailureReason, MovieRefreshFailure, and MovieRefreshResult, and requires AddMovie.vue/log-movie.vue/default.vue to import from it, never .server.ts; line 24 has tmdb.server.ts import MovieSearchResult and movieImageUrl and define only server-only TmdbMovieDetails; line 50 has movie-catalog.server.ts import refresh types via import type from movie-response.ts and TmdbMovieDetails from tmdb.server.ts; line 80 has layout default.vue import MovieRefreshResult as a type from movie-response.ts. The old re-export/import choice is gone and line 35 makes the index.ts re-export unconditional. Shapes otherwise align with plan/ADR: Movie columns and migration guards/table (line 41 ARRAY[]::TEXT[] and table '{}' are equivalent SQL defaults), gateway request/retry/error/log contracts, movieSummarySelect/movieSummaryWithCountSelect and toMovieSummary/toMovieSummaryWithCount omitting raw columns, MovieSearchResult/MovieSummary/MovieSummaryWithCount/MovieRefreshResult contracts, HTTP status mapping, and checked = updated + failed.length / deferred invariant."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-20 cover migration fixtures/assertions including sparse valid rows and unchanged moviedbJson; gateway search/details mapping, retry/timeout/error classes, no token leaks, injected fetch/sleep; image helper and mapper fallbacks; ensureMovie cache hit, null-timestamp fetch/update, error mapping, no row on gateway failure, P2002 conflict re-read/rethrow; search and add/log route wiring order, validation, and DTO mapping/no-leak assertions (test 10); read-route DTO projections (test 11); refresh selection, success, failure semantics (attempt-only stamp, save_failed unchanged row), rotation across batches, wall budget/deferred, route validation/wiring/default 20; AddMovie/log-movie/null-image/refresh Cypress cases with :key movie.tmdbId assertion (test 17); regression/build gate. Tests are exact enough to fail before implementation."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "F3 fixed: spec lines 189-201 start the built server on PORT=3101 with AUTH_ORIGIN matching and give explicit runnable pnpm exec cypress run --config baseUrl=http://localhost:3101 --spec cypress/e2e/<spec>.cy.ts commands for 11 specs, matching cypress.config.ts default baseUrl http://localhost:3000 and prior repo convention (docs/specs/2026-12-29-zoomed-viewport-shell-review-1.md:74-78). Also lists pnpm exec prisma validate, disposable Postgres 16 Docker migration fixture procedure, pnpm install lockfile check, pnpm test, pnpm typecheck, pnpm lint, pnpm build, and static cleanup checks. Ran pnpm test read-only during this check: 18 files/116 tests passed. Two movie-adjacent specs (remove-movie-modal.cy.ts, active-event-response.cy.ts) are not listed; both use intercepted fixtures or the unchanged response builder and are not required for the changed response shapes (recorded as residual risk, not a failing check)."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec updates match repo needs: new migration prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, regenerated Prisma client via pnpm prisma generate with no hand edit under src/generated/prisma, audit follow-up note in docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md (ticket #354 resolution, #355 next, moviedbJson cleanup follow-up), no CHANGELOG entry during implementation, release note rollback caveat for rows created without moviedbJson, rollback by slice, and stop points. README already documents BOS_THE_MOVIE_DB_API_TOKEN."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches plan: gateway/search cutover, schema/migration/DTO/select/mapper/upsert/read/UI slice, refresh route/UI and generated-client cleanup. No watch provider storage/UI, shared search component extraction, server search cache, new dependency, or auth/navigation/relation changes. Test-only factory options (fetchImpl/sleep/log/now/budgetMs) and exact copy are mechanical verification hooks within plan decisions."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states none and plan open questions are none. No remaining contradiction or missing command requires a new product or behavior decision or return to write-plan. Spec stop point routes any newly discovered behavior conflict back to write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec file is new and untracked at docs/specs/2026-12-31-tmdb-gateway-movie-cache.md; frontmatter title matches slug, date matches filename and plan/ADR 2026-12-31, status draft is appropriate before human spec approval, and ticket #354 carries stage:spec with plan active and ADR accepted. Prior round-1 report is intact and untracked; no earlier dated record was rewritten. Destination docs/reports/challenge-artifact-spec-2026-12-31-tmdb-gateway-movie-cache-round-2.report.json did not exist; docs/reports resolves to the real directory inside the worktree with no symlink redirect and was written through a new temporary file renamed into place."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Round 1 report outcome partial/revise confidence 76 is the prior round for this artifact; ticket #354 stage:spec, active plan, and accepted ADR 0002 were read as current gate inputs with read-only gh and git metadata; no tracker writes were made.",
+      "impact": "low",
+      "validation": "Verified via read-only gh issue view and git status/log."
+    },
+    {
+      "text": "Baseline unit suite passes (18 files, 116 tests) as run during this check; migration Docker verification, Cypress, typecheck, lint, and build were not executed because the spec precedes implementation and this check must not mutate files or run implementation commands.",
+      "impact": "low",
+      "validation": "Run the spec verification commands during implementation and release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated fresh against the revised draft spec, active plan, ADR 0002, audit, issue #354 via read-only gh, and current repo files. All four round-1 findings were treated as claims and verified fixed: F1 write routes map toMovieSummary and test 10 asserts no raw keys plus poster/backdrop; F2 client-safe movie-response.ts owns MovieSearchResult/MovieSummary/refresh types with server and client import directions explicit; F3 built-server Cypress commands explicitly override baseUrl to http://localhost:3101 for each listed spec; F4 both search templates key by movie.tmdbId and test 17 asserts it. Residual open risks: live TMDB schema drift against hand-written Zod schemas; migration SQL and built-server Cypress/typecheck/lint/build not executed before implementation; Cypress credential-dependent specs skip as before; verification list omits two movie-adjacent specs (remove-movie-modal.cy.ts, active-event-response.cy.ts) that use intercepted fixtures or the unchanged builder; the migration 'safe numeric casts' wording has no out-of-range numeric fixture, though wrong-type numerics are tested. Missing audits: none required for spec stage. What would raise confidence: run disposable Postgres migration fixture assertions, pnpm test/typecheck/lint/build, and built-server Cypress with explicit baseUrl after implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 86,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

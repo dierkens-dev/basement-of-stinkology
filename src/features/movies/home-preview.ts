@@ -1,3 +1,5 @@
+import type { MovieSummary } from "./movie-response";
+
 export type HomePreviewItem = {
   movieId: string;
   title: string;
@@ -9,11 +11,7 @@ export type HomePreviewItem = {
 export type HomePreviewApiItem = {
   movieId: string;
   users: Array<unknown>;
-  movie: {
-    id: string;
-    title: string;
-    poster?: string | null;
-    releaseDate?: string | null;
+  movie: Pick<MovieSummary, "id" | "title" | "poster" | "releaseDate"> & {
     _count: { movieViewing: number };
   };
 };

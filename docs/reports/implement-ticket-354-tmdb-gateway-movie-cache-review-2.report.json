@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#354 review-fix round 2: save-failure logging, stale ignore cleanup, and edge test coverage",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #354 stage:implement; approved plan active; review round 2 report partial/revise 88 accepted AR1, AR2, T1, T2, T3 (no rejects); review-2 spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-2.md active (review-1 superseded); review-2 spec challenge round 1 pass/proceed 90 findings 0 audits_missing 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added review-2 test cases for gateway fetch-reject exhaustion and search query/body log/error sentinel leakage, watch-list existing-item DTO/select and invalid-id boundaries, refresh save_failed logging, and refresh invalid_response attemptedAt-only update. Verified with final pnpm test 22 files/152 tests passing."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 22 files, 152 tests passed. Review-fix behavior changes are server logging/ignore cleanup only; prior built-server Cypress at 21e9f9a remains valid (movie-refresh 4, movie-dto-ui 4, watch-list-response 3, home-preview 4, changelog 3, public-shell 20/1 pending) and build after fixes passed. Postgres 15 migration unchanged and previously passed 12-fixture assertions."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0. Static checks: no moviedb paths in eslint.config.mjs/.prettierignore; no moviedbJson refs under src excluding generated; no stale codegen deps/scripts."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Changed only src/server/utils/movie-catalog.server.ts save_failed metadata log, eslint.config.mjs/.prettierignore stale ignore removal, and unit tests for AR1/AR2/T1/T2/T3. No behavior/scope change, no UI/DTO/navigation changes, no push/PR/merge."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-2 fixes add logging/ignore cleanup and test coverage; no runtime behavior change beyond metadata-only log on save_failed.",
+      "impact": "low",
+      "validation": "Unit tests assert log shape and existing Cypress behavior remains covered from previous build."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All five round-2 accepted findings addressed with tests; 152 unit tests, typecheck, lint, build, and static checks pass; review-2 spec check round 1 pass 90. Residual risk: fresh round 3 review and release/dev verification remain. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 152,
+    "implement.files_changed": 7,
+    "implement.fix_round": 2,
+    "implement.confidence": 95,
+    "implement.audits_missing": 0
+  }
+}

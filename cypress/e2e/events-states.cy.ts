@@ -7,6 +7,8 @@ import {
   eventDetailFixture,
   makeGate,
   moviesFixture,
+  nullPosterMoviesFixture,
+  nullPosterWatchListFixture,
   requireSessionToken,
   triggerVisibilityRefresh,
   unverifiedEditorSession,
@@ -606,5 +608,25 @@ describe("Events archive and detail states", () => {
     });
     cy.contains("No movies watched yet").should("not.exist");
     cy.contains("No movies in your watch list").should("not.exist");
+  });
+
+  it("renders MovieCard null-poster entries without broken images", function () {
+    requireSessionToken.call(this);
+    visitInstallWithEvents({ body: archiveEventsFixture });
+    cy.intercept("GET", "/api/events/stinkfest-25", {
+      body: eventDetailFixture,
+    }).as("event");
+    cy.intercept("GET", "/api/events/stinkfest-25/movies", {
+      body: nullPosterMoviesFixture,
+    }).as("movies");
+    cy.intercept("GET", "/api/events/stinkfest-25/watch-list", {
+      body: nullPosterWatchListFixture,
+    }).as("watchList");
+    cy.get('a[href="/events/stinkfest-25"]').click();
+
+    cy.contains("No Poster Movie").should("exist");
+    cy.get(
+      'img[src*="undefined"], img[src*="null"], img[src="/null"], img[src="/undefined"]',
+    ).should("not.exist");
   });
 });

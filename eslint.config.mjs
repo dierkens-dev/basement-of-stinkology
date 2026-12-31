@@ -12,14 +12,7 @@ export default createConfigForNuxt({
   },
 })
   .append({
-    ignores: [
-      "build",
-      "public/build",
-      ".cache",
-      "server.js",
-      "src/features/movies/lib/moviedb",
-      "src/server/lib/moviedb",
-    ],
+    ignores: ["build", "public/build", ".cache", "server.js"],
   })
   .append(eslintConfigPrettier)
   .append({

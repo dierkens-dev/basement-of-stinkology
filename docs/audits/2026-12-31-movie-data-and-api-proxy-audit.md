@@ -155,3 +155,8 @@ Other TMDB data such as trailers, cast, recommendations, or certifications shoul
 - Grepped runtime imports for the two generated clients and `moviedb-promise`; only the server copy is imported.
 - Verified line counts and sizes of both generated copies and line references in the current `main` tree.
 - No live TMDB calls, database queries, deployments, or production mutations were run for this audit.
+
+## Implementation follow-up (2026-12-31)
+
+- #354 implements the typed server TMDB gateway, explicit movie columns and guarded backfill, DTO-only movie responses, shared `ensureMovie` upsert, and bounded `POST /api/admin/movies/refresh` with rotation, wall budget, and toast feedback on `feat/354-tmdb-gateway-movie-cache`. The legacy `Movie.moviedbJson` column stays in place unused for rollout compatibility.
+- Follow-ups remain: drop `Movie.moviedbJson` after production stability, extract a shared Add Movie/Log Movie search component, and build watch provider caching/UI in #355.

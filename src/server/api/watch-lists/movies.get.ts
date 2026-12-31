@@ -1,3 +1,7 @@
+import {
+  movieSummaryWithCountSelect,
+  toMovieSummaryWithCount,
+} from "~/features/movies";
 import { prisma } from "~/services/prisma.server";
 import {
   loadWatchListMovies,
@@ -11,28 +15,11 @@ export default defineEventHandler(async () => {
         where: { id: 1 },
         select: { eventId: true },
       }),
-    (eventId) =>
-      prisma.userWatchListMovie.findMany({
+    async (eventId) => {
+      const rows = await prisma.userWatchListMovie.findMany({
         where: { eventId },
         select: {
-          movie: {
-            select: {
-              _count: true,
-              backdrop: true,
-              createdAt: true,
-              genres: true,
-              id: true,
-              overview: true,
-              poster: true,
-              releaseDate: true,
-              runtime: true,
-              tagline: true,
-              themoviedbId: true,
-              title: true,
-              updatedAt: true,
-              voteAverage: true,
-            },
-          },
+          movie: { select: movieSummaryWithCountSelect },
           user: { select: watchListUserSelect },
           movieId: true,
         },
@@ -41,6 +28,12 @@ export default defineEventHandler(async () => {
             watchListMovies: { _count: "desc" },
           },
         },
-      }),
+      });
+
+      return rows.map((row) => ({
+        ...row,
+        movie: toMovieSummaryWithCount(row.movie),
+      }));
+    },
   );
 });

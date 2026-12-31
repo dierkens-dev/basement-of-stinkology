@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "#354 human-authorized one-test assertion patch closing TS1b",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Human approved one-test patch after round 5 fail/escalate; active review-2 spec unchanged; no runtime/source changes authorized."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Updated JSON syntax-error test in test/unit/tmdb.spec.ts to assert attempt:1 log metadata and token/query/body sentinels in thrown error and logs. Verification: pnpm test 22 files/154 tests passed."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test 22 files/154 passed; pnpm typecheck, pnpm lint, pnpm build exit 0. Prior Cypress/migration unchanged."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test, typecheck, lint, build pass."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only test/unit/tmdb.spec.ts changed; no runtime/plan/spec changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "TS1b assertions added and 154 unit tests pass; typecheck/lint/build pass. Residual risk: fresh review round 6 and verification remain. Calibration uncalibrated because no documented calibration exists for this skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 154,
+    "implement.files_changed": 1,
+    "implement.fix_round": 5,
+    "implement.confidence": 97,
+    "implement.audits_missing": 0
+  }
+}

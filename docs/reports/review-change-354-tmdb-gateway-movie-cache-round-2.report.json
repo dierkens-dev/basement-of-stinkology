@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "6fe51119bfd5e16d7be54fe4d697370a8af20ccc906bc0f4cd0376b20d109b73",
+  "subject": "feat/354-tmdb-gateway-movie-cache (21e9f9aab9e988715eae57d3010f00e0b4b7b676) round 2",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Worktree .worktrees/feat-354-tmdb-gateway-movie-cache is on branch feat/354-tmdb-gateway-movie-cache at HEAD 21e9f9aab9e988715eae57d3010f00e0b4b7b676 matching the reviewed head. git status --porcelain --untracked-files=all was empty before writing this report. Ticket #354 Worktree record names the same branch and path based on main ddb24bbb6b15d0cf1e2caed2e305897502c9f135; its reviewed head field is still none and the review record carries this round's SHA. Diff ddb24bb..HEAD touches 80 files: round 1 implementation (75 files) plus the review-fix commit 21e9f9a hardened gateway retry classification and logging, added narrow ensureMovie selects, guarded migration casts, removed rimraf, expanded tests, and added the review-fix spec/reports."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran at 21e9f9a: behavior-and-plan-conformance returned clean with no supported defects; architecture-and-maintainability returned two low findings (AR1 save-failure logging gap, AR2 stale lint/prettier ignores); tests-and-edge-cases returned three low findings (T1 gateway rejection/leak cases, T2 add/log route branches and invalid id boundaries, T3 refresh invalid_response mapping); security-and-data-safety returned clean with no supported defects. 5 raw findings, 0 duplicates merged, 5 accepted, 0 rejected. No risk-specific lens was required beyond the four default lenses."
+    },
+    {
+      "id": "judge",
+      "status": "fail",
+      "evidence": "Independent judge read ticket #354 via read-only gh, active plan docs/plans/2026-12-31-tmdb-gateway-movie-cache.md, active review-fix spec docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md, ADR 0002, audit docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md, round 1 review report, implement-ticket review-1 report (pass 94, unit 150 tests, PostgreSQL 15 fixture, built-server Cypress), plan challenge round 3 report (pass 86, findings 0, audits_missing 0), review-1 spec challenge round 2 report (pass 90, findings 0, audits_missing 0), diff ddb24bb..HEAD, and source/tests: src/server/lib/tmdb.server.ts, src/server/utils/movie-catalog.server.ts, src/server/api/users/me/watch-list.post.ts, src/server/api/movies/log.post.ts, src/server/api/admin/movies/refresh.post.ts, src/features/movies/movie-response.ts, prisma/migrations/20261231020000_add_movie_details_columns/migration.sql, eslint.config.mjs, .prettierignore, test/unit/tmdb.spec.ts, movie-catalog.spec.ts, movie-routes.spec.ts, and package.json/pnpm-lock.yaml. All 9 accepted round 1 findings are resolved at 21e9f9a. Judge accepted 5 distinct low fix findings. Verdict partial/revise at confidence 88 because accepted findings with disposition fix route to the spec fix loop even though every lens ran, no finding is block or escalate, no audit is missing, and confidence is above 80."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No finding rejected in round 2. All five lens findings (AR1, AR2, T1, T2, T3) are factual and supported by inspected locations and spec test cases 4, 10, 13 plus cleanup/observability evidence. AR1 was kept as low confidence 80 because the silent catch discards a database error while the adjacent attempt-mark path logs metadata; the spec explicitly logs only attempt-mark failure, so the fix is a low observability parity addition with no behavior change. No duplicates merged: architecture findings cover catalog logging and config cleanup while tests findings cover distinct test gaps."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report pass/proceed, confidence 86, findings 0, audits_missing 0. Review-fix spec challenge round 2 report pass/proceed, confidence 90, findings 0, audits_missing 0. Both meet the repo threshold of 80 and record no missing audits; plan and review-1 spec are active with recorded human approval on 2026-12-31."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Round 2 behavior lens found no supported defects. Judge rechecked prior round 1 behavior fix B1 at src/server/lib/tmdb.server.ts:178-204 (body-read abort/timeout uses retry path and maps unavailable; SyntaxError stays non-retried invalid_response) and its test at test/unit/tmdb.spec.ts:269-334. Search DTO and 502 mapping, ensureMovie cache-hit/null-timestamp/error mapping, narrow selects, refresh selection/rotation/save_failed/checked invariant/wall-budget deferral, refresh route defaults, admin toast/disabled states, null-image guards, and Add Movie submit error remain as approved by plan and review-1 spec."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Judge confirmed round 1 architecture fixes: narrow ensuredMovieSelect on every ensureMovie Prisma operation with narrow EnsuredMovie return (movie-catalog.server.ts:27-37,88-134), attempt-mark failure metadata log (movie-catalog.server.ts:199-207), gateway missing-token and schema/id-mismatch logs (tmdb.server.ts:110-117,260-266,287-293), and rimraf removal from package.json/lockfile. Accepted low findings: AR1 save-failure catch at movie-catalog.server.ts:225 returns save_failed without metadata log while attempt-mark catch logs; AR2 eslint.config.mjs:20-21 and .prettierignore:4 retain ignores for deleted moviedb directories."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Implementation report records 22 unit files/150 tests pass, typecheck/lint/build pass, disposable PostgreSQL 15 migration fixture pass, and built-server Cypress pass for new/changed specs; judge inspected tests statically and did not rerun them. Round 1 test gaps T4-T6 are resolved: all seven read routes assert shared selects and null poster/backdrop (movie-routes.spec.ts:267-270,278-281,295-298,331-334,389-393,411-419,435-438); mixed started/deferred wall budget test exists (movie-catalog.spec.ts:479-512); nested P2002, missing-winner rethrow, 401 non-retry, retries 1 body-abort timeout, missing-token/schema logs exist. Accepted remaining low gaps: T1 missing twice-rejected fetch exhaustion and query/body leak sentinels in tmdb.spec.ts; T2 missing existing watch-list branch and invalid-id boundaries in movie-routes.spec.ts; T3 missing invalid_response refresh failure reason in movie-catalog.spec.ts."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Round 2 security lens found no supported defects. Judge rechecked migration guards at migration.sql:60-76 (vote_average regex plus NUMERIC range check and zero branch before DOUBLE PRECISION), :92-100 (id regex ^[0-9]{1,10}$ plus BIGINT equality guard), and runtime guard :37-49; moviedbJson is only read and never updated. Gateway logs remain metadata-only and never include token, query, or body; narrow ensureMovie selects never read moviedbJson; read/write routes use explicit summary selects and mappers; admin refresh remains behind existing verified-admin middleware. No token leak or raw payload exposure found."
+    }
+  ],
+  "findings": [
+    {
+      "id": "AR1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 80,
+      "summary": "fix: Save-failure path in refreshMoviesBatch returns save_failed without a metadata-only log. Location: src/server/utils/movie-catalog.server.ts:214-230 (catch at :225). Trigger: TMDB details fetch succeeds for a candidate but prisma.movie.update rejects. Consequence: the catch discards the error and returns { reason: \"save_failed\" }, while the remote-fetch attempt-mark catch at :199-207 logs operation markRefreshAttempted/movieId/tmdbId/errorKind; operators cannot see the save error kind or which candidate failed to persist from server logs, and persistence failure observability is inconsistent. Fix: add a metadata-only log on save failure (operation saveRefreshResult, movieId, tmdbId, errorKind/error name; no raw payload or token) while keeping save_failed and the unchanged row, and add a movie-catalog test asserting the log and returned failure; write-spec should record the log contract since spec line 59 explicitly requires logging only for attempt-mark failure.",
+      "evidence": "src/server/utils/movie-catalog.server.ts:214-230 catches all prisma.movie.update errors with an empty catch and returns save_failed; adjacent fetch-failure path at :193-211 calls log({ operation: \"markRefreshAttempted\", movieId, tmdbId, errorKind }) when its update fails. test/unit/movie-catalog.spec.ts:305-355 asserts save_failed and unchanged data but no log. Spec line 59 requires save_failed with prior row unchanged and explicitly logs attempt-mark failure; plan line 64 and risk line 165 cover persistence failures without naming a save log, so this is accepted as low observability parity, not a behavior change.",
+      "location": "src/server/utils/movie-catalog.server.ts:214-230"
+    },
+    {
+      "id": "AR2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 95,
+      "summary": "fix: Lint and prettier ignore lists still reference deleted generated TMDB client directories. Location: eslint.config.mjs:20-21 and .prettierignore:4. Trigger: src/features/movies/lib/moviedb and src/server/lib/moviedb were removed with the generated-client cleanup. Consequence: eslint and prettier configs carry stale ignore paths for directories that no longer exist, leaving the cleanup incomplete. Fix: remove the two eslint ignore entries and the prettier ignore line, then verify lint and formatting checks still pass.",
+      "evidence": "eslint.config.mjs:20-21 lists \"src/features/movies/lib/moviedb\" and \"src/server/lib/moviedb\"; .prettierignore:4 lists src/features/movies/lib/moviedb. ls confirms src/features/movies/lib is absent and src/server/lib contains only tmdb.server.ts. Grep of the repo finds these moviedb references only in those config files. Spec line 90 deletes the directories and static checks in test 20 verify removal, but the config ignores were missed.",
+      "location": "eslint.config.mjs:20-21; .prettierignore:4"
+    },
+    {
+      "id": "T1",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "fix: Gateway tests omit twice-rejected fetch exhaustion and query/body leak sentinels. Location: test/unit/tmdb.spec.ts:190-227,360-380. Trigger: a regression in retrying a fetch that rejects on both attempts, or in leaking the search query or response body into logs or thrown error details, would not fail tests. Consequence: current tests cover reject-then-success (:190-209), HTTP 500/429 exhaustion (:211-227), and body-abort exhaustion (:269-303), while the leak test (:360-380) uses the details endpoint and only checks the token string; spec test 4 explicitly requires fetch rejects twice -> unavailable after 2 calls and logs/thrown errors containing no token/query/body. Fix: add a gateway test with fetchImpl rejecting twice and retries 1 asserting unavailable, 2 fetch calls, and 1 sleep; add a search test with query text and response body sentinels asserting neither appears in any log entry or thrown error message/cause rendering.",
+      "evidence": "test/unit/tmdb.spec.ts:190-209 uses mockRejectedValueOnce then resolves; :211-227 covers only HTTP 500/429; :269-303 covers body-read timeout abort. :360-380 uses getMovieDetails(42), response body { secret: token }, and checks only String(error) and JSON.stringify(log.mock.calls) do not contain token; it calls the gateway twice and never asserts query or body sentinel absence. Spec test 4 line 166 requires 'fetch rejects/500/429 twice -> unavailable after 2 calls' and 'logs/thrown errors contain no token/query/body'. Source tmdb.server.ts:225-243 handles rejection exhaustion and only logs metadata fields.",
+      "location": "test/unit/tmdb.spec.ts:190-227,360-380"
+    },
+    {
+      "id": "T2",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 92,
+      "summary": "fix: Add and log route tests miss the existing watch-list branch and full invalid-id boundaries. Location: test/unit/movie-routes.spec.ts:179-252. Trigger: a regression in the existing watch-list item branch mapping/select (watch-list.post.ts:39-55) or in rejecting negative/float moviedbId on add and any invalid moviedbId on log would not fail tests. Consequence: the watch-list post test only exercises the create path (findFirst returns null at :196) and only checks moviedbId 0 (:190); the log post test only sends moviedbId 42 (:216), so spec test 10's existing-item DTO/select contract and invalid non-positive/float 400 coverage are incomplete. Fix: add a watch-list existing-item case where findFirst returns an id and findUniqueOrThrow returns a selected movie row, asserting select { movie: { select: movieSummarySelect } }, mapped DTO, and no raw fields; test moviedbId -1 and 1.5 on watch-list post; add log route invalid moviedbId cases (0, -1, 1.5) asserting 400 and ensureMovie not called.",
+      "evidence": "test/unit/movie-routes.spec.ts:179-212 sets prisma.userWatchListMovie.findFirst to null and only checks moviedbId 0 before create path; no mock exercises findUniqueOrThrow. :214-252 reads moviedbId 42 only and has no invalid id loop. src/server/api/users/me/watch-list.post.ts:39-55 implements existing-item findUniqueOrThrow with movieSummarySelect and toMovieSummary. Spec test 10 line 172 requires route tests for add/log including invalid non-positive/float moviedbId returning 400 and successful mapped DTO responses without raw fields.",
+      "location": "test/unit/movie-routes.spec.ts:179-252"
+    },
+    {
+      "id": "T3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 85,
+      "summary": "fix: Refresh failure-reason tests omit invalid_response mapping. Location: test/unit/movie-catalog.spec.ts:305-384. Trigger: refreshFailureReason (movie-catalog.server.ts:145-150) regressing to map invalid_response as unavailable, or an invalid_response candidate failing to stamp detailsRefreshAttemptedAt only, would not fail tests. Consequence: refresh tests throw only unavailable (:312-317) and not_found (:360-363), so spec test 13's not_found/unavailable/invalid_response coverage and attemptedAt-only update for invalid_response are not all verified. Fix: add an invalid_response candidate asserting failed reason invalid_response and prisma.movie.update called with only { detailsRefreshAttemptedAt }.",
+      "evidence": "test/unit/movie-catalog.spec.ts:312-317 throws TmdbGatewayError(\"unavailable\") and :360-363 throws not_found. Source refreshFailureReason at movie-catalog.server.ts:145-150 returns error.kind for any TmdbGatewayError, handling invalid_response, but no test exercises that branch. Spec test 13 line 175 requires gateway failure updates only detailsRefreshAttemptedAt and records not_found/unavailable/invalid_response.",
+      "location": "test/unit/movie-catalog.spec.ts:305-384"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The judge did not rerun pnpm test, typecheck, lint, build, disposable Postgres migration tests, or Cypress; verification counts (22 unit files/150 tests, PostgreSQL 15 migration fixture pass, built-server Cypress pass) come from the implement-ticket review-1 report and static inspection of the diff and tests.",
+      "impact": "medium",
+      "validation": "verify-change reruns repo checks, migration fixtures, and built-server Cypress after the round 2 revise fixes."
+    },
+    {
+      "text": "Accepted findings are mechanical fixes inside approved plan/spec behavior: logging parity in refresh failure handling, config cleanup, and test coverage for existing branches. AR1 adds a metadata log not explicitly named for save_failed in spec line 59, so write-spec should add that contract and test case explicitly; no product or scope change is needed.",
+      "impact": "low",
+      "validation": "write-spec updates touchpoints/tests for AR1, AR2, T1-T3 and a fresh round 3 review confirms after implement-ticket."
+    },
+    {
+      "text": "The judge treats accepted findings with disposition fix as requiring revise even though all are low severity and no finding is block or escalate, following the skill rule that accepted fix findings route to the spec fix loop and findings that need a fix map to partial/revise.",
+      "impact": "low",
+      "validation": "Route to write-spec, implement-ticket, then fresh multi-lens round 3 review; round 3 remains within the 3-round cap."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Independent judge read ticket #354, active plan, active review-1 spec, ADR 0002, audit, round 1 review report, implement-ticket review-1 report, passing plan/spec challenge reports (confidence 86 and 90, 0 findings, 0 missing audits), full diff ddb24bb..HEAD, and changed source/tests at clean HEAD 21e9f9a. All 9 round 1 accepted fixes were verified in source and tests; 5 round 2 low findings were accepted and 0 rejected. Evidence tested: static inspection of tmdb.server.ts, movie-catalog.server.ts, refresh.post.ts, write routes, movie-response.ts, migration.sql, eslint.config.mjs, .prettierignore, package.json/pnpm-lock.yaml, tmdb.spec.ts, movie-catalog.spec.ts, movie-routes.spec.ts, and clean HEAD match. Residual risks: judge did not rerun unit/typecheck/lint/build/Cypress or the disposable Postgres migration; live TMDB schema drift and production migration execution remain release-time checks; AR1 logging parity is an addition beyond the literal review-1 spec text. Missing audits: none. What would raise confidence: apply the five low fixes with tests, rerun pnpm test/typecheck/lint/build and migration/Cypress verification, then rerun fresh multi-lens round 3 review. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "No critical finding, overall confidence 88 above threshold 80, no missing audit, no block or escalate disposition, fix round 2 of the 3-round cap, and no unresolved question. Accepted low fix findings AR1, AR2, T1, T2, T3 route to write-spec, then implement-ticket, then a fresh round 3 review."
+    ]
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 5,
+    "review.findings_accepted": 5,
+    "review.findings_rejected": 0,
+    "review.duplicates_merged": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
