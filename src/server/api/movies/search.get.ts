@@ -1,4 +1,4 @@
-import { movieDbClient } from "~/server/lib/moviedb.lib";
+import { tmdbGateway, TmdbGatewayError } from "~/server/lib/tmdb.server";
 
 export default defineEventHandler(async (event) => {
   const { search } = getQuery(event);
@@ -9,7 +9,16 @@ export default defineEventHandler(async (event) => {
 
   setHeader(event, "Cache-Control", "max-age=60");
 
-  return movieDbClient.default.searchMovie({
-    query: search,
-  });
+  try {
+    const results = await tmdbGateway.searchMovies(search);
+    return { results };
+  } catch (error) {
+    if (error instanceof TmdbGatewayError) {
+      throw createError({
+        statusCode: 502,
+        statusMessage: "Movie search unavailable",
+      });
+    }
+    throw error;
+  }
 });

@@ -12,6 +12,7 @@ const prisma = vi.hoisted(() => ({
   userWatchListMovie: {
     create: vi.fn(),
     findFirst: vi.fn(),
+    findFirstOrThrow: vi.fn(),
     findMany: vi.fn(),
     findUniqueOrThrow: vi.fn(),
   },
@@ -21,6 +22,7 @@ const prisma = vi.hoisted(() => ({
   },
 }));
 const ensureMovie = vi.hoisted(() => vi.fn());
+const refreshMoviesBatch = vi.hoisted(() => vi.fn());
 const tmdb = vi.hoisted(() => ({ searchMovies: vi.fn() }));
 
 class FakeTmdbGatewayError extends Error {
@@ -30,7 +32,11 @@ class FakeTmdbGatewayError extends Error {
 }
 
 vi.mock("~/services/prisma.server", () => ({ prisma }));
-vi.mock("~/server/utils/movie-catalog.server", () => ({ ensureMovie }));
+vi.mock("~/server/utils/movie-catalog.server", () => ({
+  ensureMovie,
+  refreshMoviesBatch,
+  MOVIE_REFRESH_DEFAULT_LIMIT: 20,
+}));
 vi.mock("~/server/lib/tmdb.server", () => ({
   tmdbGateway: tmdb,
   TmdbGatewayError: FakeTmdbGatewayError,
@@ -79,6 +85,7 @@ describe("movie API routes", () => {
     vi.clearAllMocks();
     tmdb.searchMovies.mockReset();
     ensureMovie.mockReset();
+    refreshMoviesBatch.mockReset();
     readBody.mockReset();
     getQuery.mockReset();
     setHeader.mockReset();
@@ -103,9 +110,13 @@ describe("movie API routes", () => {
     );
     vi.stubGlobal(
       "createError",
-      (input: { statusCode?: number; statusMessage?: string }) =>
+      (input: {
+        statusCode?: number;
+        status?: number;
+        statusMessage?: string;
+      }) =>
         Object.assign(new Error(input.statusMessage ?? "error"), {
-          statusCode: input.statusCode,
+          statusCode: input.statusCode ?? input.status,
           statusMessage: input.statusMessage,
         }),
     );
@@ -133,7 +144,8 @@ describe("movie API routes", () => {
       },
     ]);
 
-    await expect(handler()).resolves.toEqual({
+    const event = {};
+    await expect(handler(event)).resolves.toEqual({
       results: [
         {
           tmdbId: 603,
@@ -151,14 +163,14 @@ describe("movie API routes", () => {
     );
 
     getQuery.mockReturnValue({ search: 123 });
-    await expect(handler()).rejects.toMatchObject({ statusCode: 400 });
+    await expect(handler(event)).rejects.toMatchObject({ statusCode: 400 });
     expect(tmdb.searchMovies).toHaveBeenCalledTimes(1);
 
     getQuery.mockReturnValue({ search: "matrix" });
     tmdb.searchMovies.mockRejectedValue(
       new FakeTmdbGatewayError("unavailable"),
     );
-    await expect(handler()).rejects.toMatchObject({
+    await expect(handler(event)).rejects.toMatchObject({
       statusCode: 502,
       statusMessage: "Movie search unavailable",
     });
@@ -265,7 +277,7 @@ describe("movie API routes", () => {
     ]);
 
     getRouterParam.mockReturnValue("watch-1");
-    prisma.userWatchListMovie.findUniqueOrThrow.mockResolvedValue({
+    prisma.userWatchListMovie.findFirstOrThrow.mockResolvedValue({
       id: "watch-1",
       movie: summaryRow,
     });
@@ -314,7 +326,32 @@ describe("movie API routes", () => {
     expect(watchListsSelect.movie.select).toEqual(movieSummaryWithCountSelect);
   });
 
-  it("event and movie-viewing read routes map summaries", async () => {
+  it("admin refresh route validates limit and delegates to the catalog service", async () => {
+    const handler = await loadHandler("~/server/api/admin/movies/refresh.post");
+    const zeroResult = {
+      checked: 0,
+      updated: 0,
+      failed: [],
+      deferred: 0,
+    };
+    refreshMoviesBatch.mockResolvedValue(zeroResult);
+
+    readBody.mockResolvedValue({});
+    await expect(handler()).resolves.toEqual(zeroResult);
+    expect(refreshMoviesBatch).toHaveBeenLastCalledWith(20);
+
+    readBody.mockResolvedValue({ limit: 5 });
+    await expect(handler()).resolves.toEqual(zeroResult);
+    expect(refreshMoviesBatch).toHaveBeenLastCalledWith(5);
+
+    for (const limit of [0, 51, 1.5, "5"]) {
+      readBody.mockResolvedValue({ limit });
+      await expect(handler()).rejects.toMatchObject({ statusCode: 400 });
+    }
+    expect(refreshMoviesBatch).toHaveBeenCalledTimes(2);
+  });
+
+  it("event and movie-viewing reading routes map summaries", async () => {
     const event = { context: { user: { id: "user-1" } } };
     getRouterParam.mockReturnValue("event-slug");
     prisma.event.findFirst.mockResolvedValue({ id: "event-1" });

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { MovieSearchResult } from "~/features/movies";
 import { trackEvent } from "~/utils/analytics";
 import { escapeDialog } from "~/utils/escapeDialog";
 
@@ -9,7 +10,7 @@ const slug = params.slug;
 const search = ref("");
 const trimmedSearch = computed(() => search.value.trim());
 const hasQuery = computed(() => trimmedSearch.value.length > 0);
-const selectedMovie = ref<Movie | null>(null);
+const selectedMovie = ref<MovieSearchResult | null>(null);
 
 const { data, error, pending, refresh } = await useFetch(`/api/movies/search`, {
   query: { search: trimmedSearch },
@@ -27,24 +28,7 @@ function handleSearchUpdateValue(value: string) {
   search.value = value;
 }
 
-interface Movie {
-  adult?: boolean;
-  backdrop_path?: string;
-  genre_ids?: Array<number>;
-  id?: number;
-  original_language?: string;
-  original_title?: string;
-  overview?: string;
-  popularity?: number;
-  poster_path?: string;
-  release_date?: string;
-  title?: string;
-  video?: boolean;
-  vote_average?: number;
-  vote_count?: number;
-}
-
-function handleMovieClick(movie: Movie) {
+function handleMovieClick(movie: MovieSearchResult) {
   selectedMovie.value = movie;
   trackEvent("event-movie-picked");
 }
@@ -67,7 +51,7 @@ async function handleLogMovieClick() {
     const movie = await $fetch("/api/movies/log", {
       method: "POST",
       body: {
-        moviedbId: selectedMovie.value.id,
+        moviedbId: selectedMovie.value.tmdbId,
         eventSlug: slug,
       },
     });
@@ -154,15 +138,15 @@ const { path } = useRoute();
         data-cy="log-movie-results"
         class="menu px-1 bg-base-200 max-h-52 rounded-box overflow-y-auto flex-nowrap gap-1"
       >
-        <li v-for="movie in data.results" :key="movie.id">
+        <li v-for="movie in data.results" :key="movie.tmdbId">
           <button
             class="flex justify-between w-full items-center p-2"
             @click="() => handleMovieClick(movie)"
           >
             <div class="w-[44px] h-[60px] shadow-xs overflow-hidden">
               <NuxtImg
-                v-if="movie.poster_path"
-                :src="`https://image.tmdb.org/t/p/original${movie.poster_path}`"
+                v-if="movie.poster"
+                :src="movie.poster"
                 class="object-cover w-full"
               />
             </div>
@@ -178,8 +162,8 @@ const { path } = useRoute();
             </span>
 
             <span class="w-[38px] font-mono text-sm">
-              <span v-if="movie.release_date">{{
-                new Date(movie.release_date).toLocaleDateString(undefined, {
+              <span v-if="movie.releaseDate">{{
+                new Date(movie.releaseDate).toLocaleDateString(undefined, {
                   year: "numeric",
                 })
               }}</span>
@@ -195,8 +179,8 @@ const { path } = useRoute();
       >
         <div class="w-[44px] h-[60px] shadow-xs overflow-hidden">
           <NuxtImg
-            v-if="selectedMovie.poster_path"
-            :src="`https://image.tmdb.org/t/p/original${selectedMovie.poster_path}`"
+            v-if="selectedMovie.poster"
+            :src="selectedMovie.poster"
             class="object-cover w-full"
           />
         </div>
@@ -212,8 +196,8 @@ const { path } = useRoute();
         </span>
 
         <span class="w-[38px] font-mono text-sm">
-          <span v-if="selectedMovie.release_date">{{
-            new Date(selectedMovie.release_date).toLocaleDateString(undefined, {
+          <span v-if="selectedMovie.releaseDate">{{
+            new Date(selectedMovie.releaseDate).toLocaleDateString(undefined, {
               year: "numeric",
             })
           }}</span>

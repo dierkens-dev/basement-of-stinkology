@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { movieDbClient } from "~/server/lib/moviedb.lib";
+import { movieSummarySelect, toMovieSummary } from "~/features/movies";
+import { ensureMovie } from "~/server/utils/movie-catalog.server";
 import { prisma } from "~/services/prisma.server";
 
 const movieLogPostBodySchema = z.object({
-  moviedbId: z.coerce.number(),
+  moviedbId: z.coerce.number().int().positive(),
   eventSlug: z.string(),
 });
 
@@ -12,9 +13,6 @@ export default defineValidatedEventHandler(
   async (event) => {
     const { moviedbId, eventSlug } = await readBody(event);
 
-    let movie = await prisma.movie.findFirst({
-      where: { themoviedbId: moviedbId },
-    });
     const bosEvent = await prisma.event.findFirst({
       where: { slug: eventSlug },
     });
@@ -30,42 +28,25 @@ export default defineValidatedEventHandler(
       });
     }
 
-    if (!movie) {
-      const moviedbJson = await movieDbClient.default.movieDetails({
-        movieId: moviedbId,
-      });
-
-      movie = await prisma.movie.create({
-        data: {
-          themoviedbId: moviedbId,
-          moviedbJson,
-        },
-      });
-    }
+    const movie = await ensureMovie(moviedbId);
 
     const movieViewing = await prisma.movieViewing.create({
       data: {
         viewingTime: new Date(),
-        eventId: bosEvent?.id,
+        eventId: bosEvent.id,
         movieId: movie.id,
       },
       select: {
         viewingTime: true,
-        movie: {
-          select: {
-            id: true,
-            title: true,
-            releaseDate: true,
-            tagline: true,
-            overview: true,
-            poster: true,
-          },
-        },
+        movie: { select: movieSummarySelect },
       },
     });
 
     return {
-      result: movieViewing,
+      result: {
+        ...movieViewing,
+        movie: toMovieSummary(movieViewing.movie),
+      },
     };
   },
 );

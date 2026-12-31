@@ -1,10 +1,9 @@
 <script lang="ts" setup>
-import type { Serialize } from "nitropack";
-import type { Movie } from "~/services/prisma.server";
+import type { MovieSummary } from "~/features/movies";
 
 defineProps({
   movie: {
-    type: Object as PropType<Partial<Serialize<Movie>>>,
+    type: Object as PropType<Partial<MovieSummary>>,
     required: true,
   },
   isNew: {

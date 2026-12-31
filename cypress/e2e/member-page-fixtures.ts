@@ -4,11 +4,19 @@ export type InterceptHandler = (req: {
 }) => void | Promise<void>;
 
 export const matrixMovie = {
-  id: 1,
+  tmdbId: 1,
   title: "The Matrix",
-  poster_path: "/m.jpg",
+  poster: "https://image.tmdb.org/t/p/w185/m.jpg",
   overview: "Neo",
-  release_date: "1999-03-31",
+  releaseDate: "1999-03-31",
+};
+
+export const noPosterMovie = {
+  tmdbId: 2,
+  title: "No Poster Movie",
+  poster: null,
+  overview: "No image",
+  releaseDate: null,
 };
 
 export const activeEventFixture = {
@@ -130,6 +138,53 @@ export const whatToWatchSuccessFixture = {
   results: { "movie-1": whatToWatchResult(baseMovie) },
   hasActiveEvent: true,
 };
+
+export const nullImageMovie = {
+  ...baseMovie,
+  id: "movie-null",
+  movieId: "movie-null",
+  title: "No Poster Movie",
+  poster: null,
+  backdrop: null,
+};
+
+export const nullImageWhatToWatchFixture = {
+  results: { "movie-null": whatToWatchResult(nullImageMovie) },
+  hasActiveEvent: true,
+};
+
+export const nullPosterMoviesFixture = {
+  data: {
+    movieViewing: [
+      {
+        id: "viewing-null",
+        viewingTime: "2025-01-01T12:00:00.000Z",
+        movie: {
+          id: "movie-null",
+          title: "No Poster Movie",
+          releaseDate: null,
+          tagline: null,
+          overview: "",
+          poster: null,
+        },
+      },
+    ],
+  },
+};
+
+export const nullPosterWatchListFixture = [
+  {
+    id: "watch-null",
+    movie: {
+      id: "movie-null",
+      title: "No Poster Movie",
+      releaseDate: null,
+      tagline: null,
+      overview: "",
+      poster: null,
+    },
+  },
+];
 
 export const whatToWatchEmptyFixture = {
   results: {},

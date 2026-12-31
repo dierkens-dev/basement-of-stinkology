@@ -1,32 +1,16 @@
 import { z } from "zod";
-import { movieDbClient } from "~/server/lib/moviedb.lib";
+import { movieSummarySelect, toMovieSummary } from "~/features/movies";
+import { ensureMovie } from "~/server/utils/movie-catalog.server";
 import { prisma } from "~/services/prisma.server";
 
 const movieLogPostBodySchema = z.object({
-  moviedbId: z.coerce.number(),
+  moviedbId: z.coerce.number().int().positive(),
 });
 
 export default defineValidatedEventHandler(
   movieLogPostBodySchema,
   async (event) => {
     const { moviedbId } = await readBody(event);
-
-    let movie = await prisma.movie.findFirst({
-      where: { themoviedbId: moviedbId },
-    });
-
-    if (!movie) {
-      const moviedbJson = await movieDbClient.default.movieDetails({
-        movieId: moviedbId,
-      });
-
-      movie = await prisma.movie.create({
-        data: {
-          themoviedbId: moviedbId,
-          moviedbJson,
-        },
-      });
-    }
 
     const activeEvent = await prisma.activeEvent.findFirst({
       where: { id: 1 },
@@ -40,6 +24,8 @@ export default defineValidatedEventHandler(
         cause: "No active event",
       });
     }
+
+    const movie = await ensureMovie(moviedbId);
 
     // Check if the movie is already in user's watch list for this event
     const existingWatchListItem = await prisma.userWatchListMovie.findFirst({
@@ -56,21 +42,15 @@ export default defineValidatedEventHandler(
         await prisma.userWatchListMovie.findUniqueOrThrow({
           where: { id: existingWatchListItem.id },
           select: {
-            movie: {
-              select: {
-                id: true,
-                title: true,
-                releaseDate: true,
-                tagline: true,
-                overview: true,
-                poster: true,
-              },
-            },
+            movie: { select: movieSummarySelect },
           },
         });
 
       return {
-        result: userWatchListMovie,
+        result: {
+          ...userWatchListMovie,
+          movie: toMovieSummary(userWatchListMovie.movie),
+        },
       };
     }
 
@@ -82,21 +62,15 @@ export default defineValidatedEventHandler(
         eventId: activeEvent.eventId,
       },
       select: {
-        movie: {
-          select: {
-            id: true,
-            title: true,
-            releaseDate: true,
-            tagline: true,
-            overview: true,
-            poster: true,
-          },
-        },
+        movie: { select: movieSummarySelect },
       },
     });
 
     return {
-      result: userWatchListMovie,
+      result: {
+        ...userWatchListMovie,
+        movie: toMovieSummary(userWatchListMovie.movie),
+      },
     };
   },
 );

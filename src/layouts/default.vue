@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
+import type { MovieRefreshResult } from "~/features/movies";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
 const { data, getSession } = useAuth();
@@ -9,6 +10,7 @@ const route = useRoute();
 const { installed } = useInstalledMode();
 const { $toast } = useNuxtApp();
 const isResendingVerification = ref(false);
+const isRefreshingMovies = ref(false);
 
 const user = computed(() => data.value?.user);
 
@@ -45,16 +47,60 @@ async function resendVerificationEmail() {
   }
 }
 const { data: activeEvent } = await useActiveEvent();
-const refresh = async () => {
-  try {
-    const { data } = await useFetch(`/api/admin/sync/sync`, {
-      method: "GET",
-    });
-    console.log("data", data);
-  } catch (error) {
-    console.log("error", error);
+
+async function refreshMovies() {
+  if (isRefreshingMovies.value) {
+    return;
   }
-};
+
+  isRefreshingMovies.value = true;
+  try {
+    const result = await $fetch<MovieRefreshResult>(
+      "/api/admin/movies/refresh",
+      {
+        method: "POST",
+        body: {},
+      },
+    );
+
+    if (result.checked === 0 && result.deferred === 0) {
+      await $toast.show({
+        title: "Movie data is up to date",
+        message: "No stale movies to refresh.",
+      });
+      return;
+    }
+
+    if (result.failed.length === 0 && result.deferred === 0) {
+      await $toast.show({
+        title: "Movie data refreshed",
+        message: `${result.updated} ${result.updated === 1 ? "movie" : "movies"} updated.`,
+      });
+      return;
+    }
+
+    const parts = [`${result.updated} updated`];
+    if (result.failed.length > 0) {
+      parts.push(`${result.failed.length} failed`);
+    }
+    if (result.deferred > 0) {
+      parts.push(`${result.deferred} deferred`);
+    }
+    await $toast.show({
+      title: "Movie refresh finished",
+      message: `${parts.join(", ")}.${
+        result.deferred > 0 ? " Refresh again to continue." : ""
+      }`,
+    });
+  } catch {
+    await $toast.show({
+      title: "Couldn't refresh movie data",
+      message: "Try again in a moment.",
+    });
+  } finally {
+    isRefreshingMovies.value = false;
+  }
+}
 </script>
 
 <template>
@@ -160,7 +206,12 @@ const refresh = async () => {
                   <li><NuxtLink to="/users/me/profile">Profile</NuxtLink></li>
                   <li v-if="isAdmin(user)">
                     <NuxtLink to="/admin/users">Users</NuxtLink>
-                    <button @click="refresh">
+                    <button
+                      type="button"
+                      data-cy="refresh-movie-json"
+                      :disabled="isRefreshingMovies"
+                      @click="refreshMovies"
+                    >
                       <span>Refresh Movie Json</span>
                     </button>
                   </li>
@@ -307,7 +358,8 @@ const refresh = async () => {
           <button
             type="button"
             data-cy="refresh-movie-json-mobile"
-            @click="refresh"
+            :disabled="isRefreshingMovies"
+            @click="refreshMovies"
           >
             <span>Refresh Movie Json</span>
           </button>

@@ -1,10 +1,10 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import type { Prisma } from "../generated/prisma/client";
 import { PrismaClient } from "../generated/prisma/client";
 
 export type {
   $Enums,
   Event,
+  Movie,
   MovieViewing,
   User,
   UserWatchListMovie,
@@ -38,88 +38,5 @@ if (process.env.NODE_ENV === "production") {
   client = global.__db;
 }
 
-function getValueAtPath(json: Prisma.JsonValue, key: string) {
-  return json && typeof json === "object" && key in json
-    ? json[key as keyof typeof json]
-    : undefined;
-}
-
-export const prisma = client.$extends({
-  result: {
-    movie: {
-      title: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "title");
-        },
-      },
-      overview: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "overview");
-        },
-      },
-      tagline: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "tagline");
-        },
-      },
-      releaseDate: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "release_date");
-        },
-      },
-      runtime: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "runtime");
-        },
-      },
-      poster: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return `https://image.tmdb.org/t/p/original${getValueAtPath(
-            movie.moviedbJson,
-            "poster_path",
-          )}`;
-        },
-      },
-      backdrop: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return `https://image.tmdb.org/t/p/original${getValueAtPath(
-            movie.moviedbJson,
-            "backdrop_path",
-          )}`;
-        },
-      },
-      voteAverage: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          return getValueAtPath(movie.moviedbJson, "vote_average");
-        },
-      },
-      genres: {
-        needs: { moviedbJson: true },
-        compute(movie) {
-          const value = getValueAtPath(movie.moviedbJson, "genres");
-
-          return Array.isArray(value)
-            ? value
-                .map((genre) =>
-                  genre !== null && typeof genre === "object" && "name" in genre
-                    ? genre.name
-                    : null,
-                )
-                .filter(Boolean)
-            : [];
-        },
-      },
-    },
-  },
-});
+export const prisma = client;
 export type Prisma = typeof prisma;
-
-export type Movie = Awaited<ReturnType<Prisma["movie"]["findFirstOrThrow"]>>;

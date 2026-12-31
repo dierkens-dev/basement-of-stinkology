@@ -38,11 +38,19 @@ function assertNoHydrationMessages() {
 }
 
 const matrixMovie = {
-  id: 1,
+  tmdbId: 1,
   title: "The Matrix",
-  poster_path: "/m.jpg",
+  poster: "https://image.tmdb.org/t/p/w185/m.jpg",
   overview: "Neo",
-  release_date: "1999-03-31",
+  releaseDate: "1999-03-31",
+};
+
+const noPosterMovie = {
+  tmdbId: 2,
+  title: "No Poster Movie",
+  poster: null,
+  overview: "No image",
+  releaseDate: null,
 };
 
 function visitAddMovie() {
@@ -93,11 +101,11 @@ describe("Add movie search states", () => {
         results: [
           matrixMovie,
           {
-            id: 2,
+            tmdbId: 3,
             title: "The Matrix Reloaded",
-            poster_path: "/m2.jpg",
+            poster: "https://image.tmdb.org/t/p/w185/m2.jpg",
             overview: "More",
-            release_date: "2003-05-15",
+            releaseDate: "2003-05-15",
           },
         ],
       },
@@ -229,6 +237,51 @@ describe("Add movie search states", () => {
     cy.contains("button", "Add Movie").click();
     cy.wait("@addMovie");
     cy.url().should("include", "/users/me/watch-list#movie-uuid-1");
+  });
+
+  it("renders a null-poster search result without a broken image", function () {
+    requireAdmin.call(this);
+    visitAddMovie();
+    cy.intercept("GET", "/api/movies/search*", {
+      body: { results: [matrixMovie, noPosterMovie] },
+    }).as("searchRequest");
+
+    cy.get("input[name=search]").type("movie");
+    cy.get('[data-cy="add-movie-results"]')
+      .should("contain", "No Poster Movie")
+      .and("contain", "The Matrix");
+    cy.get('[data-cy="add-movie-results"] li')
+      .eq(1)
+      .find("img")
+      .should("not.exist");
+    cy.get(
+      '[data-cy="add-movie-results"] img[src*="undefined"], [data-cy="add-movie-results"] img[src*="null"]',
+    ).should("not.exist");
+  });
+
+  it("shows an inline submit error when adding a movie fails", function () {
+    requireAdmin.call(this);
+    visitAddMovie();
+    cy.intercept("GET", "/api/movies/search*", {
+      body: { results: [matrixMovie] },
+    }).as("searchRequest");
+    cy.intercept("POST", "/api/users/me/watch-list", {
+      statusCode: 502,
+      body: { statusCode: 502, statusMessage: "Movie data unavailable" },
+    }).as("addMovie");
+
+    cy.get("input[name=search]").type("matrix");
+    cy.get('[data-cy="add-movie-results"] button')
+      .contains("The Matrix")
+      .click();
+    cy.contains("button", "Add Movie").click();
+    cy.wait("@addMovie");
+
+    cy.get('[data-cy="add-movie-submit-error"]')
+      .should("be.visible")
+      .and("contain", "Couldn't add this movie. Try again.");
+    cy.contains("button", "Add Movie").should("not.be.disabled");
+    cy.get("dialog").should("exist");
   });
 
   it("renders the modal states without hydration warnings", function () {

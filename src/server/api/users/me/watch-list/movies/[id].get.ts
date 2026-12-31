@@ -1,3 +1,4 @@
+import { movieSummarySelect, toMovieSummary } from "~/features/movies";
 import { prisma } from "~/services/prisma.server";
 
 export default defineEventHandler(async (event) => {
@@ -16,7 +17,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  return await prisma.userWatchListMovie.findFirstOrThrow({
+  const row = await prisma.userWatchListMovie.findFirstOrThrow({
     where: {
       id,
       userId: event.context.user.id,
@@ -24,7 +25,12 @@ export default defineEventHandler(async (event) => {
     },
     select: {
       id: true,
-      movie: true,
+      movie: { select: movieSummarySelect },
     },
   });
+
+  return {
+    ...row,
+    movie: toMovieSummary(row.movie),
+  };
 });

@@ -4,6 +4,7 @@ import {
   activeEventFixture,
   baseMovie,
   makeGate,
+  nullImageWhatToWatchFixture,
   requireSessionToken,
   triggerVisibilityRefresh,
   unverifiedEditorSession,
@@ -47,6 +48,19 @@ function openAddMovieModal() {
 }
 
 describe("What to Watch states", () => {
+  it("renders null poster and backdrop cards without broken images", function () {
+    requireSessionToken.call(this);
+    visitWhatToWatch({ body: nullImageWhatToWatchFixture });
+
+    cy.get('[data-cy="what-to-watch-card"]')
+      .should("be.visible")
+      .and("contain", "No Poster Movie");
+    cy.get('[data-cy="what-to-watch-card"] figure img').should("not.exist");
+    cy.get(
+      '[data-cy="what-to-watch-card"] img[src*="undefined"], [data-cy="what-to-watch-card"] img[src*="null"]',
+    ).should("not.exist");
+  });
+
   it("shows loading and keeps Add Movie modal while loading", function () {
     requireSessionToken.call(this);
     const { gate, release } = makeGate();

@@ -191,11 +191,13 @@ async function handleAddMovieClick(moviedbId: number) {
           >
           <figure class="w-full sm:w-40 shrink-0">
             <NuxtImg
+              v-if="movie.poster"
               class="object-cover hidden sm:block"
               :src="movie.poster"
               alt="Movie"
             />
             <NuxtImg
+              v-if="movie.backdrop"
               class="object-cover sm:hidden"
               :src="movie.backdrop"
               alt="Movie"
