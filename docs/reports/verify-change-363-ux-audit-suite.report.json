@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "ticket #363",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full commit 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6; worktree clean before this evidence-only report commit; review round 3 passed at reviewed commit e09b22a9f2777759ad91d4f7d0b6866c6ca0a740; code head 0c963ca0c9a37a07fece9bdd722813d5458d80e3."
+    },
+    {
+      "id": "command-install",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0 (3.6s); no lockfile or dependency changes; postinstall generated Prisma client/types."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test exit 0: 43 files / 321 tests passed (component modal 21 tests including listener spies, unit focusable/target/baselines/diagnostics/geometry/manifest)."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0 (Nitro Build complete, 9.2s)."
+    },
+    {
+      "id": "command-e2e",
+      "status": "pass",
+      "evidence": "E2E_SKIP_BUILD=1 pnpm test:e2e exit 0 after clean build: 44 passed / 0 skipped; `E2E results ok: 44 passed, 0 skipped`; `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; report summary passed 251 / baselined 223 / failed 0, 278 matched baselines, stale []. Final clean rerun after all deliberate failures were reverted and no deliberate entries remained in report."
+    },
+    {
+      "id": "command-targeted-ux-invariants",
+      "status": "pass",
+      "evidence": "pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list exit 0: auth setup + 10 invariant tests passed (11 passed, including simulated #347/#359, touch/exemption, hover, drawer bounds, fixed actions, header, images, hash, negative modal)."
+    },
+    {
+      "id": "command-dev-ui",
+      "status": "pass",
+      "evidence": "pnpm dev --port 3100 GET /dev/ui returned 200; marker count data-cy=\"dev-ui-modal-contract\" = 1 with text `Dialogs use dialog semantics, move focus inside, trap Tab and Shift+Tab, and close with Escape.`; dev server stopped."
+    },
+    {
+      "id": "command-production-dev-ui-404",
+      "status": "pass",
+      "evidence": "Built production server `.output/server/index.mjs` GET /dev/ui returned 404 on 127.0.0.1:3101; server stopped."
+    },
+    {
+      "id": "command-workflow-checks",
+      "status": "pass",
+      "evidence": "pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml passed; both workflows contain `name: ux-audit-report` under `if: always()` and retain failure-only Upload Playwright artifacts step."
+    },
+    {
+      "id": "command-linked-issues",
+      "status": "pass",
+      "evidence": "gh issue view readback: #359, #370, #371, #372, #373 all OPEN. Report baselineIssue set is exactly [359,370,371,372,373]; 278 matched baselines, stale [], 0 unbaselined violations; no old useId/positional admin targets remain."
+    },
+    {
+      "id": "command-git-diff-scope",
+      "status": "pass",
+      "evidence": "git diff --name-only a1100ed..HEAD has 72 files covering planned src/test/e2e/ux/unit/scripts/workflows/docs/spec/reports only; no package.json/pnpm-lock, migrations, Prisma schema/generated, API, database, auth provider, or dependency changes."
+    },
+    {
+      "id": "deliberate-11-baseline-target",
+      "status": "pass",
+      "evidence": "Temporarily changed watch-list `[data-cy=\"movie-new-badge\"]` baseline targets to nonexistent `[data-cy=\"movie-new-badge-deliberate\"]`; E2E_SKIP_BUILD=1 pnpm test:e2e exited 1 with 8 viewport audit failures and unbaselined classification; reverted via git checkout."
+    },
+    {
+      "id": "deliberate-12-stale-baseline",
+      "status": "pass",
+      "evidence": "Temporarily added stale baseline id `ux-deliberate-stale-baseline`; E2E_SKIP_BUILD=1 pnpm test:e2e exited 1 after 44 tests passed with `UX report failed: stale baselines: ux-deliberate-stale-baseline`; .e2e/ux-report.json baselines.stale was `[ux-deliberate-stale-baseline]`; reverted."
+    },
+    {
+      "id": "deliberate-13-offscreen-overflow",
+      "status": "pass",
+      "evidence": "Temporarily added off-screen `[data-cy=\"ux-deliberate-overflow\"]` to `/faq`; pnpm build exit 0; targeted `ux audit at 1280x800` exited 1 with `page-overflow` violation target `[data-cy=\"ux-deliberate-overflow\"]`; reverted."
+    },
+    {
+      "id": "deliberate-14-modal-tab-trap",
+      "status": "pass",
+      "evidence": "Temporarily disabled Tab trap in `UiModal.handleKeydown`; `pnpm exec vitest run test/component/modal.spec.ts` exited 1 with 2 failed / 19 passed (Tab trap and Shift+Tab outside tests); pnpm build exit 0; targeted `ux audit at 1280x800` exited 1 with `dialog-focus-escape` target `tab-forward`; reverted."
+    },
+    {
+      "id": "deliberate-15-missing-subresource",
+      "status": "pass",
+      "evidence": "Temporarily added dynamic `<img :src=\"/ux-deliberate-missing-asset-363.png\">` to `/faq`; pnpm build exit 0; targeted `ux audit at 1280x800` exited 1 with `images-assets` targeting `http://127.0.0.1:.../ux-deliberate-missing-asset-363.png` and console 404; reverted."
+    },
+    {
+      "id": "deliberate-16-admin-edit-path",
+      "status": "pass",
+      "evidence": "Temporarily changed manifest `admin-edit-user` path to `/admin/users/edit` without id; targeted `ux audit at 1280x800` exited 1 with `entryId: admin-edit-user`, invariant `route-load`; reverted (rerun after clean build had no other deliberate violations)."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "Manifest covers public routes, member/admin routes, all 17 audit modal surfaces (22 modal entries), search/interaction states, and all 5 roles across 8 viewports with 60 entries, 474 checksRun, 0 skipped; challenge round evidence confirms coverage."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "Invariant suite passes for covered surfaces: report summary 251 passed / 223 baselined / 0 failed; remaining known audit findings are exact narrow baselines tied to open linked tickets #359 and #370-#373 (278 records); stale [] and unbaselined 0; baseline exact-match/stale tests pass."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Synthetic #347-style modal list overflow and #359-style badge overflow tests assert violations; deliberate off-screen overflow check 13 failed the suite with page-overflow target; hidden touch-target, drawer bounds, fixed action/modal skip, header, images, hash and negative modal checks pass."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "Machine-readable `.e2e/ux-report.json` produced with schemaVersion 1, suite ux-audit, manifestEntries 60, checksRun 474, summary counts, 278 matched baselines, stale []; documented in test/e2e/README.md and uploaded as ux-audit-report in both workflows with if: always()."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "UiModal document Escape, focus trap, initial focus, role/aria-modal/tabindex, shared focusable predicate and listener cleanup covered by 21 component tests and browser dialog invariants; disabling Tab trap failed both component and browser checks (deliberate 14); /dev/ui contract marker present."
+    },
+    {
+      "id": "criterion-6",
+      "status": "pass",
+      "evidence": "test/e2e/README.md, docs/agents/release.md, docs/agents/ui-guidelines.md and README.md document manifest, invariants, baselines, report artifact, CI upload, validation/manual boundary; manual QA remaining item recorded with concrete steps and Chris's residual acceptance."
+    },
+    {
+      "id": "criterion-7",
+      "status": "pass",
+      "evidence": "Role visibility tests pass for guest/viewer/editor/admin/unverified: viewer/editor request-only `/api/admin/users` 400 and `/admin/users` 302 to signin, viewer profile links/admin link absence, editor meaningful admin-action absences on stinkfest-25 (lock), stinkfest-23 (set active), stinkfest-24 (unlock), admin actions, unverified warning/profile note."
+    },
+    {
+      "id": "criterion-8",
+      "status": "pass",
+      "evidence": "Deliberate failure checks 11-16 all failed as expected and were reverted; final clean rebuild and E2E rerun passed 44/0 with UX report 60/474/0/0 and no deliberate entries; git status clean."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Ticket `## Manual QA` updated with concrete steps/expected results for one passing route on a real phone. Chris accepted this remaining phone spot check as a release-stage/residual manual QA item on 2027-01-01; not claimed as performed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Validation ran on commit 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6 (includes code head 0c963ca and review round 3 report) with a clean worktree; all temporary deliberate-failure edits were reverted and a clean rebuild/final E2E rerun performed.",
+      "impact": "low",
+      "validation": "Final E2E_SKIP_BUILD=1 pnpm test:e2e 44 passed/0 skipped; report 60 entries/474 checks/0 failed/0 stale; git status clean."
+    },
+    {
+      "text": "Manual real-phone spot check, PWA install, and subjective design checks remain manual; Chris accepted the one ticket Manual QA phone spot check as a release-stage/residual check on 2027-01-01.",
+      "impact": "low",
+      "validation": "Ticket Manual QA checklist updated with concrete steps/expected results and acceptance note; humanReview records acceptance."
+    },
+    {
+      "text": "Advisory F11 (shared issues array per context in harness) remains a recorded latent risk post-review; not changed in validation to preserve reviewed code and avoid new risk.",
+      "impact": "low",
+      "validation": "No current test opens multiple pages in one context; noted in residual risk/follow-up."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All required verification commands passed on the validated commit: install, test 43 files/321 tests, typecheck, lint, build, full clean E2E 44 passed/0 skipped with UX report 60/474/0/0 and 278 baselines, targeted 10 invariant tests, dev/prod /dev/ui checks, workflow checks, linked issues open, scope diff, and all six deliberate failure checks 11-16 failed and reverted. No missing audits. Residual risks: F11 latent shared issues array, 278 baselines tied to open fix tickets #359/#370-#373, real-phone/PWA/subjective manual QA accepted as release-stage residual, targeted Playwright runs require --reporter=list. What would raise confidence: complete linked baseline tickets and real-device manual spot check during release follow-up.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA real-phone spot check accepted as release-stage/residual by Chris on 2027-01-01; not claimed as performed."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 28,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 8,
+    "verify.criteria_verified": 8,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 90,
+    "verify.audits_missing": 0
+  }
+}
