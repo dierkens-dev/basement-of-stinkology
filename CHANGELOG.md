@@ -2,6 +2,10 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.31 - 2027-01-01
+
+- Sign-in, sign-up, password reset, password update, and email sign-in cards now fit phone and desktop widths with balanced spacing, full-width inputs, and cleanly wrapping action links.
+
 ## v1.5.30 - 2026-12-31
 
 - What to Watch cards now show streaming, rent, buy, and free viewing options in the US, with provider logos, a JustWatch link, and TMDB/JustWatch attribution.
