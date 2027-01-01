@@ -61,7 +61,10 @@ const onSubmit = handleSubmit(async () => {
       </P>
 
       <div class="flex justify-end gap-1">
-        <NuxtLink class="link hover:link-primary" to="/sign-in">
+        <NuxtLink
+          class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+          to="/sign-in"
+        >
           Sign In
         </NuxtLink>
       </div>
@@ -72,7 +75,7 @@ const onSubmit = handleSubmit(async () => {
       <form novalidate autocomplete="off" @submit="onSubmit">
         <AuthCardTitle>Reset Password</AuthCardTitle>
 
-        <TextField v-bind="email" label="Email" name="email" type="email" />
+        <UiTextField v-bind="email" label="Email" name="email" type="email" />
 
         <P
           v-for="error in formErrors"
@@ -82,12 +85,15 @@ const onSubmit = handleSubmit(async () => {
         >
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             <span>Reset Password</span>
-          </SubmitButton>
+          </UiSubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/sign-in">
+            <NuxtLink
+              class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+              to="/sign-in"
+            >
               Sign In
             </NuxtLink>
           </AuthCardLinks>

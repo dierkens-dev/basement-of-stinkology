@@ -1,5 +1,6 @@
 import { createConfigForNuxt } from "@nuxt/eslint-config/flat";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
+import uiPrimitives from "./eslint-rules/ui-primitives.mjs";
 
 export default createConfigForNuxt({
   dirs: {
@@ -37,5 +38,25 @@ export default createConfigForNuxt({
         },
       ],
       "vue/multi-word-component-names": "off",
+    },
+  })
+  .append({
+    files: ["src/**/*.{vue,tsx}"],
+    ignores: ["src/components/ui/**"],
+    plugins: {
+      "ui-primitives": uiPrimitives,
+    },
+    rules: {
+      "ui-primitives/no-raw-controls": "error",
+      "ui-primitives/no-control-classes": "error",
+    },
+  })
+  .append({
+    files: ["src/**/*.{vue,tsx}"],
+    plugins: {
+      "ui-primitives": uiPrimitives,
+    },
+    rules: {
+      "ui-primitives/require-disable-reason": "error",
     },
   });

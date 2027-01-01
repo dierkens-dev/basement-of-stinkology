@@ -15,10 +15,10 @@ const user = computed(() => authData.value?.user);
     <NuxtPage />
 
     <div v-if="isEditor(user)" class="fixed right-3 bottom-3 z-10 flex gap-3">
-      <NuxtLink class="btn btn-circle btn-primary" to="/events/add-event">
+      <UiButtonLink to="/events/add-event" variant="primary" shape="circle">
         <v-icon name="px-plus" />
         <span class="sr-only">Add Event</span>
-      </NuxtLink>
+      </UiButtonLink>
     </div>
 
     <div
@@ -34,14 +34,14 @@ const user = computed(() => authData.value?.user);
       class="alert alert-error flex justify-between items-center"
     >
       <span>Couldn't load events right now.</span>
-      <button
+      <UiButton
         type="button"
-        class="btn btn-sm"
         data-cy="events-error-retry"
+        size="sm"
         @click="refresh()"
       >
         Try again
-      </button>
+      </UiButton>
     </div>
     <div
       v-else-if="!events?.data?.length"

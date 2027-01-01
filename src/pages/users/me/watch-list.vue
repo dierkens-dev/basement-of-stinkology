@@ -34,14 +34,16 @@ const user = data.value?.user;
   <div>
     <NuxtPage />
 
-    <NuxtLink
+    <UiButtonLink
       v-if="isEditor(user)"
       to="/users/me/watch-list/add-movie"
-      class="btn btn-circle btn-primary fixed right-3 bottom-3 z-10"
+      variant="primary"
+      shape="circle"
+      class="fixed right-3 bottom-3 z-10"
     >
       <v-icon name="px-plus" />
       <span class="sr-only">Add Movie</span>
-    </NuxtLink>
+    </UiButtonLink>
 
     <div class="container p-3 mx-auto mt-3 mb-14 w-screen sm:w-auto">
       <h1 class="text-3xl font-bold">
@@ -70,20 +72,22 @@ const user = data.value?.user;
             v-if="isEditor(user)"
             class="absolute bg-base-100/90 text-base bottom-0 w-full p-2 shadow-inner font-mono hidden group-hover:flex group-focus-within:flex justify-end"
           >
-            <NuxtLink
+            <UiButtonLink
               :to="{
                 path: '/users/me/watch-list/remove-movie',
                 query: {
                   id,
                 },
               }"
-              class="btn btn-circle btn-error btn-sm"
+              variant="error"
+              size="sm"
+              shape="circle"
             >
               <span class="sr-only"
                 >Remove {{ movie.title }} from your watch list.</span
               >
               <v-icon name="px-trash" />
-            </NuxtLink>
+            </UiButtonLink>
           </div>
         </MovieCard>
       </div>

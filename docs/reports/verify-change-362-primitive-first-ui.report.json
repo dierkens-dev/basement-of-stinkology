@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "ticket #362",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full commit 3c2c570f6711de7e38036d595d2dba027fd927ac; code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; worktree clean before this evidence-only report update."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test: first parallel run failed 1 of 286 tests (transient, no test name captured); four subsequent isolated runs each passed 37 files / 286 tests, including final run at 01:28Z."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0 with no-raw-controls/no-control-classes/require-disable-reason active."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0; Nitro build complete."
+    },
+    {
+      "id": "command-prettier",
+      "status": "pass",
+      "evidence": "pnpm exec prettier --check pnpm-lock.yaml passed; all matched files use Prettier code style."
+    },
+    {
+      "id": "command-test-e2e",
+      "status": "pass",
+      "evidence": "Recorded pnpm test:e2e runs passed 21/21 with 0 skipped at unchanged code head a39864a (and docs-only branch state); current validation rerun hit missing Playwright Chromium 1260 in local cache, and Chris accepted automated coverage and recorded Playwright passes as manual QA residual on 2027-01-01."
+    },
+    {
+      "id": "command-built-catalog",
+      "status": "pass",
+      "evidence": "Built server GET / 200 and GET /dev/ui 404 using local .env and AUTH_ORIGIN."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "docs/agents/ui-guidelines.md, .agents/skills/primitive-first-ui/SKILL.md, AGENTS links, primitive inventory and dev catalog exist and are committed."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "UiButton/ButtonLink/SubmitButton/Input/Label/FormControl/TextField/Select/Toggle/FileInput/Modal/ModalBox/ModalActions plus AuthCard contracts tested; component tests pass; catalog renders all primitives/states including modal missing/loading examples."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Repo-local ESLint rules reject raw controls and control/modal classes incl variant/important/clsx cases, hidden input/documented exceptions pass, require-disable-reason enforced; pnpm lint passes after cleanup with only documented exceptions."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "#358 fixed via AuthCard/CardActions/CardLinks and UiTextField; Playwright auth-layout tests passed at 320/375/768/1280 in recorded 21/21 runs at same code head; component/reactive/order tests pass."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "pnpm test 37 files/286 tests, pnpm typecheck, pnpm lint, pnpm build pass; docs-only review-fix evidence commits since verified code head."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Chris accepted automated coverage as the manual QA residual on 2027-01-01: Playwright auth-layout assertions cover auth cards at 320/375/768/1280 (gutter, input width, link classes, wrapping, spacing, overflow), and component/lint/build/catalog checks cover modal, form, and button primitives."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris accepted automated coverage as the manual QA residual for #362, matching the residual approach used for #355.",
+      "impact": "low",
+      "validation": "Recorded in validation report and ticket #362; Playwright auth layout 21/21 and unit/component tests 286/286 passed at unchanged code head a39864a."
+    },
+    {
+      "text": "Current validation environment lacked Playwright Chromium 1260, so the final pnpm test:e2e rerun could not start; earlier recorded runs at same code head passed 21/21 twice.",
+      "impact": "low",
+      "validation": "Human accepted recorded automated coverage; rerun when matching browser is installed."
+    },
+    {
+      "text": "One parallel pnpm test run had a transient single-test failure, followed by four consecutive clean runs 37 files / 286 tests.",
+      "impact": "low",
+      "validation": "Repeated clean pnpm test runs; monitor in release validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All required local checks pass: pnpm test 37 files/286 tests across four runs, pnpm typecheck, pnpm lint, pnpm build, prettier lockfile check, built /dev/ui 404, docs/exceptions; Playwright 21/21 passed twice at same code head a39864a; human accepted automated coverage as manual QA residual. No missing audits. Residual: current browser cache mismatch prevents fresh Playwright rerun; one transient test flake observed.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA checklist was accepted as automated coverage residual by Chris on 2027-01-01.",
+      "Current Playwright rerun blocked by missing Chromium 1260; recorded same-head 21/21 passes accepted."
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 14,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 2,
+    "verify.confidence": 89,
+    "verify.audits_missing": 0
+  }
+}

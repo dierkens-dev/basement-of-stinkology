@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of review-2 spec (sha256 734ee5b77b1ea2ba4466a67e2497d8e84288d70bf4fb9f779c895556c4bdbeae, status draft), review-1 active spec (sha256 00cea7c9cf3f56e7e536c7978ff134dd328948242a1aa67daf0d27ab34202eeb), original superseded spec (sha256 794e20b96b1698b67adf4af59a37ff8ca75777f3ccff81a24c4741cba315f9f0), approved plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review round 2 report (J1-J8 accepted within approved plan scope), issues #362/#358 via read-only gh, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, docs/agents/ui-guidelines.md, prior checker/implement reports, and cited files. Every J1-J8 finding maps to an explicit touchpoint, shape, test, or docs-evidence update; original and review-1 spec remain the base contract and no prior scope is dropped. J1 comment parsing, J2 token normalization, J3-J7 test hardening, and J8 lockfile evidence all stay inside plan Slice 1-6 and review-fix scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is introduced. J1 replaces regex HTML-comment scanning with parsed template comments (context.sourceCode.ast.templateBody.comments) and keeps getAllComments for JS/TS with dedupe; J2 strips leading/trailing ! after variant split; J3-J7 add or extend exact component/unit assertions; J8 records existing lockfile evidence in an implementation report. All are mechanical responses to accepted review findings J1-J8, not new product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints match current code at HEAD 6574e75: eslint-rules/ui-primitives.mjs:224-254 still contains raw HTML-comment regex in directiveComments (J1) and :12-24 bannedTokens lacks ! stripping after split(':').at(-1) (J2); test/component/modal.spec.ts:69-98 covers invalid object and rejected navigation but not invalid strings or valid object path/name (J3), and :156-188 still has generic admin missing-data row instead of admin delete/send-verification rows (J6); test/component/text-field.spec.ts:109-125 lacks description change/removal and input-error transition assertions (J4) and :127-142 slot-order test lacks non-empty error before-slot assertion (J7); test/unit/ui-primitives-eslint.spec.ts:292-321 checks require-disable-reason only toBeDefined and defines severity helper (J5); docs/reports/implement-ticket-362-primitive-first-ui-review-1.report.json exists and omits transitive lockfile evidence (J8). A read-only vue-eslint-parser probe confirmed ast.templateBody.comments supplies {value, loc.start} while getAllComments returns script comments, so the J1 touchpoint is mechanically sound."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are exact and compatible with current code: J1 uses parsed Vue template comments (value and loc.start) plus JS/TS getAllComments deduped by line/column/text with no string/attribute/interpolation false positives; J2 strips variant prefix and surrounding ! before select-utility exemption and bannedClassPattern; J3 exercises Modal validCloseTo branches (slash-prefixed string, non-empty object path/name) and backdrop link/close button plus navigateTo/emit close contract at src/components/ui/Modal.tsx:33-89; J4/J7 reflect existing useFieldMeta computed reactivity (src/composables/useFieldMeta.ts:15-36) and TextField slot order at TextField.tsx:70-82; J5 severity helper already returns 2/'error'; J6 explicit admin rows; J8 lockfile evidence names direct eslint-plugin-vue@10.14.0, Prettier formatting, specific transitive updates, and unchanged nuxt/vue/vite/vitest versions, all confirmed against git diff 28b9156..60ab690 (nuxt 4.7.1, vue 3.5.48, vite 8.4.6, vitest 5.1.2 unchanged; @babel duplicate removals, @eslint-community/eslint-utils 4.9.0->4.10.1, semver 7.7.2->7.8.6, @types/node 18.19.127->24.19.5 refs present)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test cases 1-8 and J1-J7 touchpoints cover every accepted finding with exact assertions: J1 false-positive regressions for Vue script string, template attribute string, template interpolation, and TS string containing <template><!-- eslint-disable --></template>; J2 Vue and TSX tests for btn!, !btn, hover:input-error! failing and !mt-0 passing; J3 invalid strings '' and 'events/x' asserting close button/Escape+click close/no navigateTo, and valid objects {path:'/events'} and {name:'events'} asserting backdrop link and Escape navigateTo with that object; J4 description set/change/remove with aria-describedby and #email-hint update/removal plus input-error appears/disappears on errors []; J5 primitive.rules require-disable-reason severity 2 or 'error' via existing severity helper; J6 explicit admin delete and admin send-verification conditional-box rows replacing generic row; J7 non-empty error case asserting #notes-error precedes slot via compareDocumentPosition in addition to hint-before-slot; J8 evidence note. Each test would fail before the corresponding mechanical fix or report update."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded and complete for this revision: pnpm test (37 files and all new assertions), pnpm typecheck, pnpm lint (runs updated local rules), pnpm build, pnpm exec prettier --check pnpm-lock.yaml (lockfile already confirmed Prettier-checked at review round 2), pnpm test:e2e (21 tests matching scripts/check-e2e-results.mjs), built /dev/ui 404 and dev /dev/ui 200 smoke preserving plan guard, and targeted Cypress checks with environment notes. Static challenge did not execute these commands; source/config inspection only and read-only parser/lockfile probes were run."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs section states the supersession transition after check: set review-2 status active, set docs/specs/2026-12-31-primitive-first-ui-review-1.md status superseded, and write docs/reports/write-spec-2026-12-31-primitive-first-ui-review-2.report.json; it also requires updating the new implementation report's lockfile evidence (J8). No runtime code docs change beyond existing guidelines is needed because review-2 affects tests, lint comment parsing, and report evidence only; original spec is already superseded, review-1 currently active, review-2 currently draft, correct before this gate."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope is limited to accepted J1-J8 within approved plan behavior: parsed template comment scanning and ! token normalization in the repo-local ESLint rule, modal/text-field/rule test hardening, and lockfile evidence reporting. No runtime primitive API, auth, UI behavior, API/server/database, dependency version, search-result extraction, Cypress removal, catalog production guard, or page CSS change is smuggled in. Rollback remains revert of review-fix 2 commit and stops only on scope/behavior change; no blanket disables or open gaps."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and J1-J8 are each routed to an explicit touchpoint, shape, test, and docs evidence item, with no hidden product or behavior question deferred to implementation. The J8 evidence location allows either the review-1 report or the new review-2 implementation report, and the Docs section resolves to the new implementation report, which is a mechanical reporting choice not a gap."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Review-2 spec docs/specs/2026-12-31-primitive-first-ui-review-2.md is a new untracked file at HEAD 6574e75 with frontmatter title, status draft, date 2026-12-31, and capitalized Supersedes: docs/specs/2026-12-31-primitive-first-ui-review-1.md matching sibling revision-spec convention. Existing review-1 spec remains active, original spec remains superseded, plan remains active. No prior challenge report exists for key 2026-12-31-primitive-first-ui-review-2, so this is round 1. docs/reports realpath equals /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat/362-primitive-first-ui/docs/reports (real directory under repo, no symlink redirect), round-1 destination does not exist, and the report is written through an exclusive no-follow temp file in that directory before rename."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only against worktree HEAD 6574e75 with the untracked review-2 spec as the artifact; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, built/dev server smoke, and Cypress were not rerun. Read-only checks included a vue-eslint-parser probe confirming templateBody.comments/getAllComments shape and git diff inspection of lockfile versions/transitive updates.",
+      "impact": "medium",
+      "validation": "Implement J1-J8 and run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, pnpm test:e2e (21), built-server/dev /dev/ui checks, and targeted Cypress per spec verification list, then run a fresh review round."
+    },
+    {
+      "text": "J1's use of context.sourceCode.ast.templateBody.comments is compatible with the repo's vue-eslint-parser 10.5.1 and eslint-plugin-vue processor configuration, as confirmed by a read-only parser probe returning template comment value and loc.start and script comments through getAllComments.",
+      "impact": "low",
+      "validation": "Implement J1 and run test/unit/ui-primitives-eslint.spec.ts including the four regression cases and existing directive-line tests."
+    },
+    {
+      "text": "J8's transitive lockfile evidence describes changes from the branch base (28b9156) to review-fix head (60ab690), which is the diff already inspected: direct eslint-plugin-vue@10.14.0, Prettier lockfile formatting, listed transitive updates, and unchanged nuxt/vue/vite/vitest versions.",
+      "impact": "low",
+      "validation": "Record the evidence in the review-2 implementation report and re-check pnpm exec prettier --check pnpm-lock.yaml."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against review-2 spec sha256 734ee5b77b1ea2ba4466a67e2497d8e84288d70bf4fb9f779c895556c4bdbeae, review-1 active spec, original superseded spec, approved plan, review round 2 report J1-J8, issues #362/#358, AGENTS/issue tracker/release contract/glossary/ADRs/ui-guidelines, prior checker and implementation reports, cited rule/test/component/report code, and a read-only vue-eslint-parser probe plus lockfile git diff inspection. J1-J8 are mechanically addressed within plan scope with no supported findings. Risks left open: implementation and new assertions not yet written or run in this static check; J8 report evidence still to be recorded; full UI/regression suites not rerun. Missing audits: none identified. What would raise confidence: implement J1-J8, run pnpm test (including new regression cases), typecheck, lint, build, prettier lockfile check, test:e2e, catalog smoke, targeted Cypress, and fresh review round 3. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 94,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

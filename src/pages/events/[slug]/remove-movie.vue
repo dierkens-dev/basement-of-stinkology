@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { escapeDialog } from "~/utils/escapeDialog";
-
 const { $toast } = useNuxtApp();
 
 const { query, params } = useRoute();
@@ -36,37 +34,28 @@ async function handleConfirm() {
 
 const confirm = ref();
 useFocus(confirm, { initialValue: true });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div v-if="movieViewing" class="modal-box prose">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox v-if="movieViewing" prose>
       <h2>Remove Movie</h2>
       <p>
         You are about to remove <strong>{{ movieViewing.movie.title }}.</strong>
       </p>
-      <div class="modal-action">
-        <NuxtLink :to="`/events/${slug}`" class="btn btn-secondary"
-          >Cancel</NuxtLink
+      <UiModalActions>
+        <UiButtonLink :to="`/events/${slug}`" variant="secondary"
+          >Cancel</UiButtonLink
         >
-        <SubmitButton
+        <UiSubmitButton
           ref="confirm"
-          :is-loading="isSubmitting"
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleConfirm"
         >
           Confirm
-        </SubmitButton>
-      </div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+        </UiSubmitButton>
+      </UiModalActions>
+    </UiModalBox>
+  </UiModal>
 </template>

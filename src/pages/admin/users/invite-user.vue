@@ -8,7 +8,6 @@ import {
   adminUsersPostBodySchema,
 } from "~/features/users";
 import { RoleLevel } from "~/services/prisma.client";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 const validationSchema = toTypedSchema(adminUsersPostBodySchema);
 
@@ -52,16 +51,11 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box prose">
+  <UiModal close-to="/admin/users">
+    <UiModalBox prose>
       <h2>Invite User</h2>
 
       <p
@@ -72,7 +66,7 @@ const { path } = useRoute();
       </p>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="email"
           label="Email"
           name="email"
@@ -80,7 +74,7 @@ const { path } = useRoute();
           auto-focus
         />
 
-        <Select v-bind="role" label="Role" name="role">
+        <UiSelect v-bind="role" label="Role" name="role">
           <option
             v-for="roleOption in Object.keys(RoleLevel)"
             :key="roleOption"
@@ -88,7 +82,7 @@ const { path } = useRoute();
           >
             {{ roleOption }}
           </option>
-        </Select>
+        </UiSelect>
 
         <P
           v-for="error in formErrors"
@@ -97,16 +91,12 @@ const { path } = useRoute();
           >{{ error }}</P
         >
 
-        <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+        <UiModalActions>
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Invite
-          </SubmitButton>
-        </div>
+          </UiSubmitButton>
+        </UiModalActions>
       </form>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink to="/admin/users">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

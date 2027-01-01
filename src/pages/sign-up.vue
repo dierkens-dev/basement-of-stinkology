@@ -21,13 +21,13 @@ definePageMeta({
       </p>
 
       <div class="flex justify-end">
-        <NuxtLink
-          class="btn btn-primary"
+        <UiButtonLink
           to="/sign-in"
           data-cy="sign-up-sign-in-link"
+          variant="primary"
         >
           Sign In
-        </NuxtLink>
+        </UiButtonLink>
       </div>
     </AuthCardBody>
   </AuthCard>

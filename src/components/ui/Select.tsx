@@ -1,10 +1,17 @@
-import clsx from "clsx";
-import type { SelectHTMLAttributes } from "vue";
+import { clsx } from "clsx";
+import {
+  defineComponent,
+  useAttrs,
+  type PropType,
+  type SelectHTMLAttributes,
+} from "vue";
+import { useFieldMeta } from "~/composables/useFieldMeta";
 import { defaultProps } from "~/utils/html-attributes.util";
 import FormControl from "./FormControl";
 import Label from "./Label";
 
 export default defineComponent({
+  inheritAttrs: false,
   props: {
     ...defaultProps,
     label: {
@@ -16,10 +23,14 @@ export default defineComponent({
       default: undefined,
     },
     errors: {
-      type: Array as PropType<string[]> | PropType<string>,
+      type: [Array, String] as PropType<string[] | string>,
       default: () => [],
     },
     autoFocus: {
+      type: Boolean,
+      default: false,
+    },
+    disabled: {
       type: Boolean,
       default: false,
     },
@@ -35,18 +46,24 @@ export default defineComponent({
       type: String as PropType<SelectHTMLAttributes["value"]>,
       default: undefined,
     },
-    onBlur: {
-      type: Function as PropType<SelectHTMLAttributes["onBlur"]>,
-      default: undefined,
-    },
   },
   emits: ["update:value", "blur", "input"],
   setup(props, context) {
+    const attrs = useAttrs();
+    const { errors, controlId, hintId, errorId, describedBy } = useFieldMeta(
+      () => ({
+        id: props.id,
+        name: props.name,
+        description: props.description,
+        errors: props.errors,
+      }),
+    );
+
     return () => {
       function handleOnChange(event: Event) {
         context.emit(
           "update:value",
-          (event.currentTarget as SelectHTMLAttributes).value,
+          (event.currentTarget as HTMLSelectElement).value,
         );
 
         if (props.onChange) {
@@ -54,40 +71,42 @@ export default defineComponent({
         }
       }
 
-      const errors = computed(() => {
-        if (Array.isArray(props.errors)) {
-          return props.errors;
-        }
-
-        if (typeof props.errors === "string" && props.errors.length) {
-          return [props.errors];
-        }
-
-        return [];
-      });
-
       return (
         <FormControl>
-          <Label for={props.id}>{props.label}</Label>
+          <Label for={controlId.value}>{props.label}</Label>
 
           <select
+            {...attrs}
             autofocus={props.autoFocus}
-            class={clsx("select", {
-              "select-error": errors.value.length,
-            })}
-            id={props.id}
+            aria-describedby={describedBy.value || undefined}
+            aria-invalid={errors.value.length ? "true" : undefined}
+            class={clsx(
+              "select w-full",
+              {
+                "select-error": errors.value.length,
+              },
+              props.class,
+            )}
+            disabled={props.disabled}
+            id={controlId.value}
             name={props.name}
             value={props.value}
             onChange={handleOnChange}
-            onBlur={() => context.emit("blur")}
+            onBlur={(event: Event) => context.emit("blur", event)}
           >
             {context.slots.default && context.slots.default()}
           </select>
 
-          {props.description && <div class="text-sm">{props.description}</div>}
+          {props.description && (
+            <div id={hintId.value} class="text-sm">
+              {props.description}
+            </div>
+          )}
 
           {errors.value.length ? (
-            <div class="text-sm text-error py-2">{errors.value.join(" ")}</div>
+            <div id={errorId.value} class="text-sm text-error py-2">
+              {errors.value.join(" ")}
+            </div>
           ) : null}
         </FormControl>
       );

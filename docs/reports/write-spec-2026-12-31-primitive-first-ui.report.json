@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362 is a direct ticket with Source artifact None. Current checkout is the recorded worktree branch feat/362-primitive-first-ui at .worktrees/feat/362-primitive-first-ui. Approved plan docs/plans/2026-12-31-primitive-first-ui.md is active with Chris approval on 2026-12-31; plan challenge round 4 passed with confidence 90 and no findings; no blocking open questions. No existing spec for #362."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-primitive-first-ui-round-4.report.json: outcome pass, recommendation proceed, confidence 90, findings 0, missing audits 0. Rounds 1-3 findings F1-F9 were fixed before approval, and the two final low wording fixes (F8/F9) were checked in round 4."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read the approved plan, ticket #362, linked #358, AGENTS.md, issue tracker config, release contract, glossary, ADRs 0001-0003, auth components and pages, all cited modal/component/page files, layouts, eslint.config.mjs, vitest.config.ts, package.json, scripts/check-e2e-results.mjs, Cypress specs, and Playwright harness. Worktree baseline on 2026-12-31: pnpm test 29 files / 220 tests passed; pnpm lint, pnpm typecheck, and pnpm build passed."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names 13 new/moved ui primitives, 8 root primitive deletions, explicit imports in ui and auth TSX, exact auth component and page changes, all 32 non-primitive control migration files, specific plain/disabled/add button mappings, 16 route modal migrations including both remove-movie paths and loading boxes, test config/deps, 9 new test files, docs/skill/AGENTS updates, dev catalog route, and 3 lint rules with their config scope."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 24 numbered exact test cases: button/submit/link contracts, field/toggle/file contracts, auth card/link classes, modal shell/conditional box/loading/actions, ESLint raw-control/class rules for Vue and JSX, disable-reason enforcement for block/line/next-line forms, config exemption, and four Playwright auth-layout viewports with gutter, input width, spacing, link class, single-line geometry, separator containment, and no-overflow assertions."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm install with lockfile scope, pnpm test (baseline 29 files/220 tests plus new component/rule tests), pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e with EXPECTED_TESTS 17 to 21, 14 targeted Cypress specs including profile-access and auth, built-server /dev/ui 404 check with node --env-file=.env, dev catalog smoke, and grep checks."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translates the approved plan into mechanical interfaces, mappings, tests, and verification without adding scope or behavior decisions. Added require-disable-reason rule, explicit resolveComponent NuxtLink seam, and auth text-link class details enforce the plan's documented-reason, testability, and no-orphan-separator requirements; Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Spec challenge round 3 passed with confidence 88 and no findings; all round-1 and round-2 findings F1-F12 were fixed in spec revisions before this report.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-round-3.report.json"
+    },
+    {
+      "text": "Component dependency compatibility, happy-dom/JSX mounting, browser layout assertions, Cypress credential/session specs, and the production /dev/ui guard remain for implementation and validation.",
+      "impact": "medium",
+      "validation": "Run Slices 1-6 verification commands, including pnpm test/typecheck/lint/build/test:e2e, targeted Cypress, and built-server 404 check."
+    },
+    {
+      "text": "The two low round-3 plan findings were fixed and checked by round 4 pass; the plan gate records the normalized artifact hash that excludes the frontmatter status line, so the apparent raw-file hash difference seen in prior checks is expected and not a mismatch.",
+      "impact": "low",
+      "validation": "Plan gate validation and plan challenge round 4 report."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Approved plan active with round-4 pass 90; spec challenge round 3 passed 88 with no findings and no missing audits. Touched files, APIs, class mappings, tests, and commands are grounded in current repo code and config. Implementation has not run yet: dependency resolution, TSX component mounting in happy-dom, full UI visual fidelity, Playwright/Cypress runs, and production /dev/ui 404 guard remain unverified. What raises confidence: complete implementation Slices 1-6 and run full checks plus browser and built-server verification.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Chris replied 'Approved' on 2026-12-31, approving this spec for implementation; status set active.",
+      "Spec challenge round 3 passed with confidence 88 and no findings; implementation and browser verification remain before release."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 24,
+    "spec.touchpoints": 78,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -75,8 +75,8 @@ const onSubmit = handleSubmit(async () => {
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Update Password</AuthCardTitle>
 
-        <TextField v-bind="code" name="code" type="hidden" />
-        <TextField
+        <UiTextField v-bind="code" name="code" type="hidden" />
+        <UiTextField
           v-bind="password"
           label="Password"
           name="password"
@@ -93,10 +93,10 @@ const onSubmit = handleSubmit(async () => {
         <input type="hidden" name="code" :value="{ code }" />
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             <span v-if="isSubmitting">Updating Password...</span>
             <span v-else>Update Password</span>
-          </SubmitButton>
+          </UiSubmitButton>
         </AuthCardActions>
       </form>
     </AuthCardBody>

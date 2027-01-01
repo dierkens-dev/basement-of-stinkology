@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { escapeDialog } from "~/utils/escapeDialog";
-
 const { params } = useRoute();
 const slug = params.slug;
 
@@ -21,39 +19,30 @@ const handleConfirm = async () => {
 
   isSubmitting.value = false;
 };
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div v-if="event?.data" class="modal-box prose">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox v-if="event?.data" prose>
       <h2>Lock Event</h2>
 
       <p>
         You are about to lock the event <strong>{{ event.data.name }}.</strong>
       </p>
-      <div class="modal-action">
-        <NuxtLink :to="`/events/${event.data.slug}`" class="btn btn-secondary"
-          >Cancel</NuxtLink
+      <UiModalActions>
+        <UiButtonLink :to="`/events/${event.data.slug}`" variant="secondary"
+          >Cancel</UiButtonLink
         >
-        <SubmitButton
+        <UiSubmitButton
           ref="confirm"
-          :is-loading="isSubmitting"
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleConfirm"
         >
           Confirm
-        </SubmitButton>
-      </div>
-    </div>
+        </UiSubmitButton>
+      </UiModalActions>
+    </UiModalBox>
     <div v-else class="loading loading-bars loading-lg"></div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+  </UiModal>
 </template>

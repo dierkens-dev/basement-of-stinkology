@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/362-primitive-first-ui",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit SHA e067f24332f3e994755ddc1a56ef93f1a7149f11; code head 8c9653578bfa37c85095aeb4af47d2e83541f175; worktree clean at review time."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed confidence 90, spec challenge round 3 pass/proceed confidence 88, findings 0, audits_missing 0; both active with approval."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge verified findings against source, base commit, and tests; deduped and scored confidence/impact, accepted 19 findings, assigned medium/low severity fix dispositions, overall confidence 88, verdict revise."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected 3 findings with reasons: L2 #5 CardBody/CardTitle imports (out of spec explicit-import scope, no failure path); L2 #8 shared Button visual props (no behavioral drift, pure DRY preference); L3 #2 AuthCardLinks fixture test (matches spec test 11, real pages covered by Playwright)."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens verified core plan scope and found F1-F7/F19 behavior and conformance defects: duplicate blur dispatch, dropped class prop, catalog select binding, catalog modal close state, invalid closeTo Esc handling, stale guideline refs, add-event Esc path."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Lens found field contract duplication/drift F7, no-control-classes regex/call gaps F8, require-disable-reason source scan F9, dead escapeDialog F10, lockfile churn F11, transitive test dependency F12, stale exception refs F6, catalog modal close F4, plus rejected pure DRY/import findings."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Lens found weak Playwright layout assertions F13, missing modal page patterns F14, config severity test gap F15, disable-reason line assertions F16, TextField order/empty-array gap F17, Toggle labelInput association gap F18, plus UiTextField class drop F2 merge."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Lens found no security/data-safety vulnerability; accepted low issues no-control-classes clsx call gap F8 and Add Event Esc target change F19; noted built production /dev/ui guard and no secret/data/auth changes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "src/components/ui/TextField.tsx:83-88, src/components/ui/Select.tsx:117-122, src/components/ui/Input.tsx:31-34 | onBlur listener runs twice because context.emit('blur') invokes vnode onBlur and then props.onBlur(event) invokes it again; vee-validate bindings supply onBlur. Fix: use one invocation path and assert call count/event.",
+      "evidence": "Review lens and judge evidence at src/components/ui/TextField.tsx:83-88, src/components/ui/Select.tsx:117-122, src/components/ui/Input.tsx:31-34: onBlur listener runs twice because context.emit('blur') invokes vnode onBlur and then props.onBlur(event) invokes it again; vee-validate bindings supply onBlur. Fix: use one invocation path and assert call count/event.",
+      "location": "src/components/ui/TextField.tsx:83-88, src/components/ui/Select.tsx:117-122, src/components/ui/Input.tsx:31-34"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "src/components/ui/TextField.tsx:67-89 | UiTextField declares class through defaultProps but never applies it to FormControl or Input, dropping caller classes. Fix: merge props.class consistently and add a forwarding test.",
+      "evidence": "Review lens and judge evidence at src/components/ui/TextField.tsx:67-89: UiTextField declares class through defaultProps but never applies it to FormControl or Input, dropping caller classes. Fix: merge props.class consistently and add a forwarding test.",
+      "location": "src/components/ui/TextField.tsx:67-89"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "src/pages/dev/ui.vue:84-93, src/components/ui/Select.tsx:42-48,55,85-89 | Catalog uses v-model on UiSelect, which uses value/update:value, so selectedRole never initializes or updates. Fix: use v-model:value or explicit :value/@update:value.",
+      "evidence": "Review lens and judge evidence at src/pages/dev/ui.vue:84-93, src/components/ui/Select.tsx:42-48,55,85-89: Catalog uses v-model on UiSelect, which uses value/update:value, so selectedRole never initializes or updates. Fix: use v-model:value or explicit :value/@update:value.",
+      "location": "src/pages/dev/ui.vue:84-93, src/components/ui/Select.tsx:42-48,55,85-89"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "src/pages/dev/ui.vue:160-177, src/components/ui/Modal.tsx:33-40,56-66 | Catalog modal demos use same-route close-to='/dev/ui' and no @close, so backdrop/Escape cannot reset local modal state. Fix: local close handler or omit closeTo and handle close.",
+      "evidence": "Review lens and judge evidence at src/pages/dev/ui.vue:160-177, src/components/ui/Modal.tsx:33-40,56-66: Catalog modal demos use same-route close-to='/dev/ui' and no @close, so backdrop/Escape cannot reset local modal state. Fix: local close handler or omit closeTo and handle close.",
+      "location": "src/pages/dev/ui.vue:160-177, src/components/ui/Modal.tsx:33-40,56-66"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "src/components/ui/Modal.tsx:33-40 | Esc calls navigateTo unguarded for invalid truthy closeTo and never emits close; plan requires invalid closeTo to emit close rather than throw/reject. Fix: validate/catch navigation and emit close; add tests.",
+      "evidence": "Review lens and judge evidence at src/components/ui/Modal.tsx:33-40: Esc calls navigateTo unguarded for invalid truthy closeTo and never emits close; plan requires invalid closeTo to emit close rather than throw/reject. Fix: validate/catch navigation and emit close; add tests.",
+      "location": "src/components/ui/Modal.tsx:33-40"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "docs/agents/ui-guidelines.md:88-92 | Exception line references are stale versus current layouts/default.vue and PublicHeader.vue lines. Fix: update to current lines or stable selectors.",
+      "evidence": "Review lens and judge evidence at docs/agents/ui-guidelines.md:88-92: Exception line references are stale versus current layouts/default.vue and PublicHeader.vue lines. Fix: update to current lines or stable selectors.",
+      "location": "docs/agents/ui-guidelines.md:88-92"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "src/components/ui/TextField.tsx:31-53,67-105; Select.tsx:60-82,97-139; FileInput.tsx:40-62,64-95 | Field id/error/aria/hint logic is copied three ways and has drifted. Fix: centralize shared field meta/shell contract or otherwise remove duplication.",
+      "evidence": "Review lens and judge evidence at src/components/ui/TextField.tsx:31-53,67-105; Select.tsx:60-82,97-139; FileInput.tsx:40-62,64-95: Field id/error/aria/hint logic is copied three ways and has drifted. Fix: centralize shared field meta/shell contract or otherwise remove duplication.",
+      "location": "src/components/ui/TextField.tsx:31-53,67-105; Select.tsx:60-82,97-139; FileInput.tsx:40-62,64-95"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "summary": "eslint-rules/ui-primitives.mjs:1-11,9-59,131-204 | no-control-classes false-positives on select-none/text/all/auto, false-negatives on variant-prefixed tokens (hover:btn-primary, sm:input-error), and misses clsx(...) CallExpression args. Fix: narrow select utility handling, normalize variant prefixes, traverse call args; add tests and update spec wording if needed.",
+      "evidence": "Review lens and judge evidence at eslint-rules/ui-primitives.mjs:1-11,9-59,131-204: no-control-classes false-positives on select-none/text/all/auto, false-negatives on variant-prefixed tokens (hover:btn-primary, sm:input-error), and misses clsx(...) CallExpression args. Fix: narrow select utility handling, normalize variant prefixes, traverse call args; add tests and update spec wording if needed.",
+      "location": "eslint-rules/ui-primitives.mjs:1-11,9-59,131-204"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "summary": "eslint-rules/ui-primitives.mjs:206-240 | require-disable-reason regex-scans raw source instead of directive comments, so copy/strings containing eslint-disable are reported and block reasons on following lines are missed. Fix: use comments/disable directives and comment locations.",
+      "evidence": "Review lens and judge evidence at eslint-rules/ui-primitives.mjs:206-240: require-disable-reason regex-scans raw source instead of directive comments, so copy/strings containing eslint-disable are reported and block reasons on following lines are missed. Fix: use comments/disable directives and comment locations.",
+      "location": "eslint-rules/ui-primitives.mjs:206-240"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "summary": "src/utils/escapeDialog.ts:1-6 | Obsolete escapeDialog utility remains with no imports after modal migration. Fix: delete it.",
+      "evidence": "Review lens and judge evidence at src/utils/escapeDialog.ts:1-6: Obsolete escapeDialog utility remains with no imports after modal migration. Fix: delete it.",
+      "location": "src/utils/escapeDialog.ts:1-6"
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "summary": "pnpm-lock.yaml | Lockfile was globally reformatted (6662 insertions/12047 deletions for three devDependencies) and fails Prettier check, obscuring transitive changes. Fix: regenerate with declared pnpm version and Prettier format; record unavoidable transitive updates.",
+      "evidence": "Review lens and judge evidence at pnpm-lock.yaml: Lockfile was globally reformatted (6662 insertions/12047 deletions for three devDependencies) and fails Prettier check, obscuring transitive changes. Fix: regenerate with declared pnpm version and Prettier format; record unavoidable transitive updates.",
+      "location": "pnpm-lock.yaml"
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "summary": "test/unit/ui-primitives-eslint.spec.ts:7-10,36-39 | Rule tests resolve transitive eslint-plugin-vue via @nuxt/eslint-config rather than a declared devDependency. Fix: declare eslint-plugin-vue or remove that test dependency.",
+      "evidence": "Review lens and judge evidence at test/unit/ui-primitives-eslint.spec.ts:7-10,36-39: Rule tests resolve transitive eslint-plugin-vue via @nuxt/eslint-config rather than a declared devDependency. Fix: declare eslint-plugin-vue or remove that test dependency.",
+      "location": "test/unit/ui-primitives-eslint.spec.ts:7-10,36-39"
+    },
+    {
+      "id": "F13",
+      "severity": "medium",
+      "summary": "test/e2e/auth-layout.spec.ts:46-47,94-104,137-192 | Layout assertions can pass vacuously: a.link-only query misses lost links, arrays are not asserted non-empty, null submitToLinksGap skips spacing check. Fix: assert expected links/counts/non-empty arrays and require gap on pages with action links.",
+      "evidence": "Review lens and judge evidence at test/e2e/auth-layout.spec.ts:46-47,94-104,137-192: Layout assertions can pass vacuously: a.link-only query misses lost links, arrays are not asserted non-empty, null submitToLinksGap skips spacing check. Fix: assert expected links/counts/non-empty arrays and require gap on pages with action links.",
+      "location": "test/e2e/auth-layout.spec.ts:46-47,94-104,137-192"
+    },
+    {
+      "id": "F14",
+      "severity": "medium",
+      "summary": "test/component/modal.spec.ts:72-119 | Spec test 13 page patterns are missing: no remove-movie event/watch-list or admin missing-data cases, no loading-box-inside-UiModalBox case, prose=false absent, non-Escape key no-op untested. Fix: add the required tests.",
+      "evidence": "Review lens and judge evidence at test/component/modal.spec.ts:72-119: Spec test 13 page patterns are missing: no remove-movie event/watch-list or admin missing-data cases, no loading-box-inside-UiModalBox case, prose=false absent, non-Escape key no-op untested. Fix: add the required tests.",
+      "location": "test/component/modal.spec.ts:72-119"
+    },
+    {
+      "id": "F15",
+      "severity": "low",
+      "summary": "test/unit/ui-primitives-eslint.spec.ts:229-254 | Config test only checks toBeDefined, so off/warn rules still pass. Fix: assert severity error or assert lintText reports violation.",
+      "evidence": "Review lens and judge evidence at test/unit/ui-primitives-eslint.spec.ts:229-254: Config test only checks toBeDefined, so off/warn rules still pass. Fix: assert severity error or assert lintText reports violation.",
+      "location": "test/unit/ui-primitives-eslint.spec.ts:229-254"
+    },
+    {
+      "id": "F16",
+      "severity": "low",
+      "summary": "test/unit/ui-primitives-eslint.spec.ts:161-226 | require-disable-reason tests map only messages and never assert reported line/column required by spec test 24. Fix: assert reported line for bare directives in Vue and JSX.",
+      "evidence": "Review lens and judge evidence at test/unit/ui-primitives-eslint.spec.ts:161-226: require-disable-reason tests map only messages and never assert reported line/column required by spec test 24. Fix: assert reported line for bare directives in Vue and JSX.",
+      "location": "test/unit/ui-primitives-eslint.spec.ts:161-226"
+    },
+    {
+      "id": "F17",
+      "severity": "low",
+      "summary": "test/component/text-field.spec.ts:95-103 | Slot ordering is not asserted and errors: [] empty-array case is missing. Fix: assert DOM order after hint/error and add errors: [] absence/invalid assertions.",
+      "evidence": "Review lens and judge evidence at test/component/text-field.spec.ts:95-103: Slot ordering is not asserted and errors: [] empty-array case is missing. Fix: assert DOM order after hint/error and add errors: [] absence/invalid assertions.",
+      "location": "test/component/text-field.spec.ts:95-103"
+    },
+    {
+      "id": "F18",
+      "severity": "low",
+      "summary": "test/component/toggle.spec.ts:7-36 | No assertion that label wraps/associates with input. Fix: assert containment and/or label click toggles input.",
+      "evidence": "Review lens and judge evidence at test/component/toggle.spec.ts:7-36: No assertion that label wraps/associates with input. Fix: assert containment and/or label click toggles input.",
+      "location": "test/component/toggle.spec.ts:7-36"
+    },
+    {
+      "id": "F19",
+      "severity": "low",
+      "summary": "src/pages/events/add-event.vue:57 | Add Event modal Esc destination changed from parent path /events to /events/. Fix: use /events.",
+      "evidence": "Review lens and judge evidence at src/pages/events/add-event.vue:57: Add Event modal Esc destination changed from parent path /events to /events/. Fix: use /events.",
+      "location": "src/pages/events/add-event.vue:57"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "All four lenses ran in fresh contexts at HEAD e067f24332f3e994755ddc1a56ef93f1a7149f11; judge verified source and base behavior.",
+      "impact": "low",
+      "validation": "Findings are routed to a review-fix spec revision and fresh implementation/review round."
+    },
+    {
+      "text": "Reported Cypress auth-recovery timeout on POST /api/auth/sign-in-link was treated as environmental and not a review finding.",
+      "impact": "low",
+      "validation": "Re-run with normal app environment and credentials during validation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Four fresh lenses evaluated the diff against the approved plan/spec and base behavior; judge accepted 19 low/medium findings with fix dispositions (no block/escalate), rejected 3, overall confidence 88. All reported checks were static/scripted; judge did not rerun full browser suites. Missing audits: none identified. What would raise confidence: apply the accepted findings, rerun full checks and browser/Cypress suites, then run a fresh review round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 27,
+    "review.findings_accepted": 19,
+    "review.findings_rejected": 3,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

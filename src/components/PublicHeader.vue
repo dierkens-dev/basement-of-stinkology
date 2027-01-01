@@ -24,6 +24,7 @@ watch(() => route.fullPath, closeMenu);
           class="dropdown group lg:hidden"
           data-cy="public-mobile-menu"
         >
+          <!-- eslint-disable ui-primitives/no-control-classes -- Mobile menu disclosure uses summary -->
           <summary
             class="btn btn-square btn-ghost"
             aria-label="Open menu"
@@ -32,6 +33,7 @@ watch(() => route.fullPath, closeMenu);
             <v-icon name="px-menu" />
             <span class="sr-only">Open menu</span>
           </summary>
+          <!-- eslint-enable ui-primitives/no-control-classes -->
           <ul
             class="dropdown-content menu z-[1] mt-3 hidden w-56 rounded-box bg-base-100 p-2 shadow group-open:block"
           >
@@ -70,12 +72,13 @@ watch(() => route.fullPath, closeMenu);
           </ul>
         </details>
 
-        <NuxtLink
+        <UiButtonLink
           to="/"
-          class="btn btn-ghost normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl"
           data-cy="public-brand"
+          variant="ghost"
+          class="normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl"
           @click="closeMenu"
-          >Basement of Stinkology</NuxtLink
+          >Basement of Stinkology</UiButtonLink
         >
       </div>
 
@@ -95,11 +98,12 @@ watch(() => route.fullPath, closeMenu);
             >
           </li>
           <li>
-            <NuxtLink
+            <UiButtonLink
               to="/sign-in"
-              class="btn btn-primary btn-sm"
               data-cy="public-sign-in"
-              >Sign in</NuxtLink
+              variant="primary"
+              size="sm"
+              >Sign in</UiButtonLink
             >
           </li>
         </ul>

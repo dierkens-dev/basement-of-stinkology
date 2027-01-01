@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #362 review-fix revision 4",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #362 stage implement, active review-4 spec docs/specs/2026-12-31-primitive-first-ui-review-4.md recorded sha256 2e8319708b9d87cf2bb927a825f6aba9be302a99c0e1b0e91738085a2d54b293, superseded review-3 spec, plan, review round4 report, human authorization, AGENTS, issue tracker; checkout matches worktree branch."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass/proceed 90; review-4 spec challenge round2 pass/proceed 93 findings 0 audits_missing 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Added string/object control-character closeTo tests for tab/LF/CR/backslash runtime forms and implemented lint-clean rooted path regex."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test 37 files / 286 tests passed; pnpm test:e2e 21 passed / 0 skipped; pnpm typecheck, pnpm lint, pnpm build passed; pnpm exec prettier --check pnpm-lock.yaml passed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test 286 passed; pnpm test:e2e 21 passed; prettier check lockfile passed. Rooted path regex rejects //, backslash, whitespace, and Unicode control characters while accepting valid single-slash paths."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; report commit evidence-only docs delta after code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Applied R4-F1 only: strict rooted path regex and control-character string/object modal tests; valid path/name targets preserved; no API/server/data changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human authorized another fix round after fix-loop cap for R4-F1.",
+      "impact": "low",
+      "validation": "All checks pass; fresh review round 5 follows."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "R4-F1 implemented with lint-clean regex and control-character regression tests; pnpm test 37/286, typecheck, lint, build, test:e2e 21/21, prettier lockfile pass. No missing audits.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 286,
+    "implement.files_changed": 2,
+    "implement.fix_round": 1,
+    "implement.confidence": 95,
+    "implement.audits_missing": 0
+  }
+}

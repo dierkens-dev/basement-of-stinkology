@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-4.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362, plan, review round4 R4-F1, human authorization after fix-loop cap, worktree record."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass 90; review-4 spec challenge round2 pass/proceed 93 findings 0 audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review-4 spec, prior specs, plan, review round4 report, tickets, AGENTS, issue tracker, release contract, glossary, ADRs, checker reports, Modal/tests."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec defines strict lint-clean rooted path regex and string/object invalid control-character tests plus valid target preservation."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec covers invalid tab/LF/CR/backslash string/object paths and existing valid path/name targets."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test/typecheck/lint/build/prettier check/test:e2e 21."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Translate R4-F1 within approved plan validation cleanup; Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-4 spec passed challenge round2 confidence 93 no findings.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-4-round-2.report.json"
+    },
+    {
+      "text": "Implementation and full verification pending.",
+      "impact": "medium",
+      "validation": "Run after applying R4-F1."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec mechanically covers R4-F1 with lint-clean regex, pass 93; implementation still pending. No missing audits.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 2,
+    "spec.touchpoints": 2,
+    "spec.confidence": 93,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -3,7 +3,6 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
 import { z } from "zod";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 useHead({
   title: () => "Upload Avatar - Profile - Basement of Stinkology",
@@ -66,50 +65,33 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div
+  <UiModal close-to="/users/me/profile">
+    <UiModalBox
       v-if="!isVerified"
-      class="modal-box prose"
       data-cy="profile-avatar-verify-message"
+      prose
     >
       Verify your email to edit your profile or upload an avatar.
-    </div>
-    <div v-else class="modal-box prose">
+    </UiModalBox>
+    <UiModalBox v-else prose>
       <h2>Upload Avatar</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <input
-          type="file"
-          class="file-input"
+        <UiFileInput
           accept="image/gif, image/jpeg, image/png, image/webp"
+          :errors="submitCount > 0 && errors.file ? errors.file : []"
           @change="handleChange"
         />
 
-        <div
-          v-if="errors.file && submitCount > 0"
-          class="text-sm text-error py-2"
-        >
-          {{ errors.file }}
-        </div>
-
-        <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+        <UiModalActions>
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Upload
-          </SubmitButton>
-        </div>
+          </UiSubmitButton>
+        </UiModalActions>
       </form>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/users/me/profile`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

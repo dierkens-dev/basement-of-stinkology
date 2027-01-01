@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #362",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #362 via gh (OPEN, stage:implement, direct ticket with Source artifact None), active plan docs/plans/2026-12-31-primitive-first-ui.md, active spec docs/specs/2026-12-31-primitive-first-ui.md with recorded artifact sha256 ee4c7b753ddc2f670093e3ac27eba10b923e3423fbba6f65252856e5e8ded182, AGENTS.md, docs/agents/ui-guidelines.md, and issue-tracker config. Checkout is recorded worktree branch feat/362-primitive-first-ui at .worktrees/feat/362-primitive-first-ui. Plan and spec were approved by Chris on 2026-12-31; docs/agents/issue-tracker.md setup refresh was approved and committed first."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2026-12-31-primitive-first-ui-round-4.report.json: pass/proceed, confidence 90, findings 0, missing audits 0. Latest spec challenge report docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-round-3.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts are status active with recorded approval."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote failing tests before implementation in each slice: button/text-field/select component specs failed with missing ui imports (3 failing suites), toggle/file-input specs failed with missing imports (2 failing suites), auth-card spec failed with ReferenceError defineComponent before auth imports/contracts, modal spec failed with missing modal imports, and ESLint rule spec failed with missing eslint-rules plugin. Implemented the corresponding primitives/rules afterward. Two rule-test Vue cases were then adjusted to put disable comments on their own line so vue-eslint-parser comment directives applied, and the plain button wrapper was corrected with display: contents after the movie-dto-ui Cypress layout check caught row overflow."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 37 files / 274 tests passed (baseline 29 files / 220 tests). pnpm test:e2e with build: 21 passed / 0 skipped, exact EXPECTED_TESTS check ok; four new auth-layout tests passed at 320x568, 375x812, 768x1024, and 1280x800 alongside existing account-email, movies, smoke, uploads, and watch-providers specs. Built-server Cypress movie-dto-ui.cy.ts rerun after plain-button fix: 19 passing / 0 failing / 0 pending. Earlier targeted Cypress run: public-shell 20 passing / 1 pending token-gated; home-preview 4 passing; movie-refresh 6 passing; install 19 passing; auth-recovery 21 passing / 1 failing environment timeout on POST /api/auth/sign-in-link (30s, server request timed out without a response; unrelated to UI primitive code and recorded as residual); home 15 pending, events-states 19 pending, remove-movie-modal 4 pending due existing session/credential gating."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 37 files/274 tests passed; pnpm typecheck exit 0; pnpm lint exit 0 with all three repo-local rules active and deterministic exception comments passing; pnpm build exit 0. Built production server with AUTH_ORIGIN and local .env: GET / 200 and GET /dev/ui 404. Dev server: GET /dev/ui 200 with dev-ui, buttons, fields, toggle, file-input, modal, auth, modal-normal, modal-missing, and modal-loading markers. Grep confirms only documented raw input exceptions (drawer checkbox, hidden input) and documented disclosure trigger class exceptions remain outside src/components/ui/."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head 8c9653578bfa37c85095aeb4af47d2e83541f175. Spec/plan/challenge docs commits precede implementation; this report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation matches the approved spec: moved generic controls and deleted obsolete root primitive files; added ButtonLink, Toggle, FileInput, Modal, ModalBox, ModalActions contracts; migrated all current raw control and banned-class violations; fixed #358 through AuthCard/AuthCardActions/AuthCardLinks and auth page text links; migrated 16 route modals preserving conditional box absence and bare loading; added ui guidelines, project skill, AGENTS links, dev-only /dev/ui catalog, repo-local ESLint rules and tests. No API, server, database, auth-provider, validation, or unrelated feature changes. Recorded follow-up candidates: the password-update duplicate hidden code input and pre-existing token-gated Cypress specs remain unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The three added devDependencies (@vue/test-utils 2.6.0, happy-dom 21.0.4, @vitejs/plugin-vue-jsx 5.1.8) resolved compatibly with Nuxt 4.7.1, Vue 3.5.48, Vite 8.4.6, and Vitest 5.1.2; existing unit tests stay in node and component tests use happy-dom per-file.",
+      "impact": "low",
+      "validation": "pnpm test 274/274, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e 21/21 passed."
+    },
+    {
+      "text": "The plain UiButton label wrapper uses display: contents so search-result row buttons preserve the existing flex child layout while still supporting loading invisibility; covered by component test and movie-dto-ui Cypress rerun.",
+      "impact": "medium",
+      "validation": "test/component/button.spec.ts asserts contents class for plain variant; Cypress movie-dto-ui 19/19 passed after the fix."
+    },
+    {
+      "text": "Targeted Cypress auth-recovery had one environment request timeout on POST /api/auth/sign-in-link against the local built server; the UI auth recovery checks around it passed and no server code changed in this ticket. Credential/session-gated specs (home, events-states, remove-movie-modal) stayed pending as in baseline.",
+      "impact": "medium",
+      "validation": "Re-run auth-recovery with the project's normal app environment and credentials during validation; record pending baseline specs without changing them."
+    },
+    {
+      "text": "Spec files are dated 2026-12-31 and the worktree's local .env is absent; built-server checks used the main checkout .env via --env-file with AUTH_ORIGIN set explicitly.",
+      "impact": "low",
+      "validation": "Production build served GET / 200 and GET /dev/ui 404; dev server served /dev/ui 200 with markers."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All spec implementation touchpoints are implemented and committed at code head 8c9653578bfa37c85095aeb4af47d2e83541f175. pnpm test 37 files/274 tests, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e 21/21 pass; built-server /dev/ui 404 and dev /dev/ui 200 marker checks pass; movie-dto-ui Cypress 19/19 passes after fixing plain button flex wrapper. Residual risks: one auth-recovery Cypress request timed out against the local built server in this environment, credential/session-gated Cypress specs remain pending, and visual QA on physical devices was not performed. No missing audits. What would raise confidence: run the full Cypress suite with the normal dev app/credentials, verify auth-recovery offline service setup, and perform review/validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 274,
+    "implement.files_changed": 77,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}

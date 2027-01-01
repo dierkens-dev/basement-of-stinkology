@@ -33,7 +33,7 @@ const { percent } = useNinjaToasterProgress();
         <div class="text-xs">{{ props.message }}</div>
       </div>
 
-      <button class="btn btn-sm" @click="close()">Dismiss</button>
+      <UiButton size="sm" @click="close()">Dismiss</UiButton>
     </div>
 
     <progress

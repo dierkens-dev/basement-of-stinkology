@@ -5,8 +5,6 @@ import { useForm } from "vee-validate";
 import { type EventsPostErrors, eventsPostBodySchema } from "~/features/events";
 import { componentBindsConfig } from "~/features/forms";
 import { trackEvent } from "~/utils/analytics";
-import { escapeDialog } from "~/utils/escapeDialog";
-const { path } = useRoute();
 useHead({
   title: () => `Add Event - Basement of Stinkology`,
 });
@@ -56,16 +54,12 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box prose">
+  <UiModal close-to="/events">
+    <UiModalBox prose>
       <h2>Add Event</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="name"
           :errors="errors.name"
           label="Name"
@@ -73,14 +67,14 @@ const onSubmit = handleSubmit(async (values) => {
           auto-focus
         />
 
-        <TextField
+        <UiTextField
           v-bind="slug"
           :errors="errors.slug"
           label="slug"
           name="slug"
         />
 
-        <TextField
+        <UiTextField
           v-bind="year"
           :errors="errors.year"
           label="Year"
@@ -95,16 +89,12 @@ const onSubmit = handleSubmit(async (values) => {
           >{{ error }}</P
         >
 
-        <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+        <UiModalActions>
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
-          </SubmitButton>
-        </div>
+          </UiSubmitButton>
+        </UiModalActions>
       </form>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

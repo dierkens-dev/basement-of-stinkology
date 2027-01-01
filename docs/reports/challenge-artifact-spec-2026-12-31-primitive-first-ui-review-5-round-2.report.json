@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-5.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised review-5 spec (sha256 ed7bab64a9a40aef629497e2d2370d4b42a0da0d6b22fcafc14f8c8a3f765943, status draft), review-4 active spec, review-1/2/3/original superseded specs, active plan docs/plans/2026-12-31-primitive-first-ui.md (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review-change-362-primitive-first-ui-round-5.report.json (sha256 f4b63d29fb83e29a8706e007e5dc7ef082de7c00f4429d30728ad68886e27706; R5-F1 low), previous review-5 round-1 challenge report (sha256 2f7ec44edc83c24f23af7738a5850e4d383eb5dfca340bb321bb11e912273b59; one low finding), issue #362 via read-only gh (OPEN, stage:spec, sdlc-state lastTransitionReason \"Human authorized docs fix for R5-F1 and review round 6\"), linked issue #358 (OPEN), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, docs/agents/ui-guidelines.md, and prior checker/implement/write-spec reports. The revision only corrects stale report filename references and the dependent round-1 report hash reference in round-2 report, staying within review round 5 R5-F1 and the ticket authorization without dropping prior spec scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision makes no product, scope, or behavior decision. Lines 22-23 define mechanical edits to three committed report JSON files: replace stale 2027-01-01 report filename references with existing 2026-12-31 paths, recompute the edited round-1 report raw SHA-256, update the two round-2 report fields that cite it (lines 12 and 86), preserve schema/fields except those references, and treat historical hashes embedded in older checker narrative as snapshots. That is an explicit resolution of round-1 finding spec-evidence-hash-drift within R5-F1."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Target files and stale references verified: write-spec-2026-12-31-primitive-first-ui-review-4.report.json:50 cites nonexistent challenge-artifact-spec-2027-01-01-primitive-first-ui-review-4-round-2.report.json; challenge-artifact-spec-2026-12-31-primitive-first-ui-review-4-round-1.report.json:42 and :88 cite nonexistent 2027-01-01 write-spec/challenge paths; round-2 report:42 and :80 cite nonexistent 2027-01-01 write-spec/challenge paths. All actual 2026-12-31 target files exist. The round-2 report cites round-1 report sha256 9966d7286c3a1a5998f92645408ebb9a1e87fc4c2f080867ed322b9fbebf4da6 exactly twice at lines 12 and 86, matching the spec. Current raw sha256 of round-1 report is 9966d728..., proving the edit changes it. Non-path historical 2027-01-01 mentions at round-1 lines 57/86 and round-2 lines 57/78 are narrative, not report paths, and are preserved under the schema-preservation constraint. Code/test state at HEAD 0eb75f3062377ec96126f76d90753be538a4d444 matches code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a: git tree IDs for src, test, eslint-rules, package.json, pnpm-lock.yaml, scripts, eslint.config.mjs, vitest.config.ts, and nuxt.config.ts are identical."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round-1 finding spec-evidence-hash-drift is fixed. Spec line 23 now explicitly requires recomputing the round-1 report raw SHA-256 after text edits and updating the two round-2 report fields that record the round-1 report hash (verified lines 12 and 86), and states that preservation of schema/fields excludes these filename and round-1 hash references while historical hashes inside older checker narrative remain historical snapshots. Report schema is unchanged; only specific path and hash text values change. No stale recorded round-1 hash remains unaddressed elsewhere in the repo (grep for 9966d728 finds only round-2 lines 12 and 86)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Test case 1 now covers both path and hash consistency: all referenced report paths in review-4 write-spec and challenge reports must resolve to existing files, the round-2 recorded round-1 report hash must match the current raw SHA-256 of round-1 report after edits (except clearly labeled historical narrative snapshots), and final hashes must be recorded. The path check is non-vacuous before implementation because five references currently point to nonexistent 2027-01-01 files; the hash check is non-vacuous because line 23 edits the hashed round-1 file. Test case 2 is supported by identical git tree IDs at HEAD and a39864a."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands map to repo package.json scripts: pnpm test (vitest run), pnpm typecheck (nuxi typecheck), pnpm lint (eslint .), pnpm build (nuxt build), and pnpm test:e2e (playwright test plus scripts/check-e2e-results.mjs with EXPECTED_TESTS=21 confirmed). \"Check referenced files exist\" and \"confirm no source diff\" define expected outcomes, and code/test trees at HEAD and a39864a are identical. Static challenge did not run the commands."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Post-pass docs transition matches current state: review-5 draft, review-4 active, review-3/2/1/original superseded, plan active. After pass, review-5 becomes active and review-4 superseded, write-spec-2026-12-31-primitive-first-ui-review-5.report.json and a docs-only implementation report are written, and rollback is a docs commit revert. No glossary, ADR, release notes, migrations, or generated-code updates are required for this docs-only fix; CHANGELOG.md is user-facing only per docs/agents/release.md."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to stale report filename references and the dependent round-1 hash references in three committed report JSON files. No src, test, config, dependency, lockfile, schema, or behavior changes are allowed; test case 2 pins code/test state at a39864a, verified by identical git tree object IDs at HEAD. The authorized docs fix and review round 6 are recorded in ticket #362 sdlc-state."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and no product/behavior question is deferred. Round-1 finding spec-evidence-hash-drift is resolved in the spec text rather than hidden."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "review-5 is a new untracked file on feat/362-primitive-first-ui at HEAD 0eb75f3; frontmatter title, status draft, date 2027-01-01, and Supersedes review-4 follow revision-spec convention and repo precedent (review-4 uses date 2027-01-01 with 2026-12-31 filename). Current review-4 is active and review-5 draft before the gate. Highest prior report for artifact key 2026-12-31-primitive-first-ui-review-5 is round 1 (partial/revise), so this is round 2 and the consecutive revise streak ends with this pass. docs/reports resolves to the real directory inside the worktree with no symlink redirect; destination was absent, not a symlink, and is written via a new exclusive no-follow temporary file in docs/reports before rename."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Editing the tracked review-4 write-spec and challenge reports in place, including recomputing and updating the round-1 report hash in round-2 report, is authorized by review round 5 R5-F1 and ticket #362 sdlc-state lastTransitionReason; no separate report immutability policy contradicts it.",
+      "impact": "low",
+      "validation": "Confirm the human authorization remains recorded in ticket #362 and limit edits to stale filename text plus the two required hash references."
+    },
+    {
+      "text": "Non-path historical 2027-01-01 mentions in the review-4 spec date and round-1/round-2 caller-key explanations (round-1 lines 57/86, round-2 lines 57/78), and historical hashes embedded in older checker narrative, are intended to remain unchanged as historical snapshots; test case 1 targets report path strings and the required round-1 report hash fields.",
+      "impact": "low",
+      "validation": "Implement only the filename and round-1 hash edits named in the spec, then confirm no other report text changes."
+    },
+    {
+      "text": "This challenge was static and read-only against worktree HEAD 0eb75f3 with untracked review-5 spec and round-1 report; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, and the report edits were not executed. Code/test state was checked via git tree IDs against a39864a.",
+      "impact": "medium",
+      "validation": "Implement the docs-only spec edits, verify paths and recomputed hashes, run the listed verification commands, and complete a fresh review round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised review-5 spec sha256 ed7bab64a9a40aef629497e2d2370d4b42a0da0d6b22fcafc14f8c8a3f765943, prior specs, active plan sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb, review round 5 report sha256 f4b63d29fb83e29a8706e007e5dc7ef082de7c00f4429d30728ad68886e27706, review-5 round-1 challenge report sha256 2f7ec44edc83c24f23af7738a5850e4d383eb5dfca340bb321bb11e912273b59, issues #362/#358 via read-only gh, AGENTS/issue-tracker/release contract/glossary/ADRs/ui-guidelines, checker/implement/write-spec reports, cited report files and line numbers, round-1/round-2 report hashes, git tree hashes at HEAD and a39864a, package.json scripts, scripts/check-e2e-results.mjs EXPECTED_TESTS 21, and docs/reports containment. Round-1 finding spec-evidence-hash-drift is fixed: line 23 defines filename edits, recomputation of round-1 raw SHA-256, update of round-2 lines 12 and 86, preservation limits, and historical-snapshot treatment, and test case 1 asserts path and hash consistency and records final hashes. Risks left open: edits and full pnpm verification are unexecuted; historical non-path 2027 mentions and older narrative hashes are preserved by design. Missing audits: 0. What would raise confidence: implement the docs-only edit, verify all paths and recomputed hashes, run verification, and complete a fresh review round. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 94,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

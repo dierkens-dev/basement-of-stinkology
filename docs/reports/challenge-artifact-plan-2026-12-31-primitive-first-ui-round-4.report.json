@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/plans/2026-12-31-primitive-first-ui.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Round-4 fresh read of the active plan in full, issue #362 via read-only gh (OPEN, label stage:plan, no comments), linked issue #358 via read-only gh (OPEN, no labels, no sdlc-state), docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, responsive audit docs/reports/responsive-design-audit-2026-12-27.md:55-61, round-1 through round-3 reports, write-plan report, and cited repo files. Plan covers every #362 done criterion and #358 outcome: docs/agents/ui-guidelines.md and .agents/skills/primitive-first-ui/SKILL.md, primitive inventory and contracts with UiToggle/UiFileInput/UiModal/UiModalBox/UiModalActions, component tests, dev-only /dev/ui catalog returning 404 outside dev, repo-local no-raw-controls and no-control-classes lint gate with narrow documented exceptions, migration of all current violations, #358 auth layout fix through AuthCard*/UiTextField primitives with Playwright layout checks at 320/375/768/1280, and pnpm test/typecheck/lint/build. Non-goals match ticket constraints and follow-ups (no Storybook or second component library, no movie search-result extraction, no API/auth/dependency behavior changes, existing data-cy markers preserved). Plan line 19 records Chris's 2026-12-31 approval with the F8/F9 wording fixes accepted after the round-3 cap, consistent with the ticket sdlc-state approval and waiver at 2027-01-01T01:38:56Z (2026-12-31 local)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Chosen approach is clear and grounded: dedicated src/components/ui/ folder with natural Ui* auto-import names and no Nuxt components config override, typed button props including variant plain and UiButtonLink, field contracts with id derivation from name and aria wiring, happy-dom/Vue Test Utils/JSX component tests, dev-only real-app catalog route, all current control violations migrated before enabling repo-local ESLint rules, and #358 plus route modal migration riding on the shared primitives. Tradeoffs and rejected alternatives are recorded with reasons (folder rename churn versus lint boundary, typed props versus class strings, migrate-all versus grandfather list, dev route versus Storybook, happy-dom versus browser contracts, local plugin versus built-ins, in-app primitives versus library). Prior round fixes are integrated: modal shell/box/actions split, plain button variant and typed mappings, UiSubmitButton default primary, expanded verification, Slice 4 count, and the round-3 wording/citation fixes."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All material repo claims resolve in the worktree at 780a0e2 (baseline 28b9156). Verified: src/components/Input.tsx:44 renders input without w-full; TextField.tsx:50-72 and Select.tsx:69-93 match; Button.tsx:6-30 and SubmitButton.tsx:5-47 match (SubmitButton hardcodes btn-primary and spinner and expects disabled/isLoading); Modal.tsx:1-41 is unused (no src imports) and grep finds 17 dialog files (16 route modals plus Modal.tsx) with AddMovie.vue plus 15 page files; auth Card.tsx:5, CardLinks.tsx:5, CardActions.tsx:5 match; audit lines 55-61 record the #358 card/gutter/input/link findings; raw control grep finds 27 tags across 18 files and 153 btn tokens across 26 files matching the cited locations; unstyled AddMovie.vue:147-184, log-movie.vue:146-183, layouts/default.vue:182-189 and 331-338, admin/users.vue:117-119 disabled span, and what-to-watch.vue:298-311 SubmitButton class override match; duplicated search-result markup AddMovie.vue:137-186 and log-movie.vue:136-185 match; modal-action and conditional modal-box/bare-loading citations match (AddMovie.vue:228-236, lock-event.vue:33-53 and 39-51, remove-movie.vue:48-66 and 53-65, watch-list/remove-movie.vue:45-64, admin/users/delete.vue:44-55, remove-movie-modal.cy.ts:138-227 with missing-box assertions at 199 and 221); default.vue:81 drawer checkbox, labels at 86-94 and 152-155, summary at 109-110, and PublicHeader.vue:27-34 summary-only trigger match; eslint.config.mjs is 41 lines with no local UI rules and eslint-plugin-vue 10.14.0 is present; vitest.config.ts is 19 lines (node env, unit include only); package.json lacks direct @vue/test-utils, happy-dom, @vitejs/plugin-vue-jsx and pnpm-lock has plugin-vue-jsx 5.1.8 transitively; nuxt.config.ts has no components override and .nuxt/components.d.ts shows AuthCard*/Movie* prefixes plus unprefixed root primitives; test/e2e/README.md, EXPECTED_TESTS 17, public-shell.cy.ts:113-165 and the Slice 2 Cypress/Playwright specs exist and cover the claimed controls; docs/agents/ui-guidelines.md and .agents/skills/primitive-first-ui/SKILL.md do not exist and AGENTS.md links only docs/agents/issue-tracker.md; no eslint-rules directory or storybook dependency exists. F8 verified fixed at plan line 75: 'Auth pages using UiTextField get full-width inputs at 320, 375, 768, and 1280px. Auth error and hint wiring keeps existing messages.' No AuthTextField or AuthSelect references remain in the active plan, src, or .agents (only in the round-3 report text). F9 verified fixed: plan line 146 lists only raw input/button/select/textarea locations (compact list includes HomeHub.vue:73-80 and 209-215, AddMovie.vue:119-126 and 147-184, Toast.vue:36, default.vue:81, 182-189, 218-224, 331-338, events/[slug].vue:99-106, 202-209, 306-313, log-movie.vue:118-126 and 146-183, upload-backdrop.vue:78-83, events/index.vue:37-44, install.vue:111-120, what-to-watch.vue:89-98 and 129-136, password-update.vue:93, sign-in-with-email.vue:214-221, sign-in.vue:107-115, upload-avatar.vue:89-94) and no default.vue disclosure trigger lines; label range is consistently 86-94 at plan lines 147 and 151, with summary at 109-110 and label at 152-155 matching src/layouts/default.vue. Other cited ranges resolve; HomeHub.vue:209-215 covers the button through its label text and the closing tag is line 216."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "All six grilling round 1 human decisions are recorded with reasons (plan lines 115-119): Ui* folder and auth/movie locations, typed button props plus gate and documented exceptions, UiModal route-dialog migration including unused Modal.tsx with search-result extraction deferred, dev-only catalog route returning 404 outside dev, and landing #358 through shared primitives in #362. Agent decisions record /dev/ui auth:false and import.meta.dev guard, happy-dom/Vue Test Utils/JSX transform with jsdom fallback, Ui* naming with UiButton type=button and UiSubmitButton type=submit, plain variant and UiSubmitButton visual props, modal shell/box/actions split, repo-local ESLint rules scope and exceptions, root typography primitives staying documented, and no glossary term or ADR. No recorded decision contradicts a settled answer or accepted ADR 0001-0003; F8's stale component names are fixed at line 75 and consistent with the UiTextField decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and hard-to-reverse choices remain explicitly recorded as human decisions (plan lines 115-119): folder/naming, typed props plus gate and exceptions, route modal migration and search-result deferral, dev catalog versus Storybook, and #358 through primitives. Plan line 19 records Chris's 2026-12-31 approval with 'Follow recommendations' after the 3-round challenge cap accepting the F8/F9 wording fixes without another check round, matching the ticket sdlc-state approval and waiver; issues #362 and #358 have no comments contradicting them and #358 is open. Remaining branches are routine reversible implementation details recorded as agent decisions. No hidden product choice or silently assumed open branch remains."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Normal and failure paths are specified for width, label/for id derivation from name, hint/error ids and aria-invalid/aria-describedby, disabled/loading including UiButton loading and UiSubmitButton default primary, button variant/size/shape/plain mapping, slots/attribute forwarding, toggle and file input behavior, modal shell/box/actions open/close/Esc/prose/conditional box absence and bare loading, auth card gutter and link wrapping, /dev/ui 404 guard, lint rules including hidden input and documented inline exceptions with reasons, and mandatory pending/empty/error states. F8 is resolved: plan line 75 now states Auth pages using UiTextField get full-width inputs and keep existing error/hint messages, consistent with primitive definitions at lines 25, 55-56, 164 and Slice 3 line 198; no auth page uses Select (only admin invite-user.vue and edit.vue), so no UiSelect auth contract is needed. F9 citation fix aligns the lint exception trigger locations with the raw-control evidence."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Six slices each deliver observable value and include Value, Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on, and Rollback or stop. Ordering is valid and acyclic: Slice 1 primitives/harness, Slice 2 button/link/toggle/file migration, Slice 3 #358 auth primitives and Playwright widths, Slice 4 route modals (16 total, matching lines 29, 143, and 208), Slice 5 docs/skill/catalog, Slice 6 rule tests and lint gate. Slice 3 uses UiTextField/UiSubmitButton/UiButtonLink, consistent with the F8 fix. The F9 citation fix does not change slice scope or ordering."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Slices name concrete commands (pnpm test, typecheck, lint, build, test:e2e) and coverage for component contracts, rule tests, dev smoke, built-server 404, and Playwright auth layout widths with EXPECTED_TESTS updates (current value 17 in scripts/check-e2e-results.mjs). Slice 2 verification covers component tests for UiToggle/UiFileInput/plain UiButton/mapped UiSubmitButton, grep checks, and Cypress specs movie-dto-ui, add-movie, log-movie, what-to-watch, public-shell, home, home-preview, remove-movie-modal, movie-refresh, install, events-states, and auth-recovery plus Playwright uploads.spec.ts, watch-providers.spec.ts, and smoke with pending-spec recording; these files exist and cover the named selectors (what-to-watch show-watched/retry/add, refresh-movie-json/mobile, install-button, retry buttons, Google/resend, upload file inputs, what-to-watch-add). Slice 1 acceptance requires UiSubmitButton default primary styling and visual prop forwarding; Slice 3 requires Playwright auth widths; Slice 4 keeps modal Cypress checks. Edge and failure cases are included."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover visual/behavior regression from token mapping (explicitly calling out search rows, menu buttons, admin placeholder, What to Watch, and modal tokens), Nuxt rename churn, component test transform gaps with jsdom/stub fallback, lint parser coverage, modal route/Esc/backdrop/absent-box/bare-loading regression guarded by modal specs, #358 auth flow regression across all auth surfaces, dev route exposure requiring built-server 404 check, dependency/lockfile cost with stop if Nuxt/Vue changes, and environment-dependent Cypress gaps with explicit record of what ran without claiming manual QA. Rollback per slice is revert the slice commit or remove/guard the catalog route. F8/F9 wording fixes do not alter the risk model."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan adds docs/agents/ui-guidelines.md with primitive-first rule, control contract, states, page-layout-to-primitive criteria, exceptions, review checklist, full inventory and catalog instructions, adds .agents/skills/primitive-first-ui/SKILL.md with frontmatter and workflow, and links both from AGENTS.md. It records no new domain glossary term and no new ADR, with rationale that folder/lint choices live in the plan and broader architecture/token conventions are unchanged. No accepted ADR or current-state doc is contradicted; no migration or generated-file doc update is needed."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with a UI lens and explicit no API/data lens reason; /dev/ui is client UI only. Reused pieces resolve in repo: root Button/SubmitButton/Input/Label/FormControl/TextField/Select/Modal components, src/utils/html-attributes.util.ts class/id defaultProps, src/assets/css/main.css DaisyUI and legacy sizing tokens, auth Card/Body/Title/Actions/Links, page/layout call sites, Cypress auth/modal specs, Playwright harness support/test.ts and scripts/check-e2e-results.mjs, and vitest alias config. Missing shared pieces are mapped to Slices 1-6 with acceptance, verification, and docs updates: button contracts/variants, field contracts, UiToggle/UiFileInput, AuthCard* contracts, modal primitives, docs/skill/catalog, and ESLint rules. New primitives are justified by current raw controls, untyped classes, and duplicated modal/auth markup with repo citations. F8's stale AuthTextField/AuthSelect names are removed; the cited reuse evidence resolves."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename/date 2026-12-31 and status active matches the approved plan convention used by sibling active plans (watch-providers, deterministic-e2e-harness). Worktree branch feat/362-primitive-first-ui is at 780a0e25004bd2abcbb5be72e6248bbf4b5e57cd (docs: plan primitive-first UI rules and catalog (#362)) on top of the plan base 28b91562d7a628c8424c11a20bd032460f52b5b4; the plan is tracked in that commit and no earlier dated plan was rewritten. Working tree has only the pre-existing modification of docs/agents/issue-tracker.md from the user-approved setup-repo refresh, untouched by this check. Challenge rounds 1-3 reports exist unchanged and round-3 report/write-plan report hashes match the ticket sdlc-state; round-4 destination did not exist before this write. docs and docs/reports resolve to real directories inside the worktree with no symlink redirect. The round-4 report was written through a newly created exclusive no-follow temporary file in verified docs/reports and linked into place without overwriting; the temporary file was removed. Ticket gate plan artifactSha256 is noted under assumptions."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The ticket #362 sdlc-state plan gate records artifactSha256 4dfbedac7665b86b8ab498c45d6d2eeb278d701299549849ee1bf99a441786e2, while the committed active plan hashes to ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb; the challenge round-3 report hash (00b67a51e0d9f0b558940b73d9303901021188e54ad35427b7d8cc6f565b949c) and write-plan report hash (54c766f181bc525f43c8f128b908338b6dbf15ae26a9aa4b5582131596aae585) match their files, and Prettier does not change the plan. I assume the recorded plan hash was captured before the F8/F9 and approval-line edits and that the approved content is the current committed plan, per plan line 19 and the waiver text.",
+      "impact": "medium",
+      "validation": "Confirm or re-record the plan gate artifactSha256 against the current active plan before write-spec if downstream gate checks compare hashes."
+    },
+    {
+      "text": "Baseline claims (29 unit test files, 220 tests, lint/typecheck/build pass at 28b9156) were not rerun in this read-only static check; only the file inventory (29 test/unit/*.spec.ts files) and configs were verified.",
+      "impact": "low",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation and release validation."
+    },
+    {
+      "text": "Component test dependencies (@vue/test-utils, happy-dom, @vitejs/plugin-vue-jsx) can be added at mutually compatible versions without changing Nuxt or Vue; @vitejs/plugin-vue-jsx 5.1.8 is already present transitively and the plan has stop points for mounting or resolution failures.",
+      "impact": "medium",
+      "validation": "Resolve and test dependency versions in Slice 1; stop and evaluate jsdom if mounting fails as planned."
+    },
+    {
+      "text": "Playwright auth layout tests can run under the existing guest fixture and network guard with deterministic EXPECTED_TESTS once updated; the harness already has deterministic upload, movies, account-email, and smoke specs.",
+      "impact": "low",
+      "validation": "pnpm test:e2e with updated scripts/check-e2e-results.mjs in Slice 3."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the active committed plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), issues #362 and #358 via read-only gh, docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, responsive audit, round-1 through round-3 reports, write-plan report, and cited repo files including components, auth pages, layouts, modals, Cypress and Playwright specs, configs, package.json, pnpm-lock.yaml, .nuxt/components.d.ts, test inventory, and docs/reports containment. Round-3 findings F8 and F9 are verified fixed in the active plan: line 75 names UiTextField for auth full-width inputs with no AuthTextField/AuthSelect references left, and line 146 lists only raw control tag locations with disclosure trigger ranges aligned to default.vue 86-94, 109-110, and 152-155. All prior round-1 and round-2 findings F1-F7 remain fixed. No supported findings remain. Risks left open: ticket gate plan artifactSha256 mismatch with the current plan (assumption records the likely cause); baseline commands and browser suites not run in this read-only check; component test dependency/transform compatibility; visual and behavior fidelity during full primitive migration; dev catalog production 404 guard. Missing audits: none identified at plan stage; implementation verification is already planned. What would raise confidence: confirm or refresh the plan gate artifactSha256, then during implementation run component tests, rule tests, Cypress modal/search/toggle/upload/auth specs, Playwright auth layout plus uploads specs, production built-server 404 check, and full pnpm test/typecheck/lint/build. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass with confidence 90: all twelve plan checks pass, no findings remain, no checks are not_run, and no audits are missing.",
+      "Round-3 F8 (AuthTextField/AuthSelect wording) and F9 (raw-control citation and disclosure trigger ranges) are verified fixed in the active plan.",
+      "The plan gate approval is already recorded by Chris on 2026-12-31; no further challenge review is required, though the ticket gate plan hash mismatch noted in assumptions should be confirmed before write-spec if downstream checks compare hashes."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 4,
+      "confidence": 90,
+      "findings_total": 0,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}

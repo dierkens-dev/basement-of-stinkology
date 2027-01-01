@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { MovieSearchResult } from "~/features/movies";
 import { trackEvent } from "~/utils/analytics";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 const { params } = useRoute();
 
@@ -75,17 +74,12 @@ async function handleLogMovieClick() {
     isSubmitting.value = false;
   }
 }
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box">
-      <TextField
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox>
+      <UiTextField
         :auto-focus="true"
         name="search"
         label="Find Movie"
@@ -115,14 +109,14 @@ const { path } = useRoute();
         class="alert alert-error flex justify-between items-center"
       >
         <span>Couldn't search movies right now.</span>
-        <button
+        <UiButton
           type="button"
-          class="btn btn-sm"
           data-cy="log-movie-retry"
+          size="sm"
           @click="refresh()"
         >
           Try again
-        </button>
+        </UiButton>
       </div>
 
       <p
@@ -143,14 +137,13 @@ const { path } = useRoute();
           :key="movie.tmdbId"
           class="w-full min-w-0"
         >
-          <button
+          <UiButton
             data-cy="log-movie-result"
+            variant="plain"
             class="flex w-full min-w-0 max-w-full items-center gap-2 p-2"
             @click="() => handleMovieClick(movie)"
           >
-            <div
-              class="w-[44px] h-[60px] shrink-0 shadow-xs overflow-hidden"
-            >
+            <div class="w-[44px] h-[60px] shrink-0 shadow-xs overflow-hidden">
               <NuxtImg
                 v-if="movie.poster"
                 :src="movie.poster"
@@ -180,7 +173,7 @@ const { path } = useRoute();
                 })
               }}</span>
             </span>
-          </button>
+          </UiButton>
         </li>
       </ul>
 
@@ -224,19 +217,15 @@ const { path } = useRoute();
         <span>{{ submitError }}</span>
       </div>
 
-      <div class="modal-action">
-        <SubmitButton
-          :is-loading="isSubmitting"
+      <UiModalActions>
+        <UiSubmitButton
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleLogMovieClick"
         >
           Log Movie
-        </SubmitButton>
-      </div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+        </UiSubmitButton>
+      </UiModalActions>
+    </UiModalBox>
+  </UiModal>
 </template>

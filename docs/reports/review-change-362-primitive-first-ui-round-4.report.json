@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/362-primitive-first-ui",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit 6077596; code head 909cbb2bb75dca278948106ee69c488a195a1869; worktree clean."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass 90; review-3 spec challenge round2 pass 92; no missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses round 4: behavior 95 clean, architecture 88, tests 95, security 88."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge verified R3-F1/F2/F3 fixed, merged three duplicate findings into one low/fix finding for control-character closeTo bypass, overall confidence 92."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings rejected; architecture/tests/security duplicates merged; behavior clean."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "No runtime or plan regression; R3-F1/F2/F3 verified; one latent validation edge."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "R3 fixes and architecture checks pass; one closeTo validator edge."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "R3 tests non-vacuous; pnpm vitest targeted 27 tests passed; control-character cases missing."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "No live security issue or user-controlled closeTo caller; latent control-character bypass accepted low/fix."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "fail",
+      "evidence": "Rounds 1-3 were revise/cap; human authorized one extra round for R3-F1..F3; round 4 still has one low fix finding, so authorization is spent. Need explicit human authorization for another fix pass or acceptance of residual low risk."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R4-F1",
+      "severity": "low",
+      "summary": "src/components/ui/Modal.tsx:33-40 | isRootedPath rejects literal // and /\\ but accepts ASCII tab/LF/CR at index 1 in protocol-relative targets, e.g. string \"/\\t/evil.example\" or object path; WHATWG URL strips control chars and resolves externally, making backdrop link external while Escape accepts. No current user-controlled closeTo caller. Fix: reject tab/LF/CR (and preferably all control/whitespace/backslash chars) in root path validation and add string/object tests.",
+      "evidence": "Round 4 architecture/tests/security lenses and judge probe: Nuxt isRootedPath false, isAbsoluteHref true, new URL resolves https://evil.example/. Tests lack control-character cases.",
+      "location": "src/components/ui/Modal.tsx:33-40"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human previously authorized one extra review-fix round for R3-F1..F3; that round is complete and still has one low finding, so further work requires new human authorization or risk acceptance.",
+      "impact": "low",
+      "validation": "Human decision required."
+    }
+  ],
+  "openQuestions": [
+    "Authorize one more small fix round for R4-F1 or accept the low latent risk and proceed?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and judge verified R3 fixes and reproduced R4-F1 control-character bypass; pnpm tests/typecheck/lint/build/test:e2e 21/21 pass. No missing audits; one low latent finding remains. What raises confidence: apply robust control-char validation/tests and fresh review round 5.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap: extra authorized round spent and still has one low fix finding",
+      "R4-F1 closeTo control-character validation gap requires authorization for another fix round or risk acceptance."
+    ]
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 92,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}

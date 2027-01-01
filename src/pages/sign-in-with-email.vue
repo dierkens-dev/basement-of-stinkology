@@ -186,7 +186,10 @@ async function handleResend() {
 
       <template v-else-if="completionError">
         <P class="alert alert-error shadow-lg mb-3">{{ completionError }}</P>
-        <NuxtLink class="link hover:link-primary" :to="retryLink">
+        <NuxtLink
+          class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+          :to="retryLink"
+        >
           Request a new link
         </NuxtLink>
       </template>
@@ -211,17 +214,20 @@ async function handleResend() {
       </P>
 
       <AuthCardActions>
-        <button
+        <UiButton
           type="button"
-          class="btn btn-primary"
           :disabled="isResending"
+          variant="primary"
           @click="handleResend"
         >
           Resend link
-        </button>
+        </UiButton>
 
         <AuthCardLinks>
-          <NuxtLink class="link hover:link-primary" to="/sign-in">
+          <NuxtLink
+            class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+            to="/sign-in"
+          >
             Sign In
           </NuxtLink>
         </AuthCardLinks>
@@ -234,7 +240,7 @@ async function handleResend() {
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Sign In with Email</AuthCardTitle>
 
-        <TextField v-bind="email" label="Email" name="email" type="email" />
+        <UiTextField v-bind="email" label="Email" name="email" type="email" />
 
         <P
           v-for="error in formErrors"
@@ -244,18 +250,26 @@ async function handleResend() {
         >
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Send sign-in link
-          </SubmitButton>
+          </UiSubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/sign-in">
+            <NuxtLink
+              class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+              to="/sign-in"
+            >
               Sign In
             </NuxtLink>
-            or
-            <NuxtLink class="link hover:link-primary" to="/password-reset">
-              Reset Password
-            </NuxtLink>
+            <span class="inline-flex items-center gap-2 whitespace-nowrap">
+              <span>or</span>
+              <NuxtLink
+                class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+                to="/password-reset"
+              >
+                Reset Password
+              </NuxtLink>
+            </span>
           </AuthCardLinks>
         </AuthCardActions>
       </form>

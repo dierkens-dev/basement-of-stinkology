@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-3.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of review-3 spec (sha256 a6a84c9399c217a8db38002a9119768b225fd89f9f92163776865002cf9fe9c6, status draft), review-2 active spec (sha256 b992da73f34728a184b53b5f7946097ba2c2338d5a3269dc47ab9a85fdaaea86), review-1 and original superseded specs, active approved plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review round-3 report (sha256 a7e7a15003b884e1059ced6f51db6883331fbca0450e97b0936a3384a16938c0; R3-F1..R3-F3 low accepted findings), issues #362 (OPEN, stage:spec, sdlc-state lastTransitionReason human authorized additional review-fix round for R3-F1..R3-F3 after fix-loop cap) and #358 (OPEN) via read-only gh, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, docs/agents/ui-guidelines.md, plan challenge round 4 pass/proceed 90, review-2 spec challenge round 1 pass/proceed 94, prior implementation/write-spec reports, and cited code/tests/report/lockfile. R3-F1 TSX important-modifier tests trace to plan Slice 6 and original spec lint test contract; R3-F2 corrects existing report evidence; R3-F3 tightens UiModal invalid closeTo validation and tests within plan line 210 modal behavior and original/review-1/review-2 modal contract. No prior base-contract scope is dropped and all three findings remain inside approved plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is introduced. R3-F1 adds TSX assertions mirroring existing Vue cases for the already-implemented important-modifier token normalization. R3-F2 changes one report evidence number from 7.28.2 to 7.27.2, and git diff 28b9156 -- pnpm-lock.yaml confirms the removed duplicate is @babel/template@7.27.2 (7.29.17 remains) while the other listed removed duplicates match. R3-F3 implements the accepted review fix direction in validCloseTo (reject protocol-relative/backslash-prefixed targets, require single-slash object path, keep non-empty name) and adds modal tests. All are mechanical responses to accepted review findings."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints resolve against current worktree HEAD ea518ce (code head 530c2c9, docs evidence commit 8beec21): test/unit/ui-primitives-eslint.spec.ts:179-192 has Vue assertions for !btn, btn!, hover:input-error! and allowed !mt-0 but TSX only asserts !btn (R3-F1 gap confirmed); docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32 lists removed duplicate @babel/template 7.28.2 while pnpm-lock.yaml diff 28b9156..HEAD removes 7.27.2 (R3-F2 confirmed); src/components/ui/Modal.tsx:33-43 validCloseTo accepts strings starting '/' including //evil.example and /\\evil.example and any non-empty object path including // and /\\ (R3-F3 confirmed). test/component/modal.spec.ts:69-112 is the existing modal validation suite target (invalid loop line 80, valid objects line 91). All 17 src UiModal close-to call sites use plain single-slash strings or template strings rooted at /events or /users or /admin, so tightening validation does not break current callers. The spec's 'Add modal tests' does not name test/component/modal.spec.ts, but the repo has one modal spec and the touchpoint is unambiguous; exact test-value defects are recorded under spec-tests."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Data/interface shape is stated: validCloseTo accepts non-empty single-slash-rooted path strings or route objects with single-slash-rooted path or non-empty name; rejects protocol-relative and backslash-prefixed targets, while non-empty name targets remain allowed. R3-F3 touchpoint specifies strings starting with // or /\\ and object path starting with single / rejecting // and /\\, matching current validCloseTo OR semantics for path/name and the accepted review fix direction. R3-F1 token values btn!, hover:input-error!, !mt-0 and R3-F2 version 7.27.2 are exact. No runtime API shape changes."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Two low test-exactness defects remain in the R3-F3 modal test list. (1) The spec requires object path to start with a single '/' (lines 25 and 29) but the listed invalid cases only add protocol-relative and backslash object paths, both of which start with '/'; no invalid object case like { path: \"events/x\" } or { path: \"\" } is required, so an implementation that only rejects // and /\\ prefixes while still accepting a relative object path would pass every specified test. (2) The spec writes backslash test inputs as `\"/\\evil.example\"` and `{ path: \"/\\evil.example\" }` using markdown value notation; written literally in TypeScript those source literals evaluate to '/evil.example' because \\e is an identity escape, which is a valid path and would fail the invalid expectation. The TS source literals must be escaped as \"/\\\\evil.example\" and { path: \"/\\\\evil.example\" } (or state the runtime characters explicitly). R3-F1 test cases and R3-F2 evidence are exact. See findings spec-tests-object-path-prefix and spec-tests-backslash-literal."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands come from repo package.json and harness: pnpm test (vitest run), pnpm typecheck (nuxi typecheck), pnpm lint (eslint . including updated tests and local rules), pnpm build (nuxt build), pnpm exec prettier --check pnpm-lock.yaml (lockfile unchanged this round but still valid), and pnpm test:e2e (playwright test plus scripts/check-e2e-results.mjs EXPECTED_TESTS=21 confirmed). Targeted Cypress and /dev/ui smoke are not required for this round because no catalog or route UI change occurs and current close-to values remain valid, and full unit/component tests cover validation and lint changes. Static challenge did not execute these commands; source/config inspection only."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs section states the required transition after pass: review-3 spec active and review-2 superseded, write docs/reports/write-spec-2026-12-31-primitive-first-ui-review-3.report.json, and update/create review-3 implementation report with lockfile correction evidence. Current statuses match pre-gate state: review-3 draft, review-2 active, review-1 and original superseded, plan active. R3-F2 directly corrects review-2 implementation report line 32; adding lockfile correction evidence to the review-3 report is consistent and mechanical. Rollback is revert of review-3 commit with no API/data changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays limited to the three accepted low findings authorized by human after the fix-loop cap: TSX lint test assertions, one report evidence correction, and UiModal closeTo validation plus modal tests. No runtime primitive API redesign, dependency/lockfile change, catalog change, Cypress removal, search-result extraction, page CSS, or unrelated UI work is included. No blanket lint disables or open gaps."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. R3-F1..R3-F3 are each routed to explicit touchpoints, shapes, tests, and docs/evidence updates with no hidden product or behavior question deferred to implementation. The missing object-path test case and backslash literal escaping are test-exactness defects recorded under spec-tests, not hidden product decisions."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Review-3 spec is a new untracked file on feat/362-primitive-first-ui at HEAD ea518ce; frontmatter title, status draft, date 2026-12-31, and capitalized Supersedes key match sibling revision-spec convention. Existing review-2 spec remains active and prior specs superseded. No prior challenge report exists for key 2026-12-31-primitive-first-ui-review-3, so this is round 1 and round cap does not apply. docs/reports realpath equals /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat/362-primitive-first-ui/docs/reports (real directory under repo, no symlink redirect); destination challenge-artifact-spec-2026-12-31-primitive-first-ui-review-3-round-1.report.json was absent and is written through an exclusive no-follow temp file in that directory before rename."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-tests-object-path-prefix",
+      "severity": "low",
+      "summary": "Spec lines 25/29 require object path to start with a single '/' but lines 25/34 only add invalid object paths { path: \"//evil.example\" } and { path: \"/\\\\evil.example\" }, both of which start with '/'. Missing trigger: no listed test exercises an object path lacking the leading slash (for example { path: \"events/x\" } or { path: \"\" }). Consequence: an implementation that rejects only // and /\\ prefixes but still accepts relative object paths passes every specified test and silently diverges from the stated shape. Fix direction: add { path: \"events/x\" } (or { path: \"\" }) to the invalid closeTo modal cases in test/component/modal.spec.ts alongside the four new cases, asserting backdrop close button, Escape emitting close, and no navigateTo.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-3.md:25,29,34; src/components/ui/Modal.tsx:33-43 currently accepts any non-empty object path and review fix requires single-slash-rooted path; test/component/modal.spec.ts:80-89 invalid loop currently covers {}, \"\", \"events/x\" only.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-3.md:25,29,34"
+    },
+    {
+      "id": "spec-tests-backslash-literal",
+      "severity": "low",
+      "summary": "Spec lines 25 and 34 write backslash test inputs as `\"/\\evil.example\"` and `{ path: \"/\\evil.example\" }`. Trigger: copied literally into TypeScript test source, \\e is an identity escape so these evaluate to the valid string '/evil.example' / { path: '/evil.example' }, breaking the invalid-target expectation or leading the implementer to drop the backslash case. Consequence: ambiguous test literal likely to cause rework or a vacuous test. Fix direction: specify TS source literals with escaped backslash (`\"/\\\\evil.example\"`, `{ path: \"/\\\\evil.example\" }`) or explicitly state the runtime characters are '/', backslash, 'evil.example'.",
+      "evidence": "Raw spec bytes at docs/specs/2026-12-31-primitive-first-ui-review-3.md:25,34 contain a single backslash inside the quoted value; test/component/modal.spec.ts is TypeScript source where JS string escaping applies; review round-3 report JSON escaped the same value as /\\\\evil.example and parsed JSON value is /\\evil.example.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-3.md:25,34"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only against worktree HEAD ea518ce (code head 530c2c9, docs evidence commit 8beec21) with the untracked review-3 spec as artifact; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, and modal/lint suites were not rerun.",
+      "impact": "medium",
+      "validation": "Implement R3-F1..R3-F3 after fixing the two test-exactness findings, then run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, and pnpm test:e2e (21)."
+    },
+    {
+      "text": "Tightening validCloseTo to reject protocol-relative/backslash targets and require single-slash object paths does not break any current src caller; all 17 UiModal close-to usages pass single-slash-rooted strings or /events/${slug} template strings, and linked Nuxt behavior stays in existing component tests.",
+      "impact": "low",
+      "validation": "Run component modal tests and existing modal Cypress specs if environment allows."
+    },
+    {
+      "text": "The removed duplicate @babel/template version is 7.27.2 as verified by git diff 28b9156 -- pnpm-lock.yaml; the review-2 report line 32 correction is accurate and no other listed lockfile duplicate version is wrong.",
+      "impact": "low",
+      "validation": "Update docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32 to 7.27.2 and record lockfile correction evidence in the review-3 implementation report."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against review-3 spec sha256 a6a84c9399c217a8db38002a9119768b225fd89f9f92163776865002cf9fe9c6, prior specs, active plan, review round-3 report R3-F1..R3-F3, issues #362/#358 via read-only gh, AGENTS/issue tracker/release contract/glossary/ADRs/ui-guidelines, checker/implement/write-spec reports, cited rule/modal/spec code, pnpm-lock.yaml diff, and docs/reports containment. Three findings are mechanically addressed within plan scope, with two low test-exactness findings remaining: missing non-slash object path invalid case and ambiguous backslash TS literal. Risks left open: implementation and new assertions not yet written or run; full test/lint/typecheck/build/e2e verification pending; static check only. Missing audits: none identified. What would raise confidence: add the missing object-path invalid case and escaped backslash literals, implement R3-F1..R3-F3, run the verification commands, and run a fresh challenge round. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}
