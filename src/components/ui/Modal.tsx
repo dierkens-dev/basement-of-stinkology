@@ -32,10 +32,7 @@ export default defineComponent({
 
     function isRootedPath(value: unknown): boolean {
       return (
-        typeof value === "string" &&
-        value.startsWith("/") &&
-        !value.startsWith("//") &&
-        !value.startsWith("/\\")
+        typeof value === "string" && /^\/(?!\/)[^\\\s\p{Cc}]*$/u.test(value)
       );
     }
 
