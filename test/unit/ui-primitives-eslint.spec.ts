@@ -176,6 +176,47 @@ it("handles variant prefixes, Tailwind select utilities, and clsx calls", () => 
   ).toBeGreaterThan(0);
 });
 
+it("rejects important-modifier control tokens and ignores false HTML comments", () => {
+  for (const code of [
+    '<template><div class="!btn" /></template>',
+    '<template><div class="btn!" /></template>',
+    '<template><div class="hover:input-error!" /></template>',
+  ]) {
+    expect(classMessages(code, true).length, code).toBeGreaterThan(0);
+  }
+  expect(
+    classMessages('const x = <div className="!btn" />;').length,
+  ).toBeGreaterThan(0);
+  expect(
+    classMessages('<template><div class="!mt-0" /></template>', true),
+  ).toEqual([]);
+  const reasonLines = (code: string, vue = false) =>
+    lint(code, { vue }).filter(
+      (m) => m.ruleId === `${pluginName}/require-disable-reason`,
+    );
+  expect(
+    reasonLines(
+      '<template><div title="<!-- eslint-disable -->" /></template>',
+      true,
+    ),
+  ).toEqual([]);
+  expect(
+    reasonLines(
+      '<template><div :title="`<!-- eslint-disable -->`" /></template>',
+      true,
+    ),
+  ).toEqual([]);
+  expect(
+    reasonLines(
+      '<script setup lang="ts">const copy = "<!-- eslint-disable ui-primitives/no-control-classes -->";</script><template><div /></template>',
+      true,
+    ),
+  ).toEqual([]);
+  expect(
+    reasonLines('const copy = "<template><!-- eslint-disable --></template>";'),
+  ).toEqual([]);
+});
+
 describe("ui-primitives/require-disable-reason", () => {
   function reasonMessages(code: string, vue = false) {
     return lint(code, { vue })
@@ -315,8 +356,8 @@ describe("ui-primitives ESLint config", () => {
     expect(
       primitive.rules?.[`${pluginName}/no-control-classes`],
     ).toBeUndefined();
-    expect(
-      primitive.rules?.[`${pluginName}/require-disable-reason`],
-    ).toBeDefined();
+    expect([2, "error"]).toContain(
+      severity(primitive.rules?.[`${pluginName}/require-disable-reason`]),
+    );
   });
 });

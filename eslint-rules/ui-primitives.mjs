@@ -14,7 +14,10 @@ function bannedTokens(value) {
     ...new Set(
       value
         .split(/\s+/)
-        .map((token) => token.split(":").at(-1) ?? token)
+        .map((token) => {
+          const variantFree = token.split(":").at(-1) ?? token;
+          return variantFree.replace(/^!+|!+$/g, "");
+        })
         .filter((token) => {
           if (selectUtilities.has(token)) return false;
           return bannedClassPattern.test(token);
@@ -222,8 +225,6 @@ const noControlClasses = {
 };
 
 function directiveComments(context) {
-  const source =
-    context.sourceCode?.text ?? context.sourceCode?.getText?.() ?? "";
   const comments = [];
   const seen = new Set();
 
@@ -238,15 +239,15 @@ function directiveComments(context) {
     add(comment.value, comment.loc.start.line, comment.loc.start.column);
   }
 
-  if (source.includes("<template")) {
-    const htmlComment = /<!--([\s\S]*?)-->/g;
-    let match;
-    while ((match = htmlComment.exec(source)) !== null) {
-      const before = source.slice(0, match.index);
-      const startLine = before.split(/\r?\n/).length;
-      const lineStart = before.lastIndexOf("\n") + 1;
-      const startColumn = match.index - lineStart;
-      add(match[1] ?? "", startLine, startColumn);
+  const templateComments =
+    context.sourceCode?.ast?.templateBody?.comments ?? [];
+  if (Array.isArray(templateComments)) {
+    for (const comment of templateComments) {
+      add(
+        comment.value ?? "",
+        comment.loc?.start?.line ?? 1,
+        comment.loc?.start?.column ?? 0,
+      );
     }
   }
 

@@ -77,14 +77,28 @@ describe("UiModal", () => {
     expect(navigateTo).not.toHaveBeenCalled();
     expect(valid.emitted("close")).toBeUndefined();
 
-    const invalid = mount(Modal, {
-      props: { closeTo: {} },
-      global: globalStubs,
-    });
-    await invalid.get("dialog").trigger("keydown", { key: "Escape" });
-    await invalid.get(".modal-backdrop button").trigger("click");
-    expect(invalid.emitted("close")).toHaveLength(2);
-    expect(navigateTo).not.toHaveBeenCalled();
+    for (const closeTo of [{}, "", "events/x"]) {
+      const invalid = mount(Modal, {
+        props: { closeTo },
+        global: globalStubs,
+      });
+      await invalid.get("dialog").trigger("keydown", { key: "Escape" });
+      await invalid.get(".modal-backdrop button").trigger("click");
+      expect(invalid.emitted("close"), String(closeTo)).toHaveLength(2);
+      expect(navigateTo).not.toHaveBeenCalled();
+    }
+
+    for (const closeTo of [{ path: "/events" }, { name: "events" }]) {
+      const objectTarget = mount(Modal, {
+        props: { closeTo },
+        global: globalStubs,
+      });
+      expect(objectTarget.get(".modal-backdrop a").attributes("href")).toBe(
+        "path" in closeTo ? closeTo.path : "#",
+      );
+      await objectTarget.get("dialog").trigger("keydown", { key: "Escape" });
+      expect(navigateTo).toHaveBeenCalledWith(closeTo);
+    }
 
     navigateTo.mockRejectedValueOnce(new Error("bad route"));
     const rejected = mount(Modal, {
@@ -156,7 +170,8 @@ describe("UiModalBox", () => {
   it.each([
     "event remove-movie",
     "watch-list remove-movie",
-    "admin missing-data",
+    "admin delete",
+    "admin send-verification",
   ])(
     "keeps modal-box absent when conditional %s data is false",
     async (label) => {

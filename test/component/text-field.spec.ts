@@ -118,10 +118,22 @@ describe("UiTextField", () => {
     expect(wrapper.get("input").attributes("aria-describedby")).toBe(
       "email-hint email-error",
     );
+    expect(wrapper.get("input").classes()).toContain("input-error");
     expect(wrapper.get("#email-error").text()).toBe("Required");
+    await wrapper.setProps({ description: "Changed hint" });
+    expect(wrapper.get("#email-hint").text()).toBe("Changed hint");
+    expect(wrapper.get("input").attributes("aria-describedby")).toBe(
+      "email-hint email-error",
+    );
+    await wrapper.setProps({ description: undefined });
+    expect(wrapper.find("#email-hint").exists()).toBe(false);
+    expect(wrapper.get("input").attributes("aria-describedby")).toBe(
+      "email-error",
+    );
     await wrapper.setProps({ errors: [] });
     expect(wrapper.find(".text-error").exists()).toBe(false);
     expect(wrapper.get("input").attributes("aria-invalid")).toBeUndefined();
+    expect(wrapper.get("input").classes()).not.toContain("input-error");
   });
 
   it("omits error nodes for empty errors and renders default slot after hint/error content", () => {
@@ -139,6 +151,20 @@ describe("UiTextField", () => {
         hint.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
+    const withError = mount(TextField, {
+      props: {
+        name: "notes",
+        label: "Notes",
+        errors: "Required",
+        description: "Hint",
+      },
+      slots: { default: "<span data-test='extra'>Extra</span>" },
+    });
+    const error = withError.get("#notes-error").element;
+    const extra = withError.get("[data-test='extra']").element;
+    expect(
+      error.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("renders hidden text fields with matching id and label association", () => {
