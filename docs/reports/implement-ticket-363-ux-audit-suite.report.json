@@ -9,37 +9,37 @@
     {
       "id": "spec-prerequisites",
       "status": "pass",
-      "evidence": "Read issue #363 via gh (OPEN, stage:implement), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/ui-guidelines.md, active plan docs/plans/2027-01-01-ux-audit-suite.md (approved by Chris 2027-01-01T14:19:09Z; challenge round 4 pass/proceed confidence 85), and active spec docs/specs/2027-01-01-ux-audit-suite.md raw sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7 (recorded sdlc artifact sha256 d9f394531cc519181cc942932112f0b4afd03505f72d91dbfbccd3de95f37506; approved by Chris 2027-01-01T17:33:38Z including the approved amendment). Worktree branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite matches the recorded ticket worktree. Latest spec challenge round 9 pass/proceed confidence 87, 0 findings, 0 missing audits; spec amendment approved by Chris via decision question after implementation surfaced the null event backdrop 404 and unverified verification alert overflow plus two spec/code expectation mismatches."
+      "evidence": "Read issue #363 via gh (OPEN, stage:implement), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/ui-guidelines.md, active plan docs/plans/2027-01-01-ux-audit-suite.md (approved by Chris 2027-01-01T14:19:09Z; challenge round 4 pass/proceed confidence 85), and active review-fix spec docs/specs/2027-01-01-ux-audit-suite-review-1.md with recorded sdlc artifact sha256 99883bf1249ab99045b11a6dfa55d553fc7f2f01b8ea6612b2f9e84e83de570d (raw file sha256 d789730d205b24e4cc11ae4ffe6b9c9a945934e659c0cccdb1e715fabff198eb; original spec superseded). Worktree branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite matches recorded worktree. Latest spec challenge review-1 round 3 pass/proceed confidence 89, findings 0, missing audits 0; review-change round 1 accepted F1-F8 and advisories F9-F10 were implemented in code head d6f4959fe96ef0737bcc8d373f65c550572a423e, with F11 shared-issues array recorded residual risk."
     },
     {
       "id": "plan-and-spec-checkers",
       "status": "pass",
-      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json: pass/proceed, confidence 85, findings 0, missing audits 0. Spec challenge docs/reports/challenge-artifact-spec-2027-01-01-ux-audit-suite-round-9.report.json: pass/proceed, confidence 87, findings 0, missing audits 0; rounds 1-8 preceded it, with round-8 findings F1-F3 fixed in the amended spec before round 9. Updated docs/reports/write-spec-2027-01-01-ux-audit-suite.report.json records pass/proceed confidence 87."
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json: pass/proceed confidence 85, findings 0, missing audits 0. Original spec challenge round 9 and review-fix revision challenge rounds 1-3 led to docs/reports/challenge-artifact-spec-2027-01-01-ux-audit-suite-review-1-round-3.report.json: pass/proceed confidence 89, findings 0, missing audits 0. Updated docs/reports/write-spec-2027-01-01-ux-audit-suite-review-1.report.json reports pass/proceed confidence 89."
     },
     {
       "id": "tests-first",
       "status": "pass",
-      "evidence": "New unit tests for ux-target/geometry/diagnostics/baselines/manifest, component modal tests, and Playwright UX audit/invariant/role specs were written from the approved spec before implementation completion. The first full E2E run of the suite failed 11 of 43 tests (missing baseline registry, expected 404/role mismatches, drawer timing, and the newly discovered event backdrop and alert overflow violations); the failing results drove the baseline records, deterministic drawer wait, approved fixes, and final implementation. Unit/component baseline was 37 files/286 tests before new tests; suite now has 42 files/313 tests."
+      "evidence": "New unit tests for ux-target/geometry/diagnostics/baselines/manifest/focusable, component modal tests, and Playwright UX audit/invariant/role specs were written from the approved spec and review-fix revision before implementation completion. Initial E2E run failed 11 of 43 tests; review round 1 later identified F1-F8 plus F9-F10, which were fixed with new failing/reproducing tests (dialog requiredContent, focusable unit cases, drawer bounds, meaningful fixed-header exclusion, role absence checks) before final code head. Unit/component baseline was 37 files/286 tests before new tests; suite now has 43 files/319 tests."
     },
     {
       "id": "tests-pass",
       "status": "pass",
-      "evidence": "At code head 48b74e23bc3692b512ef83583da60404a897382a: `pnpm test` passed 42 files / 313 tests; `pnpm typecheck` exit 0; `pnpm lint` exit 0; full `pnpm test:e2e` rebuilt and passed 43 tests / 0 skipped with `E2E results ok: 43 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines` (report summary passed 258, baselined 216, failed 0, 266 matched baselines, stale []). `pnpm build` completed inside the E2E run. Baseline records reference open linked issues #359, #370, #371, #372, #373 only (violations by baselineIssue: 371=706, 372=21, 359=12, 370=28, 373=12)."
+      "evidence": "At code head d6f4959fe96ef0737bcc8d373f65c550572a423e: `pnpm test` passed 43 files / 319 tests; `pnpm typecheck` exit 0; `pnpm lint` exit 0; full `pnpm test:e2e` rebuilt and passed 44 tests / 0 skipped with `E2E results ok: 44 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines` (report summary passed 251, baselined 223, failed 0, 278 matched baselines, stale []). `pnpm build` completed inside the E2E run in 4.3m total. Baseline records reference open linked issues #359/#370/#371/#372/#373 only (violations by baselineIssue: 371=802, 372=21, 359=12, 370=28, 373=12); zero old useId targets remain and 16 upload input violations target stable avatar-upload-input/backdrop-upload-input markers."
     },
     {
       "id": "repo-checks",
       "status": "pass",
-      "evidence": "Repository checks at code head: pnpm test 42 files/313 passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build and pnpm test:e2e passed 43/0 skipped with UX report 60/474/0/0. `pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml` passed; both workflows contain `name: ux-audit-report` under `if: always()` and retain failure-only Playwright artifact upload. Dev server `pnpm dev --port 3100`: GET /dev/ui 200 with one `dev-ui-modal-contract` containing `Dialogs use dialog semantics, move focus inside, trap Tab and Shift+Tab, and close with Escape.`; production `.output` node server: GET /dev/ui 404. Linked issues #359 and #370-#373 read back OPEN. No leftover dev servers on ports 3100/3101."
+      "evidence": "Repository checks at code head d6f4959fe96ef0737bcc8d373f65c550572a423e: pnpm test 43 files/319 passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build and pnpm test:e2e passed 44/0 skipped with UX report 60/474/0/0 and no stale baselines. `pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml` passed; both workflows contain `name: ux-audit-report` under `if: always()` and retain failure-only Playwright artifact upload. Dev /dev/ui 200 with contract marker and production build /dev/ui 404 were verified on the prior commit; source routes unchanged by review fixes. Linked issues #359 and #370-#373 read back OPEN. No leftover dev servers on ports 3100/3101."
     },
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Code and test head is 48b74e23bc3692b512ef83583da60404a897382a (`Add automated UX audit suite (#363)`), preceded by amended spec approval commit cd4a06f. This implement report is committed as an evidence-only docs/reports delta after the code head and records that code head."
+      "evidence": "Code and test head is d6f4959fe96ef0737bcc8d373f65c550572a423e (`Fix UX audit review findings (#363)`), preceded by amended spec approval commit 451cc8e and earlier implementation commit 48b74e2. This implement report is committed as an evidence-only docs/reports delta after the code head and records that code head."
     },
     {
       "id": "scope",
       "status": "pass",
-      "evidence": "Implementation matches the approved plan and amended spec: typed UX manifest (60 entries), 8-viewport invariant evaluator, exact baseline registry (266 records solely tied to #359/#370-#373), report/reporter and workflow artifact, role visibility checks, UiModal document Escape/focus trap/aria semantics and component tests, additive data-cy/data-ux markers, docs updates, 43 E2E tests/474 checks, plus the two amendment-approved fixes (null backdrop style guard in src/pages/events/[slug].vue; wrapping and min-w-0 on the unverified verification alert in src/layouts/default.vue). Request-only role denial assertions now verify /api/admin/users 400 and /admin/users 302 to /api/auth/signin?callbackUrl=%2Fadmin%2Fusers; expected 404 console text matches Nuxt's Page not found message. No API, database, schema, auth-provider, migration, dependency, or unrelated feature changes; no Cypress specs removed. Validation-stage deliberate failure checks 11-16 are scheduled for verify-change."
+      "evidence": "Implementation matches the approved plan and review-fix spec revision 1: typed UX manifest (60 entries, UX_VIEWPORTS export), 8-viewport invariant evaluator with shared target/focusable contracts, exact baseline registry (278 records solely tied to #359/#370-#373; upload inputs use stable data-cy targets), report/reporter/workflow artifact, role visibility checks with viewer/editor absence coverage, UiModal document Escape/focus trap/shared focusable utility and added component tests, additive markers, docs updates, 44 E2E tests/474 checks, plus the two amendment-approved fixes (null backdrop style guard in src/pages/events/[slug].vue; wrapping alert in src/layouts/default.vue). Review round 1 accepted F1-F8 and advisories F9-F10 fixed; F11 remains recorded residual risk. No API, database, schema, auth-provider, migration, dependency, or unrelated feature changes; no Cypress specs removed. Validation-stage deliberate failure checks 11-16 remain for verify-change."
     }
   ],
   "findings": [],
@@ -60,7 +60,7 @@
       "validation": "Full E2E report has stale [] and 0 unbaselined violations; all five linked issues are open; validation deliberate baselines/stale checks remain to run in verify-change."
     },
     {
-      "text": "Validation-stage deliberate failure checks 11-16 and fresh review-change validation remain pending after implement handoff.",
+      "text": "Review-fix round 1 findings F1-F8 and advisories F9-F10 were implemented in code head d6f4959fe96ef0737bcc8d373f65c550572a423e, with F11 (shared issues array per context) left as recorded residual risk; validation-stage deliberate failure checks 11-16 and fresh review round 2 remain pending.",
       "impact": "low",
       "validation": "Run verify-change deliberate failure checks and review-change on this code head before release."
     }
@@ -68,7 +68,7 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "All spec implementation touchpoints and checks pass at code head 48b74e23bc3692b512ef83583da60404a897382a: pnpm test 42/313, typecheck, lint, build, full pnpm test:e2e 43 passed/0 skipped, UX report 60 entries/474 checks/0 failed/0 stale baselines, dev /dev/ui 200 with contract marker and production build /dev/ui 404, workflow prettier/grep checks, and open linked issues. No missing audits for implement. Residual risks are validation-stage deliberate failure checks 11-16, fresh review, manual real-device/PWA/subjective checks later per release boundary, and the normal review of the 266 explicit baseline records.",
+    "basis": "All spec implementation touchpoints and review-fix revision checks pass at code head d6f4959fe96ef0737bcc8d373f65c550572a423e: pnpm test 43 files/319 tests, typecheck, lint, build, full pnpm test:e2e 44 passed/0 skipped, UX report 60 entries/474 checks/0 failed/0 stale baselines with 278 matched baselines, role/invariant/focusable coverage, and stable upload targets. No missing audits for implement. Residual risks are validation-stage deliberate failure checks 11-16, fresh review round 2, advisory F11 shared issues array, manual real-device/PWA/subjective checks, and baseline breadth review.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
@@ -77,10 +77,10 @@
   },
   "metrics": {
     "implement.tests_failed_before": 11,
-    "implement.tests_passed": 313,
-    "implement.files_changed": 38,
-    "implement.fix_round": 1,
-    "implement.confidence": 90,
+    "implement.tests_passed": 319,
+    "implement.files_changed": 18,
+    "implement.fix_round": 2,
+    "implement.confidence": 91,
     "implement.audits_missing": 0
   }
 }
