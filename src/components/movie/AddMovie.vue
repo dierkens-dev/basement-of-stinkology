@@ -86,7 +86,7 @@ async function handleAddMovieClick() {
     @keydown.esc="escapeDialog(path)"
   >
     <div class="modal-box">
-      <TextField
+      <UiTextField
         :auto-focus="true"
         name="search"
         label="Find Movie"
@@ -226,13 +226,13 @@ async function handleAddMovieClick() {
       </div>
 
       <div class="modal-action">
-        <SubmitButton
-          :is-loading="isSubmitting"
+        <UiSubmitButton
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleAddMovieClick"
         >
           Add Movie
-        </SubmitButton>
+        </UiSubmitButton>
       </div>
     </div>
 

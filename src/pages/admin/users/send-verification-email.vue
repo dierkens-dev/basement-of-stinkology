@@ -49,14 +49,14 @@ const { path } = useRoute();
       </p>
       <div class="modal-action">
         <NuxtLink to="/admin/users" class="btn btn-secondary">Cancel</NuxtLink>
-        <SubmitButton
+        <UiSubmitButton
           ref="confirm"
-          :is-loading="isSubmitting"
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleConfirm"
         >
           Confirm
-        </SubmitButton>
+        </UiSubmitButton>
       </div>
     </div>
 

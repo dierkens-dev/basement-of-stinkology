@@ -127,7 +127,7 @@ const { path } = useRoute();
       <h2>Edit {{ movieViewing.movie.title }} View</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="viewingTime"
           label="Watch Time"
           name="viewingTime"
@@ -143,9 +143,9 @@ const { path } = useRoute();
         >
 
         <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
-          </SubmitButton>
+          </UiSubmitButton>
         </div>
       </form>
     </div>

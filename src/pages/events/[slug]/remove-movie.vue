@@ -54,14 +54,14 @@ const { path } = useRoute();
         <NuxtLink :to="`/events/${slug}`" class="btn btn-secondary"
           >Cancel</NuxtLink
         >
-        <SubmitButton
+        <UiSubmitButton
           ref="confirm"
-          :is-loading="isSubmitting"
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleConfirm"
         >
           Confirm
-        </SubmitButton>
+        </UiSubmitButton>
       </div>
     </div>
 

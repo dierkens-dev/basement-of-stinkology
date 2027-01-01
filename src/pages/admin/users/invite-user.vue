@@ -72,7 +72,7 @@ const { path } = useRoute();
       </p>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="email"
           label="Email"
           name="email"
@@ -80,7 +80,7 @@ const { path } = useRoute();
           auto-focus
         />
 
-        <Select v-bind="role" label="Role" name="role">
+        <UiSelect v-bind="role" label="Role" name="role">
           <option
             v-for="roleOption in Object.keys(RoleLevel)"
             :key="roleOption"
@@ -88,7 +88,7 @@ const { path } = useRoute();
           >
             {{ roleOption }}
           </option>
-        </Select>
+        </UiSelect>
 
         <P
           v-for="error in formErrors"
@@ -98,9 +98,9 @@ const { path } = useRoute();
         >
 
         <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Invite
-          </SubmitButton>
+          </UiSubmitButton>
         </div>
       </form>
     </div>

@@ -117,9 +117,9 @@ async function handleGoogleSignIn() {
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Sign In</AuthCardTitle>
 
-        <TextField v-bind="email" label="Email" name="email" type="email" />
+        <UiTextField v-bind="email" label="Email" name="email" type="email" />
 
-        <TextField
+        <UiTextField
           v-bind="password"
           label="Password"
           name="password"
@@ -142,9 +142,9 @@ async function handleGoogleSignIn() {
         </p>
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Sign In
-          </SubmitButton>
+          </UiSubmitButton>
 
           <AuthCardLinks>
             <NuxtLink class="link hover:link-primary" to="/password-reset">

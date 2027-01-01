@@ -234,7 +234,7 @@ async function handleResend() {
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Sign In with Email</AuthCardTitle>
 
-        <TextField v-bind="email" label="Email" name="email" type="email" />
+        <UiTextField v-bind="email" label="Email" name="email" type="email" />
 
         <P
           v-for="error in formErrors"
@@ -244,9 +244,9 @@ async function handleResend() {
         >
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Send sign-in link
-          </SubmitButton>
+          </UiSubmitButton>
 
           <AuthCardLinks>
             <NuxtLink class="link hover:link-primary" to="/sign-in">

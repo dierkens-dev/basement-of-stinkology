@@ -65,7 +65,7 @@ const onSubmit = handleSubmit(async (values) => {
       <h2>Add Event</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="name"
           :errors="errors.name"
           label="Name"
@@ -73,14 +73,14 @@ const onSubmit = handleSubmit(async (values) => {
           auto-focus
         />
 
-        <TextField
+        <UiTextField
           v-bind="slug"
           :errors="errors.slug"
           label="slug"
           name="slug"
         />
 
-        <TextField
+        <UiTextField
           v-bind="year"
           :errors="errors.year"
           label="Year"
@@ -96,9 +96,9 @@ const onSubmit = handleSubmit(async (values) => {
         >
 
         <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
-          </SubmitButton>
+          </UiSubmitButton>
         </div>
       </form>
     </div>

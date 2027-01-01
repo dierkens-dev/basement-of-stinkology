@@ -41,14 +41,14 @@ const { path } = useRoute();
         <NuxtLink :to="`/events/${event.data.slug}`" class="btn btn-secondary"
           >Cancel</NuxtLink
         >
-        <SubmitButton
+        <UiSubmitButton
           ref="confirm"
-          :is-loading="isSubmitting"
+          :loading="isSubmitting"
           :disabled="isSubmitting"
           @click="handleConfirm"
         >
           Confirm
-        </SubmitButton>
+        </UiSubmitButton>
       </div>
     </div>
     <div v-else class="loading loading-bars loading-lg"></div>

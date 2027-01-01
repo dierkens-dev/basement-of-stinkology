@@ -72,7 +72,7 @@ const onSubmit = handleSubmit(async () => {
       <form novalidate autocomplete="off" @submit="onSubmit">
         <AuthCardTitle>Reset Password</AuthCardTitle>
 
-        <TextField v-bind="email" label="Email" name="email" type="email" />
+        <UiTextField v-bind="email" label="Email" name="email" type="email" />
 
         <P
           v-for="error in formErrors"
@@ -82,9 +82,9 @@ const onSubmit = handleSubmit(async () => {
         >
 
         <AuthCardActions>
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             <span>Reset Password</span>
-          </SubmitButton>
+          </UiSubmitButton>
 
           <AuthCardLinks>
             <NuxtLink class="link hover:link-primary" to="/sign-in">

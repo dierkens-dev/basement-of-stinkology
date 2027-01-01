@@ -1,3 +1,4 @@
+import vueJsx from "@vitejs/plugin-vue-jsx";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
@@ -5,6 +6,7 @@ import { defineConfig } from "vitest/config";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  plugins: [vueJsx()],
   resolve: {
     alias: {
       "~": path.resolve(__dirname, "src"),
@@ -14,6 +16,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["test/unit/**/*.spec.ts"],
+    include: ["test/unit/**/*.spec.ts", "test/component/**/*.spec.ts"],
   },
 });

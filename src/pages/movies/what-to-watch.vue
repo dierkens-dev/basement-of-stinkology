@@ -295,20 +295,20 @@ async function handleAddMovieClick(moviedbId: number) {
                   </div>
                 </div>
 
-                <SubmitButton
+                <UiSubmitButton
                   v-if="
                     isEditor(currentUser) &&
                     users.findIndex((user) => user.id === currentUser?.id) ===
                       -1
                   "
-                  :is-loading="isSubmitting === movie.themoviedbId"
+                  :loading="isSubmitting === movie.themoviedbId"
                   :disabled="isSubmitting === movie.themoviedbId"
                   data-cy="what-to-watch-add"
                   class="btn btn-circle btn-primary relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                   @click="handleAddMovieClick(movie.themoviedbId)"
                 >
                   <v-icon name="px-user-plus" scale="1" />
-                </SubmitButton>
+                </UiSubmitButton>
               </div>
             </div>
             <WatchProviders :providers="movie.watchProviders" />

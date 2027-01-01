@@ -90,9 +90,9 @@ const { path } = useRoute();
         </div>
 
         <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Upload
-          </SubmitButton>
+          </UiSubmitButton>
         </div>
       </form>
     </div>

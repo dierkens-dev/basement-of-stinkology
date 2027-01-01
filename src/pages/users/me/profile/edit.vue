@@ -91,7 +91,7 @@ const { path } = useRoute();
       <h2>Edit {{ user?.email }}</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <TextField
+        <UiTextField
           v-bind="name"
           label="Name"
           name="name"
@@ -99,7 +99,7 @@ const { path } = useRoute();
           auto-focus
         />
 
-        <TextField
+        <UiTextField
           v-bind="nickname"
           label="Nickname"
           name="nickname"
@@ -114,9 +114,9 @@ const { path } = useRoute();
         >
 
         <div class="modal-action">
-          <SubmitButton :is-loading="isSubmitting" :disabled="isSubmitting">
+          <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
-          </SubmitButton>
+          </UiSubmitButton>
         </div>
       </form>
     </div>
