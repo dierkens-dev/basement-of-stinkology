@@ -47,7 +47,7 @@
     {
       "text": "Review-4 spec passed challenge round2 confidence 93 no findings.",
       "impact": "low",
-      "validation": "docs/reports/challenge-artifact-spec-2027-01-01-primitive-first-ui-review-4-round-2.report.json"
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-4-round-2.report.json"
     },
     {
       "text": "Implementation and full verification pending.",

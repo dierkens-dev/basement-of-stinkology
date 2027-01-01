@@ -39,7 +39,7 @@
     {
       "id": "spec-docs",
       "status": "pass",
-      "evidence": "Docs section states the post-pass transition: review-4 spec active and review-3 superseded, write docs/reports/write-spec-2027-01-01-primitive-first-ui-review-4.report.json, and write the implementation report. Current pre-gate statuses match: review-4 draft, review-3 active, review-2/review-1/original superseded, plan active. docs/agents/ui-guidelines.md:49 UiModal contract remains accurate because it does not claim a looser closeTo grammar. Rollback is revert of the review-4 commit with no API or data changes."
+      "evidence": "Docs section states the post-pass transition: review-4 spec active and review-3 superseded, write docs/reports/write-spec-2026-12-31-primitive-first-ui-review-4.report.json, and write the implementation report. Current pre-gate statuses match: review-4 draft, review-3 active, review-2/review-1/original superseded, plan active. docs/agents/ui-guidelines.md:49 UiModal contract remains accurate because it does not claim a looser closeTo grammar. Rollback is revert of the review-4 commit with no API or data changes."
     },
     {
       "id": "spec-scope",
@@ -85,7 +85,7 @@
     {
       "text": "The caller-requested report path uses key 2027-01-01 while the artifact filename stem is 2026-12-31; no prior review-4 challenge report exists under either key.",
       "impact": "low",
-      "validation": "Downstream gate should look up the report at the caller-specified path docs/reports/challenge-artifact-spec-2027-01-01-primitive-first-ui-review-4-round-1.report.json."
+      "validation": "Downstream gate should look up the report at the caller-specified path docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-4-round-1.report.json."
     }
   ],
   "openQuestions": [],
