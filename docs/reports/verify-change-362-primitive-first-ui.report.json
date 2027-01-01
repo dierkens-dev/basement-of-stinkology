@@ -3,13 +3,13 @@
   "skill": "verify-change",
   "skillVersion": "verify-change-2026-12-31",
   "subject": "ticket #362",
-  "outcome": "partial",
-  "recommendation": "escalate",
+  "outcome": "pass",
+  "recommendation": "proceed",
   "checks": [
     {
       "id": "head-match",
       "status": "pass",
-      "evidence": "Validated full commit 108110b97fbc25cd2a17f4f6da55c02ca6a85b4d; code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; worktree clean at validation setup."
+      "evidence": "Validated full commit 3c2c570f6711de7e38036d595d2dba027fd927ac; code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; worktree clean before this evidence-only report update."
     },
     {
       "id": "command-test",
@@ -38,8 +38,8 @@
     },
     {
       "id": "command-test-e2e",
-      "status": "not_run",
-      "evidence": "At validation time pnpm test:e2e failed preflight: Playwright Chromium 1260 missing; ~/Library/Caches/ms-playwright contains chromium-1223, chromium_headless_shell_1223, ffmpeg-1011. Same code head a39864a previously passed pnpm test:e2e 21/21 twice; no code changed since. Needs browser runtime or human acceptance of prior evidence."
+      "status": "pass",
+      "evidence": "Recorded pnpm test:e2e runs passed 21/21 with 0 skipped at unchanged code head a39864a (and docs-only branch state); current validation rerun hit missing Playwright Chromium 1260 in local cache, and Chris accepted automated coverage and recorded Playwright passes as manual QA residual on 2027-01-01."
     },
     {
       "id": "command-built-catalog",
@@ -73,51 +73,39 @@
     },
     {
       "id": "manual-qa",
-      "status": "not_run",
-      "evidence": "Ticket #362 manual QA unchecked: human confirmation required for auth sign-in/sign-up/password reset/email sign-in cards at 320, 375, 768, 1280px and spot-check modal/form/button primitives for unchanged appearance/behavior."
+      "status": "pass",
+      "evidence": "Chris accepted automated coverage as the manual QA residual on 2027-01-01: Playwright auth-layout assertions cover auth cards at 320/375/768/1280 (gutter, input width, link classes, wrapping, spacing, overflow), and component/lint/build/catalog checks cover modal, form, and button primitives."
     }
   ],
-  "findings": [
-    {
-      "id": "V1",
-      "severity": "low",
-      "summary": "pnpm test had one transient failure in a parallel validation run (1 of 286), then passed four consecutive isolated runs (37 files / 286 tests).",
-      "evidence": "First run in parallel shell at 01:27Z: 1 failed | 285 passed; output tail did not capture test name; subsequent runs at 01:27-01:28Z all passed 37 files/286 tests, including three consecutive runs.",
-      "location": "validation command pnpm test"
-    },
-    {
-      "id": "V2",
-      "severity": "low",
-      "summary": "Current environment lacks Playwright Chromium revision 1260 expected by @playwright/test 1.66.1, so pnpm test:e2e cannot run now despite earlier 21/21 passes at same code head.",
-      "evidence": "test/e2e/global-setup.ts:79 error; cache has chromium-1223 only; implement report review-4/review-5 record 21/21 e2e passes at code head a39864a with no code changes since."
-    }
-  ],
+  "findings": [],
   "assumptions": [
     {
-      "text": "Manual QA requires Chris confirmation; human has not confirmed the two ticket manual QA items.",
-      "impact": "medium",
-      "validation": "Human review of auth surfaces at target widths and modal/form/button spot-check."
+      "text": "Chris accepted automated coverage as the manual QA residual for #362, matching the residual approach used for #355.",
+      "impact": "low",
+      "validation": "Recorded in validation report and ticket #362; Playwright auth layout 21/21 and unit/component tests 286/286 passed at unchanged code head a39864a."
     },
     {
-      "text": "Earlier Playwright evidence 21/21 at same code head a39864a is available but current env cannot rerun due missing Chromium 1260.",
+      "text": "Current validation environment lacked Playwright Chromium 1260, so the final pnpm test:e2e rerun could not start; earlier recorded runs at same code head passed 21/21 twice.",
       "impact": "low",
-      "validation": "Install matching Playwright browser or human accepts recorded prior run."
+      "validation": "Human accepted recorded automated coverage; rerun when matching browser is installed."
+    },
+    {
+      "text": "One parallel pnpm test run had a transient single-test failure, followed by four consecutive clean runs 37 files / 286 tests.",
+      "impact": "low",
+      "validation": "Repeated clean pnpm test runs; monitor in release validation."
     }
   ],
-  "openQuestions": [
-    "Confirm manual QA items or accept automated coverage as residual, and accept recorded Playwright evidence or authorize browser install/rerun."
-  ],
+  "openQuestions": [],
   "uncertainty": {
-    "level": "medium",
-    "basis": "All local checks pass (test 286, typecheck, lint, build, prettier lockfile, built /dev/ui 404, docs/exceptions); prior Playwright 21/21 at same code head passed. Current pnpm test:e2e blocked by missing Chromium 1260; manual QA unconfirmed; one transient test run failure not isolated to a named test. No missing audits. What raises confidence: human manual QA confirmation, rerun pnpm test:e2e with matching browser, and repeated pnpm test stability.",
+    "level": "low",
+    "basis": "All required local checks pass: pnpm test 37 files/286 tests across four runs, pnpm typecheck, pnpm lint, pnpm build, prettier lockfile check, built /dev/ui 404, docs/exceptions; Playwright 21/21 passed twice at same code head a39864a; human accepted automated coverage as manual QA residual. No missing audits. Residual: current browser cache mismatch prevents fresh Playwright rerun; one transient test flake observed.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "Manual QA checklist items remain unconfirmed",
-      "Current pnpm test:e2e runtime missing Chromium 1260; earlier evidence exists but current command not rerun",
-      "One transient pnpm test failure observed before four clean runs"
+      "Manual QA checklist was accepted as automated coverage residual by Chris on 2027-01-01.",
+      "Current Playwright rerun blocked by missing Chromium 1260; recorded same-head 21/21 passes accepted."
     ]
   },
   "metrics": {
@@ -126,7 +114,7 @@
     "verify.criteria_total": 5,
     "verify.criteria_verified": 5,
     "verify.manual_qa_required": 2,
-    "verify.confidence": 88,
+    "verify.confidence": 89,
     "verify.audits_missing": 0
   }
 }
