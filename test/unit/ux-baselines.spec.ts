@@ -128,6 +128,13 @@ describe("ux baselines", () => {
         }),
       ]),
     ).toThrow();
+    expect(() =>
+      validateBaselines([
+        baseline({
+          invariant: "not-an-invariant" as UxBaselineRecord["invariant"],
+        }),
+      ]),
+    ).toThrow(/unknown invariant/i);
   });
 
   it("builds report summary, sorted ids, and rejects duplicate checks", () => {

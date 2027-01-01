@@ -286,35 +286,46 @@ describe("UiModal", () => {
   it("detaches the document listener when open becomes false and for initially closed modals", async () => {
     const navigateTo = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigateTo", navigateTo);
+    const addSpy = vi.spyOn(document, "addEventListener");
+    const removeSpy = vi.spyOn(document, "removeEventListener");
+    const keydownAdds = () =>
+      addSpy.mock.calls.filter(([type]) => type === "keydown").length;
+    const keydownRemoves = () =>
+      removeSpy.mock.calls.filter(([type]) => type === "keydown").length;
+    const baselineAdds = keydownAdds();
+    const baselineRemoves = keydownRemoves();
     const wrapper = mount(Modal, {
       attachTo: document.body,
-      props: { open: true, closeTo: "/events/x" },
+      props: { open: false, closeTo: "/events/x" },
       slots: { default: '<button type="button">Inside</button>' },
       global: globalStubs,
     });
     await flushPromises();
+    expect(keydownAdds()).toBe(baselineAdds);
+    expect(keydownRemoves()).toBe(baselineRemoves);
+    await wrapper.setProps({ open: true });
+    await flushPromises();
+    expect(keydownAdds()).toBe(baselineAdds + 1);
     dispatchKey("Escape");
     await flushPromises();
     expect(navigateTo).toHaveBeenCalledTimes(1);
-    navigateTo.mockClear();
     await wrapper.setProps({ open: false });
     await flushPromises();
+    expect(keydownRemoves()).toBe(baselineRemoves + 1);
     dispatchKey("Escape");
     await flushPromises();
-    expect(navigateTo).not.toHaveBeenCalled();
+    expect(navigateTo).toHaveBeenCalledTimes(1);
     wrapper.unmount();
-
-    const closed = mount(Modal, {
+    const openWrapper = mount(Modal, {
       attachTo: document.body,
-      props: { open: false, closeTo: "/events/y" },
+      props: { open: true, closeTo: "/events/y" },
       slots: { default: '<button type="button">Inside</button>' },
       global: globalStubs,
     });
     await flushPromises();
-    dispatchKey("Escape");
-    await flushPromises();
-    expect(navigateTo).not.toHaveBeenCalled();
-    closed.unmount();
+    expect(keydownAdds()).toBe(baselineAdds + 2);
+    openWrapper.unmount();
+    expect(keydownRemoves()).toBe(baselineRemoves + 2);
     vi.unstubAllGlobals();
   });
 

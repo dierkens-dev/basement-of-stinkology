@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test";
 import { FOCUSABLE_SELECTOR } from "../../../src/utils/focusable.util";
 import { isTouchTargetSize, rectWithin } from "./geometry";
-import { MARKER_ATTRIBUTES, TARGET_TEXT_LIMIT, describeTarget } from "./target";
+import {
+  MARKER_ATTRIBUTES,
+  MARKER_VALUE_SELECTORS,
+  TARGET_TEXT_LIMIT,
+  describeTarget,
+} from "./target";
 import type {
   Rect,
   UxInvariantId,
@@ -15,6 +20,9 @@ import type {
 
 type LayoutEvidenceInput = UxInvariantInput & {
   markerAttributes: readonly string[];
+  markerValueSelectors: Readonly<
+    Record<string, Readonly<Record<string, string>>>
+  >;
   textLimit: number;
 };
 
@@ -30,10 +38,7 @@ export async function readLayoutEvidence(
     for (const attribute of markerAttrs) {
       const value = el.getAttribute(attribute);
       if (value === null) continue;
-      if (attribute === "data-ux-scroll" && value === "horizontal") {
-        return `${attribute}="horizontal"`;
-      }
-      return attribute;
+      return input.markerValueSelectors[attribute]?.[value] ?? attribute;
     }
     return undefined;
   };
@@ -692,6 +697,7 @@ export async function collectPageInvariants(
     {
       ...input,
       markerAttributes: [...MARKER_ATTRIBUTES],
+      markerValueSelectors: MARKER_VALUE_SELECTORS,
       textLimit: TARGET_TEXT_LIMIT,
     },
   );

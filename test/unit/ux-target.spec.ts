@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MARKER_ATTRIBUTES,
+  MARKER_VALUE_SELECTORS,
   describeTarget,
   escapeAttributeValue,
   normalizeTargetText,
@@ -29,6 +30,19 @@ describe("ux target descriptors", () => {
       "data-ux-main-content",
       "data-ux-scroll",
     ]);
+  });
+
+  it("maps valued marker attributes to their selector fragment", () => {
+    expect(MARKER_VALUE_SELECTORS).toEqual({
+      "data-ux-scroll": { horizontal: 'data-ux-scroll="horizontal"' },
+    });
+    expect(
+      describeTarget(
+        descriptor({
+          marker: MARKER_VALUE_SELECTORS["data-ux-scroll"]?.horizontal,
+        }),
+      ),
+    ).toBe('[data-ux-scroll="horizontal"]');
   });
 
   it("chooses target selectors by precedence", () => {

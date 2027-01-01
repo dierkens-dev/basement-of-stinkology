@@ -424,9 +424,16 @@ test("reports missing modal content and status mismatches without throwing", asy
     "320x568",
   );
   expect(dialog.routeLoadFailed).toBe(true);
+  expect(dialog.violations).toHaveLength(1);
+  expect(dialog.violations[0]).toMatchObject({
+    invariant: "route-load",
+    target: ".modal-box",
+  });
   expect(
-    dialog.violations.some((violation) => violation.invariant === "route-load"),
-  ).toBe(true);
+    dialog.violations.some(
+      (violation) => violation.invariant === "dialog-focus-escape",
+    ),
+  ).toBe(false);
   await page.setContent(
     '<dialog open class="modal modal-open"><div class="modal-box"><h2>Incomplete</h2></div></dialog>',
   );
@@ -440,11 +447,39 @@ test("reports missing modal content and status mismatches without throwing", asy
     "320x568",
   );
   expect(missingContent.routeLoadFailed).toBe(true);
+  expect(missingContent.violations).toHaveLength(1);
+  expect(missingContent.violations[0]).toMatchObject({
+    invariant: "route-load",
+    target: ".modal-box h2",
+  });
+  expect(missingContent.violations[0]?.message).toContain(
+    'expected "Expected"',
+  );
   expect(
     missingContent.violations.some(
-      (violation) => violation.invariant === "route-load",
+      (violation) => violation.invariant === "dialog-focus-escape",
     ),
-  ).toBe(true);
+  ).toBe(false);
+  const missingSelector = await collectDialogInvariants(
+    page,
+    {
+      id: "negative",
+      closeTo: "/",
+      requiredContent: [{ selector: ".modal-box .missing-control" }],
+    },
+    "320x568",
+  );
+  expect(missingSelector.routeLoadFailed).toBe(true);
+  expect(missingSelector.violations).toHaveLength(1);
+  expect(missingSelector.violations[0]).toMatchObject({
+    invariant: "route-load",
+    target: ".modal-box .missing-control",
+  });
+  expect(
+    missingSelector.violations.some(
+      (violation) => violation.invariant === "dialog-focus-escape",
+    ),
+  ).toBe(false);
   const status = statusViolation(
     { id: "x", expectedStatus: 200 },
     "320x568",

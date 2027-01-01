@@ -3681,7 +3681,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/delete?id=22222222-2222-4222-8222-222222222222"]',
+      '[data-cy="admin-user-delete-22222222-2222-4222-8222-222222222222"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3703,7 +3703,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/delete?id=33333333-3333-4333-8333-333333333333"]',
+      '[data-cy="admin-user-delete-33333333-3333-4333-8333-333333333333"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3725,7 +3725,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/delete?id=44444444-4444-4444-8444-444444444444"]',
+      '[data-cy="admin-user-delete-44444444-4444-4444-8444-444444444444"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3747,7 +3747,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/delete?id=55555555-5555-4555-8555-555555555555"]',
+      '[data-cy="admin-user-delete-55555555-5555-4555-8555-555555555555"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3768,8 +3768,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target:
-      'a[href="/admin/users/edit?id=11111111-1111-4111-8111-111111111111"]',
+    target: '[data-cy="admin-user-edit-11111111-1111-4111-8111-111111111111"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3790,8 +3789,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target:
-      'a[href="/admin/users/edit?id=22222222-2222-4222-8222-222222222222"]',
+    target: '[data-cy="admin-user-edit-22222222-2222-4222-8222-222222222222"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3812,8 +3810,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target:
-      'a[href="/admin/users/edit?id=33333333-3333-4333-8333-333333333333"]',
+    target: '[data-cy="admin-user-edit-33333333-3333-4333-8333-333333333333"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3834,8 +3831,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target:
-      'a[href="/admin/users/edit?id=44444444-4444-4444-8444-444444444444"]',
+    target: '[data-cy="admin-user-edit-44444444-4444-4444-8444-444444444444"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3856,8 +3852,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target:
-      'a[href="/admin/users/edit?id=55555555-5555-4555-8555-555555555555"]',
+    target: '[data-cy="admin-user-edit-55555555-5555-4555-8555-555555555555"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3879,7 +3874,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/send-verification-email?id=44444444-4444-4444-8444-444444444444"]',
+      '[data-cy="admin-user-send-verification-44444444-4444-4444-8444-444444444444"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3901,7 +3896,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      'a[href="/admin/users/send-verification-email?id=55555555-5555-4555-8555-555555555555"]',
+      '[data-cy="admin-user-send-verification-55555555-5555-4555-8555-555555555555"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3923,7 +3918,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     ],
     invariant: "touch-target",
     target:
-      "tbody:nth-of-type(1) > tr:nth-of-type(1) > td:nth-of-type(7) > button:nth-of-type(1)",
+      '[data-cy="admin-user-delete-11111111-1111-4111-8111-111111111111"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",

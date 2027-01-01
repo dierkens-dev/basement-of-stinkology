@@ -73,6 +73,7 @@ const { data: session } = useAuth();
                 </span>
                 <UiButtonLink
                   v-else
+                  :data-cy="`admin-user-send-verification-${user.id}`"
                   :to="{
                     path: '/admin/users/send-verification-email',
                     query: {
@@ -96,6 +97,7 @@ const { data: session } = useAuth();
               <td>{{ user.role }}</td>
               <td class="flex gap-1 justify-end">
                 <UiButtonLink
+                  :data-cy="`admin-user-edit-${user.id}`"
                   :to="{
                     path: '/admin/users/edit',
                     query: {
@@ -111,6 +113,7 @@ const { data: session } = useAuth();
 
                 <UiButtonLink
                   v-if="session?.user.id !== user.id"
+                  :data-cy="`admin-user-delete-${user.id}`"
                   :to="{
                     path: '/admin/users/delete',
                     query: {
@@ -123,7 +126,13 @@ const { data: session } = useAuth();
                   <v-icon name="px-trash" class="text-error" />
                   <span class="sr-only">Delete {{ user.email }}</span>
                 </UiButtonLink>
-                <UiButton v-else disabled shape="circle" size="sm">
+                <UiButton
+                  v-else
+                  :data-cy="`admin-user-delete-${user.id}`"
+                  disabled
+                  shape="circle"
+                  size="sm"
+                >
                   <v-icon name="px-trash" class="text-neutral" />
                 </UiButton>
               </td>

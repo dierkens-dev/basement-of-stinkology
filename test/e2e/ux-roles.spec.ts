@@ -320,19 +320,21 @@ test("role visibility: editor", async ({ harness }, testInfo) => {
     await checkAbsent(
       page,
       role,
-      'a[href="/events/stinkfest-25/set-event-active"]',
-      violations,
-    );
-    await checkAbsent(
-      page,
-      role,
       'a[href="/events/stinkfest-25/lock-event"]',
       violations,
     );
+    await goto(page, "/events/stinkfest-23");
     await checkAbsent(
       page,
       role,
-      'a[href="/events/stinkfest-25/unlock-event"]',
+      'a[href="/events/stinkfest-23/set-event-active"]',
+      violations,
+    );
+    await goto(page, "/events/stinkfest-24");
+    await checkAbsent(
+      page,
+      role,
+      'a[href="/events/stinkfest-24/unlock-event"]',
       violations,
     );
     await checkAbsent(page, role, 'a[href="/admin/users"]', violations);

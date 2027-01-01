@@ -19,19 +19,11 @@ export function normalizeTargetText(value: string): string {
   return value.replace(/\s+/g, " ").trim().slice(0, TARGET_TEXT_LIMIT);
 }
 
-export function markerSelectorFromAttributes(
-  attributes: Record<string, string | undefined>,
-): string | undefined {
-  for (const attribute of MARKER_ATTRIBUTES) {
-    const value = attributes[attribute];
-    if (value === undefined) continue;
-    if (attribute === "data-ux-scroll" && value === "horizontal") {
-      return `${attribute}="horizontal"`;
-    }
-    return attribute;
-  }
-  return undefined;
-}
+export const MARKER_VALUE_SELECTORS: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  "data-ux-scroll": { horizontal: 'data-ux-scroll="horizontal"' },
+};
 
 export function describeTarget(descriptor: UxTargetDescriptor): string {
   let base: string;

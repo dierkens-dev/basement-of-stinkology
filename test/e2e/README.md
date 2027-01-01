@@ -134,7 +134,7 @@ Additive layout/test markers used by the UX audit (see `docs/agents/ui-guideline
 - `data-ux-hover-only`: card action container hidden until hover/focus; touch layouts must expose it.
 - `data-ux-fixed-header`: fixed signed-in navbar; compared with main content top.
 - `data-ux-main-content`: layout content wrapper whose first visible child is compared with the fixed header.
-- Stable `data-cy` markers remain baseline target identities, including `movie-new-badge`, `event-stats-<slug>`, `avatar-upload-input`, and `backdrop-upload-input`. Do not use Vue-generated `useId` values as baseline targets.
+- Stable `data-cy` markers remain baseline target identities, including `movie-new-badge`, `event-stats-<slug>`, `avatar-upload-input`, `backdrop-upload-input`, and per-user admin row markers `admin-user-edit-<id>`, `admin-user-delete-<id>`, `admin-user-send-verification-<id>`. Do not use Vue-generated `useId` values or positional row selectors as baseline targets.
 
 ### Baselines and linked fixes
 

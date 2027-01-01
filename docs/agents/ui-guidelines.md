@@ -75,7 +75,7 @@ Additive layout/test markers used by the Playwright UX audit suite. Keep them on
 - `data-ux-hover-only`: card action container hidden until hover/focus; touch layouts must expose it.
 - `data-ux-fixed-header`: fixed signed-in navbar; checked against main content top.
 - `data-ux-main-content`: layout content wrapper whose first visible child is compared with the fixed header.
-- `data-cy="movie-new-badge"`, `data-cy="event-stats-<slug>"`, `data-cy="avatar-upload-input"`, `data-cy="backdrop-upload-input"`, and other existing/new `data-cy` markers remain stable target identities for report baselines; do not rely on Vue-generated `useId` values.
+- `data-cy="movie-new-badge"`, `data-cy="event-stats-<slug>"`, `data-cy="avatar-upload-input"`, `data-cy="backdrop-upload-input"`, per-user `data-cy="admin-user-edit-<id>"` / `admin-user-delete-<id>` / `admin-user-send-verification-<id>`, and other existing/new `data-cy` markers remain stable target identities for report baselines; do not rely on Vue-generated `useId` values or positional row selectors.
 
 ## States
 

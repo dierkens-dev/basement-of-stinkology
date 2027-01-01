@@ -141,6 +141,33 @@ describe("ux diagnostics", () => {
     }
   });
 
+  it("does not consume wrong kind or missing/unparseable issue URLs", () => {
+    const cases: Array<{ issue: BrowserIssue; target: string }> = [
+      {
+        issue: issue({
+          kind: "page-error",
+          text: expectedMessage,
+        }),
+        target: "page-error",
+      },
+      { issue: issue({ url: "" }), target: "console-error" },
+      { issue: issue({ url: "not a valid url" }), target: "console-error" },
+    ];
+    for (const testCase of cases) {
+      const current = tracked([testCase.issue]);
+      const result = consume(current);
+      expect(result.expected, JSON.stringify(testCase.issue)).toBe(0);
+      expect(result.violations).toHaveLength(1);
+      expect(result.violations[0]).toMatchObject({
+        entryId: entry.id,
+        viewportId: "320x568",
+        invariant: "diagnostics",
+        target: testCase.target,
+      });
+      expect(current.issues).toHaveLength(1);
+    }
+  });
+
   it("does not suppress other unexpected console issues", () => {
     const unrelated = issue({
       text: "Unexpected console error",
