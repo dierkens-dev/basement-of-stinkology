@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #362 review-fix revision 5",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #362 stage implement, active review-5 spec docs/specs/2026-12-31-primitive-first-ui-review-5.md recorded sha256 095f6281401155d98acc1629e0ace2bf121ddf583cc6d46a977c50adf6aee85d, superseded review-4 spec, plan, review round5 report, human authorization, AGENTS, issue tracker; checkout matches worktree."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass/proceed 90; review-5 spec challenge round2 pass/proceed 94 findings 0 audits_missing 0."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Docs-only correction validated by resolving every referenced report path, verifying no stale 2027-01-01 paths, recomputing round1 raw sha256 5c27cf54130d20108fdc34cfa108b666cfb7db99e54a44a0057cd3c8458ebf64 and confirming it appears twice in round2 report."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "Path/hash checks pass; pnpm test 37 files / 286 tests passed; pnpm typecheck, pnpm lint, pnpm build passed; code unchanged from verified a39864a with test:e2e 21/21."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 286 passed; pnpm typecheck exit0; pnpm lint exit0; pnpm build exit0; report path resolution and hash consistency checks passed."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Docs fix head a8c57a02e9602ef4d69feb4dc1849e01c2e1484e; unchanged code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; report commit evidence-only docs delta after."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only stale report filename references and the dependent round1 hash reference in review-4 reports were updated; no source/test/dependency changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human authorized docs fix for R5-F1 and review round6.",
+      "impact": "low",
+      "validation": "Path/hash checks and full local checks pass; review round6 follows."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Docs-only fix verified; paths resolve, hash references match, pnpm test 286, typecheck, lint, build pass; code unchanged with test:e2e 21/21 at a39864a. No missing audits.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 286,
+    "implement.files_changed": 8,
+    "implement.fix_round": 1,
+    "implement.confidence": 95,
+    "implement.audits_missing": 0
+  }
+}
