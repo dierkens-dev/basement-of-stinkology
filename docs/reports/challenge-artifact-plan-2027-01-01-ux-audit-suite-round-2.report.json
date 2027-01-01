@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #363 via read-only gh (OPEN, stage:plan), revised plan sha256 b6d81b85381dd3d6806e16d3a85e48488dbb3e26fa0227abe863625975f96508, and source audit docs/reports/responsive-design-audit-2026-12-27.md (sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80). Plan covers ticket problem, outcome, offline deterministic harness, 8 ticket viewport candidates, public/signed-in/admin routes, all 17 audit modal route surfaces plus search-result and interaction states, role visibility, machine-readable .e2e/ux-report.json, explicit linked baselines with new-violation failure, simulated #347/#359 overflows, UiModal focus/Escape, and validation/release guidance for remaining manual checks. Human decisions 1A/2A/3A match the ticket's allowance for baselines and screenshot decision."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is explicit and grounded: typed data manifest plus browser-side geometry/DOM evaluator on the #361 Playwright harness; structured violations feed baseline classification and .e2e/ux-report.json; UiModal remains the shared primitive and gets focus containment plus document Escape; read-only route grouping with one worker keeps seeded shared state deterministic. Tradeoffs and rejected alternatives are recorded with reasons (8-viewport cost vs sharding, baselined debt vs mixing UI fixes, 44px strictness, shared UiModal change, no screenshots, separate report artifact, no parallel workers)."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material repo citations resolve at worktree HEAD a1100edcf19290a0b97f8d15a854cf7167f5d3ac: test/e2e support diagnostics/network guard/waitForHydration and fixtures-data fixed user/event/movie/watch-list/viewing IDs; db.ts seeds only TEST_WATCHLIST_ROW for viewer; tmdb-search mapping contains matrix -> id 103 Fake Search Movie and tmdb-movie-103 details/providers exist; add/log-movie search inputs are name=\"search\"; localized routes exist under src/pages; Modal.tsx has dialog keydown Escape without focus trap, initial focus, or role/aria-modal attributes; modal.spec.ts covers existing behavior; layouts/default.vue fixed navbar and pt-16 xl:pt-20 plus drawer calc(100dvh-4rem); dev/ui.vue Modal catalog at lines 145-179; ui-guidelines review checklist and primitive-first skill require catalog update; release.md:12,19 CI and manual shell checks; workflows failure-only artifact uploads; check-e2e-results EXPECTED_TESTS 21; .gitignore .e2e entries; ADR 0003 exists. #346/#358 are closed and #347 fix b71f124 is on main (issue #347 itself still shows OPEN in gh); #359 is OPEN."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions 1A (suite-focused, fix shared UiModal, linked fix tickets and narrow baselines), 2A (44px standalone controls with inline prose/footer exemption), and 3A (skip screenshots) are recorded and align with the ticket constraints. Agent decisions cover 8 viewports, additive specs keeping auth-layout.spec.ts, inline-link exemption rules, strict baseline matching with stale failure and no wildcards, and no new glossary/ADR. No decision contradicts accepted docs or ADR 0003."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, and hard-to-reverse choices are attributed to human decisions or reversible agent decisions: fix scope and baselines, 44px touch rule and exemption, screenshot deferral, and filing four linked fix tickets while keeping #359. Open questions is None; remaining choices are implementation details. No open product branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported finding F1: role/fixture ownership for watch-list states is under-specified. test/e2e/support/fixtures-data.ts:74-79 sets TEST_WATCHLIST_ROW.userId to viewer.id and test/e2e/support/db.ts seeds only that row; src/server/api/users/me/watch-list.get.ts and /api/users/me/watch-list/movies/[id].get.ts filter by event.context.user.id, while src/pages/users/me/watch-list.vue renders remove controls only v-if=isEditor(user). Plan line 108 says editor sees watch-list edit/remove actions and line 65 lists /users/me/watch-list/remove-movie with row ID 7777 without a role. Supported finding F2: fixed-action clearance list line 79 omits /events/stinkfest-24 as admin (src/pages/events/[slug].vue:156 renders a fixed Unlock Event button for locked admin). Prior round findings F2/F4/F5 are otherwise addressed: modal query IDs and required .modal-box/content checks are specified, expected 404 document status is separated from subresource checks, and the four-button /events/stinkfest-23 admin state is included."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slice 1 now creates the four linked fix tickets and narrow baseline records for route debt reached in Slice 1, adds manifest/evaluator/report/tests/README, and is independently verifiable; Slice 2 adds modal/search/role coverage, UiModal behavior, component tests, /dev/ui catalog update, and only modal-specific baselines; Slice 3 adds CI artifact upload plus validation/release docs. Each slice has observable value, explicit acceptance and verification, rollback/stop criteria, and valid dependencies. Prior round F1 slice-ordering finding is resolved."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Supported findings F1 and F2: the planned role visibility assertion that editor sees watch-list edit/remove actions and the watch-list hidden remove-control surface cannot be verified with current seeded fixtures without adding an editor-owned watch-list row or mutation, which the plan does not specify and says no mutation is needed for layout coverage; /users/me/watch-list/remove-movie?id=7777 only renders .modal-box for the viewer session, so modal entry role matters. The fixed-action verification list omits locked event /events/stinkfest-24 as admin. Other verification is concrete: pnpm test/typecheck/lint/build/test:e2e, synthetic #347/#359 fixtures, injected off-screen failure, baseline/stale matching checks, focus escape/missing modal checks, report schema inspection, workflow validation, and runtime stop points."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover runtime growth with grouping before sharding, measurement flakiness with deterministic waits and 1px tolerance, baseline leakage with exact matching and stale failure, UiModal shared behavior changes, 44px rule breadth, fixed-action max-scroll ambiguity, seeded role assumptions including invited fixture exclusion, report secret/size bounds, and CI artifact policy. Each slice has explicit rollback or stop criteria."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "UiModal primitive change now includes docs/agents/ui-guidelines.md contract update and src/pages/dev/ui.vue Modal catalog update in Slice 2 scope, docs updates, and acceptance, satisfying primitive-first-ui SKILL.md:17 and ui-guidelines.md review checklist. Release guidance updates docs/agents/release.md shell responsiveness checks, test/e2e/README.md and README.md. No new glossary term or ADR is justified; ADR 0003 remains accurate. Prior round F3 is resolved."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with the UI lens selected and explicit trigger paths/reasons (browser layout, focus, touch-target, route/modal coverage across Modal.tsx, shell, pages, CSS geometry, and UiModal change) plus no API/data/schema change justification. Reused pieces cite existing harness support files, fixtures, WireMock mappings, UiModal primitives, auth-layout pattern, reporters/check script, workflows, docs. Missing shared pieces (typed manifest/viewports, invariant evaluator and scroll marker, report/baseline collector/matcher with tickets, UiModal behavior/tests/catalog, role matrix, CI upload/docs) map to Slices 1-3 with recorded justification."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches filename slug, status draft matches pre-approval state, date 2027-01-01 matches stem, plan sha256 b6d81b85381dd3d6806e16d3a85e48488dbb3e26fa0227abe863625975f96508. Worktree HEAD a1100edcf19290a0b97f8d15a854cf7167f5d3ac matches stated baseline; only untracked plan and round-1 report existed before this round; no earlier dated record was rewritten. docs/reports resolves to the worktree docs/reports directory with no symlink redirect; round-2 destination did not exist as a symlink or file and was written through an exclusive no-follow temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/plans/2027-01-01-ux-audit-suite.md lines 63, 65, 97, 108, 194-195 (manifest routes/modals, linked hover-only controls ticket, role visibility, Slice 2 scope)",
+      "summary": "Seeded watch-list fixtures cannot satisfy the plan's editor watch-list action coverage or the watch-list remove modal role as written. Trigger: run /users/me/watch-list as editor (and the listed /users/me/watch-list/remove-movie?id=77777777-7777-4777-8777-777777777771 entry) using the fixed fixtures. TEST_WATCHLIST_ROW is owned by viewer only and /api/users/me/watch-list* filters by session user, while watch-list.vue renders remove controls only for editors, so editor's list is empty and the row renders remove controls only for a non-editor viewer; the remove modal fetches by row owner and only renders .modal-box for viewer. Consequence: line 108's 'Editor sees editor add/edit/remove actions for ... watch lists' assertion fails as specified, the watch-list hidden remove-control surface from the audit cannot be exercised, and the remove-watch-list modal entry fails its required-content check if run as editor. Plan line 65 says no mutation is needed for layout coverage and does not add an editor-owned fixture row or per-modal roles. Fix direction: either name explicit roles for every modal entry (remove watch-list movie as viewer; admin modals as admin; unverified profile modals as unverified; search/add/log as editor/admin as appropriate) and narrow the editor watch-list visibility claim to the Add Movie action while covering hover-only edit/remove controls on /events/stinkfest-25, or add an editor-owned seeded watch-list row to fixtures/reset so editor watch-list card controls can be revealed and tested.",
+      "evidence": "test/e2e/support/fixtures-data.ts:74-79 defines TEST_WATCHLIST_ROW with userId TEST_USERS.viewer.id; test/e2e/support/db.ts:seedDatabase inserts only that UserWatchListMovie row; src/server/api/users/me/watch-list.get.ts filters userId: event.context.user.id; src/server/api/users/me/watch-list/movies/[id].get.ts requires userId: event.context.user.id and activeEvent.eventId; src/pages/users/me/watch-list.vue:39-42 shows fix add only isEditor and :49-78 renders remove control only v-if=isEditor(user); plan line 108 claims editor watch-list actions, line 65 lists remove-watch-list modal with viewer row ID and no role, line 65 says no mutation needed for layout coverage, and line 195 requires role visibility and hover/focus reveal assertions."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-ux-audit-suite.md line 79 (Fixed action clearance), line 63 (signed-in routes), line 194-195 (Slice 2 verification)",
+      "summary": "The fixed-action clearance manifest list omits the locked event admin state that still renders a fixed bottom action control. Trigger: open /events/stinkfest-24 as admin; the event is locked, so src/pages/events/[slug].vue renders the admin-only fixed Unlock Event button at bottom right, but line 79's 'Affected manifests cover' list includes only /events, /admin/users, /movies/what-to-watch, /users/me/watch-list, /events/stinkfest-25 as editor/admin, and /events/stinkfest-23 as admin. Consequence: if the list is used to opt entries into fixed-action clearance and baselines, the locked admin event state's fixed control is never checked for overlap or reserved page clearance, leaving an event-detail variant from the audit's fixed-button finding untested. Fix direction: add /events/stinkfest-24 as admin to the fixed-action entries and baseline records, or state that the fixed-action check auto-detects any manifest entry rendering a fixed bottom action control so the list is illustrative rather than exhaustive; also state the role variants expected for event detail.",
+      "evidence": "src/pages/events/[slug].vue:112-151 renders the editor/admin fixed group and four admin controls when unlocked and inactive, and :156-174 renders the admin locked-event fixed group with an Unlock Event UiButtonLink; fixtures-data.ts sets TEST_EVENTS.locked slug stinkfest-24 isLocked true and TEST_EVENTS.active stinkfest-25; plan line 63 includes /events/stinkfest-24 locked and admin event actions, but line 79 omits it from fixed-action entries."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Human decisions 1A, 2A, and 3A recorded in the plan reflect the human planning answers for ticket #363; issue #363 remains stage:plan with no approval recorded, so the human plan gate is still after this check.",
+      "impact": "medium",
+      "validation": "Human plan approval after revisions."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the worktree, revised plan, ticket #363 via gh, source audit, cited repo files, tests, workflows, docs, fixture seeding, and git history. No tests, builds, Playwright, or package commands were run, and no artifact, code, docs, or ticket was edited; only this round-2 report was written.",
+      "impact": "low",
+      "validation": "Run plan verification commands during implementation and validation."
+    },
+    {
+      "text": "Runtime, report size, and measurement stability for 8 viewports times all manifest entries, discovered modal states, and role checks have not been timed in this static check.",
+      "impact": "medium",
+      "validation": "Measure pnpm test:e2e runtime and .e2e/ux-report.json size after Slice 1/2 implementation against the 5/10 minute stop points."
+    },
+    {
+      "text": "Fixture changes (for example adding an editor-owned watch-list row) are test-harness fixture changes, not production schema or data changes; if chosen they must update reset/seed and existing expected-test assumptions.",
+      "impact": "low",
+      "validation": "Run pnpm test and pnpm test:e2e after any fixture update."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated in a fresh context against the revised plan, ticket #363, source audit, and cited repo files at a1100ed. Prior round F1-F5 are resolved (Slice 1 now creates linked tickets/baselines for route debt; modal query IDs and required content are specified; /dev/ui catalog update is included; expected 404 document status is separated from asset checks; four-button /events/stinkfest-23 admin is covered). Two supported findings remain: F1 medium (seeded watch-list fixture owned by viewer conflicts with editor watch-list action coverage and makes the remove-watch-list modal role-sensitive), F2 low (fixed-action list omits locked /events/stinkfest-24 admin fixed unlock control). Residual risks open: 8-viewport runtime growth and grouping/sharding feasibility, measurement flakiness with seeded images/dialogs/animations, baseline leakage or proliferation across entries/viewports/targets, UiModal focus trapping interacting with existing autofocus/useFocus/route close behavior, breadth of 44px standalone touch-target findings, fixed-action max-scroll ambiguity, seeded role assumptions, and report secret/artifact policy. Missing audits: none identified for plan stage. What would raise confidence: specify per-entry roles and either add an editor-owned watch-list fixture row or scope role/hover assertions to available surfaces, include locked event fixed-action state (or automatic detection wording), then re-check in a fresh context before running implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Medium finding F1 requires revision before human plan approval: seeded watch-list ownership conflicts with the plan's editor watch-list action coverage and remove-watch-list modal requirements.",
+      "Low finding F2 requires revision for locked event admin fixed-action coverage clarity.",
+      "This is round 2 of consecutive revise rounds (round 1 partial, round 2 partial; round cap not reached); the plan is not clear for its gate."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "write-plan-2026-12-31",
+  "subject": "docs/plans/2027-01-01-ux-audit-suite.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read GitHub issue #363 and docs/agents/issue-tracker.md. Source artifact docs/reports/responsive-design-audit-2026-12-27.md exists and is valid for a docs/reports source. Ticket has no prior stage record; recorded stage plan on branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite based on main a1100edcf19290a0b97f8d15a854cf7167f5d3ac. Worktree was created manually with git worktree add because the known stale/dirty main checkout blocks the worktree CLI; main checkout was not modified. Baseline on a1100ed: pnpm test 37 files / 286 tests passed, pnpm typecheck and pnpm lint passed; after installing Playwright Chromium locally, pnpm test:e2e passed 21 tests / 0 skipped in 2.1 minutes, 2m12s wall time including build."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected ticket #363, source audit, GLOSSARY.md, ADRs, docs/agents/ui-guidelines.md, docs/agents/release.md, test/e2e/README.md, README.md, package scripts, playwright.config.ts, scripts/check-e2e-results.mjs, global setup, support/test.ts, fixtures-data.ts, db.ts, wiremock mappings, auth-layout.spec.ts, src/components/ui/Modal.tsx, ModalBox.tsx, ModalActions.tsx, test/component/modal.spec.ts, src/pages/dev/ui.vue, src/layouts/default.vue, PublicHeader.vue, HomeHub.vue, movie/Card.vue, events/events detail/watch-list/What to Watch/profile/admin pages, auth middleware/authorization server, and PR/main workflows. Confirmed seeded fixtures, ownership, modal query IDs, fixed action controls, and remaining audit findings."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 on 2027-01-01 asked three human decisions; Chris replied 'Recommended for all works' choosing 1A (suite-focused scope with UiModal fix, linked fix tickets, explicit narrow baselines), 2A (44x44 standalone controls with inline prose/footer exemption), and 3A (no screenshot baselines). Routine decisions (8 viewports, additive existing specs, baseline exact matching/stale failure, no new glossary/ADR) recorded in the plan. Four fresh-context challenge rounds ran: rounds 1-3 returned findings F1-F5, F1-F2, F1-F2; all were fixed in the plan, and round 4 passed with confidence 85 and zero findings. No open questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2027-01-01-ux-audit-suite.md has active frontmatter, Ticket (link, problem, outcome, done criteria, source artifact, worktree, baseline), Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, 3 vertical Slices with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, and Open questions set to None. Plan report and challenge rounds 1-4 reports are under docs/reports/."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 4 passed all 12 plan checks at confidence 85 with zero findings. Plan records four linked fix tickets plus #359 baselines, exact baseline and stale checks, entry-scoped 404 diagnostic allowance, expected modal content checks, role-specific modal ownership, all 8 viewports, fixed-action auto-detection including /events/stinkfest-24 and /events/stinkfest-23 admin, UiModal focus/Escape and /dev/ui catalog update, CI report artifact, and validation/release manual boundary. Tradeoffs and rejected alternatives are recorded per slice with rollback/stop points."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR was written. GLOSSARY.md only defines Installed mode; ADR 0003 already records deterministic E2E infrastructure, and the plan records that the UX suite vocabulary is local to test/e2e/README.md. Human approval covers plan activation and handoff to write-spec; no unconfirmed durable term/ADR docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation and runtime behavior of the 8-viewport sweep and UiModal focus containment are unverified until code slices run; the plan sets runtime and flakiness stop points.",
+      "impact": "medium",
+      "validation": "Slice 1/2 verification runs pnpm test:e2e, synthetic overflow and focus checks, report schema checks, and measures runtime; stop if arbitrary sleeps/retries or dropped coverage would be needed."
+    },
+    {
+      "text": "Remaining audit findings stay behind narrow baselines tied to #359 and four new linked fix tickets created in Slice 1.",
+      "impact": "medium",
+      "validation": "Slice 1/2 acceptance requires open linked tickets, exact baseline matching, stale-baseline failure, and new-violation failure."
+    },
+    {
+      "text": "The stale/dirty main checkout required manual worktree creation; release cleanup will use the recorded branch and merged head.",
+      "impact": "low",
+      "validation": "Keep worktree commits clean and remove the worktree with the verified merged head during release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 4 passed all 12 plan checklist checks at confidence 85 with no findings after rounds 1-3 findings were fixed. Evidence tested includes issue #363, source audit, plan, cited repo code/docs/fixtures, baseline tests, human decisions 1A/2A/3A, and challenge reports 1-4. Open implementation risks are runtime/flakiness, baseline breadth, UiModal behavior interactions, 44px rule breadth, and fixed-action geometry; no missing audits are required at plan stage. What would raise confidence further: implementation verification with real browser/report runs and measured runtime.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is a human gate; Chris replied 'Approved' on 2027-01-01 after the round 4 pass/proceed overview.",
+      "Round 4 was explicitly authorized after the 3-round challenge cap; no findings remained."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 3,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 85,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
