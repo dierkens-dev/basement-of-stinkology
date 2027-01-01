@@ -145,6 +145,10 @@ const buttonVariants = [
     <section data-cy="dev-ui-modal" class="card card-border shadow">
       <div class="card-body space-y-3">
         <h2 class="card-title">Modal</h2>
+        <p class="text-sm text-base-content/70" data-cy="dev-ui-modal-contract">
+          Dialogs use dialog semantics, move focus inside, trap Tab and
+          Shift+Tab, and close with Escape.
+        </p>
         <div class="flex flex-wrap gap-2">
           <UiButton data-cy="dev-ui-modal-normal" @click="modal = 'normal'">
             Open normal modal

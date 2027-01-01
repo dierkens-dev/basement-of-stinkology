@@ -11,7 +11,7 @@ const { data: session } = useAuth();
 </script>
 <template>
   <div>
-    <div class="fixed right-3 bottom-3 z-10 flex gap-3">
+    <div class="fixed right-3 bottom-3 z-10 flex gap-3" data-ux-fixed-actions>
       <UiButtonLink
         :to="`/admin/users/invite-user`"
         variant="primary"
@@ -28,7 +28,11 @@ const { data: session } = useAuth();
         class="loading loading-bars loading-lg"
       ></div>
 
-      <div v-if="data" class="overflow-x-auto w-full mt-5">
+      <div
+        v-if="data"
+        class="overflow-x-auto w-full mt-5"
+        data-ux-scroll="horizontal"
+      >
         <table class="table table-zebra">
           <thead>
             <tr>

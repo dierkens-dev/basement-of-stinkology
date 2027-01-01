@@ -111,6 +111,7 @@ const user = computed(() => authData.value?.user);
       <div
         v-if="isEditor(user) && event?.data && !event.data.isLocked"
         class="fixed right-3 bottom-3 z-10 flex gap-3"
+        data-ux-fixed-actions
       >
         <UiButtonLink
           v-if="isAdmin(user) && !event?.data?.activeEvent"
@@ -154,6 +155,7 @@ const user = computed(() => authData.value?.user);
       <div
         v-else-if="isAdmin(user) && event?.data?.isLocked"
         class="fixed right-3 bottom-3 z-10 flex gap-3"
+        data-ux-fixed-actions
       >
         <UiButtonLink
           :to="`/events/${slug}/unlock-event`"
@@ -168,7 +170,11 @@ const user = computed(() => authData.value?.user);
       <div
         v-if="event?.data"
         class="hero min-h-[calc(100vh-62px)]"
-        :style="`background-image: url(${event.data.backdropUrl});`"
+        :style="
+          event.data.backdropUrl
+            ? `background-image: url(${event.data.backdropUrl});`
+            : undefined
+        "
       >
         <div class="hero-overlay bg-black/60"></div>
         <div class="hero-content text-center text-neutral-content">
@@ -245,6 +251,7 @@ const user = computed(() => authData.value?.user);
                 <span
                   v-if="isEditor(user) && !event?.data?.isLocked"
                   class="gap-2 hidden group-hover:flex group-focus-within:flex"
+                  data-ux-hover-only
                 >
                   <UiButtonLink
                     :to="{

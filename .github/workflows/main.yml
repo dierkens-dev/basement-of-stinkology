@@ -40,6 +40,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Upload UX audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux-audit-report
+          path: .e2e/ux-report.json
+          if-no-files-found: ignore
       - name: Upload Playwright artifacts
         if: failure()
         uses: actions/upload-artifact@v4

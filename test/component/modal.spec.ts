@@ -1,13 +1,32 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, ref } from "vue";
 import Modal from "~/components/ui/Modal";
 import ModalActions from "~/components/ui/ModalActions";
 import ModalBox from "~/components/ui/ModalBox";
 import { NuxtLinkStub } from "./support/nuxt-stubs";
 
+enableAutoUnmount(afterEach);
+
 const globalStubs = { components: { NuxtLink: NuxtLinkStub } };
+
+function dispatchKey(key: string, options: KeyboardEventInit = {}) {
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...options,
+    }),
+  );
+}
+
+async function flushPromises() {
+  await Promise.resolve();
+  await Promise.resolve();
+  await nextTick();
+}
 
 describe("UiModal", () => {
   it("renders the dialog shell, default slot, and backdrop link without forcing a modal box", () => {
@@ -51,8 +70,10 @@ describe("UiModal", () => {
       props: { closeTo: "/events/stinkfest-26" },
       global: globalStubs,
     });
-    await wrapper.get("dialog").trigger("keydown", { key: "Escape" });
+    dispatchKey("Escape");
+    await flushPromises();
     expect(navigateTo).toHaveBeenCalledWith("/events/stinkfest-26");
+    wrapper.unmount();
     vi.unstubAllGlobals();
   });
 
@@ -61,11 +82,14 @@ describe("UiModal", () => {
     vi.stubGlobal("navigateTo", navigateTo);
     const wrapper = mount(Modal, { global: globalStubs });
     await wrapper.get(".modal-backdrop button").trigger("click");
-    await wrapper.get("dialog").trigger("keydown", { key: "Escape" });
+    dispatchKey("Escape");
+    await flushPromises();
     expect(wrapper.emitted("close")).toHaveLength(2);
     expect(navigateTo).not.toHaveBeenCalled();
+    wrapper.unmount();
     vi.unstubAllGlobals();
   });
+
   it("ignores non-Escape keys and emits close for invalid closeTo or rejected navigation", async () => {
     const navigateTo = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigateTo", navigateTo);
@@ -76,6 +100,7 @@ describe("UiModal", () => {
     await valid.get("dialog").trigger("keydown", { key: "Enter" });
     expect(navigateTo).not.toHaveBeenCalled();
     expect(valid.emitted("close")).toBeUndefined();
+    valid.unmount();
 
     for (const closeTo of [
       {},
@@ -100,10 +125,12 @@ describe("UiModal", () => {
         props: { closeTo },
         global: globalStubs,
       });
-      await invalid.get("dialog").trigger("keydown", { key: "Escape" });
+      dispatchKey("Escape");
+      await flushPromises();
       await invalid.get(".modal-backdrop button").trigger("click");
       expect(invalid.emitted("close"), String(closeTo)).toHaveLength(2);
       expect(navigateTo).not.toHaveBeenCalled();
+      invalid.unmount();
     }
 
     for (const closeTo of [{ path: "/events" }, { name: "events" }]) {
@@ -114,8 +141,10 @@ describe("UiModal", () => {
       expect(objectTarget.get(".modal-backdrop a").attributes("href")).toBe(
         "path" in closeTo ? closeTo.path : "#",
       );
-      await objectTarget.get("dialog").trigger("keydown", { key: "Escape" });
+      dispatchKey("Escape");
+      await flushPromises();
       expect(navigateTo).toHaveBeenCalledWith(closeTo);
+      objectTarget.unmount();
     }
 
     navigateTo.mockRejectedValueOnce(new Error("bad route"));
@@ -123,9 +152,112 @@ describe("UiModal", () => {
       props: { closeTo: "/missing" },
       global: globalStubs,
     });
-    await rejected.get("dialog").trigger("keydown", { key: "Escape" });
-    await Promise.resolve();
+    dispatchKey("Escape");
+    await flushPromises();
     expect(rejected.emitted("close")).toHaveLength(1);
+    rejected.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it("sets dialog semantics and focuses the first content control", async () => {
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events" },
+      slots: {
+        default:
+          '<input data-test="first" name="first" /><button type="button" data-test="save">Save</button>',
+      },
+      global: globalStubs,
+    });
+    await flushPromises();
+    const dialog = wrapper.get("dialog");
+    expect(dialog.attributes("role")).toBe("dialog");
+    expect(dialog.attributes("aria-modal")).toBe("true");
+    expect(dialog.attributes("tabindex")).toBe("-1");
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-test="first"]').element,
+    );
+    wrapper.unmount();
+  });
+
+  it("focuses and traps the dialog itself when there are no content focusables", async () => {
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events" },
+      slots: { default: "<p>Missing data</p>" },
+      global: globalStubs,
+    });
+    await flushPromises();
+    const dialog = wrapper.get("dialog");
+    expect(wrapper.find(".modal-backdrop a").exists()).toBe(true);
+    expect(document.activeElement).toBe(dialog.element);
+    dispatchKey("Tab");
+    await flushPromises();
+    expect(document.activeElement).toBe(dialog.element);
+    dispatchKey("Tab", { shiftKey: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(dialog.element);
+    wrapper.unmount();
+  });
+
+  it("traps Tab and Shift+Tab within dialog content", async () => {
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events" },
+      slots: {
+        default:
+          '<input data-test="first" name="first" /><button type="button" data-test="second">Second</button>',
+      },
+      global: globalStubs,
+    });
+    await flushPromises();
+    const first = wrapper.get('[data-test="first"]').element as HTMLElement;
+    const second = wrapper.get('[data-test="second"]').element as HTMLElement;
+
+    second.focus();
+    dispatchKey("Tab");
+    await flushPromises();
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    dispatchKey("Tab", { shiftKey: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(second);
+
+    (document.activeElement as HTMLElement | null)?.blur();
+    dispatchKey("Tab");
+    await flushPromises();
+    expect(document.activeElement).toBe(first);
+    wrapper.unmount();
+  });
+
+  it("handles Escape from document focus outside the dialog and cleans up on unmount", async () => {
+    const navigateTo = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigateTo", navigateTo);
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events/x" },
+      slots: { default: '<button type="button">Inside</button>' },
+      global: globalStubs,
+    });
+    await flushPromises();
+    // Move focus outside after mount to simulate focus escaping.
+    outside.focus();
+    dispatchKey("Escape");
+    await flushPromises();
+    expect(navigateTo).toHaveBeenCalledTimes(1);
+    expect(navigateTo).toHaveBeenCalledWith("/events/x");
+    expect(wrapper.emitted("close")).toBeUndefined();
+    wrapper.unmount();
+    navigateTo.mockClear();
+    outside.focus();
+    dispatchKey("Escape");
+    await flushPromises();
+    expect(navigateTo).not.toHaveBeenCalled();
+    outside.remove();
     vi.unstubAllGlobals();
   });
 });

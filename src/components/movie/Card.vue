@@ -16,10 +16,12 @@ defineProps({
 <template>
   <div
     class="shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 indicator"
+    data-ux-card
   >
     <span
       v-if="isNew"
       class="indicator-item badge badge-primary badge-lg transform-none"
+      data-cy="movie-new-badge"
       >new</span
     >
     <NuxtImg

@@ -80,6 +80,7 @@ async function handleAddMovieClick(moviedbId: number) {
       variant="primary"
       shape="circle"
       class="fixed right-3 bottom-3 z-10"
+      data-ux-fixed-actions
     >
       <v-icon name="px-plus" />
       <span class="sr-only">Add Movie</span>

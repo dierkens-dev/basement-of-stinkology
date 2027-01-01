@@ -50,7 +50,7 @@ pnpm dev
 #### Testing
 
 - `pnpm test` runs Vitest unit tests.
-- `pnpm test:e2e` runs the deterministic Playwright harness (needs Docker and Playwright Chromium; `firebase-tools` installs with pnpm and the Auth-only emulator needs no Java). See [`test/e2e/README.md`](test/e2e/README.md).
+- `pnpm test:e2e` runs the deterministic Playwright harness, including the UX invariant audit across 8 viewports, and writes `.e2e/ux-report.json` (uploaded as the `ux-audit-report` CI artifact). It needs Docker and Playwright Chromium; `firebase-tools` installs with pnpm and the Auth-only emulator needs no Java. See [`test/e2e/README.md`](test/e2e/README.md).
 - `pnpm e2e` remains the Cypress suite until #364 retires it.
 
 ### Infrastructure Development

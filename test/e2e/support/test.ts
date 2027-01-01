@@ -9,17 +9,39 @@ import { PIXEL_PNG } from "../fixtures/pixel";
 import { resetState } from "./reset";
 import { authStorageStatePath, loadRuntime } from "./runtime";
 
-type TrackedPage = {
+export type BrowserIssue = {
+  kind:
+    | "console-error"
+    | "hydration-warning"
+    | "page-error"
+    | "unhandled-rejection"
+    | "external-request";
+  text: string;
+  url: string;
+  formatted: string;
+};
+
+export type TrackedPage = {
   page: Page;
-  issues: string[];
+  issues: BrowserIssue[];
+};
+
+type SessionOptions = {
+  contextOptions?: {
+    viewport?: { width: number; height: number };
+    hasTouch?: boolean;
+  };
 };
 
 type Harness = {
-  asUser: (key: "admin" | "editor" | "viewer" | "unverified") => Promise<{
+  asUser: (
+    key: "admin" | "editor" | "viewer" | "unverified",
+    options?: SessionOptions,
+  ) => Promise<{
     context: import("@playwright/test").BrowserContext;
     page: Page;
   }>;
-  guest: () => Promise<{
+  guest: (options?: SessionOptions) => Promise<{
     context: import("@playwright/test").BrowserContext;
     page: Page;
   }>;
@@ -32,13 +54,28 @@ function attachDiagnostics(page: Page, tracked: TrackedPage) {
     const url = message.location().url;
     const suffix = url ? ` (${url})` : "";
     if (message.type() === "error") {
-      tracked.issues.push(`console.error: ${text}${suffix}`);
+      tracked.issues.push({
+        kind: "console-error",
+        text,
+        url,
+        formatted: `console.error: ${text}${suffix}`,
+      });
     } else if (message.type() === "warning" && /hydration/i.test(text)) {
-      tracked.issues.push(`console.warning: ${text}${suffix}`);
+      tracked.issues.push({
+        kind: "hydration-warning",
+        text,
+        url,
+        formatted: `console.warning: ${text}${suffix}`,
+      });
     }
   });
   page.on("pageerror", (error) => {
-    tracked.issues.push(`pageerror: ${error.message}`);
+    tracked.issues.push({
+      kind: "page-error",
+      text: error.message,
+      url: page.url(),
+      formatted: `pageerror: ${error.message}`,
+    });
   });
 }
 
@@ -92,7 +129,7 @@ function allowlistedPatterns(testInfo: TestInfo) {
 
 async function wireContext(
   context: import("@playwright/test").BrowserContext,
-  issues: string[],
+  issues: BrowserIssue[],
 ) {
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -127,9 +164,13 @@ async function wireContext(
       });
       return;
     }
-    issues.push(
-      `unexpected external request: ${route.request().method()} ${url.toString()}`,
-    );
+    const text = `unexpected external request: ${route.request().method()} ${url.toString()}`;
+    issues.push({
+      kind: "external-request",
+      text,
+      url: url.toString(),
+      formatted: text,
+    });
     await route.abort();
   });
 }
@@ -157,11 +198,13 @@ export const test = base.extend<Fixtures>({
       const allowlist = allowlistedPatterns(testInfo);
       const unexpected = trackedPages.flatMap((tracked) =>
         tracked.issues.filter(
-          (issue) => !allowlist.some((rx) => rx.test(issue)),
+          (issue) => !allowlist.some((rx) => rx.test(issue.formatted)),
         ),
       );
       if (unexpected.length > 0) {
-        throw new Error(`Browser diagnostics:\n${unexpected.join("\n")}`);
+        throw new Error(
+          `Browser diagnostics:\n${unexpected.map((issue) => issue.formatted).join("\n")}`,
+        );
       }
     },
     { auto: true },
@@ -172,7 +215,7 @@ export const test = base.extend<Fixtures>({
     const context = await browser.newContext({
       baseURL: runtime.baseURL,
     });
-    const issues: string[] = [];
+    const issues: BrowserIssue[] = [];
     await wireContext(context, issues);
     await context.addInitScript(() => {
       window.addEventListener("unhandledrejection", (event) => {
@@ -194,9 +237,14 @@ export const test = base.extend<Fixtures>({
     const createSession = async (options: {
       baseURL: string;
       storageState?: string;
+      contextOptions?: SessionOptions["contextOptions"];
     }) => {
-      const issues: string[] = [];
-      const context = await browser.newContext(options);
+      const issues: BrowserIssue[] = [];
+      const context = await browser.newContext({
+        baseURL: options.baseURL,
+        ...(options.storageState ? { storageState: options.storageState } : {}),
+        ...options.contextOptions,
+      });
       contexts.push(context);
       await wireContext(context, issues);
       await context.addInitScript(() => {
@@ -215,12 +263,17 @@ export const test = base.extend<Fixtures>({
 
     const runtime = loadRuntime();
     const harness: Harness = {
-      asUser: (key) =>
+      asUser: (key, options) =>
         createSession({
           baseURL: runtime.baseURL,
           storageState: authStorageStatePath(key),
+          contextOptions: options?.contextOptions,
         }),
-      guest: () => createSession({ baseURL: runtime.baseURL }),
+      guest: (options) =>
+        createSession({
+          baseURL: runtime.baseURL,
+          contextOptions: options?.contextOptions,
+        }),
     };
 
     await use(harness);

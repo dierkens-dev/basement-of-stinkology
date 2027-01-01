@@ -40,6 +40,7 @@ const user = data.value?.user;
       variant="primary"
       shape="circle"
       class="fixed right-3 bottom-3 z-10"
+      data-ux-fixed-actions
     >
       <v-icon name="px-plus" />
       <span class="sr-only">Add Movie</span>
@@ -71,6 +72,7 @@ const user = data.value?.user;
           <div
             v-if="isEditor(user)"
             class="absolute bg-base-100/90 text-base bottom-0 w-full p-2 shadow-inner font-mono hidden group-hover:flex group-focus-within:flex justify-end"
+            data-ux-hover-only
           >
             <UiButtonLink
               :to="{
