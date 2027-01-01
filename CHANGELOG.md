@@ -2,6 +2,11 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.32 - 2027-01-01
+
+- Dialogs now keep keyboard focus inside and close with Escape.
+- The email verification warning now fits small phone screens without horizontal scrolling.
+
 ## v1.5.31 - 2027-01-01
 
 - Sign-in, sign-up, password reset, password update, and email sign-in cards now fit phone and desktop widths with balanced spacing, full-width inputs, and cleanly wrapping action links.
