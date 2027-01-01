@@ -1,14 +1,10 @@
 import { ESLint, Linter } from "eslint";
-import { createRequire } from "node:module";
+import vuePlugin from "eslint-plugin-vue";
 import { describe, expect, it } from "vitest";
 import vueParser from "vue-eslint-parser";
 import plugin from "../../eslint-rules/ui-primitives.mjs";
 
 const pluginName = "ui-primitives";
-const require = createRequire(import.meta.url);
-const requireFromNuxt = createRequire(require.resolve("@nuxt/eslint-config"));
-const vuePlugin = requireFromNuxt("eslint-plugin-vue");
-
 const allRules = {
   [`${pluginName}/no-raw-controls`]: "error",
   [`${pluginName}/no-control-classes`]: "error",
@@ -158,6 +154,28 @@ describe("ui-primitives/no-control-classes", () => {
   });
 });
 
+it("handles variant prefixes, Tailwind select utilities, and clsx calls", () => {
+  for (const code of [
+    '<template><div class="hover:btn-primary" /></template>',
+    '<template><div class="sm:input-error" /></template>',
+    '<template><div class="dark:modal-box" /></template>',
+  ]) {
+    expect(classMessages(code, true).length, code).toBeGreaterThan(0);
+  }
+  expect(
+    classMessages(
+      '<template><div class="select-none select-text select-all select-auto" /></template>',
+      true,
+    ),
+  ).toEqual([]);
+  expect(
+    classMessages('const x = <div class={clsx("btn btn-primary")} />;').length,
+  ).toBeGreaterThan(0);
+  expect(
+    classMessages('const x = <div className={clsx("modal-box")} />;').length,
+  ).toBeGreaterThan(0);
+});
+
 describe("ui-primitives/require-disable-reason", () => {
   function reasonMessages(code: string, vue = false) {
     return lint(code, { vue })
@@ -224,6 +242,51 @@ describe("ui-primitives/require-disable-reason", () => {
       ),
     ).toEqual([]);
   });
+  function reasonDetails(code: string, vue = false) {
+    return lint(code, { vue }).filter(
+      (m) => m.ruleId === `${pluginName}/require-disable-reason`,
+    );
+  }
+
+  it("reports directive lines and ignores ordinary copy and multiline block reasons", () => {
+    expect(
+      reasonDetails(
+        "<template>\n<!-- eslint-disable-next-line ui-primitives/no-raw-controls -->\n<button />\n</template>",
+        true,
+      ).map((m) => m.line),
+    ).toEqual([2]);
+    expect(
+      reasonDetails(
+        "<template>\n<!-- eslint-disable ui-primitives/no-raw-controls -->\n<button />\n</template>",
+        true,
+      ).map((m) => m.line),
+    ).toEqual([2]);
+    expect(
+      reasonDetails(
+        '// eslint-disable-next-line ui-primitives/no-control-classes\nconst x = <div class="btn" />;',
+      ).map((m) => m.line),
+    ).toEqual([1]);
+    expect(
+      reasonDetails(
+        'const x = <div class="btn" />; // eslint-disable-line ui-primitives/no-control-classes',
+      ).map((m) => m.line),
+    ).toEqual([1]);
+    expect(
+      reasonDetails(
+        '/* eslint-disable ui-primitives/no-control-classes */\nconst x = <div class="btn" />;',
+      ).map((m) => m.line),
+    ).toEqual([1]);
+    expect(
+      reasonDetails(
+        'const copy = "Never use eslint-disable without a reason";',
+      ),
+    ).toEqual([]);
+    expect(
+      reasonDetails(
+        '/* eslint-disable ui-primitives/no-control-classes\n * -- keep temporary exception\n */\nconst x = <div class="btn" />;',
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("ui-primitives ESLint config", () => {
@@ -237,12 +300,16 @@ describe("ui-primitives ESLint config", () => {
       "src/components/ui/Button.tsx",
     );
 
+    const severity = (rule: unknown) => (Array.isArray(rule) ? rule[0] : rule);
     for (const config of [signIn, home]) {
-      expect(config.rules?.[`${pluginName}/no-raw-controls`]).toBeDefined();
-      expect(config.rules?.[`${pluginName}/no-control-classes`]).toBeDefined();
-      expect(
-        config.rules?.[`${pluginName}/require-disable-reason`],
-      ).toBeDefined();
+      for (const rule of [
+        "no-raw-controls",
+        "no-control-classes",
+        "require-disable-reason",
+      ]) {
+        const configured = config.rules?.[`${pluginName}/${rule}`];
+        expect([2, "error"]).toContain(severity(configured));
+      }
     }
     expect(primitive.rules?.[`${pluginName}/no-raw-controls`]).toBeUndefined();
     expect(

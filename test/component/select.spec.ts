@@ -15,7 +15,8 @@ describe("UiSelect", () => {
         value: "EDITOR",
       },
       slots: {
-        default: '<option value="EDITOR">Editor</option><option value="ADMIN">Admin</option>',
+        default:
+          '<option value="EDITOR">Editor</option><option value="ADMIN">Admin</option>',
       },
     });
     const select = wrapper.get("select");
@@ -34,7 +35,9 @@ describe("UiSelect", () => {
   });
 
   it("uses explicit id and generated id fallback", () => {
-    const explicit = mount(Select, { props: { id: "custom", name: "role", label: "Role" } });
+    const explicit = mount(Select, {
+      props: { id: "custom", name: "role", label: "Role" },
+    });
     expect(explicit.get("select").attributes("id")).toBe("custom");
     expect(explicit.get("label").attributes("for")).toBe("custom");
 
@@ -44,12 +47,15 @@ describe("UiSelect", () => {
     expect(generated.get("label").attributes("for")).toBe(id);
   });
 
-  it("emits update:value and blur and calls onChange", async () => {
+  it("emits update:value, calls onChange, and invokes blur listener once with the event", async () => {
     const onChange = vi.fn();
+    const onBlur = vi.fn();
     const wrapper = mount(Select, {
       props: { name: "role", value: "VIEWER", onChange },
+      attrs: { onBlur },
       slots: {
-        default: '<option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option>',
+        default:
+          '<option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option>',
       },
     });
     await wrapper.get("select").setValue("EDITOR");
@@ -57,5 +63,7 @@ describe("UiSelect", () => {
     expect(onChange).toHaveBeenCalled();
     await wrapper.get("select").trigger("blur");
     expect(wrapper.emitted("blur")).toHaveLength(1);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(Event);
   });
 });

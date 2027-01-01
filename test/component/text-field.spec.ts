@@ -21,7 +21,9 @@ describe("UiTextField", () => {
     expect(input.attributes("name")).toBe("email");
     expect(input.attributes("type")).toBe("email");
     expect(input.attributes("value")).toBe("a@example.test");
-    expect(input.classes()).toEqual(expect.arrayContaining(["input", "w-full"]));
+    expect(input.classes()).toEqual(
+      expect.arrayContaining(["input", "w-full"]),
+    );
     expect(input.attributes("aria-invalid")).toBeUndefined();
     expect(input.attributes("aria-describedby")).toBe("email-hint");
     expect(wrapper.get("label").attributes("for")).toBe("email");
@@ -75,31 +77,68 @@ describe("UiTextField", () => {
     expect(input.attributes("autofocus")).toBeDefined();
   });
 
-  it("emits update:value and calls onInput on input, and emits blur on blur", async () => {
+  it("emits update:value, calls onInput, and invokes blur listener once with the event", async () => {
     const onInput = vi.fn();
     const onBlur = vi.fn();
     const wrapper = mount(TextField, {
-      props: { name: "email", label: "Email", onInput, onBlur },
-      attrs: { onInput },
+      props: { name: "email", label: "Email", onInput },
+      attrs: { onBlur },
     });
     const input = wrapper.get("input");
     await input.setValue("new@example.test");
-    expect(wrapper.emitted("update:value")?.at(-1)).toEqual(["new@example.test"]);
+    expect(wrapper.emitted("update:value")?.at(-1)).toEqual([
+      "new@example.test",
+    ]);
     expect(wrapper.emitted("input")).toBeUndefined();
     expect(onInput).toHaveBeenCalled();
     await input.trigger("blur");
     expect(wrapper.emitted("blur")).toHaveLength(1);
-    expect(onBlur).toHaveBeenCalled();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+    expect(onBlur.mock.calls[0]?.[0]).toBeInstanceOf(Event);
+  });
+
+  it("merges caller class onto the input", () => {
+    const wrapper = mount(TextField, {
+      props: { name: "email", label: "Email", class: "custom-field-class" },
+    });
+    expect(wrapper.get("input").classes()).toEqual(
+      expect.arrayContaining(["input", "w-full", "custom-field-class"]),
+    );
+  });
+
+  it("updates meta reactively when hint and errors change", async () => {
+    const wrapper = mount(TextField, {
+      props: { name: "email", label: "Email", description: "Hint" },
+    });
+    expect(wrapper.get("input").attributes("aria-describedby")).toBe(
+      "email-hint",
+    );
+    await wrapper.setProps({ errors: "Required" });
+    expect(wrapper.get("input").attributes("aria-invalid")).toBe("true");
+    expect(wrapper.get("input").attributes("aria-describedby")).toBe(
+      "email-hint email-error",
+    );
+    expect(wrapper.get("#email-error").text()).toBe("Required");
+    await wrapper.setProps({ errors: [] });
+    expect(wrapper.find(".text-error").exists()).toBe(false);
+    expect(wrapper.get("input").attributes("aria-invalid")).toBeUndefined();
   });
 
   it("omits error nodes for empty errors and renders default slot after hint/error content", () => {
-    const wrapper = mount(TextField, {
-      props: { name: "notes", label: "Notes", errors: "", description: "Hint" },
-      slots: { default: "<span data-test='extra'>Extra</span>" },
-    });
-    expect(wrapper.find(".text-error").exists()).toBe(false);
-    expect(wrapper.get("input").classes()).not.toContain("input-error");
-    expect(wrapper.get("[data-test='extra']").text()).toBe("Extra");
+    for (const errors of ["", []]) {
+      const wrapper = mount(TextField, {
+        props: { name: "notes", label: "Notes", errors, description: "Hint" },
+        slots: { default: "<span data-test='extra'>Extra</span>" },
+      });
+      expect(wrapper.find(".text-error").exists()).toBe(false);
+      expect(wrapper.get("input").classes()).not.toContain("input-error");
+      expect(wrapper.get("input").attributes("aria-invalid")).toBeUndefined();
+      const hint = wrapper.get("#notes-hint").element;
+      const extra = wrapper.get("[data-test='extra']").element;
+      expect(
+        hint.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
   });
 
   it("renders hidden text fields with matching id and label association", () => {

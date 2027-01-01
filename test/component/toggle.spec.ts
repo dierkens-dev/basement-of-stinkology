@@ -21,6 +21,7 @@ describe("UiToggle", () => {
     const label = wrapper.get("label");
     const input = wrapper.get("input");
     expect(label.text()).toBe("Show Watched");
+    expect(label.element.contains(input.element)).toBe(true);
     expect(label.classes()).toEqual(
       expect.arrayContaining(["label", "cursor-pointer", "gap-2"]),
     );

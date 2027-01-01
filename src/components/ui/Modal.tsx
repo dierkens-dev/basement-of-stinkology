@@ -30,13 +30,33 @@ export default defineComponent({
     const attrs = useAttrs();
     const NuxtLink = resolveComponent("NuxtLink");
 
-    function handleKeydown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      if (props.closeTo) {
-        void navigateTo(props.closeTo as Parameters<typeof navigateTo>[0]);
+    function validCloseTo(value: unknown): boolean {
+      if (typeof value === "string") return value.startsWith("/");
+      if (value && typeof value === "object") {
+        const target = value as { path?: unknown; name?: unknown };
+        return (
+          (typeof target.path === "string" && target.path.length > 0) ||
+          (typeof target.name === "string" && target.name.length > 0)
+        );
+      }
+      return false;
+    }
+
+    async function closeFromEscape() {
+      if (!validCloseTo(props.closeTo)) {
+        emit("close");
         return;
       }
-      emit("close");
+      try {
+        await navigateTo(props.closeTo as Parameters<typeof navigateTo>[0]);
+      } catch {
+        emit("close");
+      }
+    }
+
+    function handleKeydown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      void closeFromEscape();
     }
 
     return () => (
@@ -53,10 +73,10 @@ export default defineComponent({
       >
         {slots.default && slots.default()}
         <div class="modal-backdrop bg-black/30">
-          {props.closeTo ? (
+          {validCloseTo(props.closeTo) ? (
             h(
               NuxtLink,
-              { to: props.closeTo },
+              { to: props.closeTo as Parameters<typeof navigateTo>[0] },
               { default: () => props.closeLabel },
             )
           ) : (

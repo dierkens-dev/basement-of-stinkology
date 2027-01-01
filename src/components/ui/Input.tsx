@@ -1,6 +1,12 @@
-import { clsx } from "clsx";
-import { defineComponent, ref, useAttrs, type InputHTMLAttributes, type PropType } from "vue";
 import { useFocus } from "@vueuse/core";
+import { clsx } from "clsx";
+import {
+  defineComponent,
+  ref,
+  useAttrs,
+  type InputHTMLAttributes,
+  type PropType,
+} from "vue";
 import { defaultProps } from "~/utils/html-attributes.util";
 
 export const inputProps = {
@@ -28,10 +34,6 @@ export const inputProps = {
     type: Function as PropType<InputHTMLAttributes["onInput"]>,
     default: undefined,
   },
-  onBlur: {
-    type: Function as PropType<InputHTMLAttributes["onBlur"]>,
-    default: undefined,
-  },
 };
 
 export default defineComponent({
@@ -39,6 +41,10 @@ export default defineComponent({
   props: {
     ...defaultProps,
     ...inputProps,
+    onBlur: {
+      type: Function as PropType<InputHTMLAttributes["onBlur"]>,
+      default: undefined,
+    },
   },
   setup(props) {
     const target = ref();

@@ -2,10 +2,23 @@ const rawControlTags = new Set(["input", "button", "select", "textarea"]);
 const bannedClassPattern =
   /^(?:btn|input|select|textarea|file-input|toggle|checkbox|radio|range|modal)(?:-[a-z0-9-]+)?$/;
 
+const selectUtilities = new Set([
+  "select-none",
+  "select-text",
+  "select-all",
+  "select-auto",
+]);
+
 function bannedTokens(value) {
   return [
     ...new Set(
-      value.split(/\s+/).filter((token) => bannedClassPattern.test(token)),
+      value
+        .split(/\s+/)
+        .map((token) => token.split(":").at(-1) ?? token)
+        .filter((token) => {
+          if (selectUtilities.has(token)) return false;
+          return bannedClassPattern.test(token);
+        }),
     ),
   ];
 }
@@ -39,6 +52,11 @@ function collectClassStrings(node, out = []) {
     case "ArrayExpression":
       for (const element of node.elements ?? []) {
         if (element) collectClassStrings(element, out);
+      }
+      break;
+    case "CallExpression":
+      for (const argument of node.arguments ?? []) {
+        collectClassStrings(argument, out);
       }
       break;
     case "ConditionalExpression":
@@ -203,6 +221,38 @@ const noControlClasses = {
   },
 };
 
+function directiveComments(context) {
+  const source =
+    context.sourceCode?.text ?? context.sourceCode?.getText?.() ?? "";
+  const comments = [];
+  const seen = new Set();
+
+  function add(text, startLine, startColumn) {
+    const key = `${startLine}:${startColumn}:${text}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    comments.push({ text, startLine, startColumn });
+  }
+
+  for (const comment of context.sourceCode?.getAllComments?.() ?? []) {
+    add(comment.value, comment.loc.start.line, comment.loc.start.column);
+  }
+
+  if (source.includes("<template")) {
+    const htmlComment = /<!--([\s\S]*?)-->/g;
+    let match;
+    while ((match = htmlComment.exec(source)) !== null) {
+      const before = source.slice(0, match.index);
+      const startLine = before.split(/\r?\n/).length;
+      const lineStart = before.lastIndexOf("\n") + 1;
+      const startColumn = match.index - lineStart;
+      add(match[1] ?? "", startLine, startColumn);
+    }
+  }
+
+  return comments;
+}
+
 const requireDisableReason = {
   meta: {
     type: "problem",
@@ -213,27 +263,35 @@ const requireDisableReason = {
     schema: [],
   },
   create(context) {
-    const source =
-      context.sourceCode?.text ?? context.sourceCode?.getText?.() ?? "";
-    const lines = source.split(/\r?\n/);
-    const directivePattern = /eslint-disable(?:-next-line|-line)?\b[^\n\r]*/g;
-    let match;
-    while ((match = directivePattern.exec(source)) !== null) {
-      const directive = match[0];
-      if (/--\s+\S/.test(directive)) continue;
-      const before = source.slice(0, match.index);
-      const lineIndex = before.split(/\r?\n/).length - 1;
-      const lineStart = before.lastIndexOf("\n") + 1;
-      const column = match.index - lineStart;
-      const lineText = lines[lineIndex] ?? directive;
-      context.report({
-        loc: {
-          start: { line: lineIndex + 1, column },
-          end: { line: lineIndex + 1, column: lineText.length },
-        },
-        message:
-          'eslint-disable directives in ui-primitives require a non-empty "-- <reason>" description.',
-      });
+    const directivePattern = /^\s*(eslint-disable(?:-next-line|-line)?)\b(.*)$/;
+    for (const comment of directiveComments(context)) {
+      const commentLines = comment.text.split(/\r?\n/);
+      const blockHasReason = /--\s+\S/.test(comment.text);
+      for (let index = 0; index < commentLines.length; index += 1) {
+        const line = commentLines[index] ?? "";
+        const match = directivePattern.exec(line);
+        if (!match) continue;
+        const kind = match[1] ?? "";
+        const rest = match[2] ?? "";
+        const hasReason =
+          kind === "eslint-disable" ? blockHasReason : /--\s+\S/.test(rest);
+        if (hasReason) continue;
+        const lineNumber = comment.startLine + index;
+        context.report({
+          loc: {
+            start: {
+              line: lineNumber,
+              column: index === 0 ? comment.startColumn : 0,
+            },
+            end: {
+              line: lineNumber,
+              column: line.length,
+            },
+          },
+          message:
+            'eslint-disable directives in ui-primitives require a non-empty "-- <reason>" description.',
+        });
+      }
     }
     return {};
   },

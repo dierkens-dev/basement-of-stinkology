@@ -1,20 +1,58 @@
 import type { Page } from "@playwright/test";
 import { expect, test, waitForHydration } from "./support/test";
 
-const AUTH_ROUTES = [
-  "/sign-in",
-  "/sign-in?error=CredentialsSignin",
-  "/sign-up",
-  "/password-reset",
-  "/sign-in-with-email",
-  "/password-update?oobCode=test",
-  "/email-verified",
+const signInLinks = ["/password-reset", "/sign-in-with-email", "/install"];
+const AUTH_ROUTES: Array<{
+  route: string;
+  links: string[];
+  inputs: number;
+  groups: number;
+  gap: boolean;
+}> = [
+  { route: "/sign-in", links: signInLinks, inputs: 2, groups: 2, gap: true },
+  {
+    route: "/sign-in?error=CredentialsSignin",
+    links: signInLinks,
+    inputs: 2,
+    groups: 2,
+    gap: true,
+  },
+  { route: "/sign-up", links: ["/sign-in"], inputs: 0, groups: 0, gap: false },
+  {
+    route: "/password-reset",
+    links: ["/sign-in"],
+    inputs: 1,
+    groups: 0,
+    gap: true,
+  },
+  {
+    route: "/sign-in-with-email",
+    links: ["/sign-in", "/password-reset"],
+    inputs: 1,
+    groups: 1,
+    gap: true,
+  },
+  {
+    route: "/password-update?oobCode=test",
+    links: [],
+    inputs: 1,
+    groups: 0,
+    gap: false,
+  },
+  {
+    route: "/email-verified",
+    links: ["/sign-in"],
+    inputs: 0,
+    groups: 0,
+    gap: false,
+  },
 ];
 
 async function assertAuthLayout(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
 
-  for (const route of AUTH_ROUTES) {
+  for (const expected of AUTH_ROUTES) {
+    const { route } = expected;
     const response = await page.goto(route);
     expect(response?.status(), `${route} status`).toBeLessThan(400);
     await waitForHydration(page);
@@ -43,19 +81,19 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
           return { x: rect.x, width: rect.width };
         });
 
-      const links = Array.from(
-        card.querySelectorAll<HTMLAnchorElement>("a.link"),
+      const anchors = Array.from(
+        card.querySelectorAll<HTMLAnchorElement>("a"),
       ).map((link) => {
         const rect = link.getBoundingClientRect();
         const style = getComputedStyle(link);
+        const classes = Array.from(link.classList);
         return {
           href: link.getAttribute("href") ?? "",
-          classes: Array.from(link.classList),
+          classes,
+          isButton: classes.includes("btn"),
           x: rect.x,
-          y: rect.y,
-          width: rect.width,
-          height: rect.height,
           right: rect.right,
+          height: rect.height,
           lineHeight: parseFloat(style.lineHeight),
           clientRects: link.getClientRects().length,
           scrollWidth: link.scrollWidth,
@@ -72,9 +110,6 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
           return {
             hasLink: Boolean(group.querySelector("a")),
             x: rect.x,
-            y: rect.y,
-            width: rect.width,
-            height: rect.height,
             right: rect.right,
             clientRects: group.getClientRects().length,
             scrollWidth: group.scrollWidth,
@@ -107,15 +142,10 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
         missingCard: false as const,
         viewportWidth,
         documentScrollWidth: document.documentElement.scrollWidth,
-        card: {
-          x: cardRect.x,
-          y: cardRect.y,
-          width: cardRect.width,
-          right: cardRect.right,
-        },
+        card: { x: cardRect.x, right: cardRect.right },
         contentWidth,
         visibleInputs,
-        links,
+        anchors,
         separatorGroups,
         orphanSeparators,
         submitToLinksGap,
@@ -133,6 +163,8 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
     expect(layout.card.right, `${route} right gutter`).toBeLessThanOrEqual(
       layout.viewportWidth - 12,
     );
+    expect(layout.visibleInputs).toHaveLength(expected.inputs);
+    expect(layout.separatorGroups).toHaveLength(expected.groups);
 
     for (const input of layout.visibleInputs) {
       expect(input.width, `${route} input width`).toBeGreaterThanOrEqual(
@@ -146,7 +178,22 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
       );
     }
 
-    for (const link of layout.links) {
+    for (const href of expected.links) {
+      expect(
+        layout.anchors.some((anchor) => anchor.href === href),
+        `${route} expected link ${href}`,
+      ).toBe(true);
+    }
+
+    for (const link of layout.anchors) {
+      expect(link.x, `${route} link ${link.href} left`).toBeGreaterThanOrEqual(
+        layout.card.x,
+      );
+      expect(
+        link.right,
+        `${route} link ${link.href} right`,
+      ).toBeLessThanOrEqual(layout.card.right);
+      if (link.isButton) continue;
       expect(link.classes, `${route} link ${link.href} class`).toEqual(
         expect.arrayContaining([
           "link",
@@ -165,13 +212,6 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
         link.height,
         `${route} link ${link.href} single line height`,
       ).toBeLessThanOrEqual(link.lineHeight * 1.5 + 2);
-      expect(link.x, `${route} link ${link.href} left`).toBeGreaterThanOrEqual(
-        layout.card.x,
-      );
-      expect(
-        link.right,
-        `${route} link ${link.href} right`,
-      ).toBeLessThanOrEqual(layout.card.right);
     }
 
     for (const group of layout.separatorGroups) {
@@ -193,7 +233,16 @@ async function assertAuthLayout(page: Page, width: number, height: number) {
 
     expect(layout.orphanSeparators, `${route} orphan separators`).toBe(0);
 
-    if (layout.submitToLinksGap !== null) {
+    if (expected.gap) {
+      expect(
+        layout.submitToLinksGap,
+        `${route} submit to links gap`,
+      ).not.toBeNull();
+      expect(
+        layout.submitToLinksGap,
+        `${route} submit to links gap`,
+      ).toBeGreaterThanOrEqual(8);
+    } else if (layout.submitToLinksGap !== null) {
       expect(
         layout.submitToLinksGap,
         `${route} submit to links gap`,

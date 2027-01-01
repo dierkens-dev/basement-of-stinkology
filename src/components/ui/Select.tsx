@@ -1,12 +1,11 @@
 import { clsx } from "clsx";
 import {
-  computed,
   defineComponent,
   useAttrs,
-  useId,
   type PropType,
   type SelectHTMLAttributes,
 } from "vue";
+import { useFieldMeta } from "~/composables/useFieldMeta";
 import { defaultProps } from "~/utils/html-attributes.util";
 import FormControl from "./FormControl";
 import Label from "./Label";
@@ -47,38 +46,17 @@ export default defineComponent({
       type: String as PropType<SelectHTMLAttributes["value"]>,
       default: undefined,
     },
-    onBlur: {
-      type: Function as PropType<SelectHTMLAttributes["onBlur"]>,
-      default: undefined,
-    },
   },
   emits: ["update:value", "blur", "input"],
   setup(props, context) {
-    const generatedId = useId();
     const attrs = useAttrs();
-
-    const errors = computed(() => {
-      if (Array.isArray(props.errors)) {
-        return props.errors;
-      }
-
-      if (typeof props.errors === "string" && props.errors.length) {
-        return [props.errors];
-      }
-
-      return [];
-    });
-
-    const controlId = computed(() => props.id || props.name || generatedId);
-    const hintId = computed(() => `${controlId.value}-hint`);
-    const errorId = computed(() => `${controlId.value}-error`);
-    const describedBy = computed(() =>
-      [
-        props.description ? hintId.value : null,
-        errors.value.length ? errorId.value : null,
-      ]
-        .filter(Boolean)
-        .join(" "),
+    const { errors, controlId, hintId, errorId, describedBy } = useFieldMeta(
+      () => ({
+        id: props.id,
+        name: props.name,
+        description: props.description,
+        errors: props.errors,
+      }),
     );
 
     return () => {
@@ -114,12 +92,7 @@ export default defineComponent({
             name={props.name}
             value={props.value}
             onChange={handleOnChange}
-            onBlur={(event: Event) => {
-              context.emit("blur");
-              if (props.onBlur) {
-                props.onBlur(event);
-              }
-            }}
+            onBlur={(event: Event) => context.emit("blur", event)}
           >
             {context.slots.default && context.slots.default()}
           </select>

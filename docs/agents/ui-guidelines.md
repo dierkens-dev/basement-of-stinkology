@@ -80,16 +80,16 @@ List containers and rows are full width with `min-w-0` and `max-w-full` where co
 `eslint.config.mjs` enables these repo-local rules from `eslint-rules/ui-primitives.mjs` for `src/**/*.{vue,tsx}`:
 
 - `ui-primitives/no-raw-controls`: rejects raw `input`, `button`, `select`, and `textarea`. Static `type="hidden"` inputs pass.
-- `ui-primitives/no-control-classes`: rejects banned DaisyUI control and modal class tokens outside `src/components/ui/`.
-- `ui-primitives/require-disable-reason`: rejects any `eslint-disable`, `eslint-disable-line`, or `eslint-disable-next-line` directive without a non-empty `-- <reason>` description.
+- `ui-primitives/no-control-classes`: rejects banned DaisyUI control and modal class tokens outside `src/components/ui/`, including variant-prefixed tokens such as `hover:btn-primary` or `dark:modal-box`. Tailwind `select-none`, `select-text`, `select-all`, and `select-auto` utilities are allowed.
+- `ui-primitives/require-disable-reason`: rejects any `eslint-disable`, `eslint-disable-line`, or `eslint-disable-next-line` directive without a non-empty `-- <reason>` description, inspecting comment directives rather than raw source text.
 
 The two control rules are disabled for `src/components/ui/**`; `require-disable-reason` still applies to source files. Allowed inline exceptions with reasons are limited to the current disclosure triggers and drawer toggle:
 
-- `src/layouts/default.vue:81`: DaisyUI drawer checkbox requires a raw checkbox input.
-- `src/layouts/default.vue:86-94`: drawer trigger label needs a `label for` target.
-- `src/layouts/default.vue:109-110`: Watch Lists dropdown disclosure uses `<summary>`.
-- `src/layouts/default.vue:152-155`: avatar dropdown trigger label uses `label` focus behavior.
-- `src/components/PublicHeader.vue:27-34`: mobile menu disclosure uses `<summary>`.
+- `src/layouts/default.vue` `input#main-nav-drawer.drawer-toggle`: DaisyUI drawer checkbox requires a raw checkbox input.
+- `src/layouts/default.vue` `label[for="main-nav-drawer"].btn`: drawer trigger label needs a `label for` target.
+- `src/layouts/default.vue` Watch Lists `summary`: dropdown disclosure uses `<summary>`.
+- `src/layouts/default.vue` avatar dropdown `label`: trigger label uses `label` focus behavior.
+- `src/components/PublicHeader.vue` mobile menu `summary`: disclosure uses `<summary>`.
 
 Any new exception needs an inline disable with a clear reason and must be added to this list with review justification. Never disable a rule globally or with a bare directive.
 

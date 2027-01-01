@@ -66,6 +66,36 @@ describe("UiModal", () => {
     expect(navigateTo).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
+  it("ignores non-Escape keys and emits close for invalid closeTo or rejected navigation", async () => {
+    const navigateTo = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigateTo", navigateTo);
+    const valid = mount(Modal, {
+      props: { closeTo: "/events/x" },
+      global: globalStubs,
+    });
+    await valid.get("dialog").trigger("keydown", { key: "Enter" });
+    expect(navigateTo).not.toHaveBeenCalled();
+    expect(valid.emitted("close")).toBeUndefined();
+
+    const invalid = mount(Modal, {
+      props: { closeTo: {} },
+      global: globalStubs,
+    });
+    await invalid.get("dialog").trigger("keydown", { key: "Escape" });
+    await invalid.get(".modal-backdrop button").trigger("click");
+    expect(invalid.emitted("close")).toHaveLength(2);
+    expect(navigateTo).not.toHaveBeenCalled();
+
+    navigateTo.mockRejectedValueOnce(new Error("bad route"));
+    const rejected = mount(Modal, {
+      props: { closeTo: "/missing" },
+      global: globalStubs,
+    });
+    await rejected.get("dialog").trigger("keydown", { key: "Escape" });
+    await Promise.resolve();
+    expect(rejected.emitted("close")).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
 });
 
 describe("UiModalBox", () => {
@@ -116,6 +146,65 @@ describe("UiModalBox", () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find("dialog .modal-box").exists()).toBe(true);
     expect(wrapper.get("[data-cy='content-box']").text()).toBe("Content");
+  });
+  it("omits prose by default", () => {
+    const wrapper = mount(ModalBox, { slots: { default: "Body" } });
+    expect(wrapper.get("div").classes()).toContain("modal-box");
+    expect(wrapper.get("div").classes()).not.toContain("prose");
+  });
+
+  it.each([
+    "event remove-movie",
+    "watch-list remove-movie",
+    "admin missing-data",
+  ])(
+    "keeps modal-box absent when conditional %s data is false",
+    async (label) => {
+      const show = ref(false);
+      const Host = defineComponent({
+        setup() {
+          return () =>
+            h(
+              Modal,
+              { closeTo: "/events/x" },
+              {
+                default: () =>
+                  show.value
+                    ? h(ModalBox, { prose: true }, () => `${label} content`)
+                    : null,
+              },
+            );
+        },
+      });
+      const wrapper = mount(Host, { global: globalStubs });
+      expect(wrapper.find("dialog .modal-box").exists()).toBe(false);
+      show.value = true;
+      await wrapper.vm.$nextTick();
+      expect(wrapper.find("dialog .modal-box").exists()).toBe(true);
+      expect(wrapper.get("dialog .modal-box").text()).toContain(
+        `${label} content`,
+      );
+    },
+  );
+
+  it("renders a loading box inside UiModalBox", () => {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            Modal,
+            { closeTo: "/events/x" },
+            {
+              default: () =>
+                h(ModalBox, { prose: true }, () =>
+                  h("div", { class: "loading" }),
+                ),
+            },
+          );
+      },
+    });
+    const wrapper = mount(Host, { global: globalStubs });
+    expect(wrapper.find("dialog .modal-box .loading").exists()).toBe(true);
   });
 });
 

@@ -54,7 +54,7 @@ const onSubmit = handleSubmit(async (values) => {
 </script>
 
 <template>
-  <UiModal close-to="/events/">
+  <UiModal close-to="/events">
     <UiModalBox prose>
       <h2>Add Event</h2>
 

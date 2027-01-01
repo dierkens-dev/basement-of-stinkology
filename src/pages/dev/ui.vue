@@ -82,7 +82,7 @@ const buttonVariants = [
         />
         <UiTextField name="catalog-disabled" label="Disabled field" disabled />
         <UiSelect
-          v-model="selectedRole"
+          v-model:value="selectedRole"
           name="catalog-role"
           label="Select field"
           description="Choose a role."
@@ -157,7 +157,7 @@ const buttonVariants = [
           </UiButton>
         </div>
 
-        <UiModal v-if="modal === 'normal'" close-to="/dev/ui">
+        <UiModal v-if="modal === 'normal'" @close="modal = null">
           <UiModalBox prose data-cy="dev-ui-modal-box">
             <h3>Normal modal</h3>
             <UiTextField name="catalog-modal-field" label="Modal field" />
@@ -170,9 +170,9 @@ const buttonVariants = [
           </UiModalBox>
         </UiModal>
 
-        <UiModal v-if="modal === 'missing'" close-to="/dev/ui" />
+        <UiModal v-if="modal === 'missing'" @close="modal = null" />
 
-        <UiModal v-if="modal === 'loading'" close-to="/dev/ui">
+        <UiModal v-if="modal === 'loading'" @close="modal = null">
           <div class="loading loading-bars loading-lg"></div>
         </UiModal>
       </div>

@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
-import { computed, defineComponent, useAttrs, useId, type PropType } from "vue";
+import { defineComponent, useAttrs, type PropType } from "vue";
+import { useFieldMeta } from "~/composables/useFieldMeta";
 import { defaultProps } from "~/utils/html-attributes.util";
 import Label from "./Label";
 
@@ -34,31 +35,14 @@ export default defineComponent({
   },
   emits: ["change"],
   setup(props, { emit }) {
-    const generatedId = useId();
     const attrs = useAttrs();
-
-    const errors = computed(() => {
-      if (Array.isArray(props.errors)) {
-        return props.errors;
-      }
-
-      if (typeof props.errors === "string" && props.errors.length) {
-        return [props.errors];
-      }
-
-      return [];
-    });
-
-    const controlId = computed(() => props.id || props.name || generatedId);
-    const hintId = computed(() => `${controlId.value}-hint`);
-    const errorId = computed(() => `${controlId.value}-error`);
-    const describedBy = computed(() =>
-      [
-        props.description ? hintId.value : null,
-        errors.value.length ? errorId.value : null,
-      ]
-        .filter(Boolean)
-        .join(" "),
+    const { errors, controlId, hintId, errorId, describedBy } = useFieldMeta(
+      () => ({
+        id: props.id,
+        name: props.name,
+        description: props.description,
+        errors: props.errors,
+      }),
     );
 
     return () => (

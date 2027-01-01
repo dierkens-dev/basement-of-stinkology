@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
-import { computed, defineComponent, useAttrs, useId, type PropType } from "vue";
+import { defineComponent, useAttrs, type PropType } from "vue";
+import { useFieldMeta } from "~/composables/useFieldMeta";
 import { defaultProps } from "~/utils/html-attributes.util";
 import FormControl from "./FormControl";
 import Input, { inputProps } from "./Input";
@@ -25,31 +26,14 @@ export default defineComponent({
   },
   emits: ["update:value", "blur", "input"],
   setup(props, context) {
-    const generatedId = useId();
     const attrs = useAttrs();
-
-    const errors = computed(() => {
-      if (Array.isArray(props.errors)) {
-        return props.errors;
-      }
-
-      if (typeof props.errors === "string" && props.errors.length) {
-        return [props.errors];
-      }
-
-      return [];
-    });
-
-    const controlId = computed(() => props.id || props.name || generatedId);
-    const hintId = computed(() => `${controlId.value}-hint`);
-    const errorId = computed(() => `${controlId.value}-error`);
-    const describedBy = computed(() =>
-      [
-        props.description ? hintId.value : null,
-        errors.value.length ? errorId.value : null,
-      ]
-        .filter(Boolean)
-        .join(" "),
+    const { errors, controlId, hintId, errorId, describedBy } = useFieldMeta(
+      () => ({
+        id: props.id,
+        name: props.name,
+        description: props.description,
+        errors: props.errors,
+      }),
     );
 
     return () => {
@@ -73,19 +57,14 @@ export default defineComponent({
             autoFocus={props.autoFocus}
             aria-describedby={describedBy.value || undefined}
             aria-invalid={errors.value.length ? "true" : undefined}
-            class={clsx({ "input-error": errors.value.length })}
+            class={clsx({ "input-error": errors.value.length }, props.class)}
             disabled={props.disabled}
             id={controlId.value}
             name={props.name}
             type={props.type}
             value={props.value}
             onInput={handleOnInput}
-            onBlur={(event: Event) => {
-              context.emit("blur");
-              if (props.onBlur) {
-                props.onBlur(event);
-              }
-            }}
+            onBlur={(event: Event) => context.emit("blur", event)}
           />
 
           {props.description && (
