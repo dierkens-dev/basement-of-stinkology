@@ -61,7 +61,10 @@ const onSubmit = handleSubmit(async () => {
       </P>
 
       <div class="flex justify-end gap-1">
-        <NuxtLink class="link hover:link-primary" to="/sign-in">
+        <NuxtLink
+          class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+          to="/sign-in"
+        >
           Sign In
         </NuxtLink>
       </div>
@@ -87,7 +90,10 @@ const onSubmit = handleSubmit(async () => {
           </UiSubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/sign-in">
+            <NuxtLink
+              class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+              to="/sign-in"
+            >
               Sign In
             </NuxtLink>
           </AuthCardLinks>

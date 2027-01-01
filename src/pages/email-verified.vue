@@ -37,7 +37,10 @@ const { status } = useAuth();
       </div>
 
       <div v-if="status === 'unauthenticated'" class="flex justify-end gap-1">
-        <NuxtLink class="link hover:link-primary" to="/sign-in">
+        <NuxtLink
+          class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+          to="/sign-in"
+        >
           Sign In
         </NuxtLink>
       </div>

@@ -109,7 +109,8 @@ async function handleGoogleSignIn() {
         type="button"
         :disabled="isGoogleSubmitting"
         variant="outline"
-        class="w-full mb-3"
+        block
+        class="mb-3"
         @click="handleGoogleSignIn"
       >
         Sign in with Google
@@ -148,22 +149,32 @@ async function handleGoogleSignIn() {
           </UiSubmitButton>
 
           <AuthCardLinks>
-            <NuxtLink class="link hover:link-primary" to="/password-reset">
+            <NuxtLink
+              class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+              to="/password-reset"
+            >
               Reset Password
             </NuxtLink>
-            <span>or</span>
-            <NuxtLink class="link hover:link-primary" :to="emailLinkTarget">
-              Email me a sign-in link
-            </NuxtLink>
-            <template v-if="!installed">
+            <span class="inline-flex items-center gap-2 whitespace-nowrap">
               <span>or</span>
               <NuxtLink
-                class="link hover:link-primary"
-                to="/install"
-                data-cy="sign-in-install-link"
+                class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+                :to="emailLinkTarget"
               >
-                Add to Home Screen
+                Email me a sign-in link
               </NuxtLink>
+            </span>
+            <template v-if="!installed">
+              <span class="inline-flex items-center gap-2 whitespace-nowrap">
+                <span>or</span>
+                <NuxtLink
+                  class="link hover:link-primary inline-flex items-center whitespace-nowrap"
+                  to="/install"
+                  data-cy="sign-in-install-link"
+                >
+                  Add to Home Screen
+                </NuxtLink>
+              </span>
             </template>
           </AuthCardLinks>
         </AuthCardActions>
