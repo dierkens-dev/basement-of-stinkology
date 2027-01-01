@@ -1,6 +1,6 @@
 ---
 title: Primitive-first UI review-fix revision 2
-status: active
+status: superseded
 date: 2026-12-31
 Supersedes: docs/specs/2026-12-31-primitive-first-ui-review-1.md
 ---

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised review-3 spec (sha256 6d8154d63f38de1b9531a19ccdfaac2cc69fbc68c77c4703ccea0e34418b8256, status draft), review-2 active spec, review-1 and original superseded specs, active approved plan (plan challenge round 4 pass/proceed 90), review round-3 report R3-F1..R3-F3, issues #362 (OPEN, stage:spec) and #358 (OPEN) via read-only gh, AGENTS/issue-tracker/release contract/glossary/ADRs/ui-guidelines, prior write-spec/implement reports, cited Modal.tsx, modal.spec.ts, ui-primitives-eslint.spec.ts, review-2 implementation report line 32, pnpm-lock.yaml diff 28b9156..HEAD, and docs/reports containment. All three accepted round-3 findings trace to plan Slice 4 modal behavior, Slice 6 lint tests, and existing report evidence; no base-contract scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision introduced. R3-F1 mirrors existing Vue important-modifier cases for TSX; R3-F2 corrects one report evidence number from 7.28.2 to 7.27.2 (git diff 28b9156 -- pnpm-lock.yaml confirms @babel/template@7.27.2 removed, 7.29.17 remains); R3-F3 implements the accepted review fix direction in validCloseTo and exact modal tests. All mechanical responses to accepted findings."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints match current worktree HEAD ea518ce (code head 530c2c9): test/unit/ui-primitives-eslint.spec.ts:179-192 has Vue assertions and TSX only !btn (R3-F1 gap); docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32 lists @babel/template 7.28.2 while actual removed duplicate is 7.27.2 (R3-F2 gap); src/components/ui/Modal.tsx:33-43 validCloseTo still accepts //, /\\, and any non-empty object path (R3-F3 gap); test/component/modal.spec.ts:69-112 is the modal validation suite. Current src UiModal close-to callers pass single-slash-rooted strings or /events/${slug} templates, so tightening validation does not break them. The spec names modal tests without the exact file path but the repo has one modal spec and the target is unambiguous."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Interface shape is stated: validCloseTo accepts non-empty single-slash-rooted path strings or route objects with single-slash-rooted path or non-empty name; rejects protocol-relative and backslash-prefixed targets. Revised spec explicitly rejects object paths //, /\\, relative events/x, and empty string while preserving non-empty name targets, matching current OR semantics for path/name. R3-F1 token values btn!, hover:input-error!, !mt-0 and R3-F2 version 7.27.2 are exact. No runtime API shape change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Both round-1 findings fixed. (1) Object-path coverage: spec line 25 now requires modal tests for { path: \"//evil.example\" }, { path: \"/\\\\evil.example\" }, { path: \"events/x\" }, and { path: \"\" }, and line 29/34 require single-slash object paths rejecting relative and empty paths; an implementation rejecting only // and /\\ prefixes now fails the tests. (2) Backslash literal: raw spec bytes at line 25 state runtime characters /\\evil.example written as TS literal \"/\\\\evil.example\" (two backslashes in TS source) and object { path: \"/\\\\evil.example\" } with parenthetical 'TypeScript literal with two backslashes representing one runtime backslash', removing the identity-escape ambiguity. Spec covers backdrop close button rendering and Escape emitting close without navigateTo, keeps valid /events/x, { path: \"/events\" }, { name: \"events\" } cases, and R3-F1 exact TSX assertions; R3-F2 exact version. Static inspection only; no tests run."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo package.json and e2e harness: pnpm test (vitest run), pnpm typecheck (nuxi typecheck), pnpm lint (eslint .), pnpm build (nuxt build), pnpm exec prettier --check pnpm-lock.yaml, pnpm test:e2e (playwright plus scripts/check-e2e-results.mjs EXPECTED_TESTS=21). Lockfile unchanged but prettier check remains valid. No catalog/route UI change, so targeted Cypress and /dev/ui smoke are not required for this round. Static challenge did not execute these commands."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs section states the post-pass transition: review-3 spec active, review-2 superseded, write docs/reports/write-spec-2026-12-31-primitive-first-ui-review-3.report.json, and update/create review-3 implementation report with lockfile correction evidence. Current pre-gate statuses match: review-3 and original/review-1 superseded? Verified review-3 draft, review-2 active, review-1 superseded, original superseded, plan active. R3-F2 directly corrects review-2 implementation report line 32. Rollback is revert of review-3 commit with no API/data changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays limited to the three accepted low findings authorized by human after the fix-loop cap: TSX lint assertions, one report evidence correction, and UiModal closeTo validation plus modal tests. No runtime primitive API redesign, dependency/lockfile change, catalog change, Cypress removal, search-result extraction, page CSS, or unrelated UI work. No blanket lint disables or open gaps."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. R3-F1..R3-F3 each have explicit touchpoints, shapes, tests, and docs/evidence updates. The two round-1 test-exactness defects are now resolved in the spec, so no hidden product or behavior question remains deferred to implementation."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Review-3 spec is a new untracked file on feat/362-primitive-first-ui at HEAD ea518ce; frontmatter title, status draft, date 2026-12-31, and Supersedes key follow sibling revision-spec convention. Current statuses verified: review-3 draft, review-2 active, review-1 superseded, original superseded, plan active. Highest prior report for key 2026-12-31-primitive-first-ui-review-3 is round 1 (partial/revise); this round 2 is pass, below the 3 consecutive revise cap. docs/reports realpath equals the repo docs/reports directory with no symlink redirect; destination was absent and is written through an exclusive no-follow temp file in that directory before rename."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only against worktree HEAD ea518ce with the untracked revised review-3 spec as artifact; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier, and pnpm test:e2e were not rerun.",
+      "impact": "medium",
+      "validation": "Implement R3-F1..R3-F3 per the spec, then run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, and pnpm test:e2e (21)."
+    },
+    {
+      "text": "Tightening validCloseTo to reject protocol-relative/backslash targets and require single-slash object paths does not break current src UiModal callers; all close-to values are single-slash-rooted strings or /events/${slug} templates.",
+      "impact": "low",
+      "validation": "Run component modal tests and existing modal Cypress specs if environment allows."
+    },
+    {
+      "text": "The removed duplicate @babel/template version is 7.27.2 as verified by git diff 28b9156 -- pnpm-lock.yaml; the review-2 report line 32 correction is accurate.",
+      "impact": "low",
+      "validation": "Update review-2 implementation report line 32 to 7.27.2 and record lockfile correction evidence in the review-3 implementation report."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised review-3 spec sha256 6d8154d63f38de1b9531a19ccdfaac2cc69fbc68c77c4703ccea0e34418b8256, prior specs, active plan, review round-3 report R3-F1..R3-F3, issues #362/#358 via read-only gh, AGENTS/issue tracker/release contract/glossary/ADRs/ui-guidelines, checker/implement/write-spec reports, cited Modal/modal-test/lint-test code, review-2 report line 32, pnpm-lock.yaml diff, and docs/reports containment. Both round-1 findings are fixed: invalid object paths events/x and empty string are now required tests, and backslash test literals are explicitly escaped in TS and described by runtime characters. Risks left open: implementation and new assertions not yet written or run; full test/lint/typecheck/build/e2e verification pending; static check only. Missing audits: none identified. What would raise confidence: implement R3-F1..R3-F3, run the verification commands, and complete review round 4. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 94,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}

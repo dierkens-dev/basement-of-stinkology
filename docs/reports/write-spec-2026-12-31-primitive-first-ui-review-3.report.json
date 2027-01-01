@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-3.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362, approved plan, review round3 findings R3-F1..F3 authorized by human after fix-loop cap, recorded worktree."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass/proceed 90; review-3 spec challenge round2 pass/proceed 92 findings 0 audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review-3 spec, prior specs, plan, review report round3, tickets, AGENTS, issue tracker, release contract, glossary, ADRs, checker reports, and cited Modal/test/report/lockfile."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names TSX important-modifier tests, report template version correction, and Modal closeTo prefix validation/tests including relative/empty object paths and escaped backslash cases."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Three test groups cover R3-F1..F3 with exact TSX tokens, invalid closeTo forms, and valid target preservation."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test/typecheck/lint/build/prettier check/test:e2e."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All fixes translate accepted review findings within approved plan scope; Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-3 spec passed challenge round2 with confidence 92 and no missing audits.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-3-round-2.report.json"
+    },
+    {
+      "text": "Implementation and verification remain to be run.",
+      "impact": "medium",
+      "validation": "Run checks after applying R3-F1..F3."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec mechanically covers R3-F1..F3 and passed check 92; implementation/browser checks pending. No missing audits.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 3,
+    "spec.touchpoints": 3,
+    "spec.confidence": 92,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
