@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #363",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #363 via gh (OPEN, stage:implement), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/ui-guidelines.md, active plan docs/plans/2027-01-01-ux-audit-suite.md (approved by Chris 2027-01-01T14:19:09Z; challenge round 4 pass/proceed confidence 85), and active spec docs/specs/2027-01-01-ux-audit-suite.md raw sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7 (recorded sdlc artifact sha256 d9f394531cc519181cc942932112f0b4afd03505f72d91dbfbccd3de95f37506; approved by Chris 2027-01-01T17:33:38Z including the approved amendment). Worktree branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite matches the recorded ticket worktree. Latest spec challenge round 9 pass/proceed confidence 87, 0 findings, 0 missing audits; spec amendment approved by Chris via decision question after implementation surfaced the null event backdrop 404 and unverified verification alert overflow plus two spec/code expectation mismatches."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json: pass/proceed, confidence 85, findings 0, missing audits 0. Spec challenge docs/reports/challenge-artifact-spec-2027-01-01-ux-audit-suite-round-9.report.json: pass/proceed, confidence 87, findings 0, missing audits 0; rounds 1-8 preceded it, with round-8 findings F1-F3 fixed in the amended spec before round 9. Updated docs/reports/write-spec-2027-01-01-ux-audit-suite.report.json records pass/proceed confidence 87."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "New unit tests for ux-target/geometry/diagnostics/baselines/manifest, component modal tests, and Playwright UX audit/invariant/role specs were written from the approved spec before implementation completion. The first full E2E run of the suite failed 11 of 43 tests (missing baseline registry, expected 404/role mismatches, drawer timing, and the newly discovered event backdrop and alert overflow violations); the failing results drove the baseline records, deterministic drawer wait, approved fixes, and final implementation. Unit/component baseline was 37 files/286 tests before new tests; suite now has 42 files/313 tests."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "At code head 48b74e23bc3692b512ef83583da60404a897382a: `pnpm test` passed 42 files / 313 tests; `pnpm typecheck` exit 0; `pnpm lint` exit 0; full `pnpm test:e2e` rebuilt and passed 43 tests / 0 skipped with `E2E results ok: 43 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines` (report summary passed 258, baselined 216, failed 0, 266 matched baselines, stale []). `pnpm build` completed inside the E2E run. Baseline records reference open linked issues #359, #370, #371, #372, #373 only (violations by baselineIssue: 371=706, 372=21, 359=12, 370=28, 373=12)."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "Repository checks at code head: pnpm test 42 files/313 passed; pnpm typecheck exit 0; pnpm lint exit 0; pnpm build and pnpm test:e2e passed 43/0 skipped with UX report 60/474/0/0. `pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml` passed; both workflows contain `name: ux-audit-report` under `if: always()` and retain failure-only Playwright artifact upload. Dev server `pnpm dev --port 3100`: GET /dev/ui 200 with one `dev-ui-modal-contract` containing `Dialogs use dialog semantics, move focus inside, trap Tab and Shift+Tab, and close with Escape.`; production `.output` node server: GET /dev/ui 404. Linked issues #359 and #370-#373 read back OPEN. No leftover dev servers on ports 3100/3101."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head is 48b74e23bc3692b512ef83583da60404a897382a (`Add automated UX audit suite (#363)`), preceded by amended spec approval commit cd4a06f. This implement report is committed as an evidence-only docs/reports delta after the code head and records that code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implementation matches the approved plan and amended spec: typed UX manifest (60 entries), 8-viewport invariant evaluator, exact baseline registry (266 records solely tied to #359/#370-#373), report/reporter and workflow artifact, role visibility checks, UiModal document Escape/focus trap/aria semantics and component tests, additive data-cy/data-ux markers, docs updates, 43 E2E tests/474 checks, plus the two amendment-approved fixes (null backdrop style guard in src/pages/events/[slug].vue; wrapping and min-w-0 on the unverified verification alert in src/layouts/default.vue). Request-only role denial assertions now verify /api/admin/users 400 and /admin/users 302 to /api/auth/signin?callbackUrl=%2Fadmin%2Fusers; expected 404 console text matches Nuxt's Page not found message. No API, database, schema, auth-provider, migration, dependency, or unrelated feature changes; no Cypress specs removed. Validation-stage deliberate failure checks 11-16 are scheduled for verify-change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation surfaced two new suite violations and two spec/code expectation mismatches; Chris approved fixing them in-ticket and amending the spec, and fresh challenge round 9 passed the amended spec at confidence 87.",
+      "impact": "low",
+      "validation": "Null backdrop guard removes /events/<slug>/null 404s; alert wrap removes unverified page overflow; role test asserts actual 302 redirect and /api/admin/users 400; 404 manifest message matches Nuxt console text; full E2E passed 43/0 and report 60/474/0/0."
+    },
+    {
+      "text": "Drawer geometry was unstable only because setup waited on the full-width .drawer-side rect instead of the settling sliding panel; the wait now requires visible/opacity 1 and the panel rect inside the viewport rather than sleeping or loosening assertions.",
+      "impact": "low",
+      "validation": "Signed-in drawer entry passes at all 7 tested viewports with no drawer viewport-bounds violations."
+    },
+    {
+      "text": "Baseline records are generated only for observed known audit debt tied to #359/#370-#373 (266 records across exact entry/viewport/invariant/target) and no baseline hides a new violation.",
+      "impact": "medium",
+      "validation": "Full E2E report has stale [] and 0 unbaselined violations; all five linked issues are open; validation deliberate baselines/stale checks remain to run in verify-change."
+    },
+    {
+      "text": "Validation-stage deliberate failure checks 11-16 and fresh review-change validation remain pending after implement handoff.",
+      "impact": "low",
+      "validation": "Run verify-change deliberate failure checks and review-change on this code head before release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All spec implementation touchpoints and checks pass at code head 48b74e23bc3692b512ef83583da60404a897382a: pnpm test 42/313, typecheck, lint, build, full pnpm test:e2e 43 passed/0 skipped, UX report 60 entries/474 checks/0 failed/0 stale baselines, dev /dev/ui 200 with contract marker and production build /dev/ui 404, workflow prettier/grep checks, and open linked issues. No missing audits for implement. Residual risks are validation-stage deliberate failure checks 11-16, fresh review, manual real-device/PWA/subjective checks later per release boundary, and the normal review of the 266 explicit baseline records.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 11,
+    "implement.tests_passed": 313,
+    "implement.files_changed": 38,
+    "implement.fix_round": 1,
+    "implement.confidence": 90,
+    "implement.audits_missing": 0
+  }
+}
