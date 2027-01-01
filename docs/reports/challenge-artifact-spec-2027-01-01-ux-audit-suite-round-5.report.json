@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised spec sha256 066098809f8c8784d396a0c2a75d9d112dec22835ddb94159edae8f75403fb25, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (no-status normalized hash 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 matches ticket #363 plan gate), ticket #363 via read-only gh (OPEN, stage:spec, plan approved 2027-01-01T14:19:09Z), source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge round-4 report (pass/proceed confidence 85), and prior spec rounds 1-4. All three plan slices trace to the spec: 60 manifest entries across 8 viewports, 17+ modal surfaces and interaction states, 5 role checks, UiModal focus/Escape, report/baselines, workflow upload, docs. Round-4 findings F1-F5 are addressed: mainContent is first visible child and collector scrolls top before header measurement with violation target/message and a scrolled test (:48,:85,:169); nestedScroll carries inModal (:48,:88,:164); touch-target test adds inline nav/div violations (:166); drawer evidence has panel/signOut descriptors and viewport-bounds invariant/targets (:48,:86); subresource failures map only to images-assets (:90,:152). Remaining F1-F3 are mechanical navigation/evidence-shape/test gaps, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan. Manifest routes/roles/modal fixtures trace to plan :58-65 and fixtures-data.ts; 8 viewports trace to ticket and plan :25/:67; 44x44 touch rule and inline prose/footer exemption trace to human decision 2A (plan :137); no screenshots trace to 3A (:138); UiModal focus/Escape to plan :86; exact narrow baselines, stale failure and linked tickets to 1A (:136) and plan :88-100; unverified home-error/warning and request-only admin denial match existing authorization and HomeHub behavior; no CHANGELOG to plan :206. Remaining F1-F3 are mechanical status-handling and evidence-shape gaps, not unflagged product decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against worktree HEAD fe1deb3 and cited files: test/e2e/support/test.ts TrackedPage issues:string[], harness.guest/asUser without context options, attachDiagnostics/wireContext, network guard; fixtures-data.ts fixed user/event/movie/watch-list/viewing IDs; playwright.config.ts reporters/projects; scripts/check-e2e-results.mjs EXPECTED_TESTS=21 and stats checks; both workflow E2E jobs failure-only upload after run pnpm test:e2e; Modal.tsx dialog/backdrop/onKeydown Escape; modal.spec.ts detached-dialog Escape tests; layouts/default.vue fixed navbar, pt-16 xl:pt-20 and pt-20 unverified wrapper, drawer calc(100dvh-4rem), avatar trigger/dropdown labels, main-nav-drawer and sign-out-mobile; Card.vue badge and root; events/index.vue fixed action container and repeated .stats inside v-for (DaisyUI 5.8.3 .stats overflow-x:auto, unique slug data-cy valid); events/[slug].vue two fixed containers and hover-only span; watch-list.vue/what-to-watch.vue fixed UiButtonLink roots and hover-only markup; admin/users.vue overflow-x-auto wrapper and fixed invite; all 17 modal pages with matching headings/closeTo/query IDs; dev/ui.vue Modal catalog; authorization middleware; public header lg:hidden menu breakpoints matching viewport exceptions; ui-guidelines/release/README/e2e README docs; 37 unit/component spec files; 21 existing Playwright tests (20 Chromium + auth.setup); #359 OPEN. Counts verified statically: 60 entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474 checksRun; 21 existing + 20 new = EXPECTED_TESTS 41. Missing navigation/evidence metadata is recorded under spec-shapes, not missing file touchpoints."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Spec defines BrowserIssue, target descriptor precedence/escaping, viewport/report/baseline/setup/manifest shapes, UxLayoutEvidence, UxCheckResult/Part, ExpectedDiagnosticContext, and dialog/role helpers. Supported findings remain: F1 ux-audit runner is told to reuse one page per role and call page.goto(entry.path) then read the document response status, but entry 31 watch-list-viewer-hash follows entry 30 watch-list-viewer on the same page and Chromium/Playwright returns a null response for a same-document hash navigation (local Playwright 1.66.1 probe confirmed 200 then null); statusViolation/ExpectedDiagnosticContext require a numeric status with no null handling defined. F2 UxLayoutEvidence.images stores only target/complete/naturalWidth with no rect or viewport-intersection flag, while the rule checks visible images intersecting the viewport and waitForVisibleImages uses visible images, so Node cannot evaluate the intersection predicate from evidence. F3 fixedActions[].points[].underlyingTargets stores descriptor arrays with no meaningful/exclusion metadata for the fixed-action subtree, header, drawer/layout roots, or other fixed controls required by the rule, yet Node is described as evaluating evidence with descriptors."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests cover geometry/target/baselines/diagnostics/manifest units, modal component additions including document Escape/focus trap/no-content focus/cleanup, synthetic #347/#359/hidden-hover/self-marked-fixed-action/scrolled-header/negative-route-load cases, 8 viewport audit tests, 5 role tests, and deliberate failures 11-16. F2 and F3 leave edge assertions missing: no test checks that a below-fold lazy/incomplete image is excluded by the viewport-intersection rule while an on-screen incomplete image fails, and no test proves fixed-action sampling ignores overlaps with its own control, header, drawer/layout roots, or other fixed controls while still failing on meaningful content. F1 also has no test or verification step covering the hash entry after the non-hash watch-list entry on the reused page."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded: pnpm install --frozen-lockfile, pnpm test (37 existing files/286 tests plus new unit/component), typecheck, lint, build, E2E_SKIP_BUILD=1/full pnpm test:e2e with expected `E2E results ok: 41 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`, targeted `pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list` (avoids empty-parts reporter failure), pnpm dev --port 3100 /dev/ui contract marker, prettier check on both workflow YAML files (read-only run passed: all matched files use Prettier code style), grep checks for ux-audit-report and if: always() around each upload, deliberate failures 11-16, linked open issue checks, and git diff scope review against a1100ed..HEAD. Full test/typecheck/lint/build/e2e suite was not executed in this read-only check; gaps F1-F3 are recorded under spec-shapes and spec-tests."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover test/e2e/README.md (manifest/viewports/invariants/tolerances/exemptions/modal-backdrop exclusion/inline prose and footer exemption/self-marked fixed actions/hidden hover pre-focus/list row descendants/markers/setup mapping/baseline policy/report schema/CI ux-audit-report with if: always()/count updates/manual boundary/global setup report absence), README.md Testing pointer, docs/agents/release.md ux-audit-report artifact and manual-boundary replacement of shell responsiveness bullet, docs/agents/ui-guidelines.md UiModal contract and additive markers, src/pages/dev/ui.vue contract text with data-cy marker, no CHANGELOG entry decision, no generated/migration/Prisma files, and rollback/stop points. Both workflow files are explicit touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan: additive data-cy/data-ux markers on existing elements, shared UiModal accessibility behavior, new UX test/runner/report/baseline files, narrow baseline records tied to four new linked tickets plus #359, request-only role denials, CI report upload, and docs. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled; four linked ticket titles match tracker template sections and no labels unless tracker rules require one."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:439-441) states None and plan behavior, scope, role ownership, 404 diagnostic handling, fixed-action coverage, /dev/ui catalog, and baseline ticket policy are settled. F1-F3 are mechanical navigation/evidence-shape/test gaps fixable in a fresh spec revision without returning to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; file is a new untracked dated spec, no rewritten dated record; plan status active at HEAD fe1deb3; ticket #363 OPEN with stage:spec label and plan approval recorded; spec hashes to exact checked content sha256 066098809f8c8784d396a0c2a75d9d112dec22835ddb94159edae8f75403fb25; plan provenance note (:12) verified raw 860d4062 and normalized 2f1d8364; round-4 draft hash a4fcfc03 not independently recomputed because that draft is not present."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:151-152, :241, :99; docs/plans/2027-01-01-ux-audit-suite.md:127. Trigger: run the ux-audit viewport tests for entries `watch-list-viewer` (30) then `watch-list-viewer-hash` (31) on the reused viewer page; line 151 reuses one page per role across entries and line 152 calls `page.goto(entry.path)` then captures the document response status. Playwright/Chromium performs a same-document navigation when only the fragment hash changes and returns a null response (local Playwright 1.66.1 probe: first goto `/users/me/watch-list` returned 200, second goto `/users/me/watch-list#abc` returned null), but line 152 passes documentStatus into statusViolation and ExpectedDiagnosticContext where status is a number. Consequence: the implementation either throws reading response.status(), records a false status/route-load violation for a required manifest entry, or invents null-as-200 semantics that can mask a wrong expected status. Fix direction: define same-document hash navigation explicitly (for example treat a null response as status `entry.expectedStatus ?? 200` only when pathname and search are unchanged and only the hash differs, or force a full document load or reload before hash entries), keep documentStatus numeric for diagnostics context, and add a test or verification step covering entry 31 after entry 30.",
+      "evidence": "Spec :151 reuses page per role across entries; :152 `navigate with page.goto(entry.path) and capture the document response status; if status differs from entry.expectedStatus ?? 200, record statusViolation(entry, viewportId, documentStatus)`; :241 watch-list-viewer-hash path has only a hash change from watch-list-viewer; :99 statusViolation takes actualStatus number; local probe command printed r1 200, r2 null for the same path plus #abc under @playwright/test 1.66.1 Chromium.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md ux-audit runner navigation and watch-list-viewer-hash entry"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :80, :90, :100. Trigger: implement readLayoutEvidence/collectPageInvariants and run long pages with below-fold images (`/events`, `/movies/what-to-watch`, watch list, event detail). UxLayoutEvidence.images contains only `{ target, complete, naturalWidth }` with no rect or in-viewport flag, while line 90 requires visible images intersecting the viewport to have complete === true and naturalWidth > 0, line 80 says browser evidence includes visible images, and waitForVisibleImages line 100 waits for visible images to complete. Consequence: Node cannot evaluate the viewport-intersection predicate from the evidence shape; an implementation that collects all layout-visible images, including lazy below-fold images, will wait or report failures the rule does not intend, while an inferred browser-side prefilter is unstated and inconsistent with the wait helper. Fix direction: add rect or an `intersectsViewport`/`visibleInViewport` field to images evidence, or explicitly state that both the browser collector and waitForVisibleImages include only visible images whose rect intersects the viewport; add a test with an on-screen incomplete image and a below-fold incomplete image.",
+      "evidence": "Spec :48 `images: Array<{ target: UxTargetDescriptor; complete: boolean; naturalWidth: number }>`; :80 `visible images`; :90 `visible images intersecting the viewport must have complete === true and naturalWidth > 0`; :100 `waitForVisibleImages(page) waits up to 5s for visible images to complete`; card/detail/watch-list pages render NuxtImg posters and long pages have images below the initial viewport.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md UxLayoutEvidence.images and images invariant"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :80, :87, :101. Trigger: implement fixed-action sampling in readLayoutEvidence and the Node evaluator. `fixedActions[].points[].underlyingTargets` is a `UxTargetDescriptor[]` with no flag or membership metadata for whether a target is meaningful content, part of the fixed-action subtree, header, drawer/layout root, or another fixed action control, while line 87 requires filtering those exact categories and line 101 says Node converts descriptors when producing violations. Consequence: Node cannot distinguish its own fixed control or descendants and excluded header/drawer/fixed controls from underlying page content unless unstated browser pre-filtering is invented, risking false fixed-action-clearance violations on every sampled control or inconsistent targets. Fix direction: state that readLayoutEvidence stores only qualifying meaningful underlying targets after applying the stated exclusions (or add a discriminating field such as kind/meaningful/excluded), document that Node checks whether qualifying underlyingTargets is non-empty, and add a synthetic case proving header/drawer/other fixed controls do not trigger while real content does.",
+      "evidence": "Spec :48 `fixedActions: Array<{ target; rect; points: Array<{ x; y; underlyingTargets: UxTargetDescriptor[] }> }>`; :80 collect evidence then evaluate in Node; :87 defines meaningful content and exclusions for fixed-action subtree, header, drawer/layout roots, other fixed controls; :101 Node converts descriptors with describeTarget.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md UxLayoutEvidence.fixedActions and fixed-action clearance rule"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge of the revised spec, active plan, ticket #363, source audit, prior spec/plan challenge reports, cited repo source/tests/fixtures/workflows/docs, and package state. Besides only this round-5 report being written, the only commands run were read-only inspection, `pnpm exec prettier --check` on both workflow YAML files (passed), and a local Playwright 1.66.1 Chromium probe confirming page.goto same-document hash navigation returns null. No spec, plan, code, ticket, docs, fixture, or test was modified or executed as a target suite.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, pnpm test:e2e, and deliberate checks 11-16 during implementation and validation, and exercise watch-list-viewer-hash after watch-list-viewer on a reused page."
+    },
+    {
+      "text": "Plan provenance was verified: active plan raw SHA-256 is 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 and its no-status normalized hash is 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6, matching ticket #363 plan gate artifactSha256. Round-4 draft raw hash a4fcfc03 is accepted from spec :12 and plan provenance, not independently recomputed because the draft file is not present.",
+      "impact": "low",
+      "validation": "Keep spec :12 provenance note consistent if the plan text changes."
+    },
+    {
+      "text": "Static counts verified from repo inventory: 60 manifest entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474 checksRun; 37 unit/component spec files; 21 existing Playwright tests including auth.setup.ts; new 8+5+7=20 tests gives EXPECTED_TESTS=41. Existing 286 unit/component tests are taken from plan baseline and were not executed. #359 is OPEN.",
+      "impact": "low",
+      "validation": "Confirm counts and report output after adding the new files during implementation and validation."
+    },
+    {
+      "text": "Unverified `/` behavior and role/admin denial behavior align with current authorization and SSR fetching: `authorizeApiRequest` denies unverified viewers on `/api/events/active`, useActiveEvent catches the error and stores home-error, layouts/default.vue renders the verification warning, and viewer/editor `/api/admin/users` and `/admin/users` return 400 Unauthorized without browser document navigation in the role check. Declared viewport exceptions match PublicHeader lg:hidden menu and signed-in drawer xl:hidden breakpoints; DaisyUI .stats sets overflow-x:auto, so the nested-scroll rule reaches event card stats at 320px.",
+      "impact": "low",
+      "validation": "Exercise unverified home/manifest entry, role request-only denial, drawer/mobile-menu breakpoint entries, and event stats nested-scroll baselining in pnpm test:e2e."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised spec sha256 066098809f8c8784d396a0c2a75d9d112dec22835ddb94159edae8f75403fb25, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized 2f1d8364 matches ticket gate), ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge round 4, prior spec rounds 1-4, cited repo source/tests/fixtures/workflows/docs, and a local Playwright Chromium navigation probe. Round-4 findings F1-F5 are addressed, but three supported findings remain: two medium (F1 hash-entry same-document navigation returns null while status handling requires a number; F2 images evidence lacks viewport-intersection data while the rule and wait helper use viewport intersection) and one low (F3 fixed-action underlyingTargets lacks meaningful/exclusion metadata). Eight risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across scroll/fonts/images/drawer/dialogs; baseline breadth/staleness and assignment of newly observed violations across modal/interaction/role states; UiModal focus/Escape interaction with useFocus/backdrop/autofocus/cleanup; 44px touch-target breadth and exemption classification; fixed-action max-scroll sampling, meaningful-content filtering and excluded overlays; expected diagnostics, request-only role denial, unverified SSR flow, and same-document hash navigation; CI report artifact behavior and targeted reporter empty-parts failure. No required audit is named or missing. What would raise confidence: fix F1-F3 in a fresh spec revision, add the corresponding hash-entry, offscreen-image and fixed-action-exclusion edge tests, then run a fresh challenge and execute verification commands during implementation and validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness. This is an explicitly human-authorized round 5 after the round-4 cap; returning partial/revise rather than applying the cap.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict: two medium findings (F1 hash-entry same-document navigation returns null but status handling requires a numeric documentStatus; F2 images evidence omits rect or viewport-intersection flag while rule and wait helper require viewport intersection) and one low finding (F3 fixed-action underlyingTargets omits meaningful/exclusion metadata needed by the stated rule) remain.",
+      "Confidence 79 is below the default 80 automatic-progression threshold; a revised spec and fresh challenge round are required before spec approval.",
+      "This round 5 was explicitly authorized by the human after the round-4 cap; it returns partial/revise rather than failing on the cap.",
+      "Verification commands, Playwright suite behavior, UI geometry, and accessibility behavior were not executed in this read-only static check beyond the local Chromium navigation probe and read-only workflow Prettier check."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 5,
+    "challenge.confidence": 79,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

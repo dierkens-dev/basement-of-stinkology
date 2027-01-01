@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-01-ux-audit-suite-review-2.md sha256 4906ba80d5131bb84b16cdc96ab3f3fc4f8fda5d2770d0c2070eb10bbf744a03 in full, active plan docs/plans/2027-01-01-ux-audit-suite.md sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (matching spec :13 raw hash), review-1 active spec docs/specs/2027-01-01-ux-audit-suite-review-1.md sha256 d789730d205b24e4cc11ae4ffe6b9c9a945934e659c0cccdb1e715fabff198eb, review-change round 2 report findings J1-J6, ticket #363 (OPEN, stage:spec), and current source/tests/fixtures/docs/workflows at HEAD 0984340be648ddff9605064331294400d8470130. Revision 2 traces every J finding to approved plan behavior and review-2 findings: editor admin-action absences now asserted on eligible seeded events matching plan role visibility (:167,:425; fixtures seed active stinkfest-25, locked stinkfest-24, archived stinkfest-23 and events/[slug].vue:117,:128,:156 render those admin controls), stable per-user admin data-cy markers and 278-record baseline reconciliation are additive marker/baseline hygiene within plan Slice 1/2 policy (:27,:141,:208), listener/negative-modal/unit assertions strengthen existing plan tests, and shared marker value mapping is internal target identity refactoring. No required plan scope is dropped; no findings remain."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, auth, data, storage, or user-visible UI behavior decision replaces the approved plan. J1 changes only which existing role test visits assert admin-control absence on stinkfest-23/24 where existing page conditions render admin actions and the admin test proves them visible (test/e2e/ux-roles.spec.ts:373-405; src/pages/events/[slug].vue:113-168). J2 adds additive data-cy markers on existing row controls (src/pages/admin/users.vue:49-117) and updates baseline targets only, authorized by review finding J2 and plan marker/baseline policy. J3-J6 are test/contract details constrained by existing Modal.tsx, invariants.ts, baselines.ts, and diagnostics.ts behavior. No gap needs routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Round-1 finding F2 is fixed: spec :141 now says review-fix revision 2 'updates the 12 admin-users-admin touch-target baseline records ... total baseline records remain 278 and all other records remain unchanged', matching :27 ('updates the 12 admin-users touch-target baselines (total 278 baseline records)') and the current test/e2e/ux/baselines.ts file, which contains exactly 278 id records including 19 admin-users-admin entries (7 earlier shell links plus the 12 row-action targets at :3670-3932, the positional disabled-delete fallback at :3926 to be replaced by stable per-user data-cy targets). All other touchpoints resolve: src/pages/admin/users.vue:49-117 has edit/delete/send-verification UiButtonLink and disabled UiButton; fixtures-data.ts seeds 5 users matching the 12 row targets; current modal.spec.ts:286-319 lacks listener spies and matches J3; ux-invariants.spec.ts:400-460 matches J4 weak assertions; target.ts:22-34 has unused markerSelectorFromAttributes and invariants.ts:29-38 duplicates the data-ux-scroll/horizontal branch while :694-695 omits marker value mapping; ux-baselines.spec.ts:113-131 lacks unknown invariant case and ux-diagnostics.spec.ts:85-155 lacks wrong-kind/missing-URL cases; scripts/check-e2e-results.mjs already has 44/60/474; docs/agents/ui-guidelines.md:72-77 and test/e2e/README.md:127-137 still need per-user admin row markers named at :218 and :456."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Round-1 finding F1 is fixed: spec :85's exact page.evaluate payload is now { ...input, markerAttributes: MARKER_ATTRIBUTES, markerValueSelectors: MARKER_VALUE_SELECTORS, textLimit: TARGET_TEXT_LIMIT }, matching :72 (export MARKER_VALUE_SELECTORS mapping data-ux-scroll/horizontal to data-ux-scroll=\"horizontal\"; browser collection receives serialized markerAttributes and markerValueSelectors), :84 (collectPageInvariants serializes both markerAttributes and markerValueSelectors; markerFor uses markerValueSelectors[attribute]?.[value] ?? attribute), and :79/:82 marker fragment precedence. No omission or contradictory fallback remains. Other revised shapes are explicit and aligned: admin row data-cy marker names at :208/:218, role absence paths at :167, and existing UxLayoutEvidence/UxReport/baseline record shapes remain unchanged and consistent with current types.ts/report.ts."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round-1 F1 test gap is fixed: spec :183 and :374 now require ux-target.spec assertions that MARKER_VALUE_SELECTORS maps data-ux-scroll value horizontal to the data-ux-scroll=\"horizontal\" selector fragment and that describeTarget renders [data-ux-scroll=\"horizontal\"] exactly, in addition to existing precedence/escaping/truncation/nth assertions matching current test/unit/ux-target.spec.ts:22-101. All other revised test contracts are exact: J1 editor absences at :167 and :425 align with current page conditions and admin proof; J3 listener add/remove spies at :204 and :401 cover open:false mount, open true->false, and unmount (current modal.spec.ts:286-319 lacks them); J4 at :99,:181,:416 pins exactly one route-load targeting .modal-box and zero dialog-focus-escape for missing box, pins missing-selector target .modal-box .missing-control, adds text-mismatch case with visible .modal-box, and proves keyboard checks skipped, matching current invariants.ts:840-855 and waitForRequiredContent; J6 at :383/:387 adds cast unknown-invariant validateBaselines throw and diagnostics non-console-error kind plus missing/unparseable URL cases matching current guards in baselines.ts and diagnostics.ts and gaps in current unit files; counts remain 44 tests/60 entries/474 checks matching scripts/check-e2e-results.mjs."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands remain repo-grounded from .worktrees/feat/363-ux-audit-suite: pnpm install --frozen-lockfile, pnpm test, pnpm typecheck, pnpm lint, pnpm build, E2E_SKIP_BUILD=1/full pnpm test:e2e expecting 'E2E results ok: 44 passed, 0 skipped' and 'UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines', targeted playwright ux-invariants run (10 checks), pnpm dev --port 3100 /dev/ui contract check, prettier and grep workflow checks, deliberate failure cases 11-16, linked issue checks, and git diff scope check (:439-452). Current scripts/check-e2e-results.mjs sets 44/60/474 and validates report schema/summary/zero stale/per-violation baseline fields; current .e2e/results.json shows expected 44, skipped 0, unexpected 0, flaky 0; current .e2e/ux-report.json shows 60 entries, 474 checks, 0 failed, 278 matched baselines, 0 stale. Both workflow files contain always-on ux-audit-report uploads (.github/workflows/pull_request.yml:41-44, main.yml:44-47). This fresh read-only challenge did not rerun repository test/build commands."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are complete for revision 2: test/e2e/README.md bullet :456 names per-user admin row action markers and remains aligned with marker/baseline/report/CI/manual-boundary docs; docs/agents/ui-guidelines.md :218 adds per-user admin row action markers alongside existing UiModal contract and data-ux markers; rollback :466 names per-user admin row markers and regenerated upload/admin baseline targets; README.md/release.md/README UX sections are consistent (:455-458); src/pages/dev/ui.vue contract marker is present at src/pages/dev/ui.vue:148; no CHANGELOG, migrations, generated files, or Prisma changes required (:459-462). Round-1 F2 wording defect at :141 is fixed; docs targets resolve."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan and accepted review round 2 findings J1-J6: role absence assertions on eligible events, stable additive per-user admin row data-cy markers with updated exact targets and 278-record total, listener spy assertions, stronger negative modal assertions, removal of dead marker helper plus shared marker value mapping, and missing unit boundary cases. No API, database, migration, dependency, auth rule, screenshot baseline, Cypress removal, unrelated audit fix, or production UI redesign is added; F11 shared issues array remains recorded residual risk (:16,:472)."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None and records disposition: review-fix round 1 F1-F8 plus advisory F9-F10 addressed, review-fix round 2 J1-J6 addressed in this revision, F11 remains residual risk (:16,:472). No product or planning decision is hidden; round-1 findings F1 and F2 are resolved in the current draft. Active plan and ticket #363 stage:spec remain authoritative."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval revision: title matches H1, status draft, date 2027-01-01, Supersedes docs/specs/2027-01-01-ux-audit-suite-review-1.md. Review-1 remains active and unmodified (git status only untracked review-2 spec and prior round-1 report; HEAD 0984340be648ddff9605064331294400d8470130); original spec remains superseded. Subject content sha256 4906ba80d5131bb84b16cdc96ab3f3fc4f8fda5d2770d0c2070eb10bbf744a03 matches caller and current file. Ticket #363 is OPEN with stage:spec. Prior round-1 report exists for artifact key 2027-01-01-ux-audit-suite-review-2, so this is round 2; docs/reports resolves to the real in-repo directory with no symlink redirect and destination was absent."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context challenge of draft review-fix revision 2 at HEAD 0984340; J1-J6 fixes are specified but not implemented in current source, so current code still exhibits the pre-fix gaps noted in check evidence.",
+      "impact": "medium",
+      "validation": "Implement revision 2, then rerun pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e plus fresh review/challenge."
+    },
+    {
+      "text": "Existing .e2e/results.json (44 expected, 0 skipped, 0 unexpected, 0 flaky) and .e2e/ux-report.json (60 entries, 474 checks, 0 failed, 278 matched baselines, 0 stale) were inspected as evidence rather than regenerated in this read-only check.",
+      "impact": "low",
+      "validation": "After implementation, rerun pnpm test:e2e and confirm 44 passed, 60 entries, 474 checks, 0 stale baselines, and updated per-user data-cy admin row targets."
+    },
+    {
+      "text": "Baseline count and 12 row targets, ButtonLink/Button attrs forwarding, event page admin branches, modal listener behavior, marker serialization gaps, and unit test gaps were verified statically from repository source/tests, not by running repository commands.",
+      "impact": "low",
+      "validation": "Run unit, component, and Playwright suites after implementing J1-J6, including new MARKER_VALUE_SELECTORS/data-ux-scroll assertion and boundary unit assertions plus role/modal checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context round 2 evaluated review-fix revision 2 sha256 4906ba80d5131bb84b16cdc96ab3f3fc4f8fda5d2770d0c2070eb10bbf744a03 against active plan sha256 860d4062..., active review-1 spec sha256 d789730d..., review-change round 2 findings J1-J6, ticket #363 (OPEN, stage:spec), prior challenge reports, and current source/tests/fixtures/docs/workflows at HEAD 0984340. Round-1 findings F1 (missing markerValueSelectors in page.evaluate payload plus marker mapping/value unit assertion) and F2 (baseline 'adds 12' wording) are both resolved; all 10 spec checks pass with no remaining supported findings. Residual risks left open: F11 shared issues array across TrackedPages; 8-viewport/474-check runtime and measurement flakiness versus 5/10 minute stop points; baseline breadth/staleness tied to open linked fix tickets; J1-J6 changes not yet implemented or executed (unit/component/Playwright verification pending); manual real-device/PWA/subjective QA boundary. No required audit is named or missing for spec stage. What would raise confidence: implement revision 2, run pnpm test/typecheck/lint/build/test:e2e, confirm 44 tests/60 entries/474 checks/0 stale and stable per-user admin baseline targets, run targeted ux-invariants and role checks, then re-check in a fresh context.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

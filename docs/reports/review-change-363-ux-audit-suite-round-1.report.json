@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/363-ux-audit-suite",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit SHA 5ca58b13a556ad2ed324851225b9d664a805de62; code head 48b74e23bc3692b512ef83583da60404a897382a; worktree clean at review time (only review report untracked/ignored)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed confidence 85, spec challenge round 9 pass/proceed confidence 87, findings 0, audits_missing 0; plan and amended spec active with approvals."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge verified all 13 lens findings against review SHA, base a1100ed, source, tests, approved plan/spec, and .e2e report. Judge merged B1/T1, rejected A1 as spec-required, accepted 8 fix findings (F1-F8) plus 3 advisory findings (F9-F11), overall confidence 86, verdict revise."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Rejected A1 (reporter throws and removes old report when no UX parts exist) because spec :143-145 explicitly requires onBegin to remove old report and onEnd to throw on no parts; targeted runs use --reporter=list per spec verification; recorded as residual risk."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Confirmed F1 (collectDialogInvariants ignores requiredContent and negative test only exercises missing .modal-box), F3 (manifest missing UX_VIEWPORTS export), plus advisory F9 (role coverage) and F10 (inDrawer exemption); rejected A1 as spec behavior."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Confirmed F4 (duplicated browser/Node target rules and Modal focusable filter), F5 (duplicate/dead VALID_INVARIANTS), F6 (runner duplicates diagnostics helpers, dynamic import, unused assetSnapshot), plus advisory F11 (shared issues array across TrackedPages)."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Confirmed F1 merged with behavior lens, F2 (baselines use Vue-generated [id=\"v-0-0-0-0\"]), F7 (missing spec-mandated modal component tests), F8 (vacuous fixed-header exclusion in synthetic test)."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens returned no findings: report/parts contain no cookies/tokens/passwords/secrets, expected diagnostics are entry-scoped, role denial checks match existing auth behavior."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "collectDialogInvariants never reads entry.requiredContent, so a visible dialog plus .modal-box with missing declared heading/form/result content returns routeLoadFailed:false and runs keyboard checks instead of route-load. Fix: validate requiredContent inside the open dialog/.modal-box before focus/Tab/Escape checks, and update the negative test to keep a visible .modal-box while omitting declared required content with non-empty requiredContent.",
+      "evidence": "test/e2e/ux/invariants.ts:781-848 destructures only id and closeTo from entry; requiredContent is typed at :783 but never referenced. test/e2e/ux-invariants.spec.ts:375-378 passes requiredContent: [] and uses a dialog without .modal-box, so only the missing-box path is exercised. The audit runner separately calls waitForRequiredContent before collectDialogInvariants, which limits current runtime impact, but the exported function contract and required negative test do not match the spec.",
+      "location": "test/e2e/ux/invariants.ts:781-848; test/e2e/ux-invariants.spec.ts:358-383"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Two touch-target baselines target the Vue useId-generated file input id [id=\"v-0-0-0-0\"] for profile-upload-avatar-viewer and upload-backdrop. Any useId consumer or tree order change invalidates these baselines and surfaces the real violations as new unbaselined targets, contrary to stable target identity and additive data-cy guidance. Fix: add a stable data-cy or explicit id/name on the upload file inputs and regenerate the two baseline records.",
+      "evidence": "test/e2e/ux/baselines.ts:1873 and :3250 target '[id=\"v-0-0-0-0\"]'. src/components/ui/FileInput.tsx uses useFieldMeta(() => ({ id: props.id, name: props.name, ... })); src/composables/useFieldMeta.ts:13 falls back to Vue useId() when id/name are absent. src/pages/users/me/profile/upload-avatar.vue:83 and src/pages/events/[slug]/upload-backdrop.vue:72 pass neither id nor name. Existing .e2e/ux-report.json shows 16 violations targeting [id=\"v-0-0-0-0\"] across those two entries.",
+      "location": "test/e2e/ux/baselines.ts:1873,3250; src/composables/useFieldMeta.ts:13; src/components/ui/FileInput.tsx:11-49; src/pages/users/me/profile/upload-avatar.vue:83; src/pages/events/[slug]/upload-backdrop.vue:72"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "manifest.ts does not export UX_VIEWPORTS as the approved spec requires. Fix: export UX_VIEWPORTS as the viewport id list (alias UX_VIEWPORT_IDS) and assert the contract in ux-manifest.spec.ts.",
+      "evidence": "Spec :54 requires test/e2e/ux/manifest.ts to export UX_VIEWPORTS, entriesForViewport, entryCount, expectedCheckCount, and UX_MANIFEST. test/e2e/ux/manifest.ts exports only UX_MANIFEST, entryCount, expectedCheckCount, and entriesForViewport (lines 71, 562, 564, 569). test/unit/ux-manifest.spec.ts:8 imports UX_VIEWPORT_IDS from ./viewports instead. No other file references UX_VIEWPORTS.",
+      "location": "test/e2e/ux/manifest.ts:1-20,562-575; test/unit/ux-manifest.spec.ts:8"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Browser evidence collection duplicates Node target logic and UiModal focus logic: readLayoutEvidence hardcodes markerAttrs, normalizeText, path builder, key precedence, and focusable selector/filter while target.ts and Modal.tsx carry separate copies. Unit tests of MARKER_ATTRIBUTES and describeTarget can pass while the in-page collector keeps old behavior, and the dialog audit filter also differs from Modal.tsx (it adds rect size checks). Fix: pass shared marker and selector definitions as serialized arguments to the browser collector (or generate them from shared constants) and share one focusable predicate between UiModal and the dialog audit.",
+      "evidence": "test/e2e/ux/invariants.ts:18-24 hardcodes markerAttrs matching test/e2e/ux/target.ts:3-10; :27-29 duplicates normalizeTargetText at target.ts:12-14; :69-113 duplicates describeTarget precedence at target.ts:39-62. test/e2e/ux/invariants.ts:816-817 duplicates focusableSelector from src/components/ui/Modal.tsx:16-17, and :818-831 filters display/visibility plus rect size while Modal.tsx:19-27 filters display/visibility only.",
+      "location": "test/e2e/ux/invariants.ts:18-31,65-115,816-831; test/e2e/ux/target.ts:3-62; src/components/ui/Modal.tsx:16-29"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "VALID_INVARIANTS is duplicated in manifest.ts and baselines.ts, and manifest.ts never uses it to validate an invariant field. Its only use is a dead per-diagnostic check of the literal \"route-load\". Fix: define one shared runtime invariant constant, derive UxInvariantId from or bind it to the type, use it in baselines validation, and delete the dead manifest guard.",
+      "evidence": "test/e2e/ux/manifest.ts:584-598 declares VALID_INVARIANTS; :639-641 runs `if (!VALID_INVARIANTS.has(\"route-load\")) throw` inside the expectedDiagnostics loop with no manifest invariant field involved. test/e2e/ux/baselines.ts:3667-3680 declares a second identical VALID_INVARIANTS used at :3713 for record.invariant validation. test/e2e/ux/types.ts:13-25 defines the union separately.",
+      "location": "test/e2e/ux/manifest.ts:584-598,639-641; test/e2e/ux/baselines.ts:3667-3680,3713; test/e2e/ux/types.ts:13-25"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "The audit runner duplicates snapshotIssueCounts and collectNewIssues inline while those exported helpers are exercised only by unit tests, dynamically imports consumeExpectedDiagnostics inside the entry loop, and writes assetSnapshot without ever reading it. Fix: use the exported helpers and a static import in ux-audit.spec.ts, and remove assetSnapshot.",
+      "evidence": "test/e2e/ux-audit.spec.ts:169-171 builds beforeIssues inline; :239-246 reimplements collectNewIssues; :248-250 uses `await import(\"./ux/diagnostics\")` inside the loop; assetSnapshot is declared at :123 and set at :135 with no reads. snapshotIssueCounts and collectNewIssues are referenced only in test/unit/ux-diagnostics.spec.ts:4-6,72,162,166.",
+      "location": "test/e2e/ux-audit.spec.ts:123,135,169-176,239-250; test/e2e/ux/diagnostics.ts:17-37; test/unit/ux-diagnostics.spec.ts:4-6,72,162,166"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Spec test case 6 requires component tests that existing focus inside dialog content is not stolen, that closed/unmounted modals remove the document listener, and that focus outside moves into dialog content on Tab and Shift+Tab. Current tests miss all of those branches: no pre-focused slot control before mount, no open true->false or open:false Escape check, and outside focus only tests forward Tab. Fix: add the missing tests; implementation branches exist but are unprotected against regression.",
+      "evidence": "src/components/ui/Modal.tsx:124-139 implements insideContent guard in focusInitial and :149-159 detaches on open false; :99-109 handles Shift+Tab with index <= 0 including focus outside. test/component/modal.spec.ts has 9 UiModal tests, none pre-focus a slot control before mount, none toggle open true to false or dispatch Escape with open:false, and the outside-focus test at :234-262 dispatches only Escape and the trap test at :203-232 blurs then dispatches forward Tab only.",
+      "location": "test/component/modal.spec.ts:162-262; src/components/ui/Modal.tsx:83-159; docs/specs/2027-01-01-ux-audit-suite.md:382-387"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "summary": "The fixed-header exclusion in the synthetic fixed-action test is vacuous: the simulated [data-ux-fixed-header] is an empty div, so it would not qualify as meaningful underlying content even if the exclusion were removed. Fix: give the simulated header meaningful content (link or text element) under the sample points so the test proves fixed-header chrome is excluded.",
+      "evidence": "test/e2e/ux-invariants.spec.ts:227-229 defines an empty <div data-ux-fixed-header></div> and a drawer with a span. readLayoutEvidence at test/e2e/ux/invariants.ts:366-390 skips hits via closest(\"[data-ux-fixed-header]\") but only records hits matching meaningfulSelector or with direct non-whitespace text, so the empty header is filtered out by both paths regardless of the exclusion check. The drawer span is meaningful, so only drawer exclusion is actually proven.",
+      "location": "test/e2e/ux-invariants.spec.ts:218-241; test/e2e/ux/invariants.ts:352-390"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "summary": "Advisory: Role visibility tests cover the spec explicit test-case bullets but not all plan role statements: viewer never visits /users/me/profile to assert profile edit/upload links and never asserts absence of the admin nav link, and editor asserts no admin link only on / and never asserts admin-only event actions absent on event routes. Consider adding those assertions; spec :160-161 test cases do not require them.",
+      "evidence": "test/e2e/ux-roles.spec.ts:150-229 viewer test visits /, /movies/what-to-watch, /users/me/watch-list, /events/stinkfest-25 only; no profile navigation and no admin link check. Editor test at :231-316 checks a[href=\"/admin/users\"] only after visiting / at :247, and :282-308 checks editor actions on /events/stinkfest-25 without asserting absence of set-event-active, lock-event, or unlock-event. Plan docs/plans/2027-01-01-ux-audit-suite.md:107-109 states viewer profile edit/upload links when verified and no admin nav, and editor no admin users nav or admin actions.",
+      "location": "test/e2e/ux-roles.spec.ts:150-316; docs/plans/2027-01-01-ux-audit-suite.md:107-109; docs/specs/2027-01-01-ux-audit-suite.md:159-163"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "summary": "Advisory: The implementation adds an inDrawer field not present in the spec exact UxLayoutEvidence interactive shape and skips all viewport-bounds checks for interactive elements inside .drawer-side or .drawer-overlay, including horizontal bounds. A horizontally overflowing drawer control would only be caught if it expanded document scrollWidth or the panel itself. Consider narrowing the exemption to the vertical or drawer-scroll case, or align the spec shape and exemption wording.",
+      "evidence": "test/e2e/ux/types.ts:171-179 adds inDrawer:boolean to interactive; test/e2e/ux/invariants.ts:280 computes it, and :550-575 wraps the whole viewport-bounds block in if (!item.inDrawer), skipping both fixed four-edge and horizontal checks. Spec :48 lists interactive fields without inDrawer; :84 states visible interactive elements stay within viewport left/right and fixed elements within all four edges; :86 gives the drawer panel/sign-out checks. Current tests show no drawer violations; this is a narrow coverage gap.",
+      "location": "test/e2e/ux/invariants.ts:280,550-575; test/e2e/ux/types.ts:171-179; docs/specs/2027-01-01-ux-audit-suite.md:48,84,86"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "summary": "Advisory: Harness context and session setup create one issues array per BrowserContext and assign it to every TrackedPage in context.on(\"page\"), so snapshotIssueCounts/collectNewIssues treat shared data as page-owned. If a context opens a second page, every new issue is collected once per tracked page and consumeExpectedDiagnostics can double-count or splice an array observed by another page. Consider per-page issues arrays while keeping the context-level network guard list separate, or key snapshots by array identity.",
+      "evidence": "test/e2e/support/test.ts:218 creates one issues array, :225-229 assigns the same array to each TrackedPage; :242 creates one issues array per session, :255-259 assigns it to each page. test/e2e/ux/diagnostics.ts:17-37 snapshots and slices tracked.issues per TrackedPage. ux-audit.spec.ts opens one page per context via harness, and unit tests construct independent arrays, so the mismatch is latent.",
+      "location": "test/e2e/support/test.ts:218-230,242-262; test/e2e/ux/diagnostics.ts:17-37; test/unit/ux-diagnostics.spec.ts"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review is read-only; no code, ticket, or worktree changes were made during lenses/judge, and no full browser suites were rerun inside review.",
+      "impact": "low",
+      "validation": "Existing .e2e/results.json (43 passed, 0 skipped) and .e2e/ux-report.json (60 entries, 474 checks, 0 failed, 0 stale) were inspected; full checks rerun after fixes and during validation."
+    },
+    {
+      "text": "F9-F11 are advisory only and do not block a passing review after F1-F8 are fixed; F4 sharing predicate between Modal and audit may be resolved mechanically without behavior change.",
+      "impact": "low",
+      "validation": "Address F1-F8 in next implement pass; fresh review round 2 evaluates fixes and advisory disposition."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Four fresh lenses and separate judge evaluated reviewed commit 5ca58b13a556ad2ed324851225b9d664a805de62 against approved plan/spec, source, tests, and existing E2E report. Judge accepted 8 fix findings (F1 medium, F2 medium, F3-F8 low) and 3 advisories, rejected 1 spec-required behavior, overall confidence 86; no missing audits. Residual risks include targeted-run reporter friction, advisory drawer/role/shared-issues coverage, manual real-device/PWA/subjective checks, and runtime measurement not rerun during read-only review. What would raise confidence: implement F1-F8, rerun full checks, fresh review round 2, then validation deliberate failure checks.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 13,
+    "review.findings_accepted": 11,
+    "review.findings_rejected": 1,
+    "review.confidence": 86,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

@@ -14,7 +14,11 @@ const user = computed(() => authData.value?.user);
   <div>
     <NuxtPage />
 
-    <div v-if="isEditor(user)" class="fixed right-3 bottom-3 z-10 flex gap-3">
+    <div
+      v-if="isEditor(user)"
+      class="fixed right-3 bottom-3 z-10 flex gap-3"
+      data-ux-fixed-actions
+    >
       <UiButtonLink to="/events/add-event" variant="primary" shape="circle">
         <v-icon name="px-plus" />
         <span class="sr-only">Add Event</span>
@@ -75,7 +79,7 @@ const user = computed(() => authData.value?.user);
                 /></span>
               </h2>
             </NuxtLink>
-            <div class="stats">
+            <div class="stats" :data-cy="`event-stats-${event.slug}`">
               <div class="stat">
                 <div class="stat-value text-primary">
                   {{ event._count.movieViewing }}

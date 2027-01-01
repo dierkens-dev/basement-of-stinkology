@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #363 at stage spec; approved plan docs/plans/2027-01-01-ux-audit-suite.md active with plan challenge round 4 pass/proceed confidence 85, findings 0, missing audits 0. Worktree branch feat/363-ux-audit-suite. Review-1 spec sha256 d789... superseded by review-2 revision; original spec already superseded."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json pass/proceed confidence 85, findings 0, audits 0; plan unchanged."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Review-2 addresses accepted review-change round 2 findings J1-J6 from docs/reports/review-change-363-ux-audit-suite-round-2.report.json against current repo evidence: ux-roles editor absences on stinkfest-23/24, admin/users stable per-user markers and 12 baseline target updates (278 total), Modal listener spies, stronger negative modal assertions and missing-selector variant, shared MARKER_VALUE_SELECTORS payload, unknown-invariant and diagnostics kind/url unit cases. Fresh challenge review-2 round 2 passed all 10 checks at confidence 88 after fixing round-1 mechanical findings."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exact review-2 touchpoints: src/pages/admin/users.vue stable data-cy admin-user-edit/delete/send-verification markers including disabled delete; test/e2e/ux/baselines.ts updates 12 admin-users touch-target targets (total 278); test/e2e/ux/target.ts exports MARKER_VALUE_SELECTORS and removes dead markerSelectorFromAttributes; invariants.ts serializes markerValueSelectors into readLayoutEvidence; modal.spec.ts add/removeEventListener spies; ux-invariants.spec.ts stronger negative modal cases; ux-roles.spec.ts editor absences on stinkfest-23/24; ux-target/ux-baselines/ux-diagnostics unit cases; docs/ui-guidelines/README markers."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec tightens exact test cases: editor lock-event absence on stinkfest-25, set-event-active absence on stinkfest-23, unlock-event absence on stinkfest-24; modal listener spies prove no attach on open:false, removal on true->false and unmount; negative modal content asserts exact route-load target(s), zero dialog-focus-escape, plus missing-selector and text-mismatch variants; unit tests assert MARKER_VALUE_SELECTORS data-ux-scroll horizontal fragment and describeTarget rendering, invalid invariant validateBaselines throw, wrong issue.kind and missing/unparseable issue.url diagnostics non-consumption. Counts remain 44 tests/474 checks/278 baseline records."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands unchanged and grounded: pnpm test, typecheck, lint, build, full/E2E_SKIP_BUILD pnpm test:e2e expecting `E2E results ok: 44 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; targeted ux-invariants 10 tests with --reporter=list; dev /dev/ui check; workflow prettier/grep; deliberate failures 11-16; linked open issues."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All review-2 changes are mechanical test/contract/baseline/documentation fixes within approved plan and spec behavior: stable additive markers, shared marker value mapping, stronger existing tests, baseline target stabilization. No API/database/auth/schema/UI redesign; F11 remains recorded residual risk; no new human approval required for review-fix revision."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix round 2 findings stayed within approved plan behavior/scope, so revision 2 becomes active without a new human approval gate; review-1 spec marked superseded.",
+      "impact": "low",
+      "validation": "Challenge review-2 round 2 passed confidence 88; sdlc spec gate re-recorded; implement fixes and rerun full checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh spec challenge review-2 round 2 passed all 10 checks at confidence 88, findings 0, audits 0 after fixing round-1 F1/F2. Revision is grounded in approved plan, review round-2 report, and current repo files; implementation fixes and full verification still need to run. What would raise confidence: implement J1-J6, rerun unit/typecheck/lint/build/E2E, fresh review round 3, then validation deliberate failures.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 16,
+    "spec.touchpoints": 23,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

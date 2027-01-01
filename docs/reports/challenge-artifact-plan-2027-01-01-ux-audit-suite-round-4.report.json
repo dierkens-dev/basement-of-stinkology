@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-ux-audit-suite.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #363 via read-only gh (OPEN, stage:plan), revised plan sha256 a4fcfc034134f5bb9fe0a614328af2b986237596ba58aae7d300d87e7cc19cf6, and source audit docs/reports/responsive-design-audit-2026-12-27.md (sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80). Plan covers the ticket problem, offline deterministic harness, all 8 ticket viewport candidates, public/signed-in/admin routes, all 17 audit modal routes plus search-result and interaction states, role visibility, .e2e/ux-report.json, explicit baselines with new-violation and stale failure, simulated #347/#359 overflows, UiModal focus/Escape, and validation/release guidance stating remaining manual checks. Human decisions 1A/2A/3A match the ticket's allowance for explicit baselines and its screenshot-baseline follow-up."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is explicit and grounded: typed manifest as source of truth plus browser-side geometry and DOM evaluator on the #361 Playwright harness; structured violations feed baseline classification and the machine-readable report; UiModal remains the single shared dialog primitive and gains focus containment, initial focus, modal semantics, and document-level Escape; read-only route grouping with one worker preserves deterministic seeded state. Tradeoffs and rejected alternatives are recorded with reasons: 8-viewport cost vs sharding, baselined debt, 44px strictness, shared UiModal behavior change, no screenshots, separate report artifact, no parallel workers, no sweep-wide 404 allowlist."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "Material repo citations resolve at worktree HEAD a1100edcf19290a0b97f8d15a854cf7167f5d3ac: test/e2e/support/test.ts attaches console/pageerror diagnostics, network guard, allowBrowserMessage, waitForHydration, harness sessions, and per-test reset; fixtures-data fixed users/events/movies/watch-list row/viewing row and db.ts seeds only viewer-owned TEST_WATCHLIST_ROW; tmdb-search.json maps query containing matrix to Fake Search Movie id 103 with tmdb-movie-103 details/providers files present; AddMovie/log-movie search inputs use name=\"search\"; all listed modal routes exist and fetch fixed fixture query IDs, including admin /api/users/[id] admin-lookup allowed; watch-list/profile behavior matches viewer/editor/unverified ownership and visibility; Modal.tsx has dialog keydown Escape without focus trap, initial focus, role, or aria-modal; modal.spec.ts covers existing behavior; layouts/default.vue has fixed navbar, pt-16 xl:pt-20, calc(100dvh-4rem) drawer, and unverified warning; PublicHeader.vue uses container query and compact brand (@sm 24rem container breakpoint, extra compact below 19rem); dev/ui.vue has Modal catalog; workflows upload Playwright artifacts only on failure and run pnpm test:e2e; check-e2e-results.mjs has EXPECTED_TESTS 21 and zero-skip checks; release.md:19 asks for manual shell responsiveness; .gitignore ignores .e2e/test-results/playwright-report; ADR 0003 exists. #346 and #358 are CLOSED, #347 fix b71f124 is on main, and #359 is OPEN."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions 1A (suite-focused, fix shared UiModal, file linked fix tickets and narrow baselines), 2A (44px standalone controls with inline prose/footer exemption), and 3A (skip screenshot baselines) are recorded and align with the ticket constraints. Agent decisions cover all 8 viewports, keeping existing specs, inline-link exemption rules, strict baseline matching with stale failure and no wildcards, ticket creation in Slice 1 with Slice 2 extension for newly reached interaction/role debt, and no new glossary/ADR. Decisions align with accepted ADR 0003 and do not contradict accepted docs."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, and hard-to-reverse tradeoffs are attributed to human decisions or reversible agent decisions: fixing only UiModal in #363, filing four linked fix tickets while keeping #359, 44px touch rule and prose/footer exemption, and deferring screenshot baselines. Open questions is None; remaining choices are implementation details. No open product branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Prior round F2 is resolved: manifest entries carry optional entry-scoped expectedDiagnostics with exact message/URL rationale, the signed-out missing-path entry declares the Chromium document console error for its expected 404 response, the images/assets invariant separates expected document status from subresource failures, and Slice 1 behavior/acceptance specify that the expected diagnostic is consumed only when active entry, page URL, status, and exact message match, while any subresource 404, same console error on another entry, or other unexpected message stays fatal with no sweep-wide allowlist. Other paths remain specified: reset per test, hydration/content/image waits, missing modal content failure, stale/unmatched baselines, report failure paths, global setup failure, role redirects/denials, UiModal listener cleanup, watch-list role ownership, and locked/unlocked event fixed-action variants."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Prior round F1 is resolved: Baselines (line 100) and Slice 2 scope/acceptance (lines 194-197) now permit Slice 2 to extend narrow baseline records for any newly reached modal, non-modal interaction, or role-specific violation using the tickets created in Slice 1 plus #359, with examples of revealed card controls and the watch-list hash badge. Slice 1 creates the four linked fix tickets and route baselines, adds manifest/evaluator/report/tests/README, and is independently verifiable; Slice 2 adds modal/search/role coverage, UiModal behavior, component tests, /dev/ui catalog update, and interaction/role baselines; Slice 3 adds CI report artifact upload plus validation/release docs. Each slice has observable value, explicit acceptance and verification, rollback/stop criteria, and valid ordering."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Prior round F1/F2 verification gaps are resolved. Slice 1 verifies pnpm test/typecheck/lint/build/test:e2e, synthetic #347/#359 fixtures, injected off-screen failure, exact baseline suppression and stale failure, zero skips, report schema, cleanup, and expected 404 document handling versus subresource 404/same diagnostic on another entry. Slice 2 verifies component/unit tests, pnpm test:e2e, targeted role visibility, injected focus escape, missing/empty modal record check, new overflow under baselined entry, stale/baseline report counts, and /dev/ui catalog. Slice 3 verifies workflow YAML, report schema, simulated failing report artifact path, and docs against manifest, with runtime stop points."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover runtime growth with grouping before sharding, measurement flakiness with deterministic waits and 1px tolerance, baseline leakage with exact matching and stale failure, UiModal shared behavior changes, 44px rule breadth, fixed-action max-scroll ambiguity, seeded role assumptions including invited fixture exclusion, report secrets and size bounds, and CI artifact policy. Each slice has explicit rollback or stop criteria; no risk statement contradicts the plan."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "UiModal primitive change includes docs/agents/ui-guidelines.md contract updates, component tests, and src/pages/dev/ui.vue Modal catalog updates in Slice 2, satisfying the primitive-first-ui skill and ui-guidelines review checklist. Slice 3 updates test/e2e/README.md, README.md, and docs/agents/release.md for report schema, baseline workflow, role coverage, and remaining manual boundaries. No new glossary term or ADR is justified for local test vocabulary and ADR 0003 remains accurate."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with the UI lens selected and explicit trigger paths/reasons (browser layout, focus, touch-target, route/modal state coverage across Modal.tsx, shells, pages, CSS geometry, and the UiModal change) plus justification that no API, data, or schema change occurs. Reused pieces cite and resolve to existing harness support files, fixtures, WireMock mappings, UiModal/ModalBox/ModalActions primitives, auth-layout pattern, reporters/check script, workflows, and docs. Missing shared pieces (typed manifest/viewports, invariant evaluator and scroll marker, report/baseline collector/matcher with linked tickets, UiModal behavior/tests/catalog, role visibility matrix, CI upload/docs) map to Slices 1-3 with recorded justification."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches filename slug, status draft matches pre-approval state, and date 2027-01-01 matches the stem; plan sha256 is a4fcfc034134f5bb9fe0a614328af2b986237596ba58aae7d300d87e7cc19cf6. Worktree HEAD a1100edcf19290a0b97f8d15a854cf7167f5d3ac matches the stated baseline; only the untracked plan and prior round reports exist; no earlier dated record was rewritten. docs/reports resolves to the verified worktree docs/reports directory with no symlink redirect; the round-4 destination did not exist and was written through a newly created exclusive no-follow temporary file renamed into place."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Human decisions 1A, 2A, and 3A recorded in the plan reflect the human planning answers for ticket #363; issue #363 remains stage:plan with no approval recorded, so the human plan gate is still after this check.",
+      "impact": "medium",
+      "validation": "Human plan approval after this check."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the worktree, revised plan, ticket #363 via gh, source audit, cited repo files, tests, workflows, docs, fixture seeding, and git history. No repo app tests, builds, Playwright suite, or package commands were run, and no artifact, code, docs, or ticket was edited; only this round-4 report was written.",
+      "impact": "low",
+      "validation": "Run plan verification commands during implementation and validation."
+    },
+    {
+      "text": "Runtime, report size, and geometry stability for 8 viewports across all manifest route, modal, search, and interaction states have not been timed in this static check.",
+      "impact": "medium",
+      "validation": "Measure pnpm test:e2e runtime and .e2e/ux-report.json size after Slice 1/2 implementation against the 5/10 minute stop points."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated in a fresh context against the revised plan sha256 a4fcfc034134f5bb9fe0a614328af2b986237596ba58aae7d300d87e7cc19cf6, ticket #363, source audit, and cited repo files at a1100ed. Prior round 3 findings are resolved: F1 now permits Slice 2 narrow baseline records for newly reached modal, non-modal interaction, and role-specific violations using the four linked tickets plus #359, with Slice 2 scope/acceptance aligned; F2 now specifies entry-scoped expected 404 diagnostic handling with exact message/URL/status matching and explicit tests that subresource 404s or the same console error on another entry still fail. No new supported findings remain. Open risks carried forward: 8-viewport runtime growth and grouping/sharding feasibility, layout measurement flakiness with seeded images/dialogs/animations, baseline leakage or proliferation across entries/viewports/targets, UiModal focus trapping interacting with existing autofocus/useFocus/route close behavior, breadth of 44px standalone touch-target findings, fixed-action max-scroll ambiguity, seeded role assumptions, report secret/artifact size, and CI cost/artifact policy. Missing audits: none identified for plan stage. What would raise confidence: implementation-time verification of runtime, geometry stability, and UiModal behavior. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 85,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 9,
+    "challenge.audits_missing": 0
+  }
+}

@@ -81,7 +81,11 @@ async function refreshMovies() {
     <!-- eslint-disable-next-line ui-primitives/no-raw-controls -- DaisyUI drawer checkbox must be a raw input -->
     <input id="main-nav-drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content flex flex-col min-h-full">
-      <div v-if="user" class="navbar shadow bg-base-100 fixed z-10">
+      <div
+        v-if="user"
+        class="navbar shadow bg-base-100 fixed z-10"
+        data-ux-fixed-header
+      >
         <div class="navbar-start">
           <div class="flex-none xl:hidden">
             <!-- eslint-disable ui-primitives/no-control-classes -- DaisyUI drawer trigger label must target the drawer checkbox -->
@@ -158,6 +162,7 @@ async function refreshMovies() {
                 <label
                   tabindex="0"
                   class="btn btn-outline btn-circle btn-primary focus-within:border-2"
+                  data-cy="avatar-menu-trigger"
                 >
                   <div v-if="user.avatar" class="avatar">
                     <div class="rounded-full w-10 overflow-hidden">
@@ -178,6 +183,7 @@ async function refreshMovies() {
                 <!-- eslint-enable ui-primitives/no-control-classes -->
                 <ul
                   class="menu dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box"
+                  data-cy="avatar-menu"
                 >
                   <li class="menu-title">
                     <span class="font-bold">{{ user.email }}</span>
@@ -212,14 +218,17 @@ async function refreshMovies() {
         </div>
       </div>
 
-      <div :class="user && !user.emailVerified ? 'pt-20' : 'pt-16 xl:pt-20'">
+      <div
+        :class="user && !user.emailVerified ? 'pt-20' : 'pt-16 xl:pt-20'"
+        data-ux-main-content
+      >
         <div
           v-if="user && !user.emailVerified"
           class="alert alert-warning w-full flex justify-center"
         >
-          <span class="flex items-center justify-start gap-3">
+          <span class="flex w-full flex-wrap items-center justify-start gap-3">
             <v-icon name="px-alert" scale="1.5" />
-            <span class="text-start">
+            <span class="min-w-0 text-start">
               Verify your email to use the site. Check your email for a
               verification link.
             </span>
@@ -361,7 +370,7 @@ async function refreshMovies() {
   </div>
   <div v-else class="flex min-h-full flex-col bg-base-100">
     <PublicHeader />
-    <div class="flex-1">
+    <div class="flex-1" data-ux-main-content>
       <slot />
     </div>
     <PublicFooter />

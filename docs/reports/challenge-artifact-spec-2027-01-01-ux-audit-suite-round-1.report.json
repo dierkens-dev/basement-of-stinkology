@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Fresh read of spec sha256 854c868a35b1de8976813dd0b15a43ded3974cd98dcdbfbe62e8566cb447c9d3, plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, and plan challenge rounds 1-4. Spec covers manifest entries, 8 viewports, invariants, baseline policy, role checks, UiModal, report artifact, synthetic fixtures, and docs. Fail F1: plan Slice 3 requires workflow edits uploading `.e2e/ux-report.json` as `ux-audit-report` with `if: always()` and retained failure artifacts (plan :119, :206-208), dropped from spec touchpoints/docs. Fail F5: plan :76 requires list rows and their contents to stay within list width; spec :60 checks only direct visible children of lists."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan: manifest entries and roles trace to plan :58-65, 17+ modal states and search/interaction states trace to plan :63-65, 44px rule and exemptions trace to human decision 2A (plan :137), no screenshots trace to 3A (plan :138), baselines/debt handling and UiModal fix trace to 1A (plan :136) and plan :86-100, and viewport set matches plan :25 and :67. Threshold `hasTouch: width <= 768`, additive data markers, and test counts are implementation choices within plan scope. Undefined mechanical shapes are recorded under spec-shapes rather than unflagged product decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified current worktree files: test/e2e/support/test.ts (:12-26, :28-43, :93-135, :143-231), fixtures-data.ts fixed UUIDs and seeded viewer watchlist/Matrix viewing, playwright.config.ts reporters/projects, scripts/check-e2e-results.mjs EXPECTED_TESTS 21, Modal.tsx dialog/backdrop and keydown Escape, modal.spec.ts Escape tests, layouts/default.vue fixed navbar/pt-16 xl:pt-20/drawer, Card.vue indicator badge, admin/events/watch-list/what-to-watch marker sites, dev/ui.vue modal catalog, ui-guidelines.md, package.json, workflows, docs, and 37 unit/component spec files with 20 Chromium + 1 setup e2e tests. Fail F1: `.github/workflows/pull_request.yml` and `main.yml` are missing from explicit touchpoints. Fail F2: spec says keep existing component tests (:127) but does not specify updating existing Escape tests to the new document listener. Fail F7: line 42 names `test/e2e/ux/viewports.ts` but gives it no touchpoint/export signature, and line 36-55 leaves types/input shapes undefined."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Spec defines report enum/record fields (:37-41, :78, :83-85) and manifest entries (:147-208), and integer math checks 480 minus 11 exceptions = 469, plus 5 role checks = 474, with 21 existing e2e + 15 new = 36. Fail F3: target descriptor format, precedence, escaping, and helper are undefined although baselines match exact target strings and synthetic tests assert exact selectors (:55-67, :76-80, :112-115). Fail F4: setup kinds (:40) have no action/selector/wait mapping, and reveal-card-actions hidden collection is ordered after setup/focus (:97, :171). Fail F6: focusables query (:123) includes backdrop `a[href]`/`button` that Modal.tsx always renders inside the dialog (:81-93), contradicting the no-focusables test (:304). Fail F7: `UxCheckPart`, `UxCheckResult`, `collectPageInvariants(page, input)` input, `snapshotIssueCounts` snapshot, `describeViewport`, and manifest `title` values are not defined despite being exported/required."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Spec has unit test cases for baselines/diagnostics/geometry/manifest (:279-301), component modal additions (:302-307), synthetic #347/#359 browser tests (:109-110, :311-313), viewport/role Playwright cases (:314-322), and deliberate failures 10-14 (:325-331). Fail F2: existing modal Escape tests mount detached and trigger keydown on dialog; they will not reach a document listener unless updated. Fail F4: reveal-card-actions hidden-state check is ordered after setup/focus and cannot observe hidden markers. Fail F6: no-focusables focus test conflicts with the always-rendered backdrop focusable. Fail F8: no test exercises route-load failure (wrong status, missing required content, missing/empty modal query record) or asserts geometry/dialog checks are skipped, despite plan :196-198 requiring those failure paths."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Commands are repo-grounded (pnpm install --frozen-lockfile, pnpm test baseline 37 files/286 tests, typecheck, lint, build, test:e2e with E2E_SKIP_BUILD, targeted playwright list run, pnpm dev /dev/ui, prettier, issue checks, git diff). Fail F1/F8: workflow verification only formats both YAML files (:345) and does not validate that `ux-audit-report` upload is present/parses (plan :208 requires workflow validation); deliberate checks 10-14 omit missing/empty modal query and required-content/wrong-status failures required by plan :198. Synthetic targeted command uses `--reporter=list`, which overrides the UX reporter and avoids an empty-parts failure; broader targeted runs without that override are unaddressed."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates list test/e2e/README.md (manifest/viewports/invariants/markers/baseline/.e2e report/how-to-update counts/manual boundary and missing report on global setup failure), README.md Testing pointer, docs/agents/release.md artifact and manual-boundary updates, docs/agents/ui-guidelines.md UiModal contract and markers, src/pages/dev/ui.vue contract text, no CHANGELOG entry decision, no generated/migration/Prisma files, and rollback/stop points. Missing workflow file touchpoint is recorded in F1 under plan fit/touchpoints; no additional doc omission found."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope stays within plan: additive `data-cy`/`data-ux-*` markers on existing elements, shared UiModal accessibility behavior, new UX test/runner/report/baseline files, CI report upload/docs. No API, auth, database, migration, dependency, production route, UI redesign, screenshot, Cypress deletion, or unrelated audit fix is smuggled. Mechanism of excluding 1024/1099/1280 from public menu, 1280 from drawer, and all but 1280 from avatar menu matches where those states exist in current responsive classes (lg/xl breakpoints)."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Spec Open gaps (:366-368) says None and that all plan behavior/scope is settled, but F1 drops required Slice 3 workflow upload behavior, F5 narrows planned list containment, and F3/F4/F7 leave descriptor, setup interaction, and report/check shapes unspecified. These are mechanical/plan-traceability gaps hidden by the None gap statement rather than routed to planning or fixed in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; it is a new untracked dated file with no rewritten dated record; plan status is active and ticket #363 is OPEN with stage:spec label and plan approval recorded in the ticket sdlc-state. Plan-hash provenance mismatch (round-4 report cites a4fcfc03..., ticket gate 2f1d8364..., current plan 860d4062...) is recorded as an assumption/open question, not a spec frontmatter defect."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:22, :26-139, :345, :350-358. Trigger: implement Slice 3 from the spec. The change summary says upload the UX report from CI and verification runs Prettier on both workflows, but neither Code touchpoints nor Docs and generated updates specifies editing `.github/workflows/pull_request.yml` and `.github/workflows/main.yml` to upload `.e2e/ux-report.json` as `ux-audit-report` with `if: always()` while retaining failure artifacts (plan :119, :206-208). Consequence: an implementer can finish the spec with no CI UX report artifact step, dropping approved Slice 3 scope and its acceptance criterion while Prettier still passes. Fix direction: add explicit touchpoints for both workflow files with the upload step name, `if: always()`, path `.e2e/ux-report.json`, artifact name `ux-audit-report`, and retained existing failure artifacts; add a verification step that checks both workflows contain the upload step (workflow view/lint or targeted diff assertion).",
+      "evidence": "spec :22 says \"Upload the UX report from CI\"; spec Code touchpoints :26-139 contain no .github/workflows file; Docs and generated updates :350-358 omit workflows; spec :345 only runs `pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml`. Plan Slice 3 :206 says update both workflows to upload `.e2e/ux-report.json` as `ux-audit-report` with `if: always()` and retain failure artifacts. Current workflows run `pnpm test:e2e` and only upload Playwright artifacts on `failure()`.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Code touchpoints / Docs and generated updates / Verification"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:119-127, :302-307; test/component/modal.spec.ts:47-68, :103-128. Trigger: implement the document-level Escape listener and remove the JSX onKeydown handler (:121) while keeping existing component tests as stated (:127). Existing Escape tests mount Modal without attachTo and call `wrapper.get(\"dialog\").trigger(\"keydown\", { key: \"Escape\" })`; @vue/test-utils mount leaves the wrapper detached from document unless attachTo is supplied, so the bubbling keydown never reaches a document listener after the dialog handler is removed. Consequence: existing Escape navigation/close, invalid closeTo, object closeTo, and rejected-navigation component tests fail; an implementer may be pushed to keep the old handler or silently rewrite tests without a stated contract. Fix direction: explicitly instruct updating existing Escape tests to dispatch on `document` (or mount with `attachTo: document.body`) while preserving their assertions, clean up document listeners between tests, and include this in the component test cases.",
+      "evidence": "src/components/ui/Modal.tsx:63-79 attaches onKeydown on dialog; test/component/modal.spec.ts:47-68 and :103-128 trigger keydown on `wrapper.get(\"dialog\")`. Verified node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:5951-5958 only appends the mount container to document when `attachTo` is provided. Spec :127 says \"Keep existing tests\", :307 lists existing backdrop/invalid/rejected/closed/modal-box tests remaining passing but does not mention adapting existing Escape dispatch.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Modal touchpoints and Test cases"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:55-67, :76-80, :112-115, :227-253. Trigger: implement geometry target descriptors and baseline matching. The spec repeatedly requires a violation target to be an \"element descriptor\" or \"stable descriptor string\" and baseline matching on exact target strings, but never defines the descriptor algorithm, precedence (data-cy vs data-ux markers vs id vs tag/attributes/text), escaping, or helper function. Consequence: two implementations produce different target strings for the same offenders, breaking baseline records, `violationFingerprint`, synthetic assertions such as `[data-cy=\"simulated-347-result\"]` / `[data-cy=\"movie-new-badge\"]`, and unit expectations; broad classes/nth-child would make baselines brittle. Fix direction: define a `describeTarget(element)` helper and exact format (for example prefer `[data-cy=\"...\"]`, then explicit data-ux marker/id, otherwise a documented tag/attribute/text fallback with CSS escaping), state duplicate-target behavior (for example multiple `[data-cy=\"event-stats\"]` cards), and add unit cases.",
+      "evidence": "Spec :55 lists helpers but no describeTarget; :59-67 say target uses element descriptor/descriptor string; :78 defines baseline target as \"exact stable descriptor string\"; :109-110 assert exact selectors as targets; :230-232 and :248-250 use bracket data-cy selectors. Current src/pages/events/index.vue:55-94 repeats `.stats` per event and spec :132 plans `data-cy=\"event-stats\"` on every repeated `.stats` element, so descriptor identity and duplicate-target handling affect baseline coverage.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md geometry/invariants/baselines shapes"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:40, :96-97, :162, :168, :171, :179, :185. Trigger: implement setup interaction handling in the viewport audit runner. The `setup.kind` union names `open-public-menu`, `open-drawer`, `open-avatar-menu`, `search-results`, `reveal-card-actions`, `scroll-to-bottom`, and `watch-list-hash`, but the spec never defines the selector, action, or wait for each kind. Worse, :97 orders `run setup interaction` before `wait required content` and then says to collect hidden `[data-ux-hover-only]` before focusing for `reveal-card-actions`; if the reveal setup already focuses the card, hidden markers are already hidden->visible lost, while if it does not focus, the required content (`... visible after focus`, :171) cannot be met before the focus step. Consequence: implementers guess selectors/actions; the hover-only regression check can produce false confidence or fail required content, and menu/drawer/avatar/search states can be flaky. Fix direction: add an explicit setup mapping table (kind, target selector, action, post-wait), and for `reveal-card-actions` specify the exact order: capture hidden `[data-ux-hover-only]` state at touch viewports, focus the first `[data-ux-card]`, then wait required content and run geometry.",
+      "evidence": "Spec :40 declares setup kinds; :96-97 describes runner steps and conditional hidden collection; :171 requires reveal-card-actions required link visible after focus while runner checks hidden before focus. Current repo selectors exist for most interactions (`[data-cy=\"public-nav-menu\"]` PublicHeader.vue:27, `[data-cy=\"main-nav-drawer\"]` default.vue:92, search input name=\"search\" log-movie.vue/AddMovie.vue, tabindex=\"0\" MovieCard on events/[slug].vue:226 and watch-list.vue:68), but spec only plans `data-cy=\"avatar-menu-trigger\"` (:129) without binding it to the open-avatar-menu setup.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md manifest setup/runner ordering"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:60 versus docs/plans/2027-01-01-ux-audit-suite.md:76. Trigger: implement list container bounds. The approved plan requires \"list rows and their contents stay within the list width\"; the spec narrows this to \"direct visible children of visible `ul`, `ol`, `[role=list]` must stay horizontally inside the list.\" Consequence: a row element can be list-width while a descendant button/row content overflows past the list (and stays inside the viewport or inside a card), passing container-bounds; this weakens the approved invariant and leaves descendant list overflow uncovered outside modal boxes. Fix direction: check visible descendants of each list/row (or all visible descendants of the list and its rows) against the list horizontal bounds, with the existing dialog-scope and explicit scroll-container exemptions, and add a synthetic/unit case with an overflowing descendant inside an otherwise contained row.",
+      "evidence": "Plan :76 \"list rows and their contents stay within the list width\"; spec :60 \"direct visible children of visible `ul`, `ol`, `[role=list]` must stay horizontally inside the list\". Spec :60 gives all-descendant checks for `.modal-box` and `[data-ux-card]`, contrasting with direct-child list scope. Current markup includes row children such as events/index.vue:61-77 link around card title and admin/users.vue:45-126 table row cell controls.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Container bounds rule"
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:121-124, :302-307; src/components/ui/Modal.tsx:81-93. Trigger: implement focusables detection and the component test \"mount with no focusables focuses the dialog itself\". UiModal always renders a `.modal-backdrop` with a NuxtLink (`a[href]`) when closeTo is valid or a `<button>` otherwise, inside the `<dialog>`; the spec focusables selector includes `a[href]` and `button:not([disabled])` and never excludes `.modal-backdrop`. Consequence: the no-focusables branch is unreachable for normal UiModal mounts and the required test cannot pass as written; an empty-slot modal initial focus will land on the backdrop link/button instead of the dialog, changing behavior without an explicit decision. Fix direction: state whether the backdrop close control participates in initial focus and Tab containment; if it is excluded, define the focusable query to exclude `.modal-backdrop` and test that choice, or rewrite the no-focusables test around the actual foreground-focusable set and assert the intended initial focus target.",
+      "evidence": "Spec :123 focusables selector `a[href], button:not([disabled]), input..., select..., textarea..., [tabindex]:not([tabindex=\"-1\"])`; :124 initial focus first focusable or dialog; :304 no-focusables test. Modal.tsx:81-93 always renders `.modal-backdrop` with NuxtLink or button inside `<dialog>`. DaisyUI modal.css keeps `.modal-backdrop` display:grid place-self:stretch with transparent color, so it has layout geometry and remains part of the dialog DOM.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Modal touchpoint / component tests"
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:36-55, :81-88, :147-208. Trigger: implement exported types/helpers and pure unit tests from the spec. `UxCheckPart` and `UxCheckResult` are exported (:37) but their fields are never defined even though `writeUxChecks(testInfo, checks)` and `buildUxReport(parts, ...)` depend on them; `collectPageInvariants(page, input)` input shape is undefined (:57) and synthetic tests call it (:109-110); `snapshotIssueCounts`/`collectNewIssues` snapshot shape and `describeViewport` return shape are unspecified; `UxManifestEntry.title` is required (:40) but the 60-row manifest table supplies no titles; and `test/e2e/ux/viewports.ts` is named (:42) without a file touchpoint or exported names/type. Consequence: implementers invent these interfaces, and unit tests for `buildUxReport` and synthetic `collectPageInvariants` calls plus report validation can drift or fail typecheck/rework. Fix direction: define the exact TS shapes for `UxCheckPart`, `UxCheckResult`, invariant input/snapshot/viewport descriptor, state `UX_VIEWPORTS`/viewport exports in a `viewports.ts` touchpoint, and supply or state the title convention for all 60 manifest entries.",
+      "evidence": "Spec :37 exports UxCheckResult/UxCheckPart and :40 requires title; :83 buildUxReport(parts, baselines, startedAt, durationMs); :57 collectPageInvariants(page, input) with no input type; :48-49 snapshotIssueCounts/collectNewIssues with partial return; :55 describeViewport listed but return undefined; :42 references test/e2e/ux/viewports.ts not listed as a touchpoint bullet; :147-208 table has no title column. No existing src/test/e2e/ux files are in worktree HEAD.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Data and interface shapes"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:97-98, :315-319, :325-331, :342-347; docs/plans/2027-01-01-ux-audit-suite.md:196-198. Trigger: validate the suite against approved plan acceptance. The spec describes route-load handling (wrong status or missing required content records `route-load` and skips geometry/dialog checks) but lists no test that injects a wrong status, missing required content, missing query record, or empty `.modal-box`; deliberate failure checks 10-14 cover baseline target/stale, off-screen overflow, removed Tab trap, and injected 404 subresource only. The plan explicitly requires missing query records, empty modal-box shells, and missing expected content to fail and lists a modal missing/empty query record verification. Consequence: the route-load branch can be broken or omitted while all required tests still pass; plan acceptance and negative-path confidence are unverified. Fix direction: add a negative Playwright or temporary deliberate check (for example a manifest modal route with a missing/unknown query id or empty modal box, and a wrong expected selector/status) asserting a `route-load` violation, no geometry/dialog assertions against missing content, and failure in the part/report; add it to the verification steps.",
+      "evidence": "Plan :196-198 requires missing query records, empty `.modal-box` shells, and missing expected content to fail, and Slice 2 verification names a modal entry with a missing/empty query record check. Spec :97 states route-load behavior; spec :314-319 has positive manifest audit behavior only; spec :325-331 lists deliberate failures 10-14 none of which exercise route-load; spec :346 refers only to cases 10-14. Spec :88 reporter throws on no parts; targeted playwright list command at :343 bypasses reporter via CLI override.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Audit tests / deliberate failure checks / verification"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge: the spec, active plan, ticket #363, source audit, prior plan challenge reports, cited repo code/tests/docs/fixtures, package scripts, and installed dependency behavior were inspected. No pnpm test, typecheck, lint, build, Playwright run, fixture, code, spec, plan, ticket, or doc was modified or executed; only this round-1 report was written.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, pnpm test:e2e, and the deliberate failure checks during implementation/validation."
+    },
+    {
+      "text": "Plan provenance is inconsistent: the checked-out active plan has SHA-256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, the plan challenge round-4 report cites plan SHA-256 a4fcfc034134f5bb9fe0a614328af2b986237596ba58aae7d300d87e7cc19cf6, and ticket #363 sdlc-state records plan approval artifactSha256 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6. This check judged the current checked-out active plan as the approved plan input.",
+      "impact": "medium",
+      "validation": "Reconcile the plan hash recorded in the ticket/plan challenge with the checked-out plan before spec approval or implementation."
+    },
+    {
+      "text": "Baseline counts were verified statically from repo inventory: 37 unit/component spec files, existing Playwright 21 tests (20 Chromium spec tests plus auth.setup.ts), current scripts/check-e2e-results.mjs EXPECTED_TESTS=21, and current scripts/check-e2e-results.mjs plus workflows still pre-UX implementation. No current-tree changes exist except the untracked spec file.",
+      "impact": "low",
+      "validation": "Confirm test counts after adding unit/component and Playwright UX files."
+    }
+  ],
+  "openQuestions": [
+    "Which plan revision is authoritative for implementation: checked-out plan SHA-256 860d4062, round-4 challenged plan SHA-256 a4fcfc03, or ticket gate SHA-256 2f1d8364?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against spec sha256 854c868a35b1de8976813dd0b15a43ded3974cd98dcdbfbe62e8566cb447c9d3, current active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, issue #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge rounds 1-4, AGENTS/issue-tracker/ui-guidelines/release contract, package scripts, current e2e config/counts/workflows, and cited repo source/test/fixture/dependency files. Eight supported findings remain: high F1 missing Slice 3 workflow upload touchpoints, and medium F2 existing Escape tests need adaptation to document listener, F3 target descriptor format undefined, F4 setup interaction mapping/order undefined, F5 list containment narrowed from plan, F6 backdrop focusable conflicts with no-focusables test, F7 report/check/input/title shapes incomplete, F8 missing negative route-load/modal-content tests and verification. No required audit is missing at spec stage (audits_missing=0). Seven risks left open: 8-viewport runtime versus 5/10 minute targets, geometry/layout flakiness across dialogs/images/animations, baseline breadth/staleness across entries/viewports/targets, UiModal focus/escape interactions with autofocus/useFocus/backdrop/cleanup, 44px touch-target rule breadth beyond audit examples, fixed-action max-scroll geometry ambiguity, and unverified CI workflow/report artifact upload behavior. What would raise confidence: fix F1-F8 in a fresh spec revision, reconcile plan hash provenance, then re-run challenge in a fresh context and execute the verification commands during implementation/validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict: high finding F1 omits required Slice 3 CI workflow upload touchpoints and verification, and medium findings F2-F8 cover component test adaptation, undefined descriptor/setup/type shapes, narrowed list invariant, focusable ambiguity, and missing negative tests.",
+      "Confidence 60 is below the default 80 automatic-progression threshold; a revised spec and fresh challenge round are required before spec approval.",
+      "Open question: checked-out plan hash differs from plan challenge round-4 report hash and ticket plan gate hash.",
+      "Verification commands and Playwright/UI behavior were not executed in this read-only static check."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 60,
+    "challenge.findings_total": 8,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}

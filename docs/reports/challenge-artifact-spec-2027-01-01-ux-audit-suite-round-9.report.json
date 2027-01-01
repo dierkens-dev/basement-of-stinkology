@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of amended spec sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7 (working-tree diff vs approved commit c4683e5), active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 matching spec :12, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, ticket #363 read-only gh (OPEN, stage:implement), worktree HEAD c4683e5 based on main a1100edcf19290a0b97f8d15a854cf7167f5d3ac, and prior spec rounds 1-8. All three plan slices still trace: 60 manifest entries and 8 viewports = 469 manifest checks plus 5 role checks = 474 checksRun; 22 modal entries cover the 17 audit modal surfaces plus search-result and unverified message states; 9 synthetic/negative tests plus 8 viewport and 5 role tests give 43 expected tests; UiModal focus/Escape, narrow baselines tied to #359 and tickets #370-#373, CI report upload, docs, and rollback are present. Round-8 F1-F3 are resolved without dropping plan scope: stale 400-document rationale is gone, unverified alert containment is attributed to the 8-viewport unverified manifest entries with the 1280x800 role test content-only, and rollback names both approved application behavior changes."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision replaces the approved plan. The amended spec records only the human-approved corrections to observed behavior: null-backdrop style guard on src/pages/events/[slug].vue, unverified alert wrapping in src/layouts/default.vue, exact Nuxt 404 console message in manifest row 13, and observed request-only admin denial (400 Unauthorized for /api/admin/users, 302 to /api/auth/signin?callbackUrl=%2Fadmin%2Fusers for /admin/users). These match current source and test/e2e/ux-roles.spec.ts checkAdminDenied and test/e2e/ux/manifest.ts public-missing-404. Role expectations trace to plan role section and existing authorization middleware; no new auth rule, API, database, UI redesign, glossary term, or ADR is introduced. The unverified role check remains content-only at 1280x800 while manifest entries cover geometry at all 8 viewports."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against current worktree implementation and cited files: test/e2e/support/test.ts exports BrowserIssue/TrackedPage, contextOptions on asUser/guest merged into browser.newContext, trackedPages fixture; test/e2e/ux/types.ts, viewports.ts, manifest.ts (60 entries, expectedCheckCount 469, row 13 expectedStatus 404 with exact message 'Failed to load resource: the server responded with a status of 404 (Page not found: /ux-missing-route)'), diagnostics.ts, geometry.ts, target.ts, invariants.ts, baselines.ts (266 records, issues 359 and 370-373, no dialog focus/Escape baseline), navigation.ts, report.ts, reporter.ts all match the spec; test/e2e/ux-audit.spec.ts 8 viewport tests with 120s timeout; test/e2e/ux-roles.spec.ts 5 tests including checkAdminDenied exact 400 and 302 Location; test/e2e/ux-invariants.spec.ts 9 tests; unit tests ux-target/baselines/diagnostics/geometry/manifest; scripts/check-e2e-results.mjs EXPECTED_TESTS 43, EXPECTED_UX_ENTRIES 60, EXPECTED_UX_CHECKS 474 and report validation; playwright.config.ts reporter entry; both workflows upload ux-audit-report with if: always() after pnpm test:e2e while retaining failure artifacts; Modal.tsx role=dialog, aria-modal=true, tabindex=-1, document keydown Escape/Tab/Shift+Tab trap excluding .modal-backdrop, initial focus, listener cleanup; src markers in layouts/default.vue, Card.vue, admin/users.vue, events/index.vue, events/[slug].vue, watch-list.vue, what-to-watch.vue; dev/ui modal contract text; docs/agents/ui-guidelines.md, docs/agents/release.md, README.md, test/e2e/README.md. Working-tree diff confirms the null-backdrop guard is present in events/[slug].vue and the flex-wrap w-full/min-w-0 alert row is present in layouts/default.vue. Existing .e2e/results.json shows 43 expected, 0 skipped, 0 unexpected, 0 flaky; .e2e/ux-report.json shows schemaVersion 1, suite ux-audit, 60 entries, 474 checks, 8 viewports, summary passed 258/baselined 216/failed 0, stale [], every violation baselined. No required touchpoint is missing or stale."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Exact exported type shapes in spec :37-49 match test/e2e/ux/types.ts: viewport, role, invariant, setup, manifest-entry, expected-diagnostic, violation, baseline, check, invariant-input, layout-evidence, target-descriptor, and report shapes, including UxLayoutEvidence fields, 1px geometry semantics, target descriptor precedence/escaping/marker order/nth suffix, diagnostics ExpectedDiagnosticContext and matching gates, navigation about:blank hash full-load, report summary/failure semantics, and baseline exact-match validation. The F1 amendment aligns role check expectations with actual response shapes (400 Unauthorized API and 302 Location /api/auth/signin?callbackUrl=%2Fadmin%2Fusers) in ux-roles.spec.ts and spec :160-161,:409. The null-backdrop guard and alert wrapping are markup-only and change no data or report interface. No shape contradiction remains."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "All specified unit, component, browser, role, and negative tests exist and match current code: test/unit/ux-target.spec.ts, ux-baselines.spec.ts, ux-diagnostics.spec.ts, ux-geometry.spec.ts, ux-manifest.spec.ts; test/component/modal.spec.ts additions for semantics, initial focus, no-content focus trap, Tab/Shift+Tab wrap, document Escape and listener cleanup; test/e2e/ux-invariants.spec.ts 9 tests covering simulated #347 modal list overflow/nested scroll, #359 badge overflow, 44px touch-target/exemptions, hidden hover-only marker, self-marked fixed-action/exclusions/modal skip, scrolled header clearance, offscreen vs broken images, hash full-load navigation, and negative route-load/status checks; test/e2e/ux-audit.spec.ts 8 viewport tests covering status/null-response, expected 404 consumption, search/hash/drawer/menu/avatar states, dialog checks and report parts; test/e2e/ux-roles.spec.ts 5 role tests with exact admin-denial requests and unexpected-diagnostics enforcement; deliberate checks 11-16 specified. Round-8 F1/F2 test claims are resolved: spec :163 and :409 no longer claim a 400 document console error or role-test alert overflow; ux-roles.spec.ts unverified test checks content only at 1280x800, and the 8 viewport audit entries home-unverified/profile-unverified run at all 8 viewports with only touch-target violations reported (no page-overflow or viewport-bounds), while profile-edit-unverified/profile-upload-avatar-unverified have zero violations. .e2e/results.json confirms 43 passed, 0 skipped, 0 unexpected, 0 flaky."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands remain repo-grounded from the worktree: pnpm install --frozen-lockfile; pnpm test; pnpm typecheck; pnpm lint; pnpm build; E2E_SKIP_BUILD=1/full pnpm test:e2e expecting `E2E results ok: 43 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; targeted `pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list`; pnpm dev --port 3100 /dev/ui contract marker check; prettier/grep workflow checks; deliberate failure checks 11-16; linked issue existence/state checks (#359 and #370-#373 all OPEN by read-only gh); git diff scope review. Existing worktree artifacts .e2e/results.json (43 passed, 0 skipped, unexpected 0, flaky 0) and .e2e/ux-report.json (474 checks, summary 258 passed/216 baselined/0 failed, stale [], all violations baselined) match the specified outcomes. This fresh read-only check did not rerun pnpm test/typecheck/lint/build/test:e2e."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates remain complete: test/e2e/README.md has UX suite/manifest/setup/invariants/baselines/report/validation boundary sections including counts 60/474/43, absent report when global setup fails, CI ux-audit-report if: always(); README.md Testing pointer mentions UX audit and artifact; docs/agents/release.md CI bullet and post-release checks distinguish automated covered surfaces from remaining manual real-device/PWA/subjective checks; docs/agents/ui-guidelines.md updates the UiModal contract and lists additive data-ux/data-cy markers; src/pages/dev/ui.vue has dev-ui-modal-contract text; no CHANGELOG entry per plan; no generated/migration/Prisma files. Round-8 F3 is resolved: spec :24,:195,:199 declare both approved application behavior changes and :450 rollback now explicitly includes reverting the src/pages/events/[slug].vue null-backdrop style guard and the src/layouts/default.vue verification alert wrapping alongside UiModal/marker and test/docs/workflow changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the approved plan plus the human-approved amendments: additive data-cy/data-ux markers, shared UiModal accessibility behavior, localized null-backdrop style guard and unverified alert wrapping, new UX manifest/evaluator/baseline/report/navigation tests, narrow baseline records tied to #359 and four linked tickets #370-#373, request-only role denials, CI report upload, docs updates. No API contract, auth rule, database/migration, dependency, screenshot baseline, Cypress removal, or unrelated audit fix is smuggled; working-tree diff touches only planned files and no lockfile/CHANGELOG. Rollback and stop points cover both approved behavior changes and keep linked fix tickets."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:454-456) remains None and states plan behavior, scope, role ownership, 404 diagnostic handling, fixed-action coverage, /dev/ui catalog update, and baseline ticket policy are settled. F1-F3 from round 8 were concrete wording/test-traceability/rollback defects and are now fixed in the working tree without introducing a new planning gap or unapproved behavior decision. Remaining items are execution risks, not hidden gaps."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title, status active, date 2027-01-01; file is the dated spec at sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7, with approved commit c4683e5 not rewritten and the authorized amendments present as working-tree changes. Active plan raw sha256 860d4062... matches spec :12 and ticket #363 plan approval; source audit sha256 e3a6e227...; ticket #363 is OPEN with stage:implement; rounds 1-8 exist for this artifact and no round-9 report existed before this write. docs/reports resolves to the real in-repo directory with no symlink redirect and the round-9 destination was absent and non-symlink."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context read-only challenge of amended spec docs/specs/2027-01-01-ux-audit-suite.md, active plan, ticket #363, source audit, prior spec challenge rounds 1-8, cited repo source/tests/fixtures/workflows/docs, working-tree implementation changes, and existing .e2e/results.json and .e2e/ux-report.json. No spec, plan, code, ticket, docs, fixture, or test was modified; only this round-9 report was written.",
+      "impact": "medium",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, deliberate checks 11-16, and the /dev/ui dev check during validation."
+    },
+    {
+      "text": "The three round-8 findings were verified fixed in the amended working tree and against current evidence: F1 stale 400-document rationale removed from role denial wording and test case 9; F2 unverified role test scoped to 1280x800 content assertions with alert/Resend containment attributed to unverified manifest entries across 8 viewports; F3 rollback includes both the events/[slug].vue null-backdrop style guard and layouts/default.vue alert wrapping.",
+      "impact": "low",
+      "validation": "Re-check grep for stale denial rationale and rollback wording if the spec is amended again."
+    },
+    {
+      "text": "Existing .e2e artifacts were inspected rather than regenerated: .e2e/results.json reports 43 expected, 0 skipped, 0 unexpected, 0 flaky; .e2e/ux-report.json reports 60 entries, 474 checksRun, summary 258 passed/216 baselined/0 failed, stale [], and 779 violations all carrying baselineId/baselineIssue across #359 and #370-#373. Full pnpm test/typecheck/lint/build/test:e2e were not rerun in this read-only check.",
+      "impact": "low",
+      "validation": "Rerun the repository verification commands before release/validation approval."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against amended spec sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, prior spec rounds 1-8, cited source/tests/fixtures/workflows/docs, working-tree implementation diff, and existing .e2e results/ux-report artifacts. Round-8 findings F1-F3 are resolved and no supported finding remains: the amended role wording matches checkAdminDenied and the unverified content-only role test, alert containment coverage is correctly attributed to the 8-viewport unverified manifest entries, and rollback now names both approved app behavior changes. Eight risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across fonts/scroll/dialogs; baseline breadth/staleness and assignment; UiModal focus/Escape interaction; 44px touch-target breadth and exemptions; fixed-action sampling/meaningful-content filtering; expected diagnostics, request-only role denial, unverified SSR, and hash full-load navigation; CI report artifact and targeted reporter behavior. No required audit is named or missing for spec stage. What would raise confidence: execute pnpm test, typecheck, lint, build, and pnpm test:e2e including deliberate checks 11-16 and inspect the regenerated .e2e/ux-report.json. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass at confidence 87 with no findings, no not_run checks, no missing audits, and no open questions; spec approval remains the next human gate before implementation or validation progression."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 9,
+    "challenge.confidence": 87,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

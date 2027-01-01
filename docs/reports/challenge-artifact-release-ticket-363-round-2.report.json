@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #363",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2027-01-01-ux-audit-suite.md lines 1-59 in full (sha256 af636a4235ae345ea876efd57cf149a355e0ca9ac414dba27b2ebee0e6941dc0), docs/agents/release.md lines 1-24 (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae), docs/agents/issue-tracker.md (sha256 62a3a45aaf091ffd20d26aa9588e37a3921b011dbef8c0f6a5ebf68ca3f170af), ticket #363 via gh (OPEN, labels [stage:release], body/comments), and workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b035635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4). Alignment holds: push to main runs Main Test, E2E with always-on ux-audit-report upload, then Deploy Development (needs [test, e2e], Pulumi stack dev); PR runs Pull Request Test, E2E, Preview Development (stack dev); tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.32 and runs Migrate Production (Cloud SQL proxy + pnpm prisma migrate deploy), Deploy Production (needs migrate, stack production), Publish Release Notes from matching CHANGELOG section. Rollback line 32 matches release.md:15; no feature flag or canary exists; 24h follow-up matches release.md:24. Read-only anchors verified: origin/main and v1.5.31 peel are a1100edcf19290a0b97f8d15a854cf7167f5d3ac; v1.5.32 absent locally and via HTTPS ls-remote; ticket worktree branch feat/363-ux-audit-suite HEAD 105df875a7d4df90f396755ec0493f5767515332 includes code head 0c963ca0c9a37a07fece9bdd722813d5458d80e3, reviewed e09b22a9f2777759ad91d4f7d0b6866c6ca0a740, validated 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6; git diff --name-only 02670285..HEAD is only docs/reports/verify-change-363-ux-audit-suite.report.json; origin/main...HEAD has 73 planned source/test/docs/workflow/report paths and no prisma, infrastructure, nuxt.config.ts, package.json, pnpm-lock.yaml, API/server, or secret files; linked issues #359 and #370-#373 are OPEN. Step 1 readiness commit will add only docs/reports/challenge-artifact-release-ticket-363-round-*.report.json, preserving evidenceOnlyDelta."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed 85, 0 findings, 0 missing audits; active review-2 spec challenge round 2 pass/proceed 88, 0 findings, 0 missing audits; review round 3 pass/proceed 92, 0 findings, 0 missing audits on code head 0c963ca (report sha256 64d10a5317d87e49c6d09ceca54654d655a41afd789d8e36720da1c58c1d0977 matches ticket record); validation report docs/reports/verify-change-363-ux-audit-suite.report.json pass/proceed 90, 0 failed criteria, 0 missing audits (sha256 0c81f2bec5539ca223455cee8499107ad9b58792b4adb3386dacfca8d19632e4 matches ticket record); sdlc status --ticket 363 --json shows stage release, blocked null, ticket label stage:release, worktree active, gates plan/spec/implement/review/validate pass, heads implemented 0c963ca0/reviewed e09b22a9/validated 02670285/cleanup null, approvals release null expected before step 5. Round-1 F4 fixed: plan line 24 and sdlc record/ticket label all report stage release. Round-1 F5 fixed: plan line 22 explicitly records Chris's 2027-01-01 waiver of the ticket real-phone spot check as a residual with no validation manual steps required, not claimed as performed, and requires the release report and approval record to record that residual without claiming the spot check passed; ticket #363 Manual QA note matches the acceptance."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- prisma is empty; branch changes no prisma/schema.prisma, migrations, seed, server API, or data files. Plan lines 14, 28, 30, 32 and 54 record no schema/data change and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and should report no pending migrations; stop point line 58 covers unexpected migration. No database or data side effects in planned dev/prod steps."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- .github infrastructure nuxt.config.ts package.json pnpm-lock.yaml shows only .github/workflows/main.yml and pull_request.yml, both adding the already-validated always-on ux-audit-report upload and retaining failure artifacts. No env, secret, IAM, permission, runtime config, dependency, Nuxt config, Pulumi, or feature flag changes. src/pages/dev/ui.vue guard remains dev-only and validation recorded built-server /dev/ui 404; plan line 31 records no config/secret/flag changes. No secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 13-14, 28-34 and action steps 1-6 define a staged flagless rollout: park CHANGELOG and release plan, commit readiness reports only, push ticket branch via HTTPS, PR/merge with head match, Main Test/E2E/Deploy Development to dev, dev readbacks and logs, separate explicit Chris approval for production, docs-only release-notes PR before tag, annotated tag v1.5.32 on final MAIN_SHA, Version Tag Migrate/Deploy/Publish Release Notes, production readbacks, cleanup and 24h follow-up. No traffic split or canary exists in repo; Cloud Run production traffic moves on successful deploy. Disable path is the contract rollback. Exact action gaps from round 1 F1-F3 are evaluated under release-actions."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 32 matches docs/agents/release.md:15: dev rollback reverts release merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.33) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data to revert and no data-loss path. Stop points lines 56-59 cover pre-merge failure conditions, pre-tag dev/approval failures, and post-tag migration/deploy/release-notes/readback/log failures with human retry/rollback decision."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan line 33 and steps 3, 4, 5 and 6 cover release.md:18-22 post-release checks: workflow job conclusions and E2E ux-audit-report artifact with 44/0 run and zero failed/stale baselines; dev/prod readbacks for /, /faq, /privacy, /changelog with v1.5.32 after release-notes PR, /sign-in, /install, missing path 404 public shell, /api/auth/providers google/credentials/email, /dev/ui 404; signed-in home hub and shell; public header 320/360, signed-in navbar 1024/1280, signed-in drawer 360x640 (retained as extra deployed readbacks beyond the updated release.md manual boundary); deployed Cypress public-shell.cy.ts, changelog.cy.ts, faq.cy.ts where credentials/browser allow; dev service bos-web-service-180a962 and production service bos-web-service-a1b0a08 revisions/traffic plus ERROR/5xx logs since deploy; GitHub Release v1.5.32 body. Success and stop signals are present. Manual real-phone residual is explicitly waived and recorded under release-prerequisites."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Worktree CHANGELOG.md diff (file sha256 ed7d3d2b96db0959ab657e307c37b8cd80b08711deea4380cbc0f4db4e901aae) adds '## v1.5.32 - 2027-01-01' newest-first above unchanged v1.5.31 with exactly two user-facing bullets: dialogs keep keyboard focus inside and close with Escape; email verification warning fits small phone screens without horizontal scrolling. No refactor, architecture, dependency, CI, database, test, internal process, or security implementation detail is included. version_tag.yml awk matches the v1.5.32 section and Publish Release Notes creates/updates GitHub Release v1.5.32. Plan line 23 and step 4 park/copy CHANGELOG and release plan into a docs-only PR before the tag; branch docs/agents/release.md updates the automation/manual boundary and CI artifact description. Round-1 F1 fixed: step 4 gives exact git add, git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit, DOCS_HEAD capture, and explicit temp worktree/branch cleanup commands."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Verified exact paths/commands/anchors: temp dirs /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-release-docs, bos-363-release-notes, and bos-363-post-release are absent and available; main checkout /Users/chris/Code/Personal/basement-of-stinkology at 9d40945 on main with no collision at docs/reports/release-change-2027-01-01-ux-audit-suite.report.json; docs/reports directory is a real directory in both checkouts; HTTPS fetch/push overrides; gh pr create/merge with --match-head-commit and no --delete-branch; sdlc full CLI node /Users/chris/Code/Personal/skills/dist/cli.mjs in steps 1, 5, 6 with --stage release --approve-release --approved-by --note --follow-up-due, --readiness-report tracked path, --release-report untracked path, --release-commit 40-hex, worktree --remove --merged-head; release-completion evidenceOnlyDelta allows only docs/reports after validated 02670285; worktree --remove moves untracked reports to main docs/reports and does not require a clean main checkout; tag.gpgSign=false tag creation; v1.5.32 absent. Round-1 F1 fixed in step 4 (git add, gpg-sign/hooks override, DOCS_HEAD, cleanup); F2 fixed in step 6 (removed/removed record only when removal succeeded; cleanup-pending branch retained with one-line evidence and release-action evidence otherwise); F3 fixed in step 6 (full CLI paths, explicit post-release report copy/record/status commands and git -C worktree remove --force command). Approval placeholder <n> resolves to the latest passing readiness round (round 2) per CLI latest-round enforcement."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 34 sets 24 hours after production deploy completion, check immediately after deploy and at +23h reminder, keep #363 open at stage follow-up until pass or explicit risk acceptance; matches docs/agents/release.md:24. Step 6 schedules 24h production-follow-up automation at Deploy Production completion +23h (follow-up due +24h) with prompt to operate from clean post-release worktree, and step 5 records approval with a future --follow-up-due timestamp; release-readiness gate only requires due > approvedAt. Line 52 creates detached post-release worktree at merged MAIN_SHA with preserved release report for post-cleanup record/status and follow-up commands, and stop point line 59 forbids closing #363 before follow-up or risk acceptance. Recorded followUpDueAt alignment to actual deploy completion +24h is a low-impact assumption because the automation is scheduled from deploy completion."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Manual real-phone spot check remains unperformed and Chris accepted it as a residual on 2027-01-01; plan line 22 records it as waived with no validation manual steps required and requires the release approval note and release report to restate that acceptance without claiming the spot check passed.",
+      "impact": "low",
+      "validation": "Record the residual acceptance in the release approval note and release report; do not mark the ticket spot check performed."
+    },
+    {
+      "text": "Step 5 records release approval with a future --follow-up-due timestamp before Deploy Production, while step 6 schedules automation at Deploy Production completion +23h (due +24h). Recorded followUpDueAt may not equal actual deploy completion +24h unless updated after deploy at stage release; release-readiness only requires due later than approval, and automation schedule governs the actual 24h window.",
+      "impact": "low",
+      "validation": "Optionally run sdlc record --ticket 363 --follow-up-due <deploy completion +24h ISO> at stage release after production deploy before recording release completion; confirm followUp.dueAt in status readback."
+    },
+    {
+      "text": "This fresh challenge was static and read-only: it did not rerun pnpm test, typecheck, lint, build, E2E/Playwright/Cypress, or live dev/production readbacks; it relied on the passing validation report, committed reports, workflows, source diffs, and read-only git/gh/sdlc status evidence.",
+      "impact": "medium",
+      "validation": "PR Test/E2E/Preview Development, Main Test/E2E/Deploy Development for both merges, and Version Tag Migrate/Deploy/Publish Release Notes rerun CI; dev/production steps execute readbacks, deployed Cypress, and Cloud Run logs."
+    },
+    {
+      "text": "Branch HEAD 105df875a7d4df90f396755ec0493f5767515332 includes validated head 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6 with only docs/reports/verify-change-363-ux-audit-suite.report.json after it; step 1 readiness commit adds only docs/reports/challenge-artifact-release-ticket-363-round-*.report.json, preserving evidenceOnlyDelta.",
+      "impact": "low",
+      "validation": "After step 1 commit confirm git diff --name-only 02670285..HEAD contains only docs/reports/*.report.json and heads.cleanup equals BRANCH_HEAD at release completion."
+    },
+    {
+      "text": "docs/agents/release.md was updated on the branch to state no manual responsive pass is required for covered UX surfaces; the plan retains deployed public header/navbar/drawer readbacks as extra conservative checks, which is stricter than the contract and not a conflict.",
+      "impact": "low",
+      "validation": "No action required; deployed Cypress/readbacks remain optional coverage beyond required contract checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2027-01-01-ux-audit-suite.md lines 1-59 in full (sha256 af636a4235ae345ea876efd57cf149a355e0ca9ac414dba27b2ebee0e6941dc0), docs/agents/release.md (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae), docs/agents/issue-tracker.md, ticket #363 body/comments/labels/state and linked issues #359/#370-#373 via gh, approved plan and active review-2 spec, plan/spec/review/validation challenge and report histories, CHANGELOG.md diff, all three workflows, source diffs for scope/markers/Modal/null backdrop/alert wrap, test/e2e/ux baseline count 278, Cypress spec counts, git ancestry/base/tag/remote state, worktree list and destination absence, sdlc status and CLI source for release-readiness/release-completion/follow-up/worktree cleanup/evidenceOnlyDelta/report move. Round-1 findings F1-F5 are verified fixed in the revised plan and current ticket/stage state. No supported findings remain. No audits missing. Risks left open: PR/Main CI, dev deploy/readbacks and Cypress browser/credential limits, docs-only release-notes PR ordering/merge, explicit production approval/tag/deploy, production readbacks/Cypress/Cloud Run logs/GitHub Release, post-release worktree cleanup record and 24h follow-up completion/ticket closure, unperformed real-phone residual recorded as waived, and this static check did not rerun local tests/live environments. What would raise confidence: execute dev and production gates with recorded evidence, confirm the post-cleanup status readback, and complete the 24h follow-up or record explicit risk acceptance.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass with confidence 89: all ten release checks pass, no findings remain, no checks are not_run, and no audits are missing.",
+      "Round-1 findings F1-F5 are verified fixed in the revised plan and stage release state is recorded; production approval remains separately required at step 5."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 89,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}

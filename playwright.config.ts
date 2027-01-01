@@ -12,6 +12,7 @@ export default defineConfig({
     ["list"],
     ["json", { outputFile: ".e2e/results.json" }],
     ["html", { open: "never", outputFolder: "playwright-report" }],
+    ["./test/e2e/ux/reporter.ts"],
   ],
   use: {
     trace: "retain-on-failure",

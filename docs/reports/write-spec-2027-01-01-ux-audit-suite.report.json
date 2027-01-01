@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #363 at stage spec; approved plan docs/plans/2027-01-01-ux-audit-suite.md is active, approved 2027-01-01 with plan challenge round 4 pass/proceed confidence 85 and no missing audits. Worktree branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite based on a1100edcf19290a0b97f8d15a854cf7167f5d3ac. Source audit docs/reports/responsive-design-audit-2026-12-27.md verified; no new glossary term or ADR required."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 report docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json outcome pass/proceed confidence 85; rounds 1-3 findings were fixed before round 4. Normalized plan artifact hash 2f1d8364... matches ticket gate; raw draft/active hash differences are only the frontmatter status line."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec cites and translates current repo files: #361 Playwright harness support/global setup/fixtures/WireMock/reset; Modal.tsx and modal.spec.ts; layouts/PublicHeader/PublicCard; events/admin/watch-list/What-to-Watch/profile pages; authorization middleware and useActiveEvent behavior for unverified users; dev/ui.vue; release/UI docs; workflows; scripts/check-e2e-results.mjs; package scripts. Baseline on a1100ed: 37 unit/component files / 286 tests, 21 E2E tests, typecheck/lint pass. Fresh spec challenge round 7 verified cited paths against current code with no findings."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exact new and modified touchpoints: test/e2e/support/test.ts, test/e2e/ux/{types,viewports,manifest,diagnostics,geometry,target,invariants,navigation,baselines,report,reporter}.ts, playwright.config.ts, scripts/check-e2e-results.mjs, test/e2e/{ux-audit,ux-roles,ux-invariants}.spec.ts, unit tests, Modal.tsx, modal.spec.ts, additive data-cy/data-ux markers in layout/components/pages, dev/ui.vue, docs/agents/ui-guidelines.md, README.md, test/e2e/README.md, docs/agents/release.md, and both workflow YAMLs. The 2027-01-01 amendment adds the null-backdrop style guard in src/pages/events/[slug].vue, the unverified verification alert wrap in src/layouts/default.vue, the actual Nuxt 404 message, and the 302 /admin/users request denial expectation. No API/schema/migration changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec has 16 numbered test groups: unit tests for geometry, targets, baselines/report, diagnostics, manifest; component modal focus/Escape tests; Playwright tests for synthetic #347/#359, touch/exemption, hidden hover, fixed-action self/exclusions/modal-skip, scrolled header, offscreen images, hash navigation, negative route-load/modal, 8 viewport manifest audit tests, 5 role tests, plus 6 deliberate validation failure checks. Expected counts: 43 E2E tests (21 existing + 8 + 5 + 9), 60 manifest entries, 469 manifest checks plus 5 role checks = 474 checksRun; hidden marker vs link targets have separate baselines."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Exact repo commands from package scripts and plan: pnpm install --frozen-lockfile, pnpm test, pnpm typecheck, pnpm lint, pnpm build, E2E_SKIP_BUILD=1/full pnpm test:e2e with expected 43 passed/0 skipped and UX report 60/474/0/0, targeted ux-invariants run, dev /dev/ui check, prettier workflow check plus grep for ux-audit-report/if: always(), deliberate checks 11-16, linked issue checks, and git diff scope check."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Human decisions 1A, 2A, 3A from planning remain authoritative; spec adds only routine implementation shapes (manifest/report/baseline/diagnostic schemas, setup mappings, target descriptor rules, test counts). The 2027-01-01 amendment was explicitly approved by Chris via decision question: fix the null event backdrop `/events/<slug>/null` request and unverified verification-alert overflow, reconcile the expected Nuxt 404 console text, and assert the observed `/admin/users` 302 sign-in redirect alongside `/api/admin/users` 400. This adds two small UI fixes and no API/data/auth changes; open gaps are None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Implementation runtime for 8 viewports and browser geometry/UiModal assertions may exceed targets or need deterministic wait adjustments; spec sets explicit runtime and stop points.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e and targeted invariant tests during implementation; optimize grouping/shard only after measurement, never drop required states."
+    },
+    {
+      "text": "Known audit violations will be baselined only via #359 and four linked tickets created in Slice 1, with exact entry/viewport/invariant/target matching and stale failure.",
+      "impact": "medium",
+      "validation": "Run suite, inspect report violations, validate baseline records against observed targets and open linked tickets; stop if unexpected violations appear."
+    },
+    {
+      "text": "Spec challenge needed human-authorized rounds beyond the 3-round cap; round 7 passed all checks after mechanical fixes in rounds 1-6.",
+      "impact": "low",
+      "validation": "Chris explicitly authorized each extra round and approved the spec; all seven challenge reports are committed with the spec."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context spec challenge round 9 passed all 10 checks at confidence 87 with zero findings and zero missing audits after fixing round-8 F1-F3 in the approved amendment. Evidence tested included ticket #363, active plan and provenance hashes, source audit, cited code/tests/fixtures/workflows/docs, amended working-tree behavior, and observed 43 passed/0 skipped plus 60/474/0/0 report output. Open implementation risks remain runtime, geometry flakiness, baseline breadth/staleness, UiModal focus/Escape interactions, 44px breadth, fixed-action filtering, diagnostics/hash/role flows, and CI reporter behavior; none require plan changes. What would raise confidence: execute validation-stage deliberate failure checks during validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is a human gate; Chris replied \"Approve\" on 2027-01-01 after the round 7 pass/proceed overview.",
+      "Rounds 4-7 were explicitly authorized after the 3-round challenge cap; no findings remained in round 7.",
+      "Chris approved the 2027-01-01 amendment via decision question: fix the null-backdrop request and unverified alert overflow, reconcile the 404 message, and assert the observed /admin/users 302 denial. Fresh challenge round 9 passed at confidence 87."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 16,
+    "spec.touchpoints": 20,
+    "spec.confidence": 87,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -11,7 +11,7 @@ const { data: session } = useAuth();
 </script>
 <template>
   <div>
-    <div class="fixed right-3 bottom-3 z-10 flex gap-3">
+    <div class="fixed right-3 bottom-3 z-10 flex gap-3" data-ux-fixed-actions>
       <UiButtonLink
         :to="`/admin/users/invite-user`"
         variant="primary"
@@ -28,7 +28,11 @@ const { data: session } = useAuth();
         class="loading loading-bars loading-lg"
       ></div>
 
-      <div v-if="data" class="overflow-x-auto w-full mt-5">
+      <div
+        v-if="data"
+        class="overflow-x-auto w-full mt-5"
+        data-ux-scroll="horizontal"
+      >
         <table class="table table-zebra">
           <thead>
             <tr>
@@ -69,6 +73,7 @@ const { data: session } = useAuth();
                 </span>
                 <UiButtonLink
                   v-else
+                  :data-cy="`admin-user-send-verification-${user.id}`"
                   :to="{
                     path: '/admin/users/send-verification-email',
                     query: {
@@ -92,6 +97,7 @@ const { data: session } = useAuth();
               <td>{{ user.role }}</td>
               <td class="flex gap-1 justify-end">
                 <UiButtonLink
+                  :data-cy="`admin-user-edit-${user.id}`"
                   :to="{
                     path: '/admin/users/edit',
                     query: {
@@ -107,6 +113,7 @@ const { data: session } = useAuth();
 
                 <UiButtonLink
                   v-if="session?.user.id !== user.id"
+                  :data-cy="`admin-user-delete-${user.id}`"
                   :to="{
                     path: '/admin/users/delete',
                     query: {
@@ -119,7 +126,13 @@ const { data: session } = useAuth();
                   <v-icon name="px-trash" class="text-error" />
                   <span class="sr-only">Delete {{ user.email }}</span>
                 </UiButtonLink>
-                <UiButton v-else disabled shape="circle" size="sm">
+                <UiButton
+                  v-else
+                  :data-cy="`admin-user-delete-${user.id}`"
+                  disabled
+                  shape="circle"
+                  size="sm"
+                >
                   <v-icon name="px-trash" class="text-neutral" />
                 </UiButton>
               </td>

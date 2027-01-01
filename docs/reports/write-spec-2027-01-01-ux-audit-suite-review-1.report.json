@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #363 at stage spec; approved plan docs/plans/2027-01-01-ux-audit-suite.md active with plan challenge round 4 pass/proceed confidence 85, findings 0, missing audits 0. Worktree branch feat/363-ux-audit-suite at .worktrees/feat/363-ux-audit-suite. Original active spec 2027-01-01-ux-audit-suite.md sha256 67fd0ea7... superseded by this review-fix revision."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 report docs/reports/challenge-artifact-plan-2027-01-01-ux-audit-suite-round-4.report.json outcome pass/proceed confidence 85, findings 0, missing audits 0; plan hash unchanged."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Revision addresses review-change round 1 accepted findings F1-F8 and advisory F9-F10 from docs/reports/review-change-363-ux-audit-suite-round-1.report.json using current repo evidence: ux-invariants.spec.ts, invariants.ts, baselines.ts, manifest.ts, target.ts, types.ts, ux-audit.spec.ts, ux-roles.spec.ts, Modal.tsx, FileInput.tsx, upload-avatar.vue, upload-backdrop.vue, modal.spec.ts, focusable utility path, scripts/check-e2e-results.mjs, workflows and docs. Fresh spec challenge round 3 passed all 10 checks at confidence 89 after fixing rounds 1-2 mechanical findings."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec lists exact review-fix touchpoints: new src/utils/focusable.util.ts shared selector/predicate/getVisibleFocusables; Modal.tsx uses it; modal.spec.ts happy-dom rect strategy plus missing focus/listener/Shift+Tab tests; new test/unit/focusable.spec.ts for backdrop/display/visibility/zero-size/visible; invariants.ts requiredContent scoped to dialog[open] and shared focusable selector locator; manifest.ts UX_VIEWPORTS export and shared invariant registry cleanup; types.ts UX_INVARIANTS and interactive.inDrawer; baselines.ts imports shared UX_INVARIANTS and updates two upload input targets; target.ts MARKER_ATTRIBUTES/TARGET_TEXT_LIMIT serialized into browser evidence; ux-audit.spec.ts uses snapshotIssueCounts/collectNewIssues/static consumeExpectedDiagnostics and removes assetSnapshot; upload pages add data-cy markers; ux-roles.spec.ts viewer/editor absence checks; ux-invariants.spec.ts drawer bounds test, meaningful header content, split negative tests and 10-test count; scripts/check-e2e-results.mjs EXPECTED_TESTS 44; README/docs updates."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Review-fix revision updates exact tests: unit focusable coverage for selector/backdrop/display/visibility/zero-size/visible; modal component tests with happy-dom rect stubs plus inside-focus not stolen, listener detach on open true->false/initial false, Shift+Tab outside focus; ux-invariants 10 tests including drawer horizontal overflow and skipped vertical fixed-edge check, meaningful fixed-header exclusion, split waitForRequiredContent vs collectDialogInvariants negative modal assertions; ux-roles viewer profile/admin-link absence and editor admin-action absence; manifest UX_VIEWPORTS export assertion; counts 44 tests, 474 checks."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Verification commands: pnpm test, pnpm typecheck, pnpm lint, pnpm build, full or E2E_SKIP_BUILD=1 pnpm test:e2e expecting `E2E results ok: 44 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; targeted ux-invariants (10 tests) with --reporter=list; dev /dev/ui 200 with contract marker and built server /dev/ui 404; workflow prettier/grep; linked open issues; deliberate failure checks 11-16; git diff scope."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All changes are mechanical review-fix detail within the approved plan/spec and approved amendment: stable additive upload markers replacing Vue useId baseline targets, shared focusable/invariant/target contracts, scoped modal requiredContent validation and negative test, diagnostics helper reuse, added tests, plan-stated role assertions, and narrow drawer horizontal bounds. No API/database/auth/schema/UI redesign; F11 shared issues array remains recorded residual risk. No new human approval required per write-spec review-fix rule."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix findings stayed within approved plan behavior and scope, so this revision becomes active without a new human approval gate; original spec is marked superseded.",
+      "impact": "low",
+      "validation": "Challenge round 3 passed confidence 89; sdlc spec gate re-recorded with review-1 artifact/report/check; implement fixes and rerun full verification."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh spec challenge round 3 passed all 10 checks at confidence 89 with zero findings and zero missing audits after fixing round-1 F1-F6 and round-2 R2-F1 mechanical spec gaps. The revision is grounded in the approved plan, review round-1 evidence, and current repo files; implementation fixes and full checks have not yet run against this revision. What would raise confidence: implement the revision, rerun pnpm test/typecheck/lint/build/test:e2e and deliberate failure checks, then fresh review round 2.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 16,
+    "spec.touchpoints": 22,
+    "spec.confidence": 89,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

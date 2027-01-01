@@ -81,6 +81,7 @@ const onSubmit = handleSubmit(async (values) => {
 
       <form autocomplete="off" novalidate @submit="onSubmit">
         <UiFileInput
+          data-cy="avatar-upload-input"
           accept="image/gif, image/jpeg, image/png, image/webp"
           :errors="submitCount > 0 && errors.file ? errors.file : []"
           @change="handleChange"

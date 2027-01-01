@@ -2,10 +2,16 @@ import { clsx } from "clsx";
 import {
   defineComponent,
   h,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
   resolveComponent,
   useAttrs,
+  watch,
   type PropType,
 } from "vue";
+import { getVisibleFocusables } from "~/utils/focusable.util";
 import { defaultProps } from "~/utils/html-attributes.util";
 
 export default defineComponent({
@@ -29,6 +35,8 @@ export default defineComponent({
   setup(props, { emit, slots }) {
     const attrs = useAttrs();
     const NuxtLink = resolveComponent("NuxtLink");
+    const dialog = ref<HTMLDialogElement | null>(null);
+    let listening = false;
 
     function isRootedPath(value: unknown): boolean {
       return (
@@ -61,13 +69,91 @@ export default defineComponent({
     }
 
     function handleKeydown(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      void closeFromEscape();
+      if (!props.open) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        void closeFromEscape();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const current = dialog.value;
+      if (!current) return;
+      const focusables = getVisibleFocusables(current);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        current.focus();
+        return;
+      }
+      const active = document.activeElement as HTMLElement | null;
+      const index = active ? focusables.indexOf(active) : -1;
+      if (event.shiftKey) {
+        if (index <= 0) {
+          event.preventDefault();
+          focusables[focusables.length - 1]?.focus();
+        }
+      } else if (index === -1 || index === focusables.length - 1) {
+        event.preventDefault();
+        focusables[0]?.focus();
+      }
     }
+
+    function attach() {
+      if (listening) return;
+      document.addEventListener("keydown", handleKeydown);
+      listening = true;
+    }
+
+    function detach() {
+      if (!listening) return;
+      document.removeEventListener("keydown", handleKeydown);
+      listening = false;
+    }
+
+    async function focusInitial() {
+      await nextTick();
+      const current = dialog.value;
+      if (!current || !props.open) return;
+      const active = document.activeElement as HTMLElement | null;
+      const insideContent =
+        active &&
+        current.contains(active) &&
+        !active.closest(".modal-backdrop");
+      if (insideContent) return;
+      const focusables = getVisibleFocusables(current);
+      if (focusables[0]) {
+        focusables[0].focus();
+      } else {
+        current.focus();
+      }
+    }
+
+    onMounted(() => {
+      if (props.open) {
+        attach();
+        void focusInitial();
+      }
+    });
+
+    watch(
+      () => props.open,
+      (open) => {
+        if (open) {
+          attach();
+          void focusInitial();
+        } else {
+          detach();
+        }
+      },
+    );
+
+    onBeforeUnmount(() => {
+      detach();
+    });
 
     return () => (
       <dialog
         {...attrs}
+        ref={dialog}
         id={props.id}
         class={clsx(
           "modal modal-top sm:modal-middle",
@@ -75,7 +161,9 @@ export default defineComponent({
           props.class,
         )}
         open={props.open}
-        onKeydown={handleKeydown}
+        role="dialog"
+        aria-modal="true"
+        tabindex="-1"
       >
         {slots.default && slots.default()}
         <div class="modal-backdrop bg-black/30">
