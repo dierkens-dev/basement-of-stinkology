@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "ticket #362",
+  "outcome": "partial",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full commit 108110b97fbc25cd2a17f4f6da55c02ca6a85b4d; code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; worktree clean at validation setup."
+    },
+    {
+      "id": "command-test",
+      "status": "pass",
+      "evidence": "pnpm test: first parallel run failed 1 of 286 tests (transient, no test name captured); four subsequent isolated runs each passed 37 files / 286 tests, including final run at 01:28Z."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0 with no-raw-controls/no-control-classes/require-disable-reason active."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0; Nitro build complete."
+    },
+    {
+      "id": "command-prettier",
+      "status": "pass",
+      "evidence": "pnpm exec prettier --check pnpm-lock.yaml passed; all matched files use Prettier code style."
+    },
+    {
+      "id": "command-test-e2e",
+      "status": "not_run",
+      "evidence": "At validation time pnpm test:e2e failed preflight: Playwright Chromium 1260 missing; ~/Library/Caches/ms-playwright contains chromium-1223, chromium_headless_shell_1223, ffmpeg-1011. Same code head a39864a previously passed pnpm test:e2e 21/21 twice; no code changed since. Needs browser runtime or human acceptance of prior evidence."
+    },
+    {
+      "id": "command-built-catalog",
+      "status": "pass",
+      "evidence": "Built server GET / 200 and GET /dev/ui 404 using local .env and AUTH_ORIGIN."
+    },
+    {
+      "id": "criterion-1",
+      "status": "pass",
+      "evidence": "docs/agents/ui-guidelines.md, .agents/skills/primitive-first-ui/SKILL.md, AGENTS links, primitive inventory and dev catalog exist and are committed."
+    },
+    {
+      "id": "criterion-2",
+      "status": "pass",
+      "evidence": "UiButton/ButtonLink/SubmitButton/Input/Label/FormControl/TextField/Select/Toggle/FileInput/Modal/ModalBox/ModalActions plus AuthCard contracts tested; component tests pass; catalog renders all primitives/states including modal missing/loading examples."
+    },
+    {
+      "id": "criterion-3",
+      "status": "pass",
+      "evidence": "Repo-local ESLint rules reject raw controls and control/modal classes incl variant/important/clsx cases, hidden input/documented exceptions pass, require-disable-reason enforced; pnpm lint passes after cleanup with only documented exceptions."
+    },
+    {
+      "id": "criterion-4",
+      "status": "pass",
+      "evidence": "#358 fixed via AuthCard/CardActions/CardLinks and UiTextField; Playwright auth-layout tests passed at 320/375/768/1280 in recorded 21/21 runs at same code head; component/reactive/order tests pass."
+    },
+    {
+      "id": "criterion-5",
+      "status": "pass",
+      "evidence": "pnpm test 37 files/286 tests, pnpm typecheck, pnpm lint, pnpm build pass; docs-only review-fix evidence commits since verified code head."
+    },
+    {
+      "id": "manual-qa",
+      "status": "not_run",
+      "evidence": "Ticket #362 manual QA unchecked: human confirmation required for auth sign-in/sign-up/password reset/email sign-in cards at 320, 375, 768, 1280px and spot-check modal/form/button primitives for unchanged appearance/behavior."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "low",
+      "summary": "pnpm test had one transient failure in a parallel validation run (1 of 286), then passed four consecutive isolated runs (37 files / 286 tests).",
+      "evidence": "First run in parallel shell at 01:27Z: 1 failed | 285 passed; output tail did not capture test name; subsequent runs at 01:27-01:28Z all passed 37 files/286 tests, including three consecutive runs.",
+      "location": "validation command pnpm test"
+    },
+    {
+      "id": "V2",
+      "severity": "low",
+      "summary": "Current environment lacks Playwright Chromium revision 1260 expected by @playwright/test 1.66.1, so pnpm test:e2e cannot run now despite earlier 21/21 passes at same code head.",
+      "evidence": "test/e2e/global-setup.ts:79 error; cache has chromium-1223 only; implement report review-4/review-5 record 21/21 e2e passes at code head a39864a with no code changes since."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual QA requires Chris confirmation; human has not confirmed the two ticket manual QA items.",
+      "impact": "medium",
+      "validation": "Human review of auth surfaces at target widths and modal/form/button spot-check."
+    },
+    {
+      "text": "Earlier Playwright evidence 21/21 at same code head a39864a is available but current env cannot rerun due missing Chromium 1260.",
+      "impact": "low",
+      "validation": "Install matching Playwright browser or human accepts recorded prior run."
+    }
+  ],
+  "openQuestions": [
+    "Confirm manual QA items or accept automated coverage as residual, and accept recorded Playwright evidence or authorize browser install/rerun."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All local checks pass (test 286, typecheck, lint, build, prettier lockfile, built /dev/ui 404, docs/exceptions); prior Playwright 21/21 at same code head passed. Current pnpm test:e2e blocked by missing Chromium 1260; manual QA unconfirmed; one transient test run failure not isolated to a named test. No missing audits. What raises confidence: human manual QA confirmation, rerun pnpm test:e2e with matching browser, and repeated pnpm test stability.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Manual QA checklist items remain unconfirmed",
+      "Current pnpm test:e2e runtime missing Chromium 1260; earlier evidence exists but current command not rerun",
+      "One transient pnpm test failure observed before four clean runs"
+    ]
+  },
+  "metrics": {
+    "verify.checks_run": 14,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 5,
+    "verify.criteria_verified": 5,
+    "verify.manual_qa_required": 2,
+    "verify.confidence": 88,
+    "verify.audits_missing": 0
+  }
+}
