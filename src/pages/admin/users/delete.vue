@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { escapeDialog } from "~/utils/escapeDialog";
-
 const { query } = useRoute();
 
 const id = query.id;
@@ -27,21 +25,16 @@ async function handleConfirm() {
 
 const confirm = ref();
 useFocus(confirm, { initialValue: true });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div v-if="user" class="modal-box prose">
+  <UiModal close-to="/admin/users">
+    <UiModalBox v-if="user" prose>
       <h2>Delete User</h2>
       <p>
         You are about to delete <strong>{{ user.email }}.</strong>
       </p>
-      <div class="modal-action">
+      <UiModalActions>
         <UiButtonLink to="/admin/users" variant="secondary"
           >Cancel</UiButtonLink
         >
@@ -53,11 +46,7 @@ const { path } = useRoute();
         >
           Confirm
         </UiSubmitButton>
-      </div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink to="/admin/users">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+      </UiModalActions>
+    </UiModalBox>
+  </UiModal>
 </template>

@@ -3,7 +3,6 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
 import { z } from "zod";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 const { params } = useRoute();
 const slug = params.slug;
@@ -62,16 +61,11 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box prose">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox prose>
       <h2>Upload Backdrop</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
@@ -81,16 +75,12 @@ const { path } = useRoute();
           @change="handleChange"
         />
 
-        <div class="modal-action">
+        <UiModalActions>
           <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Upload
           </UiSubmitButton>
-        </div>
+        </UiModalActions>
       </form>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

@@ -6,7 +6,6 @@ import {
   type EventMoviePatchErrors,
   eventMoviePatchBodySchema,
 } from "~/features/movies";
-import { escapeDialog } from "~/utils/escapeDialog";
 const { query, params } = useRoute();
 const { $toast } = useNuxtApp();
 
@@ -114,16 +113,11 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div v-if="movieViewing" class="modal-box prose">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox v-if="movieViewing" prose>
       <h2>Edit {{ movieViewing.movie.title }} View</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
@@ -142,19 +136,15 @@ const { path } = useRoute();
           >{{ error }}</P
         >
 
-        <div class="modal-action">
+        <UiModalActions>
           <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
           </UiSubmitButton>
-        </div>
+        </UiModalActions>
       </form>
-    </div>
-    <div v-else class="modal-box">
+    </UiModalBox>
+    <UiModalBox v-else>
       <div class="loading loading-bars loading-lg"></div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

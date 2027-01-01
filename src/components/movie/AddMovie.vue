@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { MovieSearchResult } from "~/features/movies";
 import { trackEvent } from "~/utils/analytics";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 useHead({
   title: () => "Add Movie - Basement of Stinkology",
@@ -80,12 +79,8 @@ async function handleAddMovieClick() {
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box">
+  <UiModal :close-to="parentPath">
+    <UiModalBox>
       <UiTextField
         :auto-focus="true"
         name="search"
@@ -224,7 +219,7 @@ async function handleAddMovieClick() {
         <span>{{ submitError }}</span>
       </div>
 
-      <div class="modal-action">
+      <UiModalActions>
         <UiSubmitButton
           :loading="isSubmitting"
           :disabled="isSubmitting"
@@ -232,11 +227,7 @@ async function handleAddMovieClick() {
         >
           Add Movie
         </UiSubmitButton>
-      </div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="parentPath">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+      </UiModalActions>
+    </UiModalBox>
+  </UiModal>
 </template>

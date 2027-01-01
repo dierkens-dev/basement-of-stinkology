@@ -3,7 +3,6 @@ import { toTypedSchema } from "@vee-validate/zod";
 import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
 import { z } from "zod";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 useHead({
   title: () => "Upload Avatar - Profile - Basement of Stinkology",
@@ -66,23 +65,18 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div
+  <UiModal close-to="/users/me/profile">
+    <UiModalBox
       v-if="!isVerified"
-      class="modal-box prose"
       data-cy="profile-avatar-verify-message"
+      prose
     >
       Verify your email to edit your profile or upload an avatar.
-    </div>
-    <div v-else class="modal-box prose">
+    </UiModalBox>
+    <UiModalBox v-else prose>
       <h2>Upload Avatar</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
@@ -92,16 +86,12 @@ const { path } = useRoute();
           @change="handleChange"
         />
 
-        <div class="modal-action">
+        <UiModalActions>
           <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Upload
           </UiSubmitButton>
-        </div>
+        </UiModalActions>
       </form>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/users/me/profile`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>

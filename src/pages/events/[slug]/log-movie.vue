@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { MovieSearchResult } from "~/features/movies";
 import { trackEvent } from "~/utils/analytics";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 const { params } = useRoute();
 
@@ -75,16 +74,11 @@ async function handleLogMovieClick() {
     isSubmitting.value = false;
   }
 }
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div class="modal-box">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox>
       <UiTextField
         :auto-focus="true"
         name="search"
@@ -223,7 +217,7 @@ const { path } = useRoute();
         <span>{{ submitError }}</span>
       </div>
 
-      <div class="modal-action">
+      <UiModalActions>
         <UiSubmitButton
           :loading="isSubmitting"
           :disabled="isSubmitting"
@@ -231,11 +225,7 @@ const { path } = useRoute();
         >
           Log Movie
         </UiSubmitButton>
-      </div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+      </UiModalActions>
+    </UiModalBox>
+  </UiModal>
 </template>

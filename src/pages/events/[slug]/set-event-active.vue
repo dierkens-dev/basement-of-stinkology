@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import { escapeDialog } from "~/utils/escapeDialog";
-
 const { params } = useRoute();
 const slug = params.slug;
 
@@ -21,16 +19,11 @@ const handleConfirm = async () => {
 
   isSubmitting.value = false;
 };
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div v-if="event?.data" class="modal-box prose">
+  <UiModal :close-to="`/events/${slug}`">
+    <UiModalBox v-if="event?.data" prose>
       <h2>Set Event Active</h2>
 
       <p>
@@ -42,7 +35,7 @@ const { path } = useRoute();
         This will make it the default event for new movie viewings, watch lists,
         and other features. Only one event can be active at a time.
       </p>
-      <div class="modal-action">
+      <UiModalActions>
         <UiButtonLink :to="`/events/${event.data.slug}`" variant="secondary"
           >Cancel</UiButtonLink
         >
@@ -54,12 +47,8 @@ const { path } = useRoute();
         >
           Confirm
         </UiSubmitButton>
-      </div>
-    </div>
+      </UiModalActions>
+    </UiModalBox>
     <div v-else class="loading loading-bars loading-lg"></div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink :to="`/events/${slug}`">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+  </UiModal>
 </template>

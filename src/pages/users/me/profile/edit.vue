@@ -4,7 +4,6 @@ import { FetchError } from "ofetch";
 import { useForm } from "vee-validate";
 import { componentBindsConfig } from "~/features/forms";
 import { type UsersMePatchErrors, usersMePatchBodySchema } from "~/features/me";
-import { escapeDialog } from "~/utils/escapeDialog";
 
 useHead({
   title: () => "Edit - Profile - Basement of Stinkology",
@@ -71,23 +70,14 @@ const onSubmit = handleSubmit(async (values) => {
     throw error;
   }
 });
-const { path } = useRoute();
 </script>
 
 <template>
-  <dialog
-    class="modal modal-open modal-top sm:modal-middle"
-    open
-    @keydown.esc="escapeDialog(path)"
-  >
-    <div
-      v-if="!isVerified"
-      class="modal-box prose"
-      data-cy="profile-edit-verify-message"
-    >
+  <UiModal close-to="/users/me/profile">
+    <UiModalBox v-if="!isVerified" data-cy="profile-edit-verify-message" prose>
       Verify your email to edit your profile or upload an avatar.
-    </div>
-    <div v-else-if="user" class="modal-box prose">
+    </UiModalBox>
+    <UiModalBox v-else-if="user" prose>
       <h2>Edit {{ user?.email }}</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
@@ -113,19 +103,15 @@ const { path } = useRoute();
           >{{ error }}</P
         >
 
-        <div class="modal-action">
+        <UiModalActions>
           <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">
             Save
           </UiSubmitButton>
-        </div>
+        </UiModalActions>
       </form>
-    </div>
-    <div v-else class="modal-box">
+    </UiModalBox>
+    <UiModalBox v-else>
       <div class="loading loading-bars loading-lg"></div>
-    </div>
-
-    <div class="modal-backdrop bg-black/30">
-      <NuxtLink to="/users/me/profile">Close Modal</NuxtLink>
-    </div>
-  </dialog>
+    </UiModalBox>
+  </UiModal>
 </template>
