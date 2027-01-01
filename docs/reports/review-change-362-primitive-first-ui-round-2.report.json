@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/362-primitive-first-ui",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit SHA c22dfca0aac51119b13529ba83922ef4b2c430ec; review-fix code head 60ab690112f56acb9971baf52e69e719e517e464; worktree clean."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed 90; review-fix spec challenge round 2 pass/proceed 90; no missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses ran round 2 on fix delta and full branch: behavior (87), architecture (88), tests (86), security (88)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge verified all lens findings against worktree, ran ESLint probes and lockfile comparison, merged duplicates into J1-J8, accepted 8 low/medium findings fix disposition, rejected none, overall confidence 90, verdict revise."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings rejected; duplicates merged (J1 from lens3/4 F9; J3 from lens1/3/4; J4 from lens1/3; J5 from lens1/3; J2/J6/J7/J8 single lens)."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens verified runtime behavior fixes no regressions; remaining J3-J7/J1 test and conformance gaps."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Field meta, lockfile format, direct dependency, dead utility deletion and docs checked; J1 raw HTML scan, J2 important modifier, J8 lockfile evidence remain."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Lens verified most round1 assertions non-vacuous; J1/J2 rule edge cases and J3-J7 test gaps remain."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "No security/data issues; confirmed J1 comment false positive and J3 missing invalid-string test; verified closeTo validation/catch, catalog production guard/tree-shake, no secret/data/permissions changes."
+    }
+  ],
+  "findings": [
+    {
+      "id": "J1",
+      "severity": "medium",
+      "summary": "eslint-rules/ui-primitives.mjs:224-255 | require-disable-reason still regex-scans raw HTML comment text; Vue script/attribute strings or TS strings containing <!-- eslint-disable --> false-positive. Fix: use context.sourceCode.ast.templateBody.comments for HTML comments and add regression tests.",
+      "evidence": "Round 2 lens and judge evidence at eslint-rules/ui-primitives.mjs:224-255: require-disable-reason still regex-scans raw HTML comment text; Vue script/attribute strings or TS strings containing <!-- eslint-disable --> false-positive. Fix: use context.sourceCode.ast.templateBody.comments for HTML comments and add regression tests.",
+      "location": "eslint-rules/ui-primitives.mjs:224-255"
+    },
+    {
+      "id": "J2",
+      "severity": "low",
+      "summary": "eslint-rules/ui-primitives.mjs:12-29 | no-control-classes bypassed by Tailwind important modifiers btn!, !btn, hover:input-error!. Fix: strip leading/trailing ! after variant split before matching; add Vue/TSX tests.",
+      "evidence": "Round 2 lens and judge evidence at eslint-rules/ui-primitives.mjs:12-29: no-control-classes bypassed by Tailwind important modifiers btn!, !btn, hover:input-error!. Fix: strip leading/trailing ! after variant split before matching; add Vue/TSX tests.",
+      "location": "eslint-rules/ui-primitives.mjs:12-29"
+    },
+    {
+      "id": "J3",
+      "severity": "low",
+      "summary": "test/component/modal.spec.ts:69-104 | Modal closeTo tests miss invalid string (relative/empty) and valid object path/name branches. Fix: add invalid-string Escape/button close assertions and valid-object navigation/backdrop tests.",
+      "evidence": "Round 2 lens and judge evidence at test/component/modal.spec.ts:69-104: Modal closeTo tests miss invalid string (relative/empty) and valid object path/name branches. Fix: add invalid-string Escape/button close assertions and valid-object navigation/backdrop tests.",
+      "location": "test/component/modal.spec.ts:69-104"
+    },
+    {
+      "id": "J4",
+      "severity": "low",
+      "summary": "test/component/text-field.spec.ts:109-125 | Reactive meta test changes only errors, not description/hint or input-error class transition. Fix: change/remove description, assert aria-describedby/hint updates and input-error appears/disappears.",
+      "evidence": "Round 2 lens and judge evidence at test/component/text-field.spec.ts:109-125: Reactive meta test changes only errors, not description/hint or input-error class transition. Fix: change/remove description, assert aria-describedby/hint updates and input-error appears/disappears.",
+      "location": "test/component/text-field.spec.ts:109-125"
+    },
+    {
+      "id": "J5",
+      "severity": "low",
+      "summary": "test/unit/ui-primitives-eslint.spec.ts:305-321 | Primitive folder require-disable-reason severity only checked toBeDefined. Fix: assert severity is 2/error using severity helper.",
+      "evidence": "Round 2 lens and judge evidence at test/unit/ui-primitives-eslint.spec.ts:305-321: Primitive folder require-disable-reason severity only checked toBeDefined. Fix: assert severity is 2/error using severity helper.",
+      "location": "test/unit/ui-primitives-eslint.spec.ts:305-321"
+    },
+    {
+      "id": "J6",
+      "severity": "low",
+      "summary": "test/component/modal.spec.ts:143-177 | Modal missing-data tests use generic admin missing-data case, not explicit admin delete and send-verification patterns. Fix: add/replace explicit admin delete and admin send-verification cases.",
+      "evidence": "Round 2 lens and judge evidence at test/component/modal.spec.ts:143-177: Modal missing-data tests use generic admin missing-data case, not explicit admin delete and send-verification patterns. Fix: add/replace explicit admin delete and admin send-verification cases.",
+      "location": "test/component/modal.spec.ts:143-177"
+    },
+    {
+      "id": "J7",
+      "severity": "low",
+      "summary": "test/component/text-field.spec.ts:127-145 | Slot order test only compares hint and slot with empty errors, never asserts error precedes slot. Fix: add non-empty error case compareDocumentPosition error before slot.",
+      "evidence": "Round 2 lens and judge evidence at test/component/text-field.spec.ts:127-145: Slot order test only compares hint and slot with empty errors, never asserts error precedes slot. Fix: add non-empty error case compareDocumentPosition error before slot.",
+      "location": "test/component/text-field.spec.ts:127-145"
+    },
+    {
+      "id": "J8",
+      "severity": "low",
+      "summary": "docs/reports/implement-ticket-362-primitive-first-ui-review-1.report.json | Report omits transitive lockfile updates (older @babel duplicates removed, @eslint-community/eslint-utils 4.9.0->4.10.1, semver 7.7.2->7.8.6, @types/node 18.19.127->24.19.5 snapshots) and unchanged core versions. Fix: add lockfile evidence note.",
+      "evidence": "Round 2 lens and judge evidence at docs/reports/implement-ticket-362-primitive-first-ui-review-1.report.json: Report omits transitive lockfile updates (older @babel duplicates removed, @eslint-community/eslint-utils 4.9.0->4.10.1, semver 7.7.2->7.8.6, @types/node 18.19.127->24.19.5 snapshots) and unchanged core versions. Fix: add lockfile evidence note.",
+      "location": "docs/reports/implement-ticket-362-primitive-first-ui-review-1.report.json"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 2 ran at HEAD c22dfca; runtime behavior fixes verified, remaining findings are lint edge cases, test coverage, and evidence traceability.",
+      "impact": "low",
+      "validation": "Route J1-J8 through review-fix spec revision and implementation, then review round 3."
+    },
+    {
+      "text": "pnpm test 37/284, typecheck, lint, build, and test:e2e 21/21 pass as reported and independently checked by tests lens; Playwright/Cypress full suites not rerun by judge.",
+      "impact": "low",
+      "validation": "Run verification after review-fix round."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and judge verified the fix delta and full branch; accepted 8 findings all low/medium with fix disposition, no block/escalate, no missing audits, overall confidence 90. What raises confidence: apply J1-J8, rerun checks, fresh review round 3.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 13,
+    "review.findings_accepted": 8,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
