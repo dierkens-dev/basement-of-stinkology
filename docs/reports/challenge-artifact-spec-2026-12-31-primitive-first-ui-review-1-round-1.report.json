@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of docs/specs/2026-12-31-primitive-first-ui-review-1.md (sha256 a1095218fae24b9aabc7da83e68fd6cf0532da7157e0d089a9bd232c34f7b07c), original spec docs/specs/2026-12-31-primitive-first-ui.md (sha256 58cb1086e0f0d2a4316f60d8eb7e4cbff279d97182771050af57e4e6d6178c7e), approved active plan docs/plans/2026-12-31-primitive-first-ui.md (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review report docs/reports/review-change-362-primitive-first-ui-round-1.report.json, issues #362 (OPEN, stage:spec, review round 1 accepted findings F1-F19) and #358 (OPEN) via read-only gh, plan challenge round 4 report, spec challenge round 3 report, implement-ticket report, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, docs/agents/ui-guidelines.md, and cited code/tests. Every accepted finding traces to plan scope and the original spec base contract: F1/F2/F7 field contracts and forwarding (plan lines 55-60, 141-142), F3/F4 catalog route (plan lines 79-83, 149), F5 modal invalid closeTo behavior (plan line 210; invalid or missing closeTo emits close instead of throwing navigation), F6/F8/F9/F11/F12 tooling, docs, lint and lockfile work (plan Slice 6 lines 228-237, risks line 248), F10 dead escapeDialog cleanup after modal migration (plan line 59 and original spec line 59), F13-F18 test coverage for auth layout and component contracts (plan lines 171-176, 199-211), F19 add-event close destination matching escapeDialog parent path (original spec line 59). Original spec remains the base contract and this revision states its corrections explicitly. No plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The revision adds no product, scope, or behavior decision. Each item is a mechanical correction to already approved behavior or test coverage: F1 single blur event path; F2 class forwarding matching the plan's every primitive forwards class requirement; F3/F4 catalog local state bindings; F5 closeTo validation and close emit matching plan line 210 and the modal contract; F7 internal composable extraction with existing wrapper and class targets preserved; F8/F9 lint rule bug fixes; F10 deletion of an unused utility; F11/F12 lockfile and test dependency hygiene; F13-F19 exact test assertions and one wrong close destination. The new closeTo validator details (non-empty slash string or object with non-empty string path or name) and the useFieldMeta helper shape are implementation mechanics rather than new product choices, with shape gaps recorded under spec-shapes."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Almost all cited touchpoints resolve and match current code at HEAD a0deede: TextField.tsx:67-105 and :83-88 duplicate blur, Select.tsx:50-53,60-82,97-139, Input.tsx:31-34,61, FileInput.tsx:40-95, Modal.tsx:33-40,56-66 unguarded navigateTo, dev/ui.vue:84-93,160-177 select v-model and close-to, src/utils/escapeDialog.ts existing with no imports, eslint-rules/ui-primitives.mjs token matcher and raw regex at :1-11,131-240, test/unit/ui-primitives-eslint.spec.ts createRequire traversal at :7-10 and weak assertions at :161-254, test/e2e/auth-layout.spec.ts:46-104,137-202 vacuous assertions, test/component/modal.spec.ts:72-119 missing page patterns, text-field.spec.ts:95-103, toggle.spec.ts:7-36, add-event.vue:57 close-to='/events/', pnpm-lock.yaml reformat failure confirmed by pnpm exec prettier --check pnpm-lock.yaml while base 28b9156 lockfile passes Prettier. However F7 places the new composable at src/components/ui/useFieldMeta.ts. Nuxt scans every default extension including .ts under src/components as components (node_modules/@nuxt/schema/dist/index.mjs:431-439 lists .ts; nuxt dist scanComponents at :6970 scans componentDirs pattern and registers every file), and .nuxt/tsconfig.json:101 includes generated .nuxt/components.d.ts, which emits `typeof import(\"../src/components/ui/useFieldMeta\")['default']` for every file in that folder. Existing composables live in src/composables/ (useActiveEvent.ts, useInstalledMode.ts, useInstallPrompt.ts). A named-export composable under components/ui will be registered as UiUseFieldMeta and can fail pnpm typecheck on missing default export; adding a default export only creates an unintended component and still leaves the guidelines inventory requirement for every src/components/ui entry unaddressed, which the revision Docs section never updates. See finding spec-touchpoints-usefieldmeta-path."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are exact and compatible with current code: F1 UiTextField/UiSelect emit blur once with native Event and UiInput keeps an internal onBlur callback; F2 TextField input class merging input-error and props.class; F5 closeTo validation, close button fallback, catch and close emit; F8 token normalization after last colon, four select utility exemptions, CallExpression traversal; F9 getAllComments plus HTML comment scanning with directive line/column reporting; F19 /events. However F7's useFieldMeta shape only says it derives generated id, normalized errors, controlId, hintId, errorId and describedBy from `{ id, name, description, errors }` without stating whether inputs are reactive props/MaybeRef values and whether outputs are computed refs. Current TextField.tsx:31-53, Select.tsx:60-82, and FileInput.tsx:40-62 derive these with computed so errors and aria attributes update when vee-validate props change. Destructuring the four fields at call time would snapshot setup-time values, pass static mount tests, and then drop runtime validation errors and stale aria-describedby/aria-invalid. See finding spec-shapes-usefieldmeta-reactivity."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-10 and touchpoints F13-F18 cover the accepted review findings with exact assertions: blur listener once with event and one emitted entry; class on input; useFieldMeta via all three field components; catalog bindings and modal local close; invalid closeTo strings/objects, rejected navigateTo, non-Escape no-op and fallback button; lint variant-prefixed tokens, select utilities, clsx call args, ordinary eslint-disable copy, multi-line block reason and exact lines; modal event/watch-list/admin conditional box absence, loading box, bare loading, prose=false; auth layout route-specific links, input and separator counts, link classes and geometry, submit gap; config severity error [2]; full lint messages with line; slot order and errors: []; toggle label containment; add-event close-to. One test instruction is contradictory: F13 requires submitToLinksGap non-null and >= 8 on routes with .card-actions and then lists sign-in, error state, password-reset and sign-in-with-email. src/pages/password-update.vue:95-100 also renders .card-actions (AuthCardActions) but has no AuthCardLinks link block, so submitToLinksGap is null there. An implementer keying the requirement on .card-actions presence will fail password-update; one keyed on the route list passes. See finding spec-tests-cardactions-route-set."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded and cover the revision: pnpm test includes updated component and rule assertions, pnpm typecheck catches TSX/types after F7 and F12, pnpm lint runs the repo-local rules, pnpm build, pnpm exec prettier --check pnpm-lock.yaml matches F11 and project packageManager pnpm@10.17.1 (verified base lockfile passes Prettier and current branch lockfile fails), pnpm test:e2e 21 tests matches scripts/check-e2e-results.mjs, built server /dev/ui 404 and dev /dev/ui 200 marker smoke preserve plan guard, targeted Cypress movie-dto-ui 19/19 and previously passing specs include the modal/auth/ui guards, and environment-gated pending/failures are recorded. This static check did not execute the test, build, e2e, built-server, or Cypress commands; only file/config/source inspection and the Prettier lockfile check were run. No missing verification command found for the accepted findings."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Docs updates cover guidelines exception references to current selectors/lines, variant-prefix matching and select utility exemptions (F6/F8), eslint-plugin-vue devDependency note (F12), and review-fix report evidence. However the status transition step at line 76 only says update the original spec frontmatter status to superseded after this revision passes its challenge. It omits setting this revision status to active after challenge pass and human approval, unlike the established review-fix convention added after watch-providers review-1 round 1 finding R1-F2 (docs/specs/2026-12-31-watch-providers-review-1.md Docs section: set this revision status active, mark original superseded, link revision from ticket). As written, the original active spec can be marked superseded while this revision remains draft and no active spec exists. Also, if F7's helper remains under src/components/ui, the guidelines primitive inventory requirement for every src/components/ui entry needs a docs update. See finding spec-docs-supersession-transition."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Mechanical scope remains inside the approved plan: corrections to existing primitives/tests/rules, one dead utility deletion, one route close destination correction, lockfile formatting, and at most a fourth direct devDependency for eslint-plugin-vue which is already resolved transitively as 10.14.0 in pnpm-lock.yaml and used by @nuxt/eslint-config; declaring it direct does not change Nuxt, Vue, Vite, Vitest, or resolved package versions and the revision requires recording unavoidable transitive updates. No API, server, database, auth-provider, validation, email, search-result extraction, Cypress removal, production catalog link, blanket disable, or page-level auth CSS is added. F12's alternative or direct dependency choice is noted in assumptions."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None and every accepted review finding F1-F19 is mapped to a touchpoint, shape, test, or docs update, including F6 via Docs line 75 and F19 via line 41. No hidden product or behavior question is deferred to implementation; the supported findings are mechanical frontmatter/status, path, reactivity-shape, and test-condition defects that can be fixed in this review spec without reopening planning. Stop points still revert the review-fix commit or route to planning only if approved plan behavior or scope changes."
+    },
+    {
+      "id": "spec-status",
+      "status": "fail",
+      "evidence": "Revision spec docs/specs/2026-12-31-primitive-first-ui-review-1.md is a new untracked file on feat/362-primitive-first-ui at HEAD a0deede; frontmatter title, date 2026-12-31, and status draft match an unapproved spec. Original spec remains active and unmodified; approved plan remains active and unmodified. No prior challenge report exists for artifact key 2026-12-31-primitive-first-ui-review-1, so this is round 1. docs/reports realpath equals /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat/362-primitive-first-ui/docs/reports, a real directory with no symlink redirect inside the repo, and the round-1 destination does not exist. However frontmatter line 5 uses lowercase `supersedes` whereas all 25 sibling revision specs use `Supersedes`; this lowercase key is inconsistent with the repo frontmatter convention checked by prior challenge reports. See finding spec-status-supersedes-key."
+    }
+  ],
+  "findings": [
+    {
+      "id": "spec-touchpoints-usefieldmeta-path",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui-review-1.md line 26 (F7 shared field contract). Trigger: implement F7 by adding src/components/ui/useFieldMeta.ts exporting a named composable. Consequence: Nuxt's component scanner includes .ts files under src/components, so it registers the helper as UiUseFieldMeta in .nuxt/components.d.ts; without a default export pnpm typecheck fails on the generated ['default'] type, and with a default export it becomes an unintended auto-imported component while the guidelines requirement to inventory every src/components/ui entry is not updated. Existing composables live in src/composables. Fix direction: specify src/composables/useFieldMeta.ts (or another non-component location) with explicit imports in the three UI primitives, update the touchpoint/tests/docs references accordingly, and if the file stays under src/components/ui, state the default export/component-ignore decision and the guidelines inventory update.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-1.md:26,54,75; docs/specs/2026-12-31-primitive-first-ui.md:193 (inventory every src/components/ui entry); node_modules/.pnpm/@nuxt+schema@4.7.1/node_modules/@nuxt/schema/dist/index.mjs:431-439,550-555 (default extensions include .ts); node_modules/nuxt/dist/index.mjs:8618-8632,8692,6970-7025 (components scan all extensions and register files); .nuxt/tsconfig.json:101 includes ./components.d.ts; .nuxt/components.d.ts:49-61 emits typeof import(...)[default] per file; src/composables/useActiveEvent.ts, src/composables/useInstalledMode.ts, src/composables/useInstallPrompt.ts existing convention.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-1.md line 26 (F7)"
+    },
+    {
+      "id": "spec-shapes-usefieldmeta-reactivity",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui-review-1.md lines 26,45,54 (F7 useFieldMeta shape and test case 3). Trigger: implement useFieldMeta from a plain `{ id, name, description, errors }` object by destructuring values or passing copied values, and return plain values. Consequence: errors, description, and id updates supplied reactively by vee-validate or prop changes stop updating error nodes, input-error/select-error, aria-invalid, and aria-describedby after mount; static mount tests can still pass. Fix direction: define the composable input as reactive props or MaybeRef/getter values (`ToRefs`/`MaybeRefOrGetter`) and its outputs as computed refs, and require a test that changes errors and description after mount and asserts error node, error class, aria-invalid, and aria-describedby update. Keep the existing TextField/Select/FileInput class targets.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-1.md:26,54; src/components/ui/TextField.tsx:31-53 (computed errors, controlId, describedBy); src/components/ui/Select.tsx:60-82; src/components/ui/FileInput.tsx:40-62; existing field tests test/component/text-field.spec.ts:31-60, test/component/select.spec.ts:8-50, test/component/file-input.spec.ts:6-41 mount initial props only and do not exercise reactive error updates.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-1.md lines 26,45,54 (F7)"
+    },
+    {
+      "id": "spec-tests-cardactions-route-set",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui-review-1.md line 35 (F13 Playwright auth assertions). Trigger: implement the non-null submitToLinksGap requirement by checking every page that has .card-actions. Consequence: /password-update?oobCode=test renders AuthCardActions (.card-actions) at src/pages/password-update.vue:95-100 with only a submit button and no AuthCardLinks link block, so the gap is null and an action-presence-based assertion fails even though the spec's parenthetical route list correctly excludes password-update. Fix direction: state the requirement as routes with both .card-actions and the AuthCardLinks block (sign-in, error state, password-reset, sign-in-with-email), or explicitly say password-update has no link block and is excluded from the non-null gap assertion.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-1.md:35,59; src/pages/password-update.vue:95-100; src/components/auth/CardActions.tsx:7 renders card-actions mb-3 flex flex-col items-start gap-3; test/e2e/auth-layout.spec.ts:94-104 derives submitToLinksGap only when both button and linkBlock exist and :196-201 skips null gaps.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-1.md line 35 (F13)"
+    },
+    {
+      "id": "spec-docs-supersession-transition",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui-review-1.md lines 3-6,75-78 (Docs and generated updates). Trigger: apply the docs update as written after this revision passes its challenge. Consequence: the original active spec is marked superseded while this revision remains status draft until a separate approval step, leaving no active spec and an incomplete transition compared with the watch-providers review-fix convention; if F7 keeps a helper under src/components/ui, the guidelines inventory also lacks the new entry update. Fix direction: add an explicit step to set this revision frontmatter status active after challenge pass and human approval, mark docs/specs/2026-12-31-primitive-first-ui.md status superseded at that point, and note the guidelines update for the composable location or inventory.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-1.md:3,5,76; docs/specs/2026-12-31-primitive-first-ui.md:3 status active; docs/specs/2026-12-31-watch-providers-review-1.md Docs section explicit 'After this review revision passes its challenge, set this revision status: active, mark the superseded original ... status: superseded, and link the revision from ticket'; docs/reports/challenge-artifact-spec-2026-12-31-watch-providers-review-1-round-1.report.json finding R1-F2.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-1.md lines 3-6,75-78"
+    },
+    {
+      "id": "spec-status-supersedes-key",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui-review-1.md line 5 frontmatter. Trigger: frontmatter parsing or convention check expecting the repo key Supersedes. Consequence: this is the only revision spec with lowercase `supersedes` among 25 sibling specs, so case-sensitive tooling or a convention check can miss the supersedes link. Fix direction: rename the frontmatter key to `Supersedes: docs/specs/2026-12-31-primitive-first-ui.md` matching sibling review specs.",
+      "evidence": "docs/specs/2026-12-31-primitive-first-ui-review-1.md:5; grep of docs/specs shows 25 files with `Supersedes:` and only this file with `supersedes:`; docs/specs/2026-12-31-tmdb-gateway-movie-cache-review-1.md:1-7 and docs/specs/2026-12-31-watch-providers-review-1.md:1-7 use capital Supersedes; prior challenge reports check Supersedes frontmatter.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui-review-1.md line 5"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only against worktree HEAD a0deede with the untracked review-1 spec as the artifact; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, built-server/dev-server smoke, and Cypress were not rerun. Only file/config/source inspection, ESLint calculateConfigForFile output, and Prettier lockfile checks were run.",
+      "impact": "medium",
+      "validation": "Apply the spec revisions, implement the review-fix delta, and run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, pnpm test:e2e 21, built-server/dev /dev/ui checks, and targeted Cypress per the spec verification list."
+    },
+    {
+      "text": "F12 adding eslint-plugin-vue as a fourth direct devDependency is treated as within approved plan lockfile scope because it is already resolved transitively at 10.14.0 through @nuxt/eslint-config and declaring it does not change framework or package versions; the review-fix report should record the direct specifier and any unavoidable transitive lockfile updates.",
+      "impact": "low",
+      "validation": "Confirm package.json/pnpm-lock.yaml diff contains only direct declarations, resolved existing versions, and required transitive updates, and keep the alternative test-only fix if adding the direct devDependency is rejected."
+    },
+    {
+      "text": "The original spec is expected to remain active and unmodified until this revision passes challenge and human spec approval, consistent with sibling review-fix flow; the planned status transition finding covers the missing explicit active/superseded step.",
+      "impact": "low",
+      "validation": "Update both statuses in the same write-spec docs step after approval."
+    },
+    {
+      "text": "F8's instruction to update guidelines/spec text is satisfied by the revision Data and interface shapes line 48 plus the docs guidelines update; the superseded original spec does not need its historical lint regex rewritten. If repo convention instead expects original spec lint text updates before supersession, clarify that in docs.",
+      "impact": "low",
+      "validation": "Confirm against docs/agents/ui-guidelines.md update and fresh review after implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the review-1 spec (sha256 a1095218fae24b9aabc7da83e68fd6cf0532da7157e0d089a9bd232c34f7b07c), approved active plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), original spec (sha256 58cb1086e0f0d2a4316f60d8eb7e4cbff279d97182771050af57e4e6d6178c7e), review round-1 report F1-F19, issues #362 and #358 via read-only gh, observed plan/spec/implement challenge reports, AGENTS.md, issue tracker, release contract, glossary, ADRs, ui-guidelines, cited primitives/pages/tests/rules/configs, Nuxt component scanner schema/source, and docs/reports containment. Six checks pass and four fail on five supported findings: useFieldMeta path under auto-scanned components folder (medium), useFieldMeta reactive input/output shape (medium), auth-layout gap condition wording includes password-update ambiguity (low), incomplete supersession/activation docs step (low), and lowercase supersedes frontmatter key (low). Risks left open: review-fix implementation and revised tests not written or run; full UI visual and behavior regression (plain buttons, modals, auth layout) not verified in this static check; fourth devDependency lockfile behavior; Cypress credential/session-gated specs remain pending as baseline. Missing audits: none identified. What would raise confidence: extend useFieldMeta as a direct composable with explicit reactive shape and tests, remove the auth-layout route-set ambiguity, fix supersession transition and Supersedes casing, then run the full verification commands and a fresh challenge round 2. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 82,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

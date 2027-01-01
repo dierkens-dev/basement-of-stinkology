@@ -1,6 +1,6 @@
 ---
 title: Add primitive-first UI guidelines, component catalog, and lint enforcement
-status: active
+status: superseded
 date: 2026-12-31
 ---
 

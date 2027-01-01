@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362 active plan docs/plans/2026-12-31-primitive-first-ui.md, approved; review round 1 report accepted F1-F19 within plan behavior/scope; current worktree branch feat/362-primitive-first-ui matches recorded worktree."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed confidence 90, findings 0, missing audits 0. Review-fix spec challenge round 2 pass/proceed confidence 90, findings 0, missing audits 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read original spec, review report, plan, ticket #362/#358, AGENTS.md, issue tracker, release contract, glossary, ADRs, and cited primitive, test, lint, lockfile, catalog, and auth files. All F1-F19 touchpoints verified against current code."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact fixes: single blur emit path, TextField class merge, shared reactive useFieldMeta composable, catalog select/modal bindings, UiModal closeTo validation/catch, lint token matching/call args/comment directive enforcement, dead escapeDialog deletion, lockfile formatting, direct eslint-plugin-vue dependency, stronger Playwright auth assertions, missing modal/text-field/toggle tests, and add-event close target."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 10 review-fix test groupings covering blur call count/event, class forwarding, reactive field meta, catalog modal/select, invalid closeTo/non-Escape, lint variants/select utilities/clsx/disable directives, modal page patterns/prose, Playwright route-specific counts/gap, TextField order/errors=[], Toggle label containment, and add-event target."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test, typecheck, lint, build, prettier --check pnpm-lock.yaml, pnpm test:e2e (21), built-server /dev/ui 404 and dev 200 smoke, and targeted Cypress movie-dto-ui plus previously passing specs with environment-gated note."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All fixes translate accepted review findings within approved plan behavior/scope; useFieldMeta placement and reactivity, lint token/comment handling, and Plawright assertion scope are explicit mechanical decisions. Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix revision contained all accepted F1-F19 findings and passed fresh spec challenge round 2 with confidence 90 and no missing audits.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-1-round-2.report.json"
+    },
+    {
+      "text": "Implementation and browser checks for the review-fix revision remain to be run.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, prettier check, test:e2e, built-server/dev catalog smoke, and targeted Cypress during implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Latest spec check pass confidence 90 no findings; all F1-F19 fix directions are explicit and grounded in current code. Implementation tests not yet run; lockfile dependency update and Playwright strengthened assertions remain unverified until implementation. Missing audits: none. What raises confidence: apply fixes, run full verification commands and fresh review round.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 10,
+    "spec.touchpoints": 20,
+    "spec.confidence": 90,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
