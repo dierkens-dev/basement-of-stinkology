@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #362 review-fix revision",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #362 stage implement, active review-fix spec docs/specs/2026-12-31-primitive-first-ui-review-1.md with recorded artifact sha256 ba7696df047948fa91ecfba176b98131b9dde02348f7f3e18bce988541984a21, original superseded spec, approved plan, review report round 1, AGENTS.md, issue tracker. Checkout matches worktree branch feat/362-primitive-first-ui at .worktrees/feat/362-primitive-first-ui."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed 90; review-fix spec challenge round 2 pass/proceed 90, findings 0, audits_missing 0. Both active/superseded records match."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review-fix assertions were added for every accepted finding: blur single invocation and event, class forwarding, reactive field meta, modal invalid closeTo/non-Escape/prose false/page patterns, lint variant/select/clsx/copy/block reason/line assertions and config severity, Playwright route-specific links/inputs/groups/gap, text-field order/errors [], toggle containment. All 284 unit/component tests and 21 Playwright tests pass."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 37 files / 284 tests passed (baseline 274). pnpm test:e2e: 21 passed / 0 skipped with strengthened auth-layout assertions passing at 320x568, 375x812, 768x1024, 1280x800 and all existing specs. pnpm typecheck, pnpm lint, pnpm build passed; pnpm exec prettier --check pnpm-lock.yaml passed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0; pnpm lint exit 0 with updated no-control-classes requiring variant normalization/clsx and require-disable-reason comment inspection; pnpm build exit 0; pnpm test 284 passed; pnpm test:e2e 21 passed; pnpm exec prettier --check pnpm-lock.yaml pass; lockfile diff vs base 28b9156 is 198 insertions/120 deletions plus direct dev dependencies."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head 60ab690112f56acb9971baf52e69e719e517e464; review-fix spec report/checker docs precede implementation; this report commit is an evidence-only docs/reports delta after code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Applied all accepted review findings F1-F19 within approved plan behavior: blur emit fix, TextField class forwarding, shared reactive useFieldMeta composable, catalog select/modal fixes, UiModal closeTo validation/catch, lint rule fixes, dead escapeDialog deletion, lockfile Prettier regeneration and direct eslint-plugin-vue devDependency, strengthened Playwright auth assertions, modal/text-field/toggle tests, and add-event Esc target /events. No API/server/data/changelog changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-fix round added eslint-plugin-vue 10.14.0 as a direct devDependency for Vue template directive processing in rule tests and regenerated/prettier-formatted the lockfile with the declared pnpm version.",
+      "impact": "low",
+      "validation": "pnpm test 284, pnpm lint, pnpm typecheck, pnpm build, pnpm test:e2e 21 passed; prettier --check pnpm-lock.yaml passes."
+    },
+    {
+      "text": "Field meta extraction uses src/composables/useFieldMeta.ts with a reactive getter and computed refs so aria/error/hint updates remain reactive after prop changes.",
+      "impact": "low",
+      "validation": "text-field/select/file-input tests including reactive error/hint update pass."
+    },
+    {
+      "text": "The previously noted Cypress auth-recovery POST timeout is environmental; targeted movie-dto-ui and other passing specs were not rerun in this review-fix pass except through component/Playwright checks.",
+      "impact": "medium",
+      "validation": "Re-run in validation with normal app environment and credentials."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All 19 review-fix findings are implemented with direct regression assertions. pnpm test 37 files/284 tests, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e 21/21, and lockfile prettier check pass. No missing audits. Residual: full Cypress environment suite and physical-device checks remain for validation.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 284,
+    "implement.files_changed": 19,
+    "implement.fix_round": 1,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}
