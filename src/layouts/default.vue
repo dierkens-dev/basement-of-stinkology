@@ -2,8 +2,8 @@
 import { computed, ref } from "vue";
 import { useActiveEvent } from "~/composables/useActiveEvent";
 import { useInstalledMode } from "~/composables/useInstalledMode";
-import { buildMovieRefreshToast } from "~/features/movies";
 import type { MovieRefreshResult } from "~/features/movies";
+import { buildMovieRefreshToast } from "~/features/movies";
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
 const { data, getSession } = useAuth();
@@ -94,11 +94,12 @@ async function refreshMovies() {
             </label>
           </div>
 
-          <NuxtLink
+          <UiButtonLink
             to="/"
-            class="btn btn-ghost normal-case text-xl hidden xl:flex"
             data-cy="signed-in-brand"
-            >Basement of Stinkology</NuxtLink
+            variant="ghost"
+            class="normal-case text-xl hidden xl:flex"
+            >Basement of Stinkology</UiButtonLink
           >
         </div>
 
@@ -179,14 +180,15 @@ async function refreshMovies() {
                   <li><NuxtLink to="/users/me/profile">Profile</NuxtLink></li>
                   <li v-if="isAdmin(user)">
                     <NuxtLink to="/admin/users">Users</NuxtLink>
-                    <button
+                    <UiButton
                       type="button"
                       data-cy="refresh-movie-json"
                       :disabled="isRefreshingMovies"
+                      variant="plain"
                       @click="refreshMovies"
                     >
                       <span>Refresh Movie Json</span>
-                    </button>
+                    </UiButton>
                   </li>
                   <li>
                     <a
@@ -215,11 +217,11 @@ async function refreshMovies() {
               Verify your email to use the site. Check your email for a
               verification link.
             </span>
-            <button
+            <UiButton
               type="button"
-              class="btn btn-sm"
               :disabled="isResendingVerification"
               data-cy="resend-verification"
+              size="sm"
               @click="resendVerificationEmail"
             >
               {{
@@ -227,7 +229,7 @@ async function refreshMovies() {
                   ? "Sending..."
                   : "Resend verification email"
               }}
-            </button>
+            </UiButton>
           </span>
         </div>
         <slot />
@@ -271,10 +273,11 @@ async function refreshMovies() {
 
       <ul class="@container menu p-4 w-80 max-w-full min-h-full bg-base-200">
         <li>
-          <NuxtLink
+          <UiButtonLink
             to="/"
-            class="btn btn-ghost normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-sm"
-            >Basement of Stinkology</NuxtLink
+            variant="ghost"
+            class="normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-sm"
+            >Basement of Stinkology</UiButtonLink
           >
         </li>
 
@@ -328,14 +331,15 @@ async function refreshMovies() {
         <li v-if="user"><NuxtLink to="/users/me/profile">Profile</NuxtLink></li>
         <li v-if="isAdmin(user)">
           <NuxtLink to="/admin/users">Users</NuxtLink>
-          <button
+          <UiButton
             type="button"
             data-cy="refresh-movie-json-mobile"
             :disabled="isRefreshingMovies"
+            variant="plain"
             @click="refreshMovies"
           >
             <span>Refresh Movie Json</span>
-          </button>
+          </UiButton>
         </li>
         <li v-if="user">
           <a

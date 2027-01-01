@@ -51,8 +51,8 @@ const { path } = useRoute();
         You are about to remove <strong>{{ movieViewing.movie.title }}.</strong>
       </p>
       <div class="modal-action">
-        <NuxtLink :to="`/events/${slug}`" class="btn btn-secondary"
-          >Cancel</NuxtLink
+        <UiButtonLink :to="`/events/${slug}`" variant="secondary"
+          >Cancel</UiButtonLink
         >
         <UiSubmitButton
           ref="confirm"

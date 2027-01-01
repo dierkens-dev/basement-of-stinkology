@@ -102,22 +102,23 @@ onMounted(() => {
         This app is already installed. Open it from your home screen or app
         list.
       </div>
-      <NuxtLink to="/" data-cy="installed-home-link" class="btn btn-primary">
+      <UiButtonLink to="/" data-cy="installed-home-link" variant="primary">
         Go to the app
-      </NuxtLink>
+      </UiButtonLink>
     </div>
 
     <div v-else class="mt-6 flex flex-col gap-4">
-      <button
+      <UiButton
         v-if="canInstall"
         type="button"
-        class="btn btn-primary self-start"
         data-cy="install-button"
         :disabled="isPrompting"
+        variant="primary"
+        class="self-start"
         @click="promptInstall"
       >
         Install app
-      </button>
+      </UiButton>
 
       <div
         v-for="device in orderedDevices"

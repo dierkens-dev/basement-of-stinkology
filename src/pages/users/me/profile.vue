@@ -14,14 +14,16 @@ const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
 <template>
   <div class="flex h-full justify-center items-center">
     <div v-if="user" class="card w-96 bg-base-100 bordered shadow-xl">
-      <NuxtLink
+      <UiButtonLink
         v-if="isVerified"
         to="/users/me/profile/edit"
-        class="btn btn-circle btn-primary absolute top-3 right-3"
         data-cy="profile-edit-link"
+        variant="primary"
+        shape="circle"
+        class="absolute top-3 right-3"
       >
         <v-icon name="px-edit" />
-      </NuxtLink>
+      </UiButtonLink>
 
       <figure class="px-10 pt-10">
         <div class="relative">
@@ -40,14 +42,17 @@ const isVerified = computed(() => Boolean(authData.value?.user?.emailVerified));
             </div>
           </div>
 
-          <NuxtLink
+          <UiButtonLink
             v-if="isVerified"
             to="/users/me/profile/upload-avatar"
-            class="btn btn-circle btn-primary btn-sm absolute bottom-0 right-0"
             data-cy="profile-upload-avatar-link"
+            variant="primary"
+            size="sm"
+            shape="circle"
+            class="absolute bottom-0 right-0"
           >
             <v-icon name="px-upload" />
-          </NuxtLink>
+          </UiButtonLink>
         </div>
       </figure>
       <div class="card-body items-center text-center prose">

@@ -211,14 +211,14 @@ async function handleResend() {
       </P>
 
       <AuthCardActions>
-        <button
+        <UiButton
           type="button"
-          class="btn btn-primary"
           :disabled="isResending"
+          variant="primary"
           @click="handleResend"
         >
           Resend link
-        </button>
+        </UiButton>
 
         <AuthCardLinks>
           <NuxtLink class="link hover:link-primary" to="/sign-in">

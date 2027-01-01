@@ -70,14 +70,14 @@ function movieYear(releaseDate?: string | null) {
     class="alert alert-error flex justify-between items-center"
   >
     <span>Couldn't load the active event.</span>
-    <button
+    <UiButton
       type="button"
-      class="btn btn-sm"
       data-cy="home-error-retry"
+      size="sm"
       @click="retryActiveEvent()"
     >
       Try again
-    </button>
+    </UiButton>
   </div>
 
   <div
@@ -91,13 +91,14 @@ function movieYear(releaseDate?: string | null) {
         <p class="text-base-content/70">
           An admin can set an active event from an event page.
         </p>
-        <NuxtLink
+        <UiButtonLink
           to="/events"
-          class="btn btn-primary mt-2"
           data-cy="home-no-active-events-link"
+          variant="primary"
+          class="mt-2"
         >
           Events
-        </NuxtLink>
+        </UiButtonLink>
       </div>
     </div>
   </div>
@@ -133,39 +134,37 @@ function movieYear(releaseDate?: string | null) {
         </div>
 
         <div class="card-actions flex flex-wrap gap-2">
-          <NuxtLink
+          <UiButtonLink
             to="/movies/what-to-watch"
-            class="btn btn-primary"
             data-cy="home-what-to-watch"
+            variant="primary"
           >
             What to Watch
-          </NuxtLink>
-          <NuxtLink
+          </UiButtonLink>
+          <UiButtonLink
             v-if="canEdit"
             to="/users/me/watch-list/add-movie"
-            class="btn"
             data-cy="home-add-movie"
           >
             Add a movie
-          </NuxtLink>
-          <NuxtLink
+          </UiButtonLink>
+          <UiButtonLink
             v-if="canEdit"
             to="/users/me/watch-list"
-            class="btn"
             data-cy="home-your-watch-list"
           >
             Your watch list
-          </NuxtLink>
-          <NuxtLink to="/events" class="btn btn-ghost" data-cy="home-events">
+          </UiButtonLink>
+          <UiButtonLink to="/events" data-cy="home-events" variant="ghost">
             Events
-          </NuxtLink>
-          <NuxtLink
+          </UiButtonLink>
+          <UiButtonLink
             :to="`/events/${activeEvent.slug}`"
-            class="btn btn-ghost"
             data-cy="home-event-detail"
+            variant="ghost"
           >
             Event details
-          </NuxtLink>
+          </UiButtonLink>
         </div>
 
         <p
@@ -183,13 +182,14 @@ function movieYear(releaseDate?: string | null) {
       <div class="card-body">
         <div class="flex items-center justify-between gap-2">
           <h2 class="card-title">What to Watch</h2>
-          <NuxtLink
+          <UiButtonLink
             to="/movies/what-to-watch"
-            class="btn btn-sm btn-primary"
             data-cy="home-preview-link"
+            variant="primary"
+            size="sm"
           >
             Open What to Watch
-          </NuxtLink>
+          </UiButtonLink>
         </div>
 
         <div
@@ -206,14 +206,14 @@ function movieYear(releaseDate?: string | null) {
           class="alert alert-error flex justify-between items-center"
         >
           <span>Couldn't load What to Watch right now.</span>
-          <button
+          <UiButton
             type="button"
-            class="btn btn-sm"
             data-cy="home-preview-error-retry"
+            size="sm"
             @click="refreshPreview()"
           >
             Try again
-          </button>
+          </UiButton>
         </div>
 
         <div

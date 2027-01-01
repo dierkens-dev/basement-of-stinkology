@@ -116,14 +116,14 @@ async function handleAddMovieClick() {
         class="alert alert-error flex justify-between items-center"
       >
         <span>Couldn't search movies right now.</span>
-        <button
+        <UiButton
           type="button"
-          class="btn btn-sm"
           data-cy="add-movie-retry"
+          size="sm"
           @click="refresh()"
         >
           Try again
-        </button>
+        </UiButton>
       </div>
 
       <p
@@ -144,14 +144,13 @@ async function handleAddMovieClick() {
           :key="movie.tmdbId"
           class="w-full min-w-0"
         >
-          <button
+          <UiButton
             data-cy="add-movie-result"
+            variant="plain"
             class="flex w-full min-w-0 max-w-full items-center gap-2 p-2"
             @click="() => handleMovieClick(movie)"
           >
-            <div
-              class="w-[44px] h-[60px] shrink-0 shadow-xs overflow-hidden"
-            >
+            <div class="w-[44px] h-[60px] shrink-0 shadow-xs overflow-hidden">
               <NuxtImg
                 v-if="movie.poster"
                 :src="movie.poster"
@@ -181,7 +180,7 @@ async function handleAddMovieClick() {
                 })
               }}</span>
             </span>
-          </button>
+          </UiButton>
         </li>
       </ul>
 

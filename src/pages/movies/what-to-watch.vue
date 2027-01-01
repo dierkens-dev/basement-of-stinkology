@@ -74,27 +74,25 @@ async function handleAddMovieClick(moviedbId: number) {
   <div>
     <NuxtPage />
 
-    <NuxtLink
+    <UiButtonLink
       v-if="isEditor(currentUser)"
       to="/movies/what-to-watch/add-movie"
-      class="btn btn-circle btn-primary fixed right-3 bottom-3 z-10"
+      variant="primary"
+      shape="circle"
+      class="fixed right-3 bottom-3 z-10"
     >
       <v-icon name="px-plus" />
       <span class="sr-only">Add Movie</span>
-    </NuxtLink>
+    </UiButtonLink>
     <div class="container p-3 mx-auto my-3 w-screen sm:w-auto">
       <div class="flex justify-between">
         <h1 class="text-3xl font-bold">What to watch</h1>
         <div class="flex flex-col">
-          <label class="label cursor-pointer gap-2">
-            <span>Show Watched</span>
-            <input
-              v-model="showWatched"
-              type="checkbox"
-              class="toggle"
-              data-cy="what-to-watch-show-watched"
-            />
-          </label>
+          <UiToggle
+            v-model="showWatched"
+            label="Show Watched"
+            data-cy="what-to-watch-show-watched"
+          />
         </div>
       </div>
       <div class="divider"></div>
@@ -126,14 +124,14 @@ async function handleAddMovieClick(moviedbId: number) {
         class="alert alert-error flex justify-between items-center"
       >
         <span>Couldn't load What to Watch right now.</span>
-        <button
+        <UiButton
           type="button"
-          class="btn btn-sm"
           data-cy="what-to-watch-retry"
+          size="sm"
           @click="refresh()"
         >
           Try again
-        </button>
+        </UiButton>
       </div>
       <div
         v-else-if="data?.hasActiveEvent === false"
@@ -146,13 +144,14 @@ async function handleAddMovieClick(moviedbId: number) {
             <p class="text-base-content/70">
               An admin can set an active event from an event page.
             </p>
-            <NuxtLink
+            <UiButtonLink
               to="/events"
-              class="btn btn-primary mt-2"
               data-cy="what-to-watch-no-active-event-link"
+              variant="primary"
+              class="mt-2"
             >
               Events
-            </NuxtLink>
+            </UiButtonLink>
           </div>
         </div>
       </div>
@@ -304,7 +303,9 @@ async function handleAddMovieClick(moviedbId: number) {
                   :loading="isSubmitting === movie.themoviedbId"
                   :disabled="isSubmitting === movie.themoviedbId"
                   data-cy="what-to-watch-add"
-                  class="btn btn-circle btn-primary relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring-3 ring-primary ring-offset-base-100 ring-offset-2"
+                  variant="primary"
+                  shape="circle"
+                  class="relative text-neutral-content rounded-full w-10 h-10 min-h-fit ring-3 ring-primary ring-offset-base-100 ring-offset-2"
                   @click="handleAddMovieClick(movie.themoviedbId)"
                 >
                   <v-icon name="px-user-plus" scale="1" />
@@ -335,7 +336,8 @@ async function handleAddMovieClick(moviedbId: number) {
             target="_blank"
             rel="noopener noreferrer"
             class="link link-hover"
-            >This product uses the TMDB API but is not endorsed or certified by TMDB.</a
+            >This product uses the TMDB API but is not endorsed or certified by
+            TMDB.</a
           >
         </p>
       </div>

@@ -38,8 +38,8 @@ const { path } = useRoute();
         <strong>{{ event.data.name }}.</strong>
       </p>
       <div class="modal-action">
-        <NuxtLink :to="`/events/${event.data.slug}`" class="btn btn-secondary"
-          >Cancel</NuxtLink
+        <UiButtonLink :to="`/events/${event.data.slug}`" variant="secondary"
+          >Cancel</UiButtonLink
         >
         <UiSubmitButton
           ref="confirm"

@@ -1,7 +1,17 @@
-import { clsx, type ClassValue } from "clsx";
-import { defineComponent, resolveComponent, useAttrs, type PropType } from "vue";
+import {
+  defineComponent,
+  h,
+  resolveComponent,
+  useAttrs,
+  type PropType,
+} from "vue";
 import { defaultProps } from "~/utils/html-attributes.util";
-import { buttonClasses, type ButtonShape, type ButtonSize, type ButtonVariant } from "./Button";
+import {
+  buttonClasses,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./Button";
 
 export default defineComponent({
   inheritAttrs: false,
@@ -30,23 +40,24 @@ export default defineComponent({
   },
   setup(props, { slots }) {
     const attrs = useAttrs();
-    const NuxtLink = resolveComponent("NuxtLink") as any;
+    const NuxtLink = resolveComponent("NuxtLink");
 
-    return () => (
-      <NuxtLink
-        {...attrs}
-        id={props.id}
-        to={props.to}
-        class={buttonClasses({
-          variant: props.variant,
-          size: props.size,
-          shape: props.shape,
-          block: props.block,
-          class: props.class,
-        })}
-      >
-        {slots.default && slots.default()}
-      </NuxtLink>
-    );
+    return () =>
+      h(
+        NuxtLink,
+        {
+          ...attrs,
+          id: props.id,
+          to: props.to,
+          class: buttonClasses({
+            variant: props.variant,
+            size: props.size,
+            shape: props.shape,
+            block: props.block,
+            class: props.class,
+          }),
+        },
+        { default: () => slots.default?.() },
+      );
   },
 });

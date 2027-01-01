@@ -79,13 +79,14 @@ const user = computed(() => authData.value?.user);
       <div class="card card-border shadow">
         <div class="card-body">
           <h1 class="card-title">Event not found</h1>
-          <NuxtLink
+          <UiButtonLink
             to="/events"
-            class="btn btn-primary mt-2"
             data-cy="event-not-found-back"
+            variant="primary"
+            class="mt-2"
           >
             Back to events
-          </NuxtLink>
+          </UiButtonLink>
         </div>
       </div>
     </div>
@@ -96,14 +97,14 @@ const user = computed(() => authData.value?.user);
       class="alert alert-error flex justify-between items-center"
     >
       <span>Couldn't load this event.</span>
-      <button
+      <UiButton
         type="button"
-        class="btn btn-sm"
         data-cy="event-error-retry"
+        size="sm"
         @click="retryEvent()"
       >
         Try again
-      </button>
+      </UiButton>
     </div>
 
     <template v-else>
@@ -111,52 +112,57 @@ const user = computed(() => authData.value?.user);
         v-if="isEditor(user) && event?.data && !event.data.isLocked"
         class="fixed right-3 bottom-3 z-10 flex gap-3"
       >
-        <NuxtLink
+        <UiButtonLink
           v-if="isAdmin(user) && !event?.data?.activeEvent"
-          class="btn btn-circle btn-success"
           :to="`/events/${slug}/set-event-active`"
+          variant="success"
+          shape="circle"
         >
           <v-icon name="px-forward" />
           <span class="sr-only">Set Event Active</span>
-        </NuxtLink>
+        </UiButtonLink>
 
-        <NuxtLink
+        <UiButtonLink
           v-if="isAdmin(user)"
-          class="btn btn-circle btn-accent"
           :to="`/events/${slug}/lock-event`"
+          variant="accent"
+          shape="circle"
         >
           <v-icon name="px-lock" />
           <span class="sr-only">Lock Event</span>
-        </NuxtLink>
+        </UiButtonLink>
 
-        <NuxtLink
-          class="btn btn-circle btn-secondary"
+        <UiButtonLink
           :to="`/events/${slug}/upload-backdrop`"
+          variant="secondary"
+          shape="circle"
         >
           <v-icon name="px-image" />
           <span class="sr-only">Upload Backdrop Image</span>
-        </NuxtLink>
+        </UiButtonLink>
 
-        <NuxtLink
-          class="btn btn-circle btn-primary"
+        <UiButtonLink
           :to="`/events/${slug}/log-movie`"
+          variant="primary"
+          shape="circle"
         >
           <v-icon name="px-plus" />
           <span class="sr-only">Log Movie</span>
-        </NuxtLink>
+        </UiButtonLink>
       </div>
 
       <div
         v-else-if="isAdmin(user) && event?.data?.isLocked"
         class="fixed right-3 bottom-3 z-10 flex gap-3"
       >
-        <NuxtLink
-          class="btn btn-circle btn-accent"
+        <UiButtonLink
           :to="`/events/${slug}/unlock-event`"
+          variant="accent"
+          shape="circle"
         >
           <v-icon name="px-lock" />
           <span class="sr-only">Unlock Event</span>
-        </NuxtLink>
+        </UiButtonLink>
       </div>
 
       <div
@@ -199,14 +205,14 @@ const user = computed(() => authData.value?.user);
             class="alert alert-error flex justify-between items-center"
           >
             <span>Couldn't load watched movies.</span>
-            <button
+            <UiButton
               type="button"
-              class="btn btn-sm"
               data-cy="event-movies-error-retry"
+              size="sm"
               @click="refreshMovies()"
             >
               Try again
-            </button>
+            </UiButton>
           </div>
 
           <div
@@ -240,31 +246,35 @@ const user = computed(() => authData.value?.user);
                   v-if="isEditor(user) && !event?.data?.isLocked"
                   class="gap-2 hidden group-hover:flex group-focus-within:flex"
                 >
-                  <NuxtLink
+                  <UiButtonLink
                     :to="{
                       path: `/events/${slug}/edit-movie`,
                       query: {
                         id,
                       },
                     }"
-                    class="btn btn-circle btn-primary btn-sm"
+                    variant="primary"
+                    size="sm"
+                    shape="circle"
                   >
                     <span class="sr-only">Edit {{ movie.title }}.</span>
                     <v-icon name="px-edit" />
-                  </NuxtLink>
+                  </UiButtonLink>
 
-                  <NuxtLink
+                  <UiButtonLink
                     :to="{
                       path: `/events/${slug}/remove-movie`,
                       query: {
                         id,
                       },
                     }"
-                    class="btn btn-circle btn-error btn-sm"
+                    variant="error"
+                    size="sm"
+                    shape="circle"
                   >
                     <span class="sr-only">Remove {{ movie.title }}.</span>
                     <v-icon name="px-trash" />
-                  </NuxtLink>
+                  </UiButtonLink>
                 </span>
               </div>
             </MovieCard>
@@ -303,14 +313,14 @@ const user = computed(() => authData.value?.user);
             class="alert alert-error flex justify-between items-center"
           >
             <span>Couldn't load the watch list.</span>
-            <button
+            <UiButton
               type="button"
-              class="btn btn-sm"
               data-cy="event-watch-list-error-retry"
+              size="sm"
               @click="refreshWatchList()"
             >
               Try again
-            </button>
+            </UiButton>
           </div>
 
           <div

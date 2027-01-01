@@ -25,21 +25,21 @@ const { installed } = useInstalledMode();
         watched together.
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
-        <NuxtLink
+        <UiButtonLink
           to="/sign-in"
-          class="btn btn-primary"
           data-cy="public-landing-sign-in"
+          variant="primary"
         >
           Sign in
-        </NuxtLink>
-        <NuxtLink
+        </UiButtonLink>
+        <UiButtonLink
           v-if="!installed"
           to="/install"
-          class="btn btn-outline"
           data-cy="public-landing-install"
+          variant="outline"
         >
           Add to Home Screen
-        </NuxtLink>
+        </UiButtonLink>
       </div>
     </section>
 

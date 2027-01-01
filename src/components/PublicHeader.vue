@@ -70,12 +70,13 @@ watch(() => route.fullPath, closeMenu);
           </ul>
         </details>
 
-        <NuxtLink
+        <UiButtonLink
           to="/"
-          class="btn btn-ghost normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl"
           data-cy="public-brand"
+          variant="ghost"
+          class="normal-case px-2 text-base @max-[19rem]:px-1 @max-[19rem]:text-xs @sm:px-4 @sm:text-xl"
           @click="closeMenu"
-          >Basement of Stinkology</NuxtLink
+          >Basement of Stinkology</UiButtonLink
         >
       </div>
 
@@ -95,11 +96,12 @@ watch(() => route.fullPath, closeMenu);
             >
           </li>
           <li>
-            <NuxtLink
+            <UiButtonLink
               to="/sign-in"
-              class="btn btn-primary btn-sm"
               data-cy="public-sign-in"
-              >Sign in</NuxtLink
+              variant="primary"
+              size="sm"
+              >Sign in</UiButtonLink
             >
           </li>
         </ul>

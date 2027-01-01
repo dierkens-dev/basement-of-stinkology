@@ -12,13 +12,14 @@ const { data: session } = useAuth();
 <template>
   <div>
     <div class="fixed right-3 bottom-3 z-10 flex gap-3">
-      <NuxtLink
-        class="btn btn-circle btn-primary"
+      <UiButtonLink
         :to="`/admin/users/invite-user`"
+        variant="primary"
+        shape="circle"
       >
         <v-icon name="px-plus" />
         <span class="sr-only">Invite User Movie</span>
-      </NuxtLink>
+      </UiButtonLink>
     </div>
 
     <div class="flex h-full justify-center container mx-auto">
@@ -66,7 +67,7 @@ const { data: session } = useAuth();
                 <span v-if="user.emailVerified" class="rounded-full p-2">
                   <v-icon name="px-check" class="text-success" />
                 </span>
-                <NuxtLink
+                <UiButtonLink
                   v-else
                   :to="{
                     path: '/admin/users/send-verification-email',
@@ -74,11 +75,13 @@ const { data: session } = useAuth();
                       id: user.id,
                     },
                   }"
-                  class="btn btn-circle btn-sm btn-ghost"
+                  variant="ghost"
+                  size="sm"
+                  shape="circle"
                 >
                   <v-icon name="px-mail-arrow-right" class="text-secondary" />
                   <span class="sr-only">Resend verify email</span>
-                </NuxtLink>
+                </UiButtonLink>
                 <span class="sr-only">{{ user.emailVerified }}</span>
               </td>
               <td>
@@ -88,20 +91,21 @@ const { data: session } = useAuth();
               </td>
               <td>{{ user.role }}</td>
               <td class="flex gap-1 justify-end">
-                <NuxtLink
+                <UiButtonLink
                   :to="{
                     path: '/admin/users/edit',
                     query: {
                       id: user.id,
                     },
                   }"
-                  class="btn btn-circle btn-sm"
+                  size="sm"
+                  shape="circle"
                 >
                   <v-icon name="px-edit" class="text-primary" />
                   <span class="sr-only">Edit {{ user.email }}</span>
-                </NuxtLink>
+                </UiButtonLink>
 
-                <NuxtLink
+                <UiButtonLink
                   v-if="session?.user.id !== user.id"
                   :to="{
                     path: '/admin/users/delete',
@@ -109,14 +113,15 @@ const { data: session } = useAuth();
                       id: user.id,
                     },
                   }"
-                  class="btn btn-circle btn-sm"
+                  size="sm"
+                  shape="circle"
                 >
                   <v-icon name="px-trash" class="text-error" />
                   <span class="sr-only">Delete {{ user.email }}</span>
-                </NuxtLink>
-                <span v-else class="btn btn-circle btn-sm btn-disabled">
+                </UiButtonLink>
+                <UiButton v-else disabled shape="circle" size="sm">
                   <v-icon name="px-trash" class="text-neutral" />
-                </span>
+                </UiButton>
               </td>
             </tr>
           </tbody>

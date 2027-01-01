@@ -49,8 +49,8 @@ const { path } = useRoute();
         <strong>{{ watchListMovie.movie.title }}</strong> from your watch list.
       </p>
       <div class="modal-action">
-        <NuxtLink to="/users/me/watch-list" class="btn btn-secondary"
-          >Cancel</NuxtLink
+        <UiButtonLink to="/users/me/watch-list" variant="secondary"
+          >Cancel</UiButtonLink
         >
         <UiSubmitButton
           ref="confirm"

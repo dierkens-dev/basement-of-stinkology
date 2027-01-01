@@ -75,19 +75,11 @@ const { path } = useRoute();
       <h2>Upload Backdrop</h2>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
-        <input
-          type="file"
-          class="file-input"
+        <UiFileInput
           accept="image/gif, image/jpeg, image/png, image/webp"
+          :errors="submitCount > 0 && errors.file ? errors.file : []"
           @change="handleChange"
         />
-
-        <div
-          v-if="errors.file && submitCount > 0"
-          class="text-sm text-error py-2"
-        >
-          {{ errors.file }}
-        </div>
 
         <div class="modal-action">
           <UiSubmitButton :loading="isSubmitting" :disabled="isSubmitting">

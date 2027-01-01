@@ -48,7 +48,9 @@ const { path } = useRoute();
         <strong>{{ user.email }} a verification email.</strong>
       </p>
       <div class="modal-action">
-        <NuxtLink to="/admin/users" class="btn btn-secondary">Cancel</NuxtLink>
+        <UiButtonLink to="/admin/users" variant="secondary"
+          >Cancel</UiButtonLink
+        >
         <UiSubmitButton
           ref="confirm"
           :loading="isSubmitting"

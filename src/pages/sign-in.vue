@@ -104,15 +104,16 @@ async function handleGoogleSignIn() {
 <template>
   <AuthCard>
     <AuthCardBody>
-      <button
+      <UiButton
         v-if="providers?.google"
         type="button"
-        class="btn btn-outline w-full mb-3"
         :disabled="isGoogleSubmitting"
+        variant="outline"
+        class="w-full mb-3"
         @click="handleGoogleSignIn"
       >
         Sign in with Google
-      </button>
+      </UiButton>
 
       <form autocomplete="off" novalidate @submit="onSubmit">
         <AuthCardTitle>Sign In</AuthCardTitle>

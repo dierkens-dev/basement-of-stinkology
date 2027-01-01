@@ -43,8 +43,8 @@ const { path } = useRoute();
         and other features. Only one event can be active at a time.
       </p>
       <div class="modal-action">
-        <NuxtLink :to="`/events/${event.data.slug}`" class="btn btn-secondary"
-          >Cancel</NuxtLink
+        <UiButtonLink :to="`/events/${event.data.slug}`" variant="secondary"
+          >Cancel</UiButtonLink
         >
         <UiSubmitButton
           ref="confirm"
