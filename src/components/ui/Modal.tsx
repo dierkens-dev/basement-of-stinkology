@@ -11,20 +11,8 @@ import {
   watch,
   type PropType,
 } from "vue";
+import { getVisibleFocusables } from "~/utils/focusable.util";
 import { defaultProps } from "~/utils/html-attributes.util";
-
-const focusableSelector =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function getFocusables(dialog: HTMLElement): HTMLElement[] {
-  return Array.from(
-    dialog.querySelectorAll<HTMLElement>(focusableSelector),
-  ).filter((element) => {
-    if (element.closest(".modal-backdrop")) return false;
-    const style = getComputedStyle(element);
-    return style.display !== "none" && style.visibility !== "hidden";
-  });
-}
 
 export default defineComponent({
   inheritAttrs: false,
@@ -90,7 +78,7 @@ export default defineComponent({
       if (event.key !== "Tab") return;
       const current = dialog.value;
       if (!current) return;
-      const focusables = getFocusables(current);
+      const focusables = getVisibleFocusables(current);
       if (focusables.length === 0) {
         event.preventDefault();
         current.focus();
@@ -131,7 +119,7 @@ export default defineComponent({
         current.contains(active) &&
         !active.closest(".modal-backdrop");
       if (insideContent) return;
-      const focusables = getFocusables(current);
+      const focusables = getVisibleFocusables(current);
       if (focusables[0]) {
         focusables[0].focus();
       } else {

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
+import { FOCUSABLE_SELECTOR } from "../../../src/utils/focusable.util";
 import { isTouchTargetSize, rectWithin } from "./geometry";
-import { describeTarget } from "./target";
+import { MARKER_ATTRIBUTES, TARGET_TEXT_LIMIT, describeTarget } from "./target";
 import type {
   Rect,
   UxInvariantId,
@@ -12,20 +13,18 @@ import type {
   UxViolation,
 } from "./types";
 
+type LayoutEvidenceInput = UxInvariantInput & {
+  markerAttributes: readonly string[];
+  textLimit: number;
+};
+
 export async function readLayoutEvidence(
-  _input: UxInvariantInput,
+  input: LayoutEvidenceInput,
 ): Promise<UxLayoutEvidence> {
-  const markerAttrs = [
-    "data-ux-card",
-    "data-ux-hover-only",
-    "data-ux-fixed-actions",
-    "data-ux-fixed-header",
-    "data-ux-main-content",
-    "data-ux-scroll",
-  ];
+  const markerAttrs = input.markerAttributes;
 
   const normalizeText = (value: string) =>
-    value.replace(/\s+/g, " ").trim().slice(0, 40);
+    value.replace(/\s+/g, " ").trim().slice(0, input.textLimit);
 
   const markerFor = (el: Element): string | undefined => {
     for (const attribute of markerAttrs) {
@@ -549,9 +548,8 @@ export function evaluateLayoutEvidence(
 
   for (const item of evidence.interactive) {
     if (!inScope(item)) continue;
-    if (!item.inDrawer) {
-      if (item.declaredScroller) continue;
-      if (item.fixed) {
+    if (!item.declaredScroller) {
+      if (item.fixed && !item.inDrawer) {
         if (!rectWithin(item.rect, viewportRect, 1)) {
           violations.push(
             makeViolation(
@@ -689,9 +687,13 @@ export async function collectPageInvariants(
 ): Promise<UxViolation[]> {
   const evidence = await page.evaluate(
     readLayoutEvidence as unknown as (
-      arg: UxInvariantInput,
+      arg: LayoutEvidenceInput,
     ) => UxLayoutEvidence,
-    input,
+    {
+      ...input,
+      markerAttributes: [...MARKER_ATTRIBUTES],
+      textLimit: TARGET_TEXT_LIMIT,
+    },
   );
   return evaluateLayoutEvidence(evidence as UxLayoutEvidence, input);
 }
@@ -813,24 +815,7 @@ export async function collectDialogInvariants(
       dialog?.contains(active) &&
       !active.closest(".modal-backdrop"),
     );
-    const focusableSelector =
-      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusables = dialog
-      ? Array.from(
-          dialog.querySelectorAll<HTMLElement>(focusableSelector),
-        ).filter((el) => {
-          if (el.closest(".modal-backdrop")) return false;
-          const style = getComputedStyle(el);
-          const rect = el.getBoundingClientRect();
-          return (
-            style.display !== "none" &&
-            style.visibility !== "hidden" &&
-            rect.width > 0 &&
-            rect.height > 0
-          );
-        }).length
-      : 0;
-    return { dialogVisible, boxVisible, activeInside, focusables };
+    return { dialogVisible, boxVisible, activeInside };
   });
 
   if (!initial.dialogVisible || !initial.boxVisible) {
@@ -846,6 +831,23 @@ export async function collectDialogInvariants(
       routeLoadFailed: true,
     };
   }
+
+  const contentIssues = await waitForRequiredContent(
+    page,
+    entry,
+    viewportId,
+    "dialog[open]",
+  );
+  if (contentIssues.length > 0) {
+    return { violations: contentIssues, routeLoadFailed: true };
+  }
+
+  const focusables = await page
+    .locator(
+      `dialog[open] :is(${FOCUSABLE_SELECTOR}):not(.modal-backdrop, .modal-backdrop *)`,
+    )
+    .filter({ visible: true })
+    .count();
 
   if (!initial.activeInside) {
     violations.push(
@@ -870,7 +872,7 @@ export async function collectDialogInvariants(
       );
     });
 
-  const tabSteps = initial.focusables + 1;
+  const tabSteps = focusables + 1;
   for (let index = 0; index < tabSteps; index += 1) {
     await page.keyboard.press("Tab");
     if (!(await assertFocusInside())) {
@@ -936,6 +938,7 @@ export async function waitForRequiredContent(
   page: Page,
   entry: Pick<UxManifestEntry, "id" | "requiredContent">,
   viewportId: UxViewportId,
+  rootSelector = "body",
 ): Promise<UxViolation[]> {
   const violations: UxViolation[] = [];
   const input: UxInvariantInput = {
@@ -944,8 +947,9 @@ export async function waitForRequiredContent(
     hasTouch: false,
     modal: false,
   };
+  const root = page.locator(rootSelector);
   for (const required of entry.requiredContent) {
-    const locator = page.locator(required.selector).first();
+    const locator = root.locator(required.selector).first();
     try {
       await locator.waitFor({ state: "visible", timeout: 5000 });
     } catch {

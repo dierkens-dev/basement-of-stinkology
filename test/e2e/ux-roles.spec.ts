@@ -169,6 +169,17 @@ test("role visibility: viewer", async ({ harness }, testInfo) => {
       '[data-cy="home-your-watch-list"]',
       violations,
     );
+    await checkAbsent(page, role, 'a[href="/admin/users"]', violations);
+
+    await goto(page, "/users/me/profile");
+    await checkVisible(page, role, '[data-cy="profile-edit-link"]', violations);
+    await checkVisible(
+      page,
+      role,
+      '[data-cy="profile-upload-avatar-link"]',
+      violations,
+    );
+    await checkAbsent(page, role, 'a[href="/admin/users"]', violations);
 
     await goto(page, "/movies/what-to-watch");
     await checkVisible(
@@ -306,6 +317,25 @@ test("role visibility: editor", async ({ harness }, testInfo) => {
       'a[href*="/events/stinkfest-25/remove-movie"]',
       violations,
     );
+    await checkAbsent(
+      page,
+      role,
+      'a[href="/events/stinkfest-25/set-event-active"]',
+      violations,
+    );
+    await checkAbsent(
+      page,
+      role,
+      'a[href="/events/stinkfest-25/lock-event"]',
+      violations,
+    );
+    await checkAbsent(
+      page,
+      role,
+      'a[href="/events/stinkfest-25/unlock-event"]',
+      violations,
+    );
+    await checkAbsent(page, role, 'a[href="/admin/users"]', violations);
     await checkAdminDenied(context, role, violations);
   } finally {
     writeUxChecks(testInfo, [

@@ -3,6 +3,11 @@ import { loadRuntime } from "./support/runtime";
 import { expect, test, waitForHydration } from "./support/test";
 import { classifyViolations, UX_BASELINES } from "./ux/baselines";
 import {
+  collectNewIssues,
+  consumeExpectedDiagnostics,
+  snapshotIssueCounts,
+} from "./ux/diagnostics";
+import {
   collectDialogInvariants,
   collectHiddenHoverViolations,
   collectPageInvariants,
@@ -120,7 +125,6 @@ for (const viewport of UX_VIEWPORT_DEFINITIONS) {
     };
     const pages = new Map<UxRole, Page>();
     const failures = new Map<Page, string[]>();
-    const assetSnapshot = new Map<Page, number>();
 
     async function getPage(role: UxRole): Promise<Page> {
       const existing = pages.get(role);
@@ -132,7 +136,6 @@ for (const viewport of UX_VIEWPORT_DEFINITIONS) {
       const page = session.page;
       const failed: string[] = [];
       failures.set(page, failed);
-      assetSnapshot.set(page, 0);
       page.on("response", (response) => {
         const type = response.request().resourceType();
         if (!["script", "stylesheet", "image", "font"].includes(type)) return;
@@ -166,9 +169,7 @@ for (const viewport of UX_VIEWPORT_DEFINITIONS) {
     try {
       for (const entry of entriesForViewport(viewportId)) {
         const page = await getPage(entry.role);
-        const beforeIssues = new Map(
-          trackedPages.map((tracked) => [tracked, tracked.issues.length]),
-        );
+        const beforeIssues = snapshotIssueCounts(trackedPages);
         const beforeAssetCount = failures.get(page)?.length ?? 0;
         const violations: UxViolation[] = [];
         let documentStatus = 0;
@@ -236,18 +237,9 @@ for (const viewport of UX_VIEWPORT_DEFINITIONS) {
           }
         }
 
-        const allNewIssues = trackedPages.flatMap((tracked) => {
-          const start = beforeIssues.get(tracked) ?? 0;
-          return tracked.issues.slice(start).map((issue, offset) => ({
-            tracked,
-            issue,
-            index: start + offset,
-          }));
-        });
+        const allNewIssues = collectNewIssues(trackedPages, beforeIssues);
         const failedUrls = (failures.get(page) ?? []).slice(beforeAssetCount);
-        const diagnostics = (
-          await import("./ux/diagnostics")
-        ).consumeExpectedDiagnostics(entry, allNewIssues, {
+        const diagnostics = consumeExpectedDiagnostics(entry, allNewIssues, {
           viewportId,
           pagePath: new URL(page.url()).pathname,
           documentStatus,

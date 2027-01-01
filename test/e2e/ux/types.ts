@@ -10,19 +10,22 @@ export type UxViewportId =
 
 export type UxRole = "guest" | "viewer" | "editor" | "admin" | "unverified";
 
-export type UxInvariantId =
-  | "route-load"
-  | "page-overflow"
-  | "container-bounds"
-  | "viewport-bounds"
-  | "header-clearance"
-  | "fixed-action-clearance"
-  | "nested-horizontal-scroll"
-  | "touch-target"
-  | "images-assets"
-  | "diagnostics"
-  | "dialog-focus-escape"
-  | "role-visibility";
+export const UX_INVARIANTS = [
+  "route-load",
+  "page-overflow",
+  "container-bounds",
+  "viewport-bounds",
+  "header-clearance",
+  "fixed-action-clearance",
+  "nested-horizontal-scroll",
+  "touch-target",
+  "images-assets",
+  "diagnostics",
+  "dialog-focus-escape",
+  "role-visibility",
+] as const;
+
+export type UxInvariantId = (typeof UX_INVARIANTS)[number];
 
 export type UxSetupKind =
   | "open-public-menu"

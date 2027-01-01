@@ -1,4 +1,8 @@
-import type { UxBaselineRecord, UxInvariantId, UxViolation } from "./types";
+import {
+  UX_INVARIANTS,
+  type UxBaselineRecord,
+  type UxViolation,
+} from "./types";
 import { UX_VIEWPORT_IDS } from "./viewports";
 
 // Known audit debt only. Each record points to its linked fix ticket.
@@ -1870,7 +1874,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target: '[id="v-0-0-0-0"]',
+    target: '[data-cy="avatar-upload-input"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3247,7 +3251,7 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "1280x800",
     ],
     invariant: "touch-target",
-    target: '[id="v-0-0-0-0"]',
+    target: '[data-cy="backdrop-upload-input"]',
     issue: 371,
     issueUrl:
       "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
@@ -3662,22 +3666,273 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     reason:
       "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
   },
+  {
+    id: "ux-371-admin-users-admin-touch-target-d3d1d20f",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/delete?id=22222222-2222-4222-8222-222222222222"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-7d589f9b",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/delete?id=33333333-3333-4333-8333-333333333333"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-1bfc9efc",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/delete?id=44444444-4444-4444-8444-444444444444"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-d8928a94",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/delete?id=55555555-5555-4555-8555-555555555555"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-2719cacd",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/edit?id=11111111-1111-4111-8111-111111111111"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-1773a9f3",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/edit?id=22222222-2222-4222-8222-222222222222"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-914fbf9f",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/edit?id=33333333-3333-4333-8333-333333333333"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-5d5a70c1",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/edit?id=44444444-4444-4444-8444-444444444444"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-d8e8717e",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/edit?id=55555555-5555-4555-8555-555555555555"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-5464b058",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/send-verification-email?id=44444444-4444-4444-8444-444444444444"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-8c479e40",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      'a[href="/admin/users/send-verification-email?id=55555555-5555-4555-8555-555555555555"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-686a5ba4",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      "tbody:nth-of-type(1) > tr:nth-of-type(1) > td:nth-of-type(7) > button:nth-of-type(1)",
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
 ];
 
-const VALID_INVARIANTS: ReadonlySet<string> = new Set<UxInvariantId>([
-  "route-load",
-  "page-overflow",
-  "container-bounds",
-  "viewport-bounds",
-  "header-clearance",
-  "fixed-action-clearance",
-  "nested-horizontal-scroll",
-  "touch-target",
-  "images-assets",
-  "diagnostics",
-  "dialog-focus-escape",
-  "role-visibility",
-]);
+const VALID_INVARIANTS: ReadonlySet<string> = new Set(UX_INVARIANTS);
 
 export function validateBaselines(records: readonly UxBaselineRecord[]): void {
   const ids = new Set<string>();

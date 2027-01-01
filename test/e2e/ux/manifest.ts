@@ -1,12 +1,13 @@
 import type {
   UxExpectedDiagnostic,
-  UxInvariantId,
   UxManifestEntry,
   UxRole,
   UxSetupKind,
   UxViewportId,
 } from "./types";
 import { UX_VIEWPORT_IDS } from "./viewports";
+
+export const UX_VIEWPORTS = UX_VIEWPORT_IDS;
 
 const ALL_VIEWPORTS = UX_VIEWPORT_IDS;
 const MOBILE_VIEWPORTS = UX_VIEWPORT_IDS.filter(
@@ -581,20 +582,6 @@ const VALID_ROLES: ReadonlySet<string> = new Set<UxRole>([
   "admin",
   "unverified",
 ]);
-const VALID_INVARIANTS: ReadonlySet<string> = new Set<UxInvariantId>([
-  "route-load",
-  "page-overflow",
-  "container-bounds",
-  "viewport-bounds",
-  "header-clearance",
-  "fixed-action-clearance",
-  "nested-horizontal-scroll",
-  "touch-target",
-  "images-assets",
-  "diagnostics",
-  "dialog-focus-escape",
-  "role-visibility",
-]);
 
 function pathnameOf(path: string): string {
   return new URL(path, "http://ux.local").pathname;
@@ -635,9 +622,6 @@ function validateManifest() {
         throw new Error(
           `Invalid expected diagnostic path/status for ${item.id}`,
         );
-      }
-      if (!VALID_INVARIANTS.has("route-load")) {
-        throw new Error("Invariant registry missing");
       }
     }
   }

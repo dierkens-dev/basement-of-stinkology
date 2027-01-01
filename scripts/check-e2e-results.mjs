@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const EXPECTED_TESTS = 43;
+const EXPECTED_TESTS = 44;
 const EXPECTED_UX_ENTRIES = 60;
 const EXPECTED_UX_CHECKS = 474;
 const EXPECTED_VIEWPORTS = [

@@ -101,7 +101,7 @@ Test-only env overrides are accepted only for loopback hosts; a non-loopback val
 
 ## UX invariant audit suite
 
-`test/e2e/ux/` contains the deterministic responsive and UX invariant audit. `test/e2e/ux/manifest.ts` defines 60 states across public guest routes, signed-in member routes, admin routes, modal routes, search results, and interaction states for `guest`, `viewer`, `editor`, `admin`, and `unverified` roles. Every state runs at the 8 configured viewports: `320x568`, `360x640`, `375x812`, `375x667`, `768x1024`, `1024x768`, `1099x800`, and `1280x800` (state-specific viewport overrides exist for the public mobile menu, signed-in drawer, and desktop avatar menu). The suite runs in the same `pnpm test:e2e` command and adds 8 viewport tests, 5 role-visibility tests, and 9 invariant/integration tests; `scripts/check-e2e-results.mjs` requires 43 passed tests, 0 skipped, 60 manifest entries, and 474 checks.
+`test/e2e/ux/` contains the deterministic responsive and UX invariant audit. `test/e2e/ux/manifest.ts` defines 60 states across public guest routes, signed-in member routes, admin routes, modal routes, search results, and interaction states for `guest`, `viewer`, `editor`, `admin`, and `unverified` roles. Every state runs at the 8 configured viewports: `320x568`, `360x640`, `375x812`, `375x667`, `768x1024`, `1024x768`, `1099x800`, and `1280x800` (state-specific viewport overrides exist for the public mobile menu, signed-in drawer, and desktop avatar menu). The suite runs in the same `pnpm test:e2e` command and adds 8 viewport tests, 5 role-visibility tests, and 10 invariant/integration tests; `scripts/check-e2e-results.mjs` requires 44 passed tests, 0 skipped, 60 manifest entries, and 474 checks.
 
 ### Manifest and setup rules
 
@@ -121,8 +121,20 @@ Runner order: navigate and check status -> hydration -> hidden hover check -> se
 
 - Page horizontal overflow: `documentElement.scrollWidth > innerWidth + 1`; contributors outside declared horizontal scroll containers are reported by target.
 - Container bounds: modal descendants stay horizontally inside `.modal-box`; list rows and all visible row descendants stay horizontally inside the list; `[data-ux-card]` descendants stay inside card bounds on both axes. 1px tolerance.
-- Viewport bounds and fixed controls, header clearance after scrolling to top (`[data-ux-fixed-header]` vs first visible child of `[data-ux-main-content]`), drawer panel and sign-out reachability after scrolling the drawer, fixed-action clearance at maximum scroll (self-marked controls or descendants), nested horizontal scroll (declared `data-ux-scroll="horizontal"` exempt; evidence includes `inModal` for modal scope), 44x44 touch targets (input labels measured as wrapper; inline anchors inside `p`/`footer` exempt, inline anchors in `nav`/plain `div` not exempt), visible image load, same-origin subresource failures, and browser diagnostics. When an open dialog exists, modal-scoped checks use dialog descendants only; fixed-action clearance is skipped entirely and header/images/page overflow still apply.
-- Unit and synthetic tests live in `test/unit/ux-*.spec.ts` and `test/e2e/ux-invariants.spec.ts`; they cover target descriptor formatting/escaping/duplicates, geometry helpers, baseline matching/stale failure, exact entry-scoped 404 diagnostic handling, simulated #347/#359 overflow, touch-target/exemption rules, hidden hover-only controls, fixed-action self-markers/exclusions/modal skip, scrolled header clearance, offscreen images, hash navigation, and negative route-load/modal states.
+- Viewport bounds and fixed controls, header clearance after scrolling to top (`[data-ux-fixed-header]` vs first visible child of `[data-ux-main-content]`), drawer panel and sign-out reachability after scrolling the drawer (interactive elements inside the open drawer check horizontal bounds only while the vertical fixed-edge check is skipped for drawer-scroll content), fixed-action clearance at maximum scroll (self-marked controls or descendants), nested horizontal scroll (declared `data-ux-scroll="horizontal"` exempt; evidence includes `inModal` for modal scope), 44x44 touch targets (input labels measured as wrapper; inline anchors inside `p`/`footer` exempt, inline anchors in `nav`/plain `div` not exempt), visible image load, same-origin subresource failures, and browser diagnostics. When an open dialog exists, modal-scoped checks use dialog descendants only; fixed-action clearance is skipped entirely and header/images/page overflow still apply.
+- Unit and synthetic tests live in `test/unit/ux-*.spec.ts`, `test/unit/focusable.spec.ts`, and `test/e2e/ux-invariants.spec.ts`; they cover shared focusable selector/predicate (`modal-backdrop`, display/visibility, zero-size rects), target descriptor formatting/escaping/duplicates, geometry helpers, baseline matching/stale failure, exact entry-scoped 404 diagnostic handling, simulated #347/#359 overflow, drawer horizontal bounds with skipped vertical fixed-edge check, touch-target/exemption rules, hidden hover-only controls, fixed-action self-markers/exclusions/modal skip, scrolled header clearance, offscreen images, hash navigation, and negative route-load/modal states.
+
+### Test markers
+
+Additive layout/test markers used by the UX audit (see `docs/agents/ui-guidelines.md` for the primitive contract):
+
+- `data-ux-card`: movie card root for card containment and new-badge checks.
+- `data-ux-scroll="horizontal"`: intentional horizontal scroller; descendants are exempt from page/nested horizontal overflow checks, but touch-target checks still apply.
+- `data-ux-fixed-actions`: fixed action control or container; fixed-action clearance checks overlap at maximum scroll.
+- `data-ux-hover-only`: card action container hidden until hover/focus; touch layouts must expose it.
+- `data-ux-fixed-header`: fixed signed-in navbar; compared with main content top.
+- `data-ux-main-content`: layout content wrapper whose first visible child is compared with the fixed header.
+- Stable `data-cy` markers remain baseline target identities, including `movie-new-badge`, `event-stats-<slug>`, `avatar-upload-input`, and `backdrop-upload-input`. Do not use Vue-generated `useId` values as baseline targets.
 
 ### Baselines and linked fixes
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   UX_MANIFEST,
+  UX_VIEWPORTS,
   entriesForViewport,
   entryCount,
   expectedCheckCount,
@@ -10,6 +11,7 @@ import { UX_VIEWPORT_IDS } from "../e2e/ux/viewports";
 describe("ux manifest", () => {
   it("has 60 unique ids, valid roles/viewports, and valid modal shapes", () => {
     expect(entryCount).toBe(60);
+    expect(UX_VIEWPORTS).toEqual(UX_VIEWPORT_IDS);
     expect(expectedCheckCount).toBe(469);
     expect(new Set(UX_MANIFEST.map((entry) => entry.id)).size).toBe(60);
     const roles = new Set(["guest", "viewer", "editor", "admin", "unverified"]);

@@ -185,6 +185,48 @@ test("reports hidden hover-only controls on touch layouts", async ({
   ).toEqual([]);
 });
 
+test("reports drawer horizontal overflow and skips vertical fixed-edge checks", async ({
+  harness,
+}) => {
+  const { page } = await harness.guest({
+    contextOptions: { viewport, hasTouch: false },
+  });
+  await page.setContent(`
+    <style>
+      html, body { margin: 0; }
+      #main-nav-drawer { display: none; }
+      .drawer-side { position: fixed; top: 0; left: 0; width: 320px; height: 100px; background: #eee; overflow: hidden; }
+      .drawer-side a, .drawer-side button { position: fixed; width: 44px; height: 44px; padding: 0; border: 0; }
+    </style>
+    <input id="main-nav-drawer" type="checkbox" checked />
+    <div class="drawer-side">
+      <a data-cy="sign-out-mobile" href="/signout" style="left:0;top:0">Sign Out</a>
+      <button data-cy="drawer-horizontal-overflow" type="button" style="left:300px;top:0">H</button>
+      <button data-cy="drawer-vertical-offscreen" type="button" style="left:0;top:600px">V</button>
+    </div>
+  `);
+  const violations = await collectPageInvariants(page, {
+    entryId: "simulated-drawer",
+    viewportId: "320x568",
+    hasTouch: false,
+    modal: false,
+  });
+  expect(
+    violations.some(
+      (violation) =>
+        violation.invariant === "viewport-bounds" &&
+        violation.target === '[data-cy="drawer-horizontal-overflow"]',
+    ),
+  ).toBe(true);
+  expect(
+    violations.some(
+      (violation) =>
+        violation.invariant === "viewport-bounds" &&
+        violation.target === '[data-cy="drawer-vertical-offscreen"]',
+    ),
+  ).toBe(false);
+});
+
 test("collects self-marked fixed actions, ignores excluded chrome, and skips modals", async ({
   harness,
 }) => {
@@ -224,7 +266,7 @@ test("collects self-marked fixed actions, ignores excluded chrome, and skips mod
       [data-ux-fixed-actions][data-other] { right: 8px; bottom: 8px; }
     </style>
     <a data-ux-fixed-actions href="/fixed-action">Add</a>
-    <div data-ux-fixed-header></div>
+    <div data-ux-fixed-header><a href="/header-link" style="display:block;width:100%;height:100%">Header</a></div>
     <div class="drawer-side"><span>Drawer</span></div>
     <a data-ux-fixed-actions data-other href="/other-fixed">Other</a>
   `);
@@ -374,12 +416,34 @@ test("reports missing modal content and status mismatches without throwing", asy
   ).toBe(true);
   const dialog = await collectDialogInvariants(
     page,
-    { id: "negative", closeTo: "/", requiredContent: [] },
+    {
+      id: "negative",
+      closeTo: "/",
+      requiredContent: [{ selector: ".modal-box" }],
+    },
     "320x568",
   );
   expect(dialog.routeLoadFailed).toBe(true);
   expect(
     dialog.violations.some((violation) => violation.invariant === "route-load"),
+  ).toBe(true);
+  await page.setContent(
+    '<dialog open class="modal modal-open"><div class="modal-box"><h2>Incomplete</h2></div></dialog>',
+  );
+  const missingContent = await collectDialogInvariants(
+    page,
+    {
+      id: "negative",
+      closeTo: "/",
+      requiredContent: [{ selector: ".modal-box h2", text: "Expected" }],
+    },
+    "320x568",
+  );
+  expect(missingContent.routeLoadFailed).toBe(true);
+  expect(
+    missingContent.violations.some(
+      (violation) => violation.invariant === "route-load",
+    ),
   ).toBe(true);
   const status = statusViolation(
     { id: "x", expectedStatus: 200 },

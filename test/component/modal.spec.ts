@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, onMounted, ref } from "vue";
 import Modal from "~/components/ui/Modal";
 import ModalActions from "~/components/ui/ModalActions";
 import ModalBox from "~/components/ui/ModalBox";
@@ -10,6 +10,27 @@ import { NuxtLinkStub } from "./support/nuxt-stubs";
 enableAutoUnmount(afterEach);
 
 const globalStubs = { components: { NuxtLink: NuxtLinkStub } };
+const layoutRect = {
+  x: 0,
+  y: 0,
+  width: 10,
+  height: 10,
+  top: 0,
+  left: 0,
+  right: 10,
+  bottom: 10,
+  toJSON: () => ({}),
+} as DOMRect;
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    layoutRect,
+  );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function dispatchKey(key: string, options: KeyboardEventInit = {}) {
   document.dispatchEvent(
@@ -229,6 +250,96 @@ describe("UiModal", () => {
     await flushPromises();
     expect(document.activeElement).toBe(first);
     wrapper.unmount();
+  });
+
+  it("does not steal focus already inside dialog content", async () => {
+    const FocusedOnMount = defineComponent({
+      setup() {
+        const input = ref<HTMLInputElement | null>(null);
+        onMounted(() => input.value?.focus());
+        return () =>
+          h("input", {
+            ref: input,
+            "data-test": "second",
+            name: "second",
+          });
+      },
+    });
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events" },
+      slots: {
+        default: () => [
+          h("input", { "data-test": "first", name: "first" }),
+          h(FocusedOnMount),
+        ],
+      },
+      global: globalStubs,
+    });
+    await flushPromises();
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-test="second"]').element,
+    );
+    wrapper.unmount();
+  });
+
+  it("detaches the document listener when open becomes false and for initially closed modals", async () => {
+    const navigateTo = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigateTo", navigateTo);
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { open: true, closeTo: "/events/x" },
+      slots: { default: '<button type="button">Inside</button>' },
+      global: globalStubs,
+    });
+    await flushPromises();
+    dispatchKey("Escape");
+    await flushPromises();
+    expect(navigateTo).toHaveBeenCalledTimes(1);
+    navigateTo.mockClear();
+    await wrapper.setProps({ open: false });
+    await flushPromises();
+    dispatchKey("Escape");
+    await flushPromises();
+    expect(navigateTo).not.toHaveBeenCalled();
+    wrapper.unmount();
+
+    const closed = mount(Modal, {
+      attachTo: document.body,
+      props: { open: false, closeTo: "/events/y" },
+      slots: { default: '<button type="button">Inside</button>' },
+      global: globalStubs,
+    });
+    await flushPromises();
+    dispatchKey("Escape");
+    await flushPromises();
+    expect(navigateTo).not.toHaveBeenCalled();
+    closed.unmount();
+    vi.unstubAllGlobals();
+  });
+
+  it("moves focus to the last content control on Shift+Tab from outside the dialog", async () => {
+    const wrapper = mount(Modal, {
+      attachTo: document.body,
+      props: { closeTo: "/events" },
+      slots: {
+        default:
+          '<input data-test="first" name="first" /><button type="button" data-test="second">Second</button>',
+      },
+      global: globalStubs,
+    });
+    await flushPromises();
+    const outside = document.createElement("button");
+    outside.textContent = "Outside";
+    document.body.append(outside);
+    outside.focus();
+    dispatchKey("Tab", { shiftKey: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-test="second"]').element,
+    );
+    wrapper.unmount();
+    outside.remove();
   });
 
   it("handles Escape from document focus outside the dialog and cleans up on unmount", async () => {

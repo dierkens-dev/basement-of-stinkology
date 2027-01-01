@@ -13,8 +13,10 @@ export function escapeAttributeValue(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
+export const TARGET_TEXT_LIMIT = 40;
+
 export function normalizeTargetText(value: string): string {
-  return value.replace(/\s+/g, " ").trim().slice(0, 40);
+  return value.replace(/\s+/g, " ").trim().slice(0, TARGET_TEXT_LIMIT);
 }
 
 export function markerSelectorFromAttributes(
