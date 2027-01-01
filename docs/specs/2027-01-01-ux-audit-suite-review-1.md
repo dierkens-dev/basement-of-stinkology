@@ -1,6 +1,6 @@
 ---
 title: Automated responsive and UX invariant audit suite review-fix revision 1
-status: active
+status: superseded
 date: 2027-01-01
 Supersedes: docs/specs/2027-01-01-ux-audit-suite.md
 ---
