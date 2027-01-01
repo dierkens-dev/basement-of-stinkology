@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #364 via read-only gh (OPEN, stage:plan), related issue #229, and issues #234-#255. Plan covers the ticket problem, intended outcome, all five done criteria, one-branch slice checkpoints, assertion parity, #234-#255 mapping and dispositions, Cypress retirement, and Playwright-only current docs. Ticket says 20 specs; plan correctly records 19 tracked .cy.ts specs plus one shared helper. Ticket Manual QA item for real-device PWA install remains documented in test/e2e/README.md and docs/agents/release.md:19, which Slice 5 updates."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach extends the existing deterministic Playwright harness instead of a second runtime, keeps real seeded sessions/DB/WireMock/GCS for flows, limits route mocks to state branches, adds only two agreed server fixes, moves three pure specs to Vitest, and retires Cypress last. Tradeoffs (assertion parity with consolidation, real stack vs route mocks, two runtime fixes, single worker, slice checkpoints) and rejected alternatives are explicit and grounded in ticket constraints. Fixture and session-transition gaps are recorded under behavior paths, slices, verification, and reuse rather than as a rejected approach."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material citations resolve at worktree HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e: 19 .cy.ts specs with 182 it blocks and per-spec counts match; cypress.config.ts:5-15, cypress/support/commands.ts:14-43, skip sites, package.json:8-9,21,42, scripts/check-e2e-results.mjs:3-5,33-50, workflows, handler and UI line ranges, fixtures/reset/auth-seed, 43 Vitest files (36 unit + 7 component), and docs references all match. Supported evidence defects remain: F2 (failed Mailjet request would still be journaled while plan says leave no email in journal), F3 (invite creates no identity-side user at invite time), F5 (35 vs 31 consolidated tests), F6 (pnpm-workspace.yaml and .dockerignore Cypress references omitted from cleanup list), and F7 (default VIEWER role does not prove assigned role)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions from grilling round 1 are recorded with reasons: duplicate-log and duplicate-invite fixes, #235/#236 mapping, #239 obsolete and #240 duplicate dispositions, Vitest move, assertion parity with consolidation, real seeded sessions, one worker, expected-count updates per slice. Agent decisions cover branch/stem, slice checkpoints, spec mapping, shared email/route helpers, no new glossary/ADR, and post-green issue closure. Rejected alternatives are explicit. No decision contradicts accepted ADR 0003 or another accepted doc."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product and scope choices are attributed to human decisions: duplicate invite/log behavior changes, #239/#240 dispositions, #235/#236 verification mapping, Vitest for pure logic, and assertion-parity/consolidation approach. Open questions is None. No product behavior branch is silently assumed. Missing fixture details and verification mechanics are implementation gaps recorded as findings, not unrecorded product choices."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported findings F1, F2, F3, F4, and F7. F1: unverified-editor role gating and in-place verification/session-switch paths lack a seeded unverified editor or specified real session transition despite plugin auth-visibility-refresh.client.ts:4-6 only refreshing when data.value is absent and route mocks restricted by plan line 50. F2: failed Mailjet send still produces a WireMock journal request, contradicting 'leave no email in the journal'. F3: failed invite path assumes an identity-side user exists to clean up, contradicted by handler and email utility behavior. F4: viewer role path both allows avatar modification and says viewer cannot upload. F7: #237 assigned-role path does not require a non-default assigned role. Other paths (loading, empty, error, retry, malformed, lock, delete, duplicate, rollback, permission denials, and install modes) are otherwise specified."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Supported findings F1, F2, and F5. Slices are mostly vertical and ordered sensibly (public/pure, account/admin, member states, mutations, Cypress retirement) with observable value and rollback per slice. However Slice 2/3 cannot satisfy stated parity and mock constraints for unverified-editor and session-transition assertions without an unplanned fixture or allowed session-state exception (F1); Slice 2's failed-invite journal assertion conflicts with WireMock request logging (F2); Slice 4 misstates 35 consolidated tests for add-movie 11 + log-movie 7 + movie-dto-ui 13 = 31 (F5)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Supported findings F1, F2, F3, F5, and F7. Each slice lists commands, expected-count updates, targeted specs, typecheck/lint/build, and check-e2e-results.mjs. Gaps: no verification path for unverified-editor fixture and real in-place session transition within the stated mock boundary (F1); empty Mailjet journal assertion cannot pass on failed WireMock send (F2); emulator identity cleanup has no existing identity user to verify (F3); Slice 4 count is wrong (F5); #237 role assertion can pass while role remains default VIEWER (F7)."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover runtime growth, route-mock drift, diagnostic allowlist pressure, duplicate-log product intent, issue interpretation, Cypress removal timing, and per-slice rollback. F3 undercuts the identity-cleanup stop point and risk claim at lines 226 and 266: invite currently creates only a Prisma row and generates an OOB link without creating an emulator user, so stopping for cleanup of a nonexistent identity user is based on a false premise. F6 also leaves cleanup references outside the stated verification."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Current Cypress references are README.md:54, test/e2e/README.md:3, docs/agents/release.md:11-19, and .agents/skills/primitive-first-ui/SKILL.md:18; Slice 5 names all four for update. docs/adr/0003 is historical and remains consistent with Cypress retirement in #364. No new glossary term is needed for Playwright-only local test vocabulary. Manual PWA install boundary remains documented. Config cleanup gaps for pnpm-workspace.yaml and .dockerignore are tracked under F6 in evidence/slices rather than missing current docs."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "## Planning lenses is present with UI, API, and data lenses, trigger paths, and reasons; reused Playwright specs, support files, handlers, unit tests, fixtures, and UX suite resolve in the repo; new shared helpers test/e2e/support/email.ts and routes.ts are justified and mapped to Slices 2/3. Supported finding F1: the plan claims seeded sessions cover unverified-editor and session-transition parity, but test/e2e/support/fixtures-data.ts defines unverified only as VIEWER and has no unverified EDITOR or second editor fixture, and line 151 lists no new fixture as a missing shared piece. A required shared fixture is therefore unmapped and reuse is claimed for a state that does not resolve to the cited fixture."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches filename slug, status draft matches pre-approval state, date 2027-01-01 matches the dated stem, and plan sha256 is ac54af3301e2f4d07f6938791885b2c49a87f3675f08c5a212ba8a3faa22e580. Worktree branch feat/364-playwright-parity and HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e match the plan baseline; only the untracked plan file existed before this report; no earlier dated plan or report was rewritten. docs/reports resolves to the verified worktree docs/reports directory with no symlink redirect; the round-1 destination was new and written through an exclusive no-follow temporary file linked into place without overwriting an existing path."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 49-50, 68-70, 111, 128, 151, 166-170, 220-221, 231-232",
+      "summary": "Location: docs/plans/2027-01-01-playwright-parity.md Sessions, route interception boundary, Home/events/What to Watch behavior, approach tradeoffs, planning lenses missing pieces, and Slices 2-3. Trigger: port the existing Cypress tests that use unverifiedEditorSession or session-endpoint interception while honoring the plan's fixed seeded users and restricted route mocks. home.cy.ts:381, events-states.cy.ts:491-583, and what-to-watch.cy.ts:255,336 test an unverified EDITOR and in-place verification/session transitions; profile-access.cy.ts:81-213 and public-shell.cy.ts:673-940 also swap /api/auth/session responses and trigger visibility refresh. test/e2e/support/fixtures-data.ts seeds unverified only as VIEWER and has no unverified EDITOR or second editor fixture, and src/plugins/auth-visibility-refresh.client.ts:4-6 refreshes only when data.value is absent. Consequence: Slice 2/3 parity and zero-skip claims cannot be met without adding an unplanned fixture or session-state route interception that line 50 forbids, or dropping assertions, so slices are not independently verifiable as specified. Fix direction: add an unverified EDITOR fixture (and any second role needed for session-switch behavior) to fixtures-data.ts/auth seeding and map it to Slice 2 or 3, specify how real in-place verification and session acquisition/switch tests refresh session state (for example real action link plus reload, or a documented route-state session exception), and record each converted or exception-mocked Cypress session test."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 62, 220-221, 226, 266",
+      "summary": "Location: #252 invite delivery failure behavior, Slice 2 scope/behavior, and risk stop point. Trigger: simulate a failing Mailjet POST /v3.1/send through WireMock and then assert the plan's requirement that the failure leaves no email in the journal. The handler must call Mailjet for the failure to occur, and WireMock's request journal records the attempted request; test/e2e/support/wiremock.ts:76-106 parses every POST /v3.1/send request body without checking response status, so a failed attempt still appears in getMailjetMessages(). Consequence: the proposed journal-empty verification fails or forces an ad hoc helper change, and the failed-send stub may not deterministically override the existing success mapping. Fix direction: specify a deterministic failure stub (higher priority or scenario) and assert the failed attempt plus no successful delivery (for example inspect WireMock response journal status or extend the helper to filter success), alongside zero Prisma/emulator users and the inline form error; reword 'leave no email in the journal' to match observable behavior."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 62, 220-221, 226, 266",
+      "summary": "Location: #252 invite delivery failure behavior and Slice 2 identity cleanup scope/risk. Trigger: implement failed-invite rollback and identity-cleanup assertions as written. src/server/api/admin/users/index.post.ts:13-18 creates only the Prisma user then calls sendEmailInvitation; src/utils/email.util.ts:194-213 calls adminAuth.generateSignInWithEmailLink, which requests an OOB sign-in link and does not create a Firebase Auth user, matching docs/plans/2026-12-31-deterministic-e2e-harness.md:173 and the Prisma-only invited fixture. Consequence: the plan requires clean-up of an identity-side user that does not exist and adds a stop/escalation condition for an emulator user that the flow does not create; implementers may add unnecessary cleanup or mock nonexistent side effects. Fix direction: state that failed invite currently creates only a Prisma row (no Firebase Auth account), keep the Playwright assertion that Postgres and Auth emulator have zero user for the failed invite, and remove or condition the identity-user cleanup requirement and related stop point on a verified emulator observation."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "location": "docs/plans/2027-01-01-playwright-parity.md line 86",
+      "summary": "Location: Role behavior (#249, #250, #251) line 86. Trigger: write the role-access UI/API matrix from the sentence that viewers can modify only their own profile and avatar and cannot upload. src/server/utils/authorization.server.ts:86-95 allows verified VIEWER POST /api/users/me/avatar, and test/e2e/uploads.spec.ts:10-40 proves viewer avatar upload succeeds; event backdrop upload at /api/events/[slug]/backdrop remains editor-gated. Consequence: the role matrix contradicts itself and existing tests, and role-access.spec.ts could assert the wrong denial for avatar upload. Fix direction: scope the prohibition to event and site uploads such as backdrop upload, and explicitly state that viewer avatar upload and self profile edits are allowed."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-playwright-parity.md line 242 compared with lines 134, 172-174",
+      "summary": "Location: Slice 4 scope line 242. Trigger: reconcile the consolidated movie-search test count with the Cypress inventory and mapping table. add-movie.cy.ts has 11 it blocks, log-movie.cy.ts has 7, and movie-dto-ui.cy.ts has 13, totaling 31, not the stated 35; the 182 total also sums with 31. Consequence: expected-count and assertion-parity planning uses an incorrect number and may trigger rework during EXPECTED_TESTS updates. Fix direction: change 35 to 31, or name the four additional tests if they come from another source, and keep the mapping table consistent."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 31, 253, 255-256",
+      "summary": "Location: Slice 5 scope, acceptance, and verification. Trigger: follow the Cypress removal checklist and final grep/frozen-lockfile verification. pnpm-workspace.yaml:5 lists cypress under onlyBuiltDependencies and .dockerignore:8-10 contains Cypress entries; Slice 5 names tsconfig, ESLint, and ignore config but omits pnpm-workspace.yaml and .dockerignore explicitly. Consequence: stale Cypress configuration references remain after retirement and the 'no Cypress reference' expectation fails or drifts. Fix direction: add removal of the pnpm-workspace.yaml cypress build-dependency entry and the .dockerignore Cypress lines to Slice 5 scope, and run a non-historical git grep for Cypress excluding historical docs/CHANGELOG as verification."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 59, 184, 220-221",
+      "summary": "Location: #237 invitation completion behavior and Slice 2 account-email extension. Trigger: verify that the role assigned at invitation is retained after completing the invite link. test/e2e/account-email.spec.ts:35 selects VIEWER, which equals the Prisma User.role default at prisma/schema.prisma:26; asserting role stays VIEWER cannot distinguish preserving the submitted role from falling back to default. Consequence: #237 could close as covered while an implementation that ignores or resets submitted role still passes the browser assertion. Fix direction: require the Playwright invite flow to select a non-default role such as EDITOR and assert the persisted Prisma/admin API role matches the selected role (and keep handler unit assertion for role passthrough)."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Grilling round 1 human decisions in the plan reflect the 2027-01-01 planning answers; issue #364 remains OPEN with stage:plan and no recorded approval, so the human plan gate remains after this check.",
+      "impact": "medium",
+      "validation": "Human plan review and approval after revisions."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, ticket #364 and #229/#234-#255 via read-only gh, cited repo files, source, tests, fixtures, workflows, docs, and git metadata. No app tests, builds, Playwright, Cypress, or package commands were run, and no plan, code, docs, or tracker state was edited; only this round-1 report was written.",
+      "impact": "low",
+      "validation": "Run plan verification commands during implementation and validation."
+    },
+    {
+      "text": "Runtime of the consolidated single-worker Playwright suite and framework-level WireMock journal behavior were not executed; the journal finding is based on the existing helper reading all POST /v3.1/send requests and WireMock's standard request journal.",
+      "impact": "medium",
+      "validation": "Verify failed-send journal contents and suite runtime during Slice 2/4 implementation."
+    }
+  ],
+  "openQuestions": [
+    "For in-place verification and session switch parity, should the plan add an unverified EDITOR fixture and drive real action links/reloads, or explicitly allow session-state route interception as a documented exception?",
+    "For #252, should the failed-send assertion check WireMock response status or extend the Mailjet helper to distinguish successful delivery from the attempted failed request?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated in fresh context against plan sha256 ac54af3301e2f4d07f6938791885b2c49a87f3675f08c5a212ba8a3faa22e580, ticket #364, related issue #229 and issues #234-#255, and cited repo files at aafd5caaec231b81bd5375c49ca09755f2bdbf3e. Supported findings remain: F1 high (no unverified EDITOR fixture or specified real session-transition path under restricted route mocks), F2 medium (failed Mailjet request is still journaled), F3 medium (invite creates no identity-side user to roll back), F4 medium (viewer upload wording contradicts allowed avatar upload), F5-F7 low (31 vs 35 test count, omitted pnpm-workspace.yaml/.dockerignore Cypress references, default VIEWER role does not prove assigned-role retention). Missing audits: none identified for plan stage. Risks open: consolidated suite runtime growth, route-state timing/flakiness, diagnostics allowlist pressure, session/fixture parity, Mailjet failure stub and journal semantics, invite identity expectation, and config cleanup completeness. What would raise confidence: add the missing fixture/session-transition contract, correct #252 behavior and journal assertions, scope viewer upload wording, fix counts, and complete config cleanup, then re-check in a fresh context. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1 requires revision before human plan approval: unverified-editor and session-transition parity lacks a seeded fixture or allowed session-state mechanism under the plan's mock boundary.",
+      "Medium findings F2-F4 require revision for failed Mailjet journal behavior, false identity-user cleanup premise, and viewer upload wording that contradicts allowed avatar upload.",
+      "Low findings F5-F7 address test count arithmetic, omitted config cleanup references, and weak assigned-role assertion.",
+      "This is round 1 of revise; the plan is not clear for its gate."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 72,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}

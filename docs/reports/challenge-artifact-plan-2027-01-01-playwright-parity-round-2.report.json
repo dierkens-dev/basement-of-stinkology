@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #364 (OPEN, stage:plan), related issue #229, and issues #234-#255 via read-only gh. The plan covers the ticket problem, intended outcome, all five done criteria, assertion parity, #234-#255 mapping/dispositions, Cypress retirement, and Playwright-only current docs. Ticket says 20 specs; plan records 19 tracked .cy.ts specs plus one shared helper. Manual QA item for real-device PWA install remains documented in test/e2e/README.md:149 and docs/agents/release.md:19, which Slice 5 updates."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach extends the existing deterministic Playwright harness rather than building a second runtime, keeps real seeded sessions/DB/WireMock/GCS for flows, limits route mocks to synthetic state branches with a recorded /api/auth/session exception, adds only two agreed server fixes, moves three pure specs to Vitest, and retires Cypress last. Tradeoffs and rejected alternatives are explicit and grounded in ticket constraints. The fifth-fixture UX baseline impact is tracked as F1 under evidence, behavior paths, slices, verification, and risk."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve at worktree HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e: 19 .cy.ts specs with 182 it blocks and per-spec counts match; cypress.config.ts:5-15, cypress/support/commands.ts:14-43, skip sites, package.json:8-9,21,42, scripts/check-e2e-results.mjs:3-5,33-50, workflows, handler/UI ranges, fixtures/reset/auth-seed, 36 unit + 7 component Vitest files, and docs/config references resolve. Supported defects remain: F1 (non-goal of no UX baseline rework and Slice 2/5 all-checks-pass claims contradict per-user UX baselines for admin user rows), F2 (fixtures-data.ts:7-48 citation does not cover events/movies/watch-list/viewing rows at lines 50-115), and F3 (Cypress config reference inventory omits eslint.config.mjs:27 and .gitignore:28-42)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions from grilling round 1 are recorded with reasons: duplicate-log and duplicate-invite fixes, #235/#236 mapping, #239 obsolete and #240 duplicate dispositions, Vitest move, assertion parity with consolidation, real seeded sessions, one worker, expected-count updates per slice. Agent decisions cover branch/stem, slice checkpoints, spec mapping, shared email/route/journal helpers, unverifiedEditor fixture with session exception, no new glossary/ADR, and post-green issue closure. Rejected alternatives are explicit. No decision contradicts ADR 0003 or another accepted doc."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product and scope choices are attributed to human decisions: duplicate invite/log behavior changes, #239/#240 dispositions, #235/#236 verification mapping, Vitest for pure logic, and assertion-parity/consolidation approach. Open questions is None. No product behavior branch is silently assumed. F1 is an unresolved harness/UX baseline interaction and planning gap, not an unrecorded product choice, though the fix may require recording whether additive #371 baseline records are acceptable under the non-goal."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Supported finding F1: the plan adds unverifiedEditor to TEST_USERS/CREDENTIAL_USER_KEYS in Slice 2 and says only user-list fixtures/assertions need adjusting for five credential users (lines 49, 152, 221), but test/e2e/support/db.ts:29 seeds Object.values(TEST_USERS) for every test including UX audit states. The admin-users-admin UX entry at test/e2e/ux/manifest.ts:380 renders three new controls for the fifth user (admin-user-edit/deal/delete and send-verification UUID targets) that are not in test/e2e/ux/baselines.ts, whose 19 admin-users-admin baselines enumerate per-UUID controls for the current five users plus shared nav controls. The plan does not model this edge path. Other paths (loading, empty, error, retry, malformed, lock, delete, duplicate, invite rollback, permission denials, session exception, install modes) are otherwise specified."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Slices are mostly vertical and ordered sensibly (public/pure, account/admin, member states, mutations, Cypress retirement) with observable value and rollback per slice. Supported finding F1 breaks Slice 2 feasibility: Slice 2 adds the fifth credential user and requires all checks and the UX report to pass, while the non-goal at line 36 forbids UX baseline rework and Slice 5 expects 60/474 with zero failed/unbaselined checks. Adding the fixture creates new unbaselined touch-target violations on admin-users-admin at all 8 viewports, so Slice 2 cannot pass as written without an unplanned baseline addition or fixture-scoping change."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Each slice lists commands, targeted specs, expected-count updates, typecheck/lint/build, and check-e2e-results.mjs. Supported finding F1 leaves Slice 2 and Slice 5 verification incomplete: neither names the UX baseline/unbaselined-violation outcome or how the fifth credential user affects admin-users-admin; test/e2e/ux-audit.spec.ts fails on classification.unbaselined and scripts/check-e2e-results.mjs rejects summary.failed and unbaselined violations. F2 and F3 are traceability defects rather than missing commands."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Risks and stop points cover runtime growth, route-mock drift, diagnostic allowlist pressure, failed-invite journal observability, duplicate-log product intent, issue interpretation, and Cypress removal timing, with per-slice rollback. Supported finding F1 is missing from risks and stop points: adding unverifiedEditor invalidates per-user UX baselines and can fail the existing UX audit/CI, while the non-goal says no baseline rework. F3 config references are caught by the final grep verification, though inventory is incomplete."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Current Cypress references verified at README.md:54, test/e2e/README.md:3, docs/agents/release.md:12, and .agents/skills/primitive-first-ui/SKILL.md:18; Slice 5 names all four for update. docs/adr/0003 is historical and consistent with Cypress retirement in #364. No new glossary term or ADR is needed. Manual PWA install boundary remains documented. Missing eslint.config.mjs and .gitignore inventory is a repo-facts/evidence omission (F3); Slice 5 verification grep would catch them."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI, API, and data lenses, trigger paths, and reasons; reused Playwright specs, support files, handlers, unit tests, fixtures, and UX suite resolve in the repo; new shared helpers email.ts, routes.ts, status-aware Mailjet journal helper, and unverifiedEditor fixture are justified and mapped to Slices 2/3 with README docs. No new UI primitive or API schema is proposed. The unverifiedEditor fixture's effect on reused UX baselines is F1 under behavior paths, evidence, slices, verification, and risk."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches filename slug, status draft matches pre-approval state, date 2027-01-01 matches the dated stem, and plan sha256 is ed0b07b08192a38426239a2c0269d3be70a94fbff696111c9fd946a6741e5940. Worktree branch feat/364-playwright-parity and HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e match the plan baseline; plan and challenge reports are untracked, and no earlier dated plan or report was rewritten. docs/reports resolves to the verified worktree docs/reports directory with no symlink redirect; the round-2 destination was new and written through an exclusive no-follow temporary file into the verified directory without overwriting an existing path."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/plans/2027-01-01-playwright-parity.md lines 36, 49, 152, 221-223, 254-256, 264-270",
+      "summary": "Location: non-goal line 36, sessions line 49, planning lenses missing pieces line 152, Slice 2 lines 221-223, Slice 5 lines 254-256, and risks lines 264-270. Trigger: add unverifiedEditor to TEST_USERS/CREDENTIAL_USER_KEYS in Slice 2 as planned and run the existing UX audit. test/e2e/support/db.ts:29 seeds every TEST_USERS entry before every test, so the admin-users-admin UX state at test/e2e/ux/manifest.ts:380 now renders edit, delete, and send-verification controls for the new user UUID. test/e2e/ux/baselines.ts has 19 admin-users-admin touch-target baselines naming per-UUID controls for the current five fixture users plus shared nav controls; none covers the new UUID. Consequence: all 8 viewports record new unbaselined touch-target violations, test/e2e/ux-audit.spec.ts fails its classification.unbaselined assertion, and scripts/check-e2e-results.mjs rejects summary.failed or unbaselined violations, so Slice 2 cannot pass 'all checks pass' and the non-goal of no baseline rework is contradicted. Fix direction: record and plan the required UX handling explicitly, either additive #371 baseline records for the new user's three controls (and revise the non-goal/Slice 2/5 scope and docs to allow that additive baseline update) or scope the unverifiedEditor seed so the admin-users-admin UX state stays unchanged while tests needing the fixture still get it; add UX report/baseline verification and risk/stop-point coverage to Slice 2 and 5."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-playwright-parity.md line 138",
+      "summary": "Location: Repo facts, Playwright harness citation. Trigger: follow the cited range test/e2e/support/fixtures-data.ts:7-48 for fixed users, events, movies, watch-list row, and viewing row. Lines 7-48 contain only TEST_USERS and CREDENTIAL_USER_KEYS; TEST_EVENTS starts at line 50, TEST_MOVIES at 74, TEST_WATCHLIST_ROW at 103, and TEST_VIEWING_ROW at 110. Consequence: the citation does not resolve to all claimed fixture facts and can mislead implementers checking fixture locations. Fix direction: cite the full file range test/e2e/support/fixtures-data.ts:1-115 or split the users citation from the event/movie/watch-list/viewing citations."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-playwright-parity.md line 145 and Slice 5 lines 254-257",
+      "summary": "Location: Repo facts 'Docs and config referencing Cypress' and Slice 5 scope/acceptance. Trigger: inventory and remove every current Cypress reference during Slice 5. eslint.config.mjs:27 configures files ['cypress/**/*.ts', 'test/**/*.ts'] and .gitignore:28-42 contains CypressIO ignore entries; neither is named in the inventory or Slice 5 explicit scope, though Slice 5 says to verify no ESLint or ignore config still references Cypress and the final grep would catch them. Consequence: cleanup checklist misses two tracked config files and acceptance wording ('no Cypress files, dependency, script, workspace build entry, Docker ignore entry, or current doc reference') does not explicitly name ESLint or gitignore entries. Fix direction: cite eslint.config.mjs:27 and .gitignore:28-42 in Repo facts and name updating them in Slice 5 scope and acceptance."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Grilling round 1 human decisions in the plan reflect the 2027-01-01 planning answers; issue #364 remains OPEN with stage:plan and no recorded approval, so the human plan gate remains after this check.",
+      "impact": "medium",
+      "validation": "Human plan review and approval after revisions."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, ticket #364 and related issues #229/#234-#255 via read-only gh, cited repo files, source, tests, fixtures, UX manifest/baselines, workflows, docs, and git metadata. No app tests, builds, Playwright, Cypress, or package commands were run, and no plan, code, docs, or tracker state was edited; only this round-2 report was written.",
+      "impact": "low",
+      "validation": "Run plan verification commands during implementation and validation."
+    },
+    {
+      "text": "The UX baseline finding is based on static inspection of the per-UUID baseline records, seedDatabase looping all TEST_USERS, admin users row button classes, and UX audit baseline matching; the actual failure was not executed because tests were not run.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e after adding unverifiedEditor or confirm by inspecting the resulting UX report unbaselined violations."
+    }
+  ],
+  "openQuestions": [
+    "Should adding unverifiedEditor include additive UX baseline records for the new admin-users row's controls under #371, or should the fixture be scoped so the admin-users-admin UX audit state stays unchanged?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated in fresh context against plan sha256 ed0b07b08192a38426239a2c0269d3be70a94fbff696111c9fd946a6741e5940, ticket #364, related issue #229 and issues #234-#255, and cited repo files at aafd5caaec231b81bd5375c49ca09755f2bdbf3e. Round-1 findings F1-F7 are addressed in the revised plan: unverifiedEditor fixture and recorded /api/auth/session exception, failed-invite journal semantics with status-aware helper, invite creates no identity user, viewer avatar upload wording, 31 consolidated tests, pnpm-workspace/.dockerignore cleanup, and non-default EDITOR invite role assertion. Supported findings remain: F1 high (fifth credential fixture creates unbaselined per-UUID UX touch-target violations on admin-users-admin while non-goal forbids baseline rework), F2 low (fixtures-data citation range), F3 low (eslint.config.mjs and .gitignore Cypress references omitted from inventory/scope). Missing audits: none required for plan stage; runtime/UX behavior was not executed. Risks open: F1 baseline failure and non-goal conflict, consolidated single-worker suite runtime growth, route-state timing/flakiness, and failed-Mailjet stub/journal helper semantics. What would raise confidence: resolve F1 by explicitly allowing additive #371 baselines or scoping the fixture, update Slice 2/5 verification and risks, fix the two citation/scope gaps, then re-check in fresh context. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1 requires revision before human plan approval: adding the fifth credential fixture breaks existing per-user UX baselines on admin-users-admin while the plan's non-goal forbids baseline rework.",
+      "Low findings F2 and F3 address fixture citation range and omitted ESLint/.gitignore Cypress references.",
+      "This is round 2 of revise; the plan is not clear for its gate."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

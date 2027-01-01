@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "write-plan-2026-12-31",
+  "subject": "docs/plans/2027-01-01-playwright-parity.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read GitHub issue #364 and docs/agents/issue-tracker.md. Ticket has Source artifact None (direct ticket), clear problem, intended outcome, evidence, constraints, done criteria, Manual QA, and Follow-up, so source-artifact checks were skipped. No prior stage record existed; created ticket worktree branch feat/364-playwright-parity at .worktrees/feat/364-playwright-parity from origin/main aafd5caaec231b81bd5375c49ca09755f2bdbf3e and recorded stage plan. Baseline on aafd5ca: pnpm test 43 files / 321 tests passed; pnpm test:e2e 44 tests passed in 1.7 minutes with 0 skipped, UX report 60 entries / 474 checks / 0 failed / 0 stale baselines."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Inspected issue #364, related issue #229 and its #234-#255 clauses, GLOSSARY.md, docs/adr/0001-0003, docs/agents/issue-tracker.md, docs/agents/release.md, docs/agents/ui-guidelines.md, .agents/skills/primitive-first-ui/SKILL.md, package.json, playwright.config.ts, scripts/check-e2e-results.mjs, CI workflows, test/e2e harness/support/UX files, all 19 Cypress specs and counts (182 it blocks), fixtures and reset behavior, auth/admin/event/movie/watch-list/profile handlers, authorization middleware and unit tests, page/component data-cy markers, and current Cypress references in configs and docs."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 on 2027-01-01 asked three human decisions; Chris replied 'Yes' accepting: include duplicate-log and duplicate-invite fixes with #239 obsolete and #240 duplicate mappings; move the three pure logic Cypress specs to Vitest; preserve assertion parity with consolidation, real seeded sessions and DB for flows, route mocks only for UI states, one worker, and expected-count updates per slice. Fresh-context plan challenge round 1 returned revise at 72 with 7 findings, round 2 returned revise at 76 with 3 findings, and round 3 passed at 86 with 0 findings after all findings were fixed in the plan. No open questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan docs/plans/2027-01-01-playwright-parity.md has active frontmatter and includes Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, Cypress spec mapping, Issue mapping, five vertical Slices with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, and Open questions set to None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 3 passed all 12 plan checks at confidence 86 with zero findings. The plan grounds assertion parity and consolidation in the existing deterministic harness, moves pure module checks to Vitest, includes two small server fixes, records real versus mocked state boundaries, handles the unverifiedEditor fixture and three additive #371 UX baselines, records session-transition behavior, and documents tradeoffs, rejected alternatives, risks, rollback, and stop points per slice."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR was written. GLOSSARY.md only defines Installed mode, and ADR 0003 already records the accepted deterministic Playwright infrastructure and Cypress retirement in #364. The plan records that no new durable term or ADR was needed; human approval activates the plan and hands off to write-spec."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The unverifiedEditor fixture and three additive #371 UX baseline records are unverified until Slice 2 runs.",
+      "impact": "medium",
+      "validation": "Slice 2 acceptance requires the fixture to sign in and reset per test, UX report 60 entries / 474 checks / 0 failed / 0 unbaselined / 0 stale, and only the three new #371 records matched."
+    },
+    {
+      "text": "Failed-invite journal status visibility and duplicate-log product intent remain runtime checks.",
+      "impact": "medium",
+      "validation": "Slice 2 tests the failed Mailjet response status through a status-aware helper; Slice 4 stops and escalates if duplicate-log rejection conflicts with intended multi-viewing behavior."
+    },
+    {
+      "text": "Single-worker runtime growth from porting 182 tests plus member flows is not yet measured.",
+      "impact": "low",
+      "validation": "Each slice measures pnpm test:e2e runtime and allows consolidation or grouping with assertion parity; dropping tests or adding skips is prohibited."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 3 passed all 12 plan checklist checks at confidence 86 with no findings after rounds 1-2 findings were fixed. Evidence tested includes issue #364, related issue #229, all cited repo files, Cypress and Playwright inventories, fixtures, handlers, authorization, UX manifest/baselines, workflows, configs, and all challenge reports. Missing audits: none required at plan stage. Open implementation risks are runtime, route-state timing, expected diagnostics allowlist pressure, failed-invite journal status observability, duplicate-log product intent, and unexecuted ux baseline behavior. What would raise confidence: run pnpm test:e2e with the new fixture and confirm 60 entries / 474 checks / zero failed / zero stale, plus targeted Slice 2 and Slice 4 flow runs.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is a human gate; Chris replied 'Approve' on 2027-01-01 after the round 3 pass/proceed overview.",
+      "The plan was challenged in fresh context and passed at round 3 with no findings; the revise cap did not trigger."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 5,
+    "plan.questions": 3,
+    "plan.rounds": 1,
+    "plan.confidence": 86,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
