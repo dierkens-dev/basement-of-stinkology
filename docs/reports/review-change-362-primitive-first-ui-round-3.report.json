@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/362-primitive-first-ui",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit SHA 8beec21fce66cbba0dd9862c0a67f3c0051786bd; code head 530c2c923500e10a5259be75d31ed274fa9fc0ef; worktree clean."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed 90; review-2 spec challenge round 1 pass/proceed 94; no missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses round 3: behavior 92, architecture 92, tests 90, security 88."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge verified all lens findings against worktree, lockfile diff, and Nuxt/vue-router behavior; merged duplicates into R3-F1..F3, accepted three low/fix findings, rejected none, overall confidence 92."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No findings rejected; J2 TSX gap duplicated across behavior/architecture/tests; report version mismatch duplicated behavior/architecture."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Runtime and plan behavior have no regressions; R3-F1 test coverage and R3-F2 report evidence only."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "J1/J2 implementation clean; other architecture checks pass; R3-F1/R3-F2 remain."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "pnpm test 37 files/286 tests, pnpm lint, pnpm typecheck pass per judge/lens; J2 TSX gap R3-F1 remains."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "No current user-controlled closeTo callers and no secret/data/auth/permission changes; latent validation gap R3-F3 low/fix accepted."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "fail",
+      "evidence": "Round 1 partial/revise, round 2 partial/revise, round 3 accepts three fix findings -> third consecutive failed round. Outcome fail, recommendation escalate, humanReview required with reason fix-loop-cap; further fix round needs explicit human authorization."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-F1",
+      "severity": "low",
+      "summary": "test/unit/ui-primitives-eslint.spec.ts:179-192 | J2 requires Vue and TSX tests for btn!, !btn, hover:input-error! failing and !mt-0 passing; TSX only tests !btn. Fix: add TSX assertions for btn!, hover:input-error!, and allowed !mt-0.",
+      "evidence": "Round 3 lens/judge evidence at test/unit/ui-primitives-eslint.spec.ts:179-192: J2 requires Vue and TSX tests for btn!, !btn, hover:input-error! failing and !mt-0 passing; TSX only tests !btn. Fix: add TSX assertions for btn!, hover:input-error!, and allowed !mt-0.",
+      "location": "test/unit/ui-primitives-eslint.spec.ts:179-192"
+    },
+    {
+      "id": "R3-F2",
+      "severity": "low",
+      "summary": "docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32 | Report says removed duplicate @babel/template 7.28.2, actual removed version is 7.27.2. Fix report evidence to 7.27.2.",
+      "evidence": "Round 3 lens/judge evidence at docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32: Report says removed duplicate @babel/template 7.28.2, actual removed version is 7.27.2. Fix report evidence to 7.27.2.",
+      "location": "docs/reports/implement-ticket-362-primitive-first-ui-review-2.report.json:32"
+    },
+    {
+      "id": "R3-F3",
+      "severity": "low",
+      "summary": "src/components/ui/Modal.tsx:33-43 | validCloseTo accepts protocol-relative/backslash targets //evil.example and /\\evil.example and object path //evil.example because startsWith('/') and non-empty path checks. Nuxt treats them as external, making backdrop link external while Escape emits close. No current user-controlled caller. Fix reject // and /\\ prefixes and require object path starts with single /; add tests for strings/objects rendering backdrop/Escape.",
+      "evidence": "Round 3 lens/judge evidence at src/components/ui/Modal.tsx:33-43: validCloseTo accepts protocol-relative/backslash targets //evil.example and /\\evil.example and object path //evil.example because startsWith('/') and non-empty path checks. Nuxt treats them as external, making backdrop link external while Escape emits close. No current user-controlled caller. Fix reject // and /\\ prefixes and require object path starts with single /; add tests for strings/objects rendering backdrop/Escape.",
+      "location": "src/components/ui/Modal.tsx:33-43"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 3 hit the three-round fix-loop cap with three low-severity accepted findings; no runtime regression and all local/Playwright checks pass.",
+      "impact": "low",
+      "validation": "Human authorization needed to apply the three fixes and run review round 4 or accept residual risk."
+    }
+  ],
+  "openQuestions": [
+    "Authorize one more review-fix round for R3-F1..R3-F3, or accept residual low risk and proceed to validation?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and judge verified the worktree; all runtime/behavior fixes pass, pnpm test 37/286, lint/typecheck pass. Accepted low findings R3-F1..F3 remain due to fix-loop cap; no missing audits. What raises confidence: apply the three mechanical fixes, rerun checks, and fresh review round 4 with human authorization.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap: three consecutive failed review rounds (partial/revise, partial/revise, fail/escalate)",
+      "Three low accepted findings R3-F1..R3-F3 need human authorization to fix in an additional round or accept residual risk."
+    ]
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 6,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 92,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
