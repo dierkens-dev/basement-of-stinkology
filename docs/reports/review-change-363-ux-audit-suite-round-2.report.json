@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/363-ux-audit-suite",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit SHA 21acff3992e2bec012b6d1fe0ea286474581e9d6; code head d6f4959fe96ef0737bcc8d373f65c550572a423e; worktree clean at review time."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed confidence 85; active review-fix spec challenge round 3 pass/proceed confidence 89, findings 0, missing audits 0; approvals/active plan and review-1 spec revision recorded."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh-context lenses ran: behavior and plan conformance (no findings), architecture and maintainability (2), tests and edge cases (5), security and data safety (1)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge verified all 8 lens findings against reviewed commit and base/source/tests/spec; merged S1/T3 and A2/T5, accepted 6 fix findings J1-J6 (J1/J2 medium, J3-J6 low), no rejections, overall confidence 90, verdict revise."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings rejected; duplicates merged into J1 and J6."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "No behavior or plan conformance findings; review-fix F1-F10 present and review round 1 items resolved."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Confirmed J5 dead markerSelectorFromAttributes export vs duplicated browser marker logic; J6 unknown-invariant guard untested and diagnostics boundary cases missing."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Confirmed J2 brittle positional admin delete baseline and baseline scope/count mismatch; J3 vacuous listener-detachment assertion; J4 negative modal content test lacks skip-keyboard proof/missing-selector variant; J5/J6 merged with architecture."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Confirmed J1 vacuous editor absence checks for set-event-active/unlock-event on stinkfest-25; merged with tests lens; no secret or data safety issues."
+    }
+  ],
+  "findings": [
+    {
+      "id": "J1",
+      "severity": "medium",
+      "summary": "Fix: Editor role absence assertions for set-event-active and unlock-event on /events/stinkfest-25 are vacuous. stinkfest-25 is seeded active and unlocked, so those controls never render for any role there. Assert editor absence on stinkfest-23 for set-event-active and stinkfest-24 for unlock-event where admin sees them, keeping lock-event absence on stinkfest-25.",
+      "evidence": "test/e2e/ux-roles.spec.ts:317-337 asserts absence of set-event-active, lock-event, unlock-event on stinkfest-25. fixtures-data.ts:49-70 seeds active stinkfest-25 unlocked, locked stinkfest-24, archived stinkfest-23; db.ts:56 inserts ActiveEvent. src/pages/events/[slug].vue:113-168 renders set-event-active only for admin when !activeEvent, lock-event for admin when !isLocked, unlock-event in admin locked branch. Admin test at ux-roles.spec.ts:373-404 confirms set-event-active visible on stinkfest-23 and unlock-event on stinkfest-24.",
+      "location": "test/e2e/ux-roles.spec.ts:317-337; src/pages/events/[slug].vue:113-168; test/e2e/support/fixtures-data.ts:49-70; test/e2e/support/db.ts:56; test/e2e/ux-roles.spec.ts:373-404"
+    },
+    {
+      "id": "J2",
+      "severity": "medium",
+      "summary": "Fix: Review-fix adds 12 admin-users-admin touch-target baselines including positional fallback tbody:nth-of-type(1) > tr:nth-of-type(1) > td:nth-of-type(7) > button:nth-of-type(1) for disabled current-user delete. Any row order/column change makes that baseline stale. Add stable additive data-cy markers on admin row action controls including disabled delete, regenerate affected targets, and reconcile spec/report baseline count to 278.",
+      "evidence": "git diff 451cc8e..d6f4959 -- test/e2e/ux/baselines.ts shows two upload target updates plus 12 admin-users-admin records at lines 3670-3932; line 3926 target is positional fallback. src/pages/admin/users.vue renders row edit/delete links and disabled UiButton without data-cy markers. Review-fix spec :139 says only two baseline records change; implement report assumptions says 266 while tests-pass says 278; .e2e/ux-report.json has 278 matched. New records follow declaredScroller no longer skipping touch-target checks at invariants.ts:551-581.",
+      "location": "test/e2e/ux/baselines.ts:3670-3932,3926; src/pages/admin/users.vue:45-128; docs/specs/2027-01-01-ux-audit-suite-review-1.md:139; docs/reports/implement-ticket-363-ux-audit-suite.report.json"
+    },
+    {
+      "id": "J3",
+      "severity": "low",
+      "summary": "Fix: Modal listener-detachment test cannot detect a leaked document keydown listener because handleKeydown returns early when props.open is false. Spy on document.addEventListener/removeEventListener to prove open:false mount attaches no keydown listener and true->false/unmount remove it.",
+      "evidence": "test/component/modal.spec.ts:286-319 dispatches Escape after setProps open:false and on open:false mount, asserting only navigateTo not called. Modal.tsx:79 returns early when !props.open; onMounted :141-146 attaches only if open; watch :149-159 calls detach on false; onBeforeUnmount :161-163 detaches. Removing detach from watch or mounting unconditionally still passes.",
+      "location": "test/component/modal.spec.ts:286-319; src/components/ui/Modal.tsx:60-66,79,141-163"
+    },
+    {
+      "id": "J4",
+      "severity": "low",
+      "summary": "Fix: Negative modal content test only checks routeLoadFailed and some route-load violation; it does not prove keyboard checks were skipped or assert no dialog-focus-escape, and second case only tests text mismatch. Assert exact route-load violations and absence of dialog-focus-escape, pin targets, and add missing-selector variant with visible .modal-box alongside text mismatch.",
+      "evidence": "test/e2e/ux-invariants.spec.ts:400-460 sets dialog without .modal-box, then visible .modal-box with h2 Incomplete and requiredContent .modal-box h2 text Expected, asserting only routeLoadFailed and some route-load. invariants.ts:840-846 returns early on missing dialog/.modal-box and :850-855 returns contentIssues; continuing into focus/Tab/Escape while returning routeLoadFailed true would still pass.",
+      "location": "test/e2e/ux-invariants.spec.ts:400-460; test/e2e/ux/invariants.ts:840-855"
+    },
+    {
+      "id": "J5",
+      "severity": "low",
+      "summary": "Fix: markerSelectorFromAttributes in target.ts is exported but unused while browser markerFor in invariants.ts duplicates marker loop and data-ux-scroll horizontal special case. Remove dead export or generate marker selector mapping from shared MARKER_ATTRIBUTES definition and use same shared mapping in Node and browser evidence collection.",
+      "evidence": "test/e2e/ux/target.ts:22-34 defines markerSelectorFromAttributes; grep finds only that definition. test/e2e/ux/invariants.ts:29-39 duplicates loop and horizontal special case; :687-699 passes markerAttributes/textLimit but not marker value mapping. test/unit/ux-target.spec.ts only asserts MARKER_ATTRIBUTES ordering and describeTarget.",
+      "location": "test/e2e/ux/target.ts:22-34; test/e2e/ux/invariants.ts:29-39,687-699"
+    },
+    {
+      "id": "J6",
+      "severity": "low",
+      "summary": "Fix: Spec-mandated unit boundary cases are missing. Add cast invalid invariant case asserting validateBaselines throws in ux-baselines.spec.ts; add diagnostics cases for wrong issue.kind and missing/unparseable issue.url asserting non-consumption and diagnostics violation.",
+      "evidence": "test/unit/ux-baselines.spec.ts:113-131 lacks unknown invariant though spec review-1 :381 requires rejection; guard at baselines.ts:3935,3968. test/unit/ux-diagnostics.spec.ts:90-145 lacks wrong-kind and missing/unparseable URL cases though spec :50 and :374-375 require exact kind and URL path match.",
+      "location": "test/unit/ux-baselines.spec.ts:113-131; test/e2e/ux/baselines.ts:3935,3968; test/unit/ux-diagnostics.spec.ts:90-145"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review round 2 was read-only; no code, ticket, or worktree changes during lenses/judge, and full test suites were not rerun inside review.",
+      "impact": "low",
+      "validation": "Existing code head checks from implement pass; rerun full checks after J1-J6 fixes and fresh review round 3."
+    },
+    {
+      "text": "J1-J6 stay within approved plan behavior/scope and are test/contract/baseline hygiene fixes; Advisory F11 shared issues array remains recorded residual risk.",
+      "impact": "low",
+      "validation": "Spec review-fix revision 2, implement fixes, fresh review round 3 evaluation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Four lenses and separate judge evaluated reviewed commit 21acff3992e2bec012b6d1fe0ea286474581e9d6 against approved plan/spec, round-1 fixes, source, tests, and reports. Judge accepted 6 fix findings J1-J6 (none block/escalate), no rejections, confidence 90, no missing audits. Residual risks: F11 shared issues array, baseline breadth/staleness, runtime measurement, manual QA boundary, targeted-reporter friction. What would raise confidence: implement J1-J6, rerun full checks, fresh review round 3, then validation deliberate failures.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 8,
+    "review.findings_accepted": 6,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
