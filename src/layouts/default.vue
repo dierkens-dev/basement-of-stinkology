@@ -78,11 +78,13 @@ async function refreshMovies() {
 
 <template>
   <div v-if="user" class="drawer h-full">
+    <!-- eslint-disable-next-line ui-primitives/no-raw-controls -- DaisyUI drawer checkbox must be a raw input -->
     <input id="main-nav-drawer" type="checkbox" class="drawer-toggle" />
     <div class="drawer-content flex flex-col min-h-full">
       <div v-if="user" class="navbar shadow bg-base-100 fixed z-10">
         <div class="navbar-start">
           <div class="flex-none xl:hidden">
+            <!-- eslint-disable ui-primitives/no-control-classes -- DaisyUI drawer trigger label must target the drawer checkbox -->
             <label
               for="main-nav-drawer"
               aria-label="open sidebar"
@@ -92,6 +94,7 @@ async function refreshMovies() {
               <v-icon name="px-menu" />
               <span class="sr-only">Main Menu</span>
             </label>
+            <!-- eslint-enable ui-primitives/no-control-classes -->
           </div>
 
           <UiButtonLink
@@ -108,6 +111,7 @@ async function refreshMovies() {
             <ul class="menu menu-horizontal px-1 items-center gap-2">
               <li v-if="isEditor(user)">
                 <details class="dropdown">
+                  <!-- eslint-disable-next-line ui-primitives/no-control-classes -- Watch Lists dropdown disclosure uses summary -->
                   <summary class="m-1 btn-ghost cursor-pointer">
                     Watch Lists
                   </summary>
@@ -150,6 +154,7 @@ async function refreshMovies() {
               </li>
 
               <div class="dropdown dropdown-end">
+                <!-- eslint-disable ui-primitives/no-control-classes -- Avatar dropdown trigger label uses label focus behavior -->
                 <label
                   tabindex="0"
                   class="btn btn-outline btn-circle btn-primary focus-within:border-2"
@@ -170,6 +175,7 @@ async function refreshMovies() {
                     <span class="text-xl uppercase">{{ user.email[0] }}</span>
                   </div>
                 </label>
+                <!-- eslint-enable ui-primitives/no-control-classes -->
                 <ul
                   class="menu dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box"
                 >
