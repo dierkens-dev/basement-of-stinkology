@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-4.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised review-4 spec (sha256 87e453b47e228df5c3cf1f643c716176edf76111373d2a7256b84d6502b49d97, status draft), review-3 active spec (superseded by review-4 per frontmatter), review-2/review-1/original superseded specs, active plan docs/plans/2026-12-31-primitive-first-ui.md (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review-change-362-primitive-first-ui-round-4.report.json (sha256 584151c0ecbbf2e2ffd71743a9b9fcb1ac1bb4f1286c418189e7e411d0c67c6e; R4-F1 low), round-1 review-4 spec challenge report (sha256 9966d7286c3a1a5998f92645408ebb9a1e87fc4c2f080867ed322b9fbebf4da6; one medium regex lint finding), issue #362 via read-only gh (OPEN, stage:spec, sdlc-state lastTransitionReason human authorized additional review-fix round for R4-F1 after fix-loop cap), linked issue #358 (OPEN), AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, docs/agents/ui-guidelines.md, plan challenge round 4 pass/proceed 90, review-3 spec challenge round 2 pass/proceed 92, prior write-spec/implement reports. R4-F1 traces directly to plan Slice 4 modal behavior line 210 (invalid or missing closeTo emits close instead of throwing navigation) and original spec modal contract lines 126-130; the revision only tightens validation and tests, dropping no base-contract scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision is introduced. The accepted R4-F1 fix direction is to reject tab/LF/CR and preferably all control/whitespace/backslash characters in root path validation and add string/object tests. The revision adopts the full preferred set with the exact lint-clean regex /^\\/(?!\\/)[^\\\\\\s\\p{Cc}]*$/u at line 23, keeps the existing object name allowance, Escape rejection handling, and backdrop close-button fallback, and lists exact test values. This is a mechanical response to the accepted finding, not a new design choice."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints resolve against current worktree HEAD e10f65f: src/components/ui/Modal.tsx:33-40 still has isRootedPath accepting any slash string except leading // and /\\, so the R4-F1 control-character gap is present and the replacement target exists; test/component/modal.spec.ts:69-122 is the existing invalid/valid closeTo suite, and its current loop includes //, /\\, relative, and empty invalid cases while valid /events/x, { path: \"/events\" }, and { name: \"events\" } cases pass. all 16 current src UiModal close-to call sites (AddMovie parentPath plus 15 static/template page close-to attributes) pass single-slash-rooted paths at /events, /users, or /admin, and AddMovie derives parentPath from a slash-rooted route path, so the tightened check does not break current callers. Spec line 23 now names the lint-clean regex that passes the repo ESLint config."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Validation shape is exact and the round-1 finding is fixed. The spec-prescribed regex /^\\/(?!\\/)[^\\\\\\s\\p{Cc}]*$/u was tested in the repo under its effective ESLint config for src/components/ui/Modal.tsx (no-control-regex severity 2): full eslint --stdin on a used exported const snippet exited 0 with no messages, and ESLint Linter verify returned []. Runtime testing with Node confirmed it accepts /, /events, /events/x, /events?x=1, and /café, and rejects //evil.example, /\\evil.example, tab/LF/CR targets such as /\t/evil.example, the listed tab+backslash case, spaces, literal backslashes, NUL, DEL, U+0085, NBSP, relative paths, and the empty string (19 cases, 0 mismatches). Data shape line 28 matches the code contract: single-slash rooted paths with no backslash, control, or whitespace characters are valid string/object path targets; non-empty route names remain valid."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Spec line 24 names test/component/modal.spec.ts and lists invalid runtime strings with tab, LF, CR at index 1 and tab+backslash combinations: \"/\\t/evil.example\", \"/\\n/evil.example\", \"/\\r/evil.example\", \"/\\t\\\\evil.example\", plus { path: ... } object equivalents. It asserts backdrop close button renders, Escape and click emit close, and navigateTo is not called, and preserves valid /events/x, { path: \"/events\" }, and { name: \"events\" } tests. The tests are non-vacuous: current isRootedPath accepts all four strings and object paths, renders a backdrop NuxtLink instead of a button, and calls navigateTo on Escape. Prior invalid //, /\\, relative, and empty cases remain in the existing suite and the new regex rejects them."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo package.json scripts: pnpm test (vitest run), pnpm typecheck (nuxi typecheck), pnpm lint (eslint .), pnpm build (nuxt build), pnpm exec prettier --check pnpm-lock.yaml, and pnpm test:e2e (playwright test plus scripts/check-e2e-results.mjs with EXPECTED_TESTS=21 confirmed). No route, catalog, or Cypress behavior change requires additional browser checks. Static challenge did not run these commands; the spec-prescribed regex was separately checked against the effective ESLint config and passed, removing the round-1 lint conflict."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs section states the post-pass transition: review-4 spec active and review-3 superseded, write docs/reports/write-spec-2027-01-01-primitive-first-ui-review-4.report.json, and write the implementation report. Current pre-gate statuses match: review-4 draft, review-3 active, review-2/review-1/original superseded, plan active. docs/agents/ui-guidelines.md:49 UiModal contract remains accurate because it does not claim a looser closeTo grammar. Rollback is revert of the review-4 commit with no API or data changes."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope is limited to R4-F1: replace isRootedPath validation in src/components/ui/Modal.tsx and add modal component tests. No runtime primitive API redesign, dependency/lockfile change, catalog change, docs rewrite, Cypress removal, search-result extraction, page CSS, or unrelated UI work. The human-authorized extra fix round is recorded in ticket #362 sdlc-state and the review-4 source line; the validation fix stays inside approved plan Slice 4 scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None. R4-F1 has explicit source, touchpoint, validation shape, exact tests, verification, docs transition, and rollback. The round-1 lint-regex defect is resolved in the spec text, and no hidden product or behavior question remains deferred to implementation."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "review-4 spec is a new untracked file on feat/362-primitive-first-ui at HEAD e10f65f; frontmatter title, status draft, date 2027-01-01, and Supersedes review-3 follow revision-spec convention. Filename date 2026-12-31 with frontmatter date 2027-01-01 has repo precedent (2026-12-24-access-hardening-phase-1-review-2/3). Highest prior report for artifact key 2027-01-01-primitive-first-ui-review-4 is round 1 (partial/revise), so this round 2 is pass and the consecutive revise streak is 1, below the 3-round cap. docs/reports resolves to the real directory inside the worktree with no symlink redirect; the destination was absent and is written via an exclusive no-follow temporary file in that directory before rename. The caller-specified report key uses 2027-01-01 to match the spec frontmatter date and round 1 report."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This challenge was static and read-only against worktree HEAD e10f65f with the untracked review-4 spec as artifact; pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, and pnpm test:e2e were not run. The regex was checked via ESLint CLI stdin on an exported const snippet and Node runtime tests, not by editing Modal.tsx.",
+      "impact": "medium",
+      "validation": "Implement R4-F1 per the spec, then run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm exec prettier --check pnpm-lock.yaml, and pnpm test:e2e (21)."
+    },
+    {
+      "text": "Human authorization for an additional review-fix round after the round-4 fix-loop cap is recorded in ticket #362 sdlc-state lastTransitionReason and the spec source line; no separate authorization artifact was inspected.",
+      "impact": "low",
+      "validation": "Ticket #362 sdlc-state stage remains spec with human authorization recorded."
+    },
+    {
+      "text": "All current 16 src UiModal close-to callers use single-slash-rooted paths or /events/${slug} templates, and AddMovie parentPath derives from a slash-rooted route path, so rejecting control/whitespace/backslash characters does not break current routes.",
+      "impact": "low",
+      "validation": "Run modal component tests and targeted modal Cypress specs if environment allows."
+    },
+    {
+      "text": "The caller-requested report path uses key 2027-01-01 while the artifact filename stem is 2026-12-31; prior review-4 challenge report round 1 uses the same key.",
+      "impact": "low",
+      "validation": "Downstream gate should look up the report at docs/reports/challenge-artifact-spec-2027-01-01-primitive-first-ui-review-4-round-2.report.json."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised review-4 spec sha256 87e453b47e228df5c3cf1f643c716176edf76111373d2a7256b84d6502b49d97, prior specs, active plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), review round-4 report R4-F1 (sha256 584151c0ecbbf2e2ffd71743a9b9fcb1ac1bb4f1286c418189e7e411d0c67c6e), round-1 review-4 spec challenge report (sha256 9966d7286c3a1a5998f92645408ebb9a1e87fc4c2f080867ed322b9fbebf4da6), issues #362/#358 via read-only gh, AGENTS/issue-tracker/release contract/glossary/ADRs/ui-guidelines, checker/implement/write-spec reports, cited Modal.tsx and modal.spec.ts, all src UiModal close-to callers, package.json scripts, scripts/check-e2e-results.mjs EXPECTED_TESTS 21, ESLint effective config for src/components/ui/Modal.tsx, and docs/reports containment. Round-1 finding spec-shapes-control-regex-lint is fixed: the revised regex /^\\/(?!\\/)[^\\\\\\s\\p{Cc}]*$/u passes no-control-regex severity 2 with zero ESLint messages and rejects tab/LF/CR, whitespace, backslash, and control characters while accepting valid rooted paths. R4-F1 is mechanically covered with exact string/object tests within plan scope. Risks left open: implementation and new tests not yet written or run; full verification commands not executed; static correction of 16 current callers only. Missing audits: none. What would raise confidence: implement R4-F1, run all verification commands, and complete a fresh review round. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 93,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 3,
+    "challenge.audits_missing": 0
+  }
+}
