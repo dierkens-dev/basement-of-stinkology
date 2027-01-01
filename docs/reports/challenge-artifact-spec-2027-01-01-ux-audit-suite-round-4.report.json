@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised spec sha256 6c884abaafc63c85ae84951a23a681ac2915129d30b77097133fa6db1bf85e06, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized no-status hash 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 matches ticket #363 plan gate), ticket #363 via read-only gh (OPEN, stage:spec, plan approval 2027-01-01T14:19:09Z), source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge round-4 report (pass/proceed confidence 85), and prior spec rounds 1-3. All three plan slices, 60 manifest entries, 8 viewports, 17+ modal surfaces, interaction states, 5 role checks, UiModal fix, report/baselines, workflow upload, and docs trace to the active plan. Round-3 findings F1-F6 are addressed: viewportId is now a statusViolation argument and in ExpectedDiagnosticContext (:60,:98,:151,:167), role /admin/users denial is request-only (:158,:161), nestedScroll has declaredScroller and cards/lists/interactive have inModal (:48,:91), touch-target browser size/exemption test exists (:166), fixed-action sample inset formula is explicit (:87), and escapeAttributeValue no longer truncates attributes (:69-70). Remaining findings are mechanical evidence-shape and test coverage defects, not dropped plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan: manifest routes/roles/modal fixtures trace to plan :58-65 and fixtures-data.ts; 8 viewports trace to ticket/plan :25/:67; 44x44 rule and inline prose/footer exemption trace to human decision 2A (plan :137); no screenshots to 3A (:138); UiModal focus/Escape to plan :86; narrow exact baselines/stale failure/tickets to 1A (:136) and plan :88-100; request-only admin denial and unverified home-error/verify note match existing authorization and HomeHub behavior; no CHANGELOG to plan :206. Remaining evidence-field and test-gap findings are mechanical spec-shape issues, not unflagged product decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against worktree HEAD fe1deb3 (docs approval commit) and cited files: test/e2e/support/test.ts TrackedPage/harness/diagnostics/network guard; fixtures-data.ts fixed user/event/movie/watch-list/viewing IDs; playwright.config.ts reporters/projects; scripts/check-e2e-results.mjs EXPECTED_TESTS=21 and stats checks; both workflow E2E jobs failure-only upload; Modal.tsx dialog/backdrop/keydown Escape; modal.spec.ts detached Escape tests; layouts/default.vue fixed navbar pt-16 xl:pt-20, container pt-20 unverified warning, drawer calc(100dvh-4rem), avatar trigger/dropdown, main-nav-drawer checkbox and sign-out-mobile; Card.vue badge; events/index.vue fixed action and repeated .stats (DaisyUI 5.8.3 .stats has overflow-x:auto, so nested-scroll detection reaches it); events/[slug].vue fixed groups and hover-only action span; watch-list.vue/what-to-watch.vue fixed UiButtonLink roots and hover-only markup; admin/users.vue overflow-x-auto table wrapper and fixed invite; all 17 modal pages with matching headings/closeTo/query IDs (verified edit/remove/profile-edit/admin-edit/admin-delete/admin-send-verification/remove-watch-list text and IDs); dev/ui.vue Modal catalog; authorization middleware; ui-guidelines/release/README/e2e README docs; 37 unit/component spec files; 21 existing Playwright tests (20 Chromium + auth.setup); #359 OPEN. Counts verified statically: 60 entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474; new 8+5+6=19 tests gives EXPECTED_TESTS=40. Missing evidence fields/targets are recorded under spec-shapes rather than missing file touchpoints."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Spec defines BrowserIssue, target descriptor precedence/escaping, viewport/report/baseline/setup/manifest shapes, UxLayoutEvidence, UxCheckResult/Part, ExpectedDiagnosticContext, and dialog/role helpers. Supported findings remain: F1 header-clearance evidence stores only mainContent wrapper target/rect with no first-visible-child rect/target, no scroll-to-top step for header measurement, and no violation target; F2 UxLayoutEvidence.nestedScroll lacks inModal although line 91 scopes nested-scroll checks to dialog descendants when a dialog is open; F4 drawer evidence has only panelRect/signOutRect with no descriptors and rule gives no invariant id or violation target; F5 subresource failure invariant id is written as `images-assets`/`route-load` without mapping failure type to one invariant."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests cover geometry/target/baselines/diagnostics/manifest units, modal component additions including document Escape/focus trap/no-content focus/cleanup, synthetic #347/#359/hidden-hover/self-marked-fixed-action/negative-route-load cases, 8 viewport audit tests, 5 role tests, and deliberate failures 11-16. Fail F3: the 44px touch-target browser test (:166) covers inline anchors only inside p/footer plus an inline-block anchor, so an implementation that exempts every computed-inline anchor regardless of nearest ancestor passes all listed tests contrary to line 89 and plan :81/:137; no inline anchor in nav/div outside p/footer asserts a violation. F1/F4/F5 also lack direct assertions for header clearance after scroll-to-bottom setup and drawer/subresource violation invariant/target."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded: pnpm install --frozen-lockfile, pnpm test (37 existing files/286 tests plus new unit/component), typecheck, lint, build, E2E_SKIP_BUILD=1/full pnpm test:e2e with expected `E2E results ok: 40 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`, targeted `pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list` (avoids reporter empty-parts failure), pnpm dev --port 3100 /dev/ui contract marker, prettier + grep checks for ux-audit-report and if: always() in both workflows, deliberate failures 11-16, linked open issue checks, and git diff scope review against a1100ed..HEAD. Commands were not executed in this read-only check; failure coverage gaps are recorded under spec-tests."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover test/e2e/README.md (manifest/viewports/invariants/tolerances/exemptions/modal-backdrop exclusion/inline exemption/self-marked fixed actions/hidden hover pre-focus/list row descendants/markers/setup mapping/baseline policy/report schema/CI ux-audit-report with if: always()/count updates/manual boundary/global setup report absence), README.md Testing pointer, docs/agents/release.md ux-audit-report artifact and manual-boundary replacement of shell responsiveness bullet, docs/agents/ui-guidelines.md UiModal contract and additive markers, src/pages/dev/ui.vue contract text with data-cy marker, no CHANGELOG entry decision, no generated/migration/Prisma files, and rollback/stop points. Both workflow files are explicit touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan: additive data-cy/data-ux markers on existing elements, shared UiModal accessibility behavior, new UX test/runner/report/baseline files, narrow baseline records tied to four new linked tickets plus #359, request-only role denials, CI report upload, and docs. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled; four linked ticket titles match tracker template sections and no labels unless required."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:437-439) states None and that plan behavior, scope, role ownership, 404 diagnostic handling, fixed-action coverage, /dev/ui catalog, and baseline ticket policy are settled. No hidden planning or product decision remains: F1-F5 are mechanical evidence-shape, invariant/target naming, and test-coverage gaps fixable in a fresh spec revision without returning to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; file is a new untracked dated spec, no rewritten dated record; plan status active at HEAD fe1deb3; ticket #363 OPEN with stage:spec label and plan approval recorded; spec hashes to exact checked content sha256 6c884abaafc63c85ae84951a23a681ac2915129d30b77097133fa6db1bf85e06; plan provenance note (:12) verified raw 860d4062 and normalized 2f1d8364; round-4 draft hash a4fcfc03 not independently recomputed because draft is not present."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :80, :85, :105, :114, :152; docs/plans/2027-01-01-ux-audit-suite.md:71. Trigger: implement `collectPageInvariants`/`readLayoutEvidence` and run signed-in entries, especially `events-editor-bottom` (`scroll-to-bottom`) or any signed-in route. The header-clearance rule compares the first visible child of `[data-ux-main-content]` top against `fixedHeader.bottom - 1`, but `UxLayoutEvidence.mainContent` stores only one `{ target, rect }`; there is no first-visible-child target/rect. In `layouts/default.vue` the fixed navbar is out of flow, so the content wrapper rect starts at y=0 while its first child starts at 64/80px (pt-16/pt-20), and the runner never scrolls to page top before header measurement (plan :71 requires scrolling to page top for header checks; `events-editor-bottom` leaves the page at bottom so main content top is negative). The rule also does not state the violation target or invariant for header clearance. Consequence: a literal Node evaluator produces false `header-clearance` violations on signed-in entries or implementers must invent extra evidence, scroll sequencing, and target naming, causing rework and baseline/report drift. Fix direction: add first-visible-child target/rect to `UxLayoutEvidence` (or define `mainContent` as that first visible child), require `collectPageInvariants`/`readLayoutEvidence` to scroll to window top before measuring fixedHeader and main content while fixed-action sampling scrolls to max offset separately, specify the `header-clearance` violation target and invariant, and add a scrolled-entry header-clearance test case.",
+      "evidence": "Spec :48 `mainContent: { target: UxTargetDescriptor; rect: Rect } | null` and `fixedHeader: { target; rect } | null`; :85 rule references 'the first visible child of [data-ux-main-content]'; :105 runner order calls collectPageInvariants after setup mapping with no scroll-to-top step; :114 scroll-to-bottom setup leaves page at document bottom; plan :71 says evaluator 'scrolls to page top for header checks'; src/layouts/default.vue has fixed `.navbar` and content wrapper with conditional `pt-20` or `pt-16 xl:pt-20`.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md UxLayoutEvidence and header readLayoutEvidence"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :80, :87, :90-91. Trigger: implement `readLayoutEvidence` and the Node evaluator with modal state scope. `UxLayoutEvidence.nestedScroll` entries contain only `target`, `scrollWidth`, `clientWidth`, and `declaredScroller`, with no `inModal` scope flag, while `cards`, `lists`, and `interactive` include `inModal` and line 91 says nested-scroll checks apply to dialog descendants only when a dialog is open. Node cannot determine dialog membership from nestedScroll fields alone; `modalBox.descendants` cross-matching by descriptor is not specified. Consequence: implementers must add an unstated field, pre-filter in the browser, or cross-match descriptors, risking inconsistent nested-scroll modal results and baselines. Fix direction: add `inModal: boolean` to `nestedScroll` evidence entries (matching cards/lists/interactive) or explicitly state that browser collection pre-filters non-exempt and modal-scoped candidates, align the rule text, and cover a nested-scroll element inside an open dialog in a synthetic or unit test.",
+      "evidence": "Spec :48 `nestedScroll: Array<{ target: UxTargetDescriptor; scrollWidth: number; clientWidth: number; declaredScroller: boolean }>`; :48 `cards`/`lists`/`interactive` carry `inModal`; :87 nested-horizontal-scroll rule; :90-91 modal state scope limits nested-scroll checks to dialog descendants; round-3 F3 added declaredScroller to nestedScroll and inModal to cards/lists but left nestedScroll without inModal.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md UxLayoutEvidence.nestedScroll and modal scope"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:88-89, :166, :342, :344; docs/plans/2027-01-01-ux-audit-suite.md:81, :137. Trigger: implement the 44x44 touch-target rule and inline exemption; run the listed browser test. The test includes an inline 20px link inside `<p>`, an inline 20px link inside `<footer>`, and an inline-block 20px anchor, but no computed-inline anchor outside `p`/`footer` (for example inside `<nav>` or a `<div>`). An implementation that exempts every computed-inline anchor regardless of ancestor passes every listed test while violating the spec rule that the nearest ancestor must be `p` or `footer` and human decision 2A. Consequence: under-sized inline nav/list controls can escape detection and baselining silently. Fix direction: add a computed-inline anchor outside `p`/`footer` (such as in `<nav>` or a plain `<div>`) asserting a `touch-target` violation, keep the p/footer exempt and inline-block measured cases, and add an exemption-classification unit case if the classification is extracted into a helper.",
+      "evidence": "Spec :89 exempts only anchors whose computed display is inline and nearest ancestor is p or footer; :166 browser test lists only 43x43 button, 44x44 button, inline p link, inline footer link, and inline-block standalone link; :342/:344 geometry unit tests only cover isTouchTargetSize min boundaries; plan :81/:137 requires exempting only inline prose/footer links.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md touch-target test cases"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :86, :101, :110, :152, :245. Trigger: implement the drawer check for `signed-in-drawer-open` when the panel or `[data-cy=\"sign-out-mobile\"]` is outside the viewport. The rule states no `UxInvariantId` for drawer violations and no violation target; `UxLayoutEvidence.drawer` has only `panelRect` and `signOutRect` with no target descriptors, while line 101 says layout evidence targets are `UxTargetDescriptor` values converted in Node. Consequence: implementers invent an invariant id (viewport-bounds or other) and static target strings or add descriptors, causing inconsistent report output and test expectations. Fix direction: state the drawer check invariant id (for example `viewport-bounds`), include panel and sign-out target descriptors (or define exact static target selectors such as `.drawer-side` and `[data-cy=\"sign-out-mobile\"]`), and specify violation targets/messages for panel and sign-out failures.",
+      "evidence": "Spec :48 `drawer: { panelRect: Rect; signOutRect: Rect | null } | null`; :86 drawer check with no invariant id or target; :101 evidence targets are UxTargetDescriptor values; :110 setup open-drawer; :245 manifest entry signed-in-drawer-open requires drawer panel and sign-out reachability.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md drawer check and UxLayoutEvidence.drawer"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:152, :401; docs/plans/2027-01-01-ux-audit-suite.md:82. Trigger: implement the subresource failure tracker and deliberate failure check 15 (temporary 404 subresource on a non-404 manifest route). Line 152 says subresource 4xx/5xx/requestfailed become `images-assets`/`route-load` violations with target URL without mapping failure kind to one invariant id; line 401 similarly says `images-assets`/diagnostics fail. Since `UxViolation.invariant` is a single `UxInvariantId`, implementations and tests can disagree on whether a failed asset response or requestfailed entry reports `images-assets` or `route-load`. Consequence: ambiguous report invariants and test assertions, and possible mismatch with baseline/report expectations. Fix direction: assign one invariant id to subresource failures (for example `images-assets` for same-origin script/style/image/font 4xx/5xx and requestfailed with target URL, reserving `route-load` for document status and required content), and update the deliberate failure expectation accordingly.",
+      "evidence": "Spec :152 'subresource 4xx/5xx/requestfailed become `images-assets`/`route-load` violations with target URL'; :401 '`images-assets`/diagnostics fail'; :41 UxInvariantId includes both `images-assets` and `route-load`; plan :82 groups images and assets under one check while document status is separate.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md ux-audit runner subresource failure handling"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge of the revised spec, active plan, ticket #363, source audit, prior spec/plan challenge reports, cited repo code/tests/fixtures/workflows/docs, package scripts, DaisyUI 5.8.3 stats CSS, and a local read-only Playwright Chromium 1260 probe confirming a 404 document console error includes location url path `/ux-missing-route`. No pnpm test, typecheck, lint, build, Playwright suite, spec, plan, code, ticket, docs, or fixture was modified or executed; only this round-4 report was written.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, pnpm test:e2e, and deliberate checks 11-16 during implementation/validation and exercise header clearance on events-editor-bottom and modal-scoped nested scroll."
+    },
+    {
+      "text": "Plan provenance was verified: active plan raw SHA-256 is 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 and its no-status normalized hash is 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6, matching ticket #363 plan gate artifactSha256. Round-4 draft raw hash a4fcfc03 is accepted from spec :12 and plan provenance, not independently recomputed because the draft file is not present.",
+      "impact": "low",
+      "validation": "Keep spec :12 provenance note consistent if the plan text changes."
+    },
+    {
+      "text": "Static counts verified from repo inventory: 60 manifest entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474 checksRun; 37 unit/component spec files; 21 existing Playwright tests including auth.setup.ts; new 8+5+6=19 tests gives EXPECTED_TESTS=40. Existing 286 unit/component tests are taken from plan baseline and were not executed. #359 is OPEN.",
+      "impact": "low",
+      "validation": "Confirm counts and report output after adding the new files during implementation/validation."
+    },
+    {
+      "text": "Unverified `/` behavior and role/admin denial behavior align with current authorization: `authorizeApiRequest` denies unverified viewers on `/api/events/active`, useActiveEvent stores home-error, layouts/default.vue renders the verification warning, and viewer/editor `/api/admin/users` and `/admin/users` return 400 Unauthorized without browser document navigation in the role check. DaisyUI `.stats` sets overflow-x:auto, so the nested-scroll rule detects the event card stats finding at 320px.",
+      "impact": "low",
+      "validation": "Exercise unverified home/manifest entry, role request-only denial, and event stats nested-scroll baselining in pnpm test:e2e."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised spec sha256 6c884abaafc63c85ae84951a23a681ac2915129d30b77097133fa6db1bf85e06, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized 2f1d8364 matches ticket gate), ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge round 4, prior spec rounds 1-3, cited repo source/tests/fixtures/workflows/docs, installed DaisyUI CSS, and a read-only Playwright Chromium 404 console-location probe. Round-3 findings F1-F6 are addressed, but five supported findings remain: two medium (F1 header-clearance evidence lacks first visible child and scroll-to-top sequencing and violation target; F2 nestedScroll lacks inModal needed for modal scope) and three low (F3 touch-target exemption test lacks inline anchor outside p/footer; F4 drawer check lacks invariant id/targets in evidence; F5 subresource failure invariant id is ambiguous between images-assets and route-load). Eight risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across scroll/fonts/images/drawer/dialogs; baseline breadth/staleness and assignment of newly observed violations across modal/interaction/role states; UiModal focus/Escape interaction with useFocus/backdrop/autofocus/cleanup; 44px touch-target breadth and exemption classification; fixed-action max-scroll sampling and meaningful-content filtering; expected diagnostics, role request-only denial, and unverified auth flows; CI report artifact behavior and targeted reporter empty-parts failure. What would raise confidence: fix F1-F5 in a fresh spec revision, especially add first-child header evidence and scroll sequencing, nestedScroll inModal, exemption negative-ancestor test, drawer targets/invariant, and one subresource invariant mapping, then run a fresh challenge and execute verification commands during implementation/validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness. This is an explicitly human-authorized round 4 after the round-3 cap; returning revise rather than applying the cap.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict: two medium findings (F1 header-clearance evidence/scroll/target contradiction; F2 nestedScroll missing inModal for modal scope) and three low findings (F3 touch-target exemption negative-ancestor test missing; F4 drawer invariant id/targets missing; F5 subresource failure invariant id ambiguous) remain.",
+      "Confidence 76 is below the default 80 automatic-progression threshold; a revised spec and fresh challenge round are required before spec approval.",
+      "This round 4 was explicitly authorized by the human after the round-3 cap; it returns partial/revise rather than failing on the cap.",
+      "Verification commands, Playwright suite behavior, UI geometry, and accessibility behavior were not executed in this read-only static check beyond the local Chromium 404 console-location probe."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

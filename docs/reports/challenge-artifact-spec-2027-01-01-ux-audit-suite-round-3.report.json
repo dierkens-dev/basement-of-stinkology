@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised spec sha256 95e401cb3a2a0587b16a2948b8206a914791e83702f1f344b866a440cc6ff074, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized no-status hash 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 matches ticket #363 gate), ticket #363 via read-only gh (OPEN, stage:spec, plan approval 2027-01-01T14:19:09Z), source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, prior spec round-1 and round-2 reports, and plan challenge round-4 report. All round-2 findings are addressed in this revision: unverified home expects warning plus home-error (:160,:224,:430), self-marked fixed actions are collected (:86,:166), event stats use unique per-event data-cy (:191,:330), hidden hover-only has browser/unit tests and marker baseline (:91,:165,:329,:352), expected diagnostics compare path and document status and failed subresource context (:60-64), and helper/marker/partial-entry shapes are mostly specified (:45-67,:98,:131,:173). All three plan slices, 60 manifest entries, 8 viewports, 17+ modal surfaces, role checks, UiModal fix, report, workflows, and docs trace to the active plan; no required scope is dropped. Remaining findings are mechanical shape/test defects recorded under spec-shapes and spec-tests, not missing plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan: manifest routes/roles/modal fixtures trace to plan :58-65 and fixtures-data.ts; 8 viewports trace to plan :25/:67; 44x44 rule and inline prose/footer exemption trace to human decision 2A (plan :137); no screenshots to 3A (:138); UiModal focus/Escape fix to plan :86; narrow baselines/stale failure/tickets to 1A (:136) and plan :88-100; no CHANGELOG to plan :206. Unverified home-error behavior now matches existing server authorization and HomeHub error state instead of demanding new access rules. Mechanical ambiguities (helper viewport input, evidence flags, target truncation) are spec-shapes issues, not unflagged product decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified current worktree HEAD fe1deb36396079c4d80b142ad137545a238c4dda (docs approval commit) against cited code and docs: test/e2e/support/test.ts TrackedPage/harness/diagnostics lines 12-43,93-231; fixtures-data.ts seeded users/events/movies/watch-list/viewing IDs; playwright.config.ts reporters/projects and global timeout; scripts/check-e2e-results.mjs EXPECTED_TESTS=21 and stats checks; both workflow E2E jobs current failure-only upload; Modal.tsx dialog backdrop/keydown Escape; modal.spec.ts detached Escape tests; layouts/default.vue fixed navbar pt-16 xl:pt-20 drawer calc(100dvh-4rem) avatar trigger and unverified warning; Card.vue badge; events/index.vue fixed action and repeated .stats; events/[slug].vue fixed groups and hidden action span; watch-list.vue/what-to-watch.vue fixed UiButtonLink roots and hover-only markup; admin/users.vue table wrapper and fixed invite; all modal pages/headings/closeTo/query IDs; dev/ui.vue Modal catalog; Authorization middleware; ui-guidelines/release/README/e2e README docs; 37 unit/component spec files; 20 existing Chromium tests plus auth.setup = 21. Counts verified statically: 60 entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474; 21 existing + 18 new = 39 tests; #359 is OPEN. Shape inconsistencies in new helper signatures/evidence are recorded under spec-shapes rather than missing touchpoints."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Spec defines BrowserIssue, target descriptor precedence/escaping, viewport/report/baseline/setup/manifest shapes, UxLayoutEvidence, UxCheckResult/Part, and ExpectedDiagnosticContext. Fail F1: UxViolation requires viewportId (:42) but statusViolation(entry, actualStatus) (:98,:167) and consumeExpectedDiagnostics(entry,newIssues,context) (:60-64,:356-360) receive no viewportId and cannot return type-correct UxViolation values. Fail F3: UxLayoutEvidence.nestedScroll entries (:48) lack whether the element is marked/inside [data-ux-scroll=\"horizontal\"], and cards/lists entries lack the inModal scope flag that interactive has, while Node rules (:82,:87,:90) require those facts. Fail F5: fixed-action clearance samples unspecified 'four inset corners' (:86). Fail F6: escapeTargetValue (:69) specifies whitespace collapse and 40-char truncation and describeTarget (:70-76) uses <escaped> for attributes, so 71-73 char fixture hrefs are truncated mid-query and long common prefixes can collide."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests cover geometry/target/baselines/diagnostics/manifest units, modal component additions including document Escape/focus trap/no-content focus, synthetic #347/#359/hidden-hover/self-marked-fixed-action/negative-route-load cases, 8 viewport audit tests, 5 role tests, and deliberate failures 11-16. Fail F2: viewer/editor role checks assert /admin/users response status 400 with no admin table (:157) while :161 says unexpected diagnostics fail through the shared trackedPages fixture; Chromium emits a document console error for 400 responses (verified with local Playwright Chromium 1260 probe: page.goto to 400 produced console.error 'Failed to load resource: the server responded with a status of 400'), and no role-check expected-diagnostic or request-only mechanism is specified. Fail F4: no test exercises the browser 44px touch-target size check or the inline prose/footer exemption in collectPageInvariants; isTouchTargetSize unit cases test only the generic min, and hidden-hover calls a separate function. Fail F1: statusViolation/consumeExpectedDiagnostics unit/synthetic tests expect typed UxViolation results without supplying viewportId."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded and cover plan gates: pnpm install --frozen-lockfile, pnpm test (existing 37 files / 286 tests baseline from plan plus new unit/component), typecheck, lint, build, E2E_SKIP_BUILD=1/full pnpm test:e2e with expected 39 passed/0 skipped and UX report 60 entries/474 checks/0 failed/0 stale, targeted ux-invariants command with --reporter=list to avoid UX reporter empty-parts failure, pnpm dev --port 3100 /dev/ui contract marker check, prettier plus grep checks for ux-audit-report and if: always() in both workflows, deliberate failures 11-16, linked open issue checks, and git diff scope review against a1100ed..HEAD. E2E_SKIP_BUILD and dev/ui guard/404 behavior verified in repo. Verification commands were not executed in this read-only check; missing test cases are recorded under spec-tests."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover test/e2e/README.md (manifest/viewports/invariants/tolerances/exemptions/model markers/setup mapping/baseline policy/report schema/CI ux-audit-report with if: always()/count updates/manual boundary/global setup report absence), README.md Testing pointer, docs/agents/release.md artifact and manual-boundary updates replacing the shell responsiveness bullet, docs/agents/ui-guidelines.md UiModal contract and additive markers, src/pages/dev/ui.vue contract text with data-cy marker, no CHANGELOG entry decision, no generated/migration/Prisma files, and rollback/stop points. Both workflow files are explicit touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope remains within plan: additive data-cy/data-ux markers on existing elements, shared UiModal accessibility behavior, new UX test/runner/report/baseline files, narrow baseline records tied to four new linked tickets plus #359, CI report upload, and docs. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled. New markers on watch-list/what-to-watch UiButtonLink roots and unique event-stats data-cy are additive test markers within approved scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:434-436) states None and that plan behavior/scope/role ownership/404 diagnostics/fixed-action coverage/dev-ui/baseline policy are settled. No new planning or product decision is hidden: remaining F1-F6 are mechanical spec-shape and test-contract gaps that can be fixed in the spec without returning to planning (or, for F2, by choosing a request-only role assertion or a scoped expected diagnostic). No unresolved behavior question from round 2 remains."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; file is a new untracked dated spec, no rewritten dated record; plan status active at HEAD fe1deb3; ticket #363 OPEN with stage:spec label and plan approval recorded; spec hash binds to exact checked content sha256 95e401cb3a2a0587b16a2948b8206a914791e83702f1f344b866a440cc6ff074; plan hash provenance note (:12) verified against raw active 860d4062 and normalized 2f1d8364."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:42, :60-64, :98, :151, :167, :356-360. Trigger: implement `statusViolation` and `consumeExpectedDiagnostics` from the stated signatures. `UxViolation` requires `viewportId`, but `statusViolation(entry, actualStatus)` has no viewport input and `ExpectedDiagnosticContext` has only `pagePath`, `documentStatus`, and `failedSubresourceUrls`; both helpers are said to return complete `UxViolation` values or arrays while runner/test calls supply no viewport. Consequence: neither helper can construct a type-correct `UxViolation`; the runner and tests must invent an extra parameter or partial return type, causing typecheck/test rework and ambiguous report violations. Fix direction: include `viewportId` in `ExpectedDiagnosticContext` and as a `statusViolation` argument, or define explicit partial return types such as `Omit<UxViolation, \"viewportId\">` with the runner attaching viewport; update the runner calls, unit diagnostics tests, and synthetic statusViolation test signature.",
+      "evidence": "Spec :42 defines UxViolation with entryId, viewportId, invariant, target, message; :60 defines ExpectedDiagnosticContext without viewportId; :61-64 consumeExpectedDiagnostics returns { expected, violations: UxViolation[] }; :98 statusViolation takes only Pick<UxManifestEntry, \"id\"|\"expectedStatus\"> and actualStatus; :151 runner calls both without viewportId; :167 calls statusViolation({ id: \"x\", expectedStatus: 200 }, 500); :356-360 diagnostics unit cases rely on returned violations.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md diagnostics/status helper signatures and tests"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:157, :161. Trigger: implement the viewer/editor role check that loads `/admin/users` in the browser and asserts response status 400 with no admin table. The server authorization middleware throws 400 for `/admin/users`; Chromium logs a document console error for a 400 main-document response, which the shared trackedPages fixture records and fails at teardown. `consumeExpectedDiagnostics` is only wired into manifest entries in ux-audit, and role checks have no expected diagnostic or request-only instruction, while :161 says unexpected diagnostics continue to fail. Consequence: a natural page.goto implementation turns the expected admin denial into a role-test failure, pushing implementers to add an allowlist or suppress diagnostics contrary to plan :83 and :50. Fix direction: state that `/admin/users` denial is asserted through context.request (status 400 and response has no admin table markup) without browser document navigation, or add a scoped expected-diagnostic mechanism for role checks with exact message/path/status and no broad allowlist; add the expected-denial case to role test details.",
+      "evidence": "Spec :157 viewer/editor bullets require GET /api/admin/users 400 Unauthorized and /admin/users response status 400 with no admin table; :161 says unexpected diagnostics fail through shared fixture. test/e2e/support/test.ts:28-43 attaches page console errors to tracked.issues and :152-168 auto fixture throws on any unexpected issue; server middleware src/server/middleware/auth.ts:4-25 denies /admin paths. Local Playwright Chromium 1260 probe: page.goto to an HTTP 400 HTML document emitted console type=error text 'Failed to load resource: the server responded with a status of 400 (Bad Request)'. Plan :83 scopes expected diagnostics to manifest entries and rejects sweep-wide allowlists.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md role visibility viewer/editor admin denial assertions"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:48, :79, :82, :87, :90. Trigger: implement readLayoutEvidence and evaluate the rules in Node as stated. `UxLayoutEvidence.nestedScroll` entries contain only target, scrollWidth, and clientWidth, but the nested-scroll rule requires knowing whether the element is `[data-ux-scroll=\"horizontal\"]` or inside one; `cards` and `lists` entries also lack the `inModal` scope flag that `interactive` entries have, while modal scope says container/list checks apply only to dialog descendants when a dialog is open. The spec does not say whether the browser pre-filters exempt/modal-scoped candidates or Node filters them from evidence. Consequence: an implementer either invents extra evidence fields or moves rule logic into the browser, and a literal Node evaluator cannot implement the stated exemptions/scope, risking inconsistent violations and baselines. Fix direction: add `declaredScroller`/`insideDeclaredScroller` (or a single exemption flag) to nestedScroll entries and `inModal` to cards/lists (or explicitly state that browser collection pre-filters to non-exempt and modal-scoped candidates), and align the shape and rule text.",
+      "evidence": "Spec :48 UxLayoutEvidence shapes: interactive has inModal/declaredScroller/exemptTouch, nestedScroll has no marker/containment field, cards/lists have no inModal field; :79 says collect evidence then evaluate in Node with geometry.ts/target.ts; :87 fails unless element is [data-ux-scroll=\"horizontal\"] or inside one; :90 modal scope limits container/list/nested-scroll/viewport/touch/fixed-action checks to dialog descendants; :82 container bounds checks all visible cards/list rows/descendants.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md UxLayoutEvidence shape and invariant rules"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:88, :162-173, :342, :345, :378, :381-389. Trigger: implement the 44x44 touch-target rule and the inline-prose/footer exemption in collectPageInvariants. No listed unit or browser test exercises either the browser size violation or exemption classification: ux-geometry tests only the generic isTouchTargetSize math, and the hidden-hover test calls a separate collectHiddenHoverViolations function. Consequence: an implementation that omits the touch-target check from collectPageInvariants, or exempts the wrong links (for example all inline anchors or none), passes every listed test; it could drop audit touch-target coverage or baseline exempt prose/footer links contrary to human decision 2A and plan :81. Fix direction: add a unit test for exemption classification (inline anchor in p/footer exempt; inline anchor in nav or non-inline control measured; input uses enclosing label rect) and a synthetic collectPageInvariants test with a sub-44px standalone control plus an exempt prose/footer link asserting one touch-target violation and no violation for the exempt link.",
+      "evidence": "Spec :88 defines touch-target size and exemption; :162-173 unit plans test isTouchTargetSize boundaries and a hidden-hover browser test; :378 hidden-hover test calls collectHiddenHoverViolations, not collectPageInvariants size/exemption logic; :342 says isTouchTargetSize 44 boundary/exemptions but geometry helper only checks min; plan :81 and human decision :137 require 44x44 standalone controls with inline prose/footer exemption; audit lines 90-92 list small control examples.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md touch-target rule and test cases"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:86. Trigger: implement fixed-action clearance sampling. The rule says to sample each control's 'five points (four inset corners and center)' without defining the inset distance or whether rounded/circle buttons use their rectangle or visible shape. App fixed actions are 48px shape=circle UiButtonLinks, so different inset values can put corner samples outside the rounded control and change elementsFromPoint stacks and baseline records. Consequence: implementations can disagree on violations for the same page and baseline target/viewport set. Fix direction: specify the exact inset in pixels or fractions and circle hit-testing rule, or compare meaningful underlying content rects against the fixed action rect; add a synthetic expectation.",
+      "evidence": "Spec :86 'four inset corners and center' with no inset value; src/pages/events/index.vue:18, events/[slug].vue:115-165, watch-list.vue:41, what-to-watch.vue:81, admin/users.vue:18 use shape=\"circle\" fixed controls; DaisyUI border-radius full applies rounded clipping; plan :79 requires fixed action region not overlap content at max scroll.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md fixed action clearance rule"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:69-77. Trigger: implement escapeTargetValue/describeTarget for anchors with fixture query IDs. The text says collapse text whitespace before truncating to 40 chars, and describeTarget uses <escaped> for data-cy, id, href, name, aria-label, and text; applied to attributes, observed 71-73 char fixture hrefs (event edit/remove and watch-list remove links) are truncated mid-query. Different long hrefs sharing the first 40 chars could also collapse to the same target string while browser match counting uses full raw descriptors, breaking exact baseline matching and uniqueness. Consequence: target identity differs between browser counting and Node formatting and long-query links get unstable/truncated baseline strings. Fix direction: separate attribute escaping (quotes/backslashes, no truncation) from text normalization (whitespace collapse and 40-char truncation), or explicitly define truncation and browser counting on the same transformed value; add a unit case with a long query-id href preserving the full target.",
+      "evidence": "Spec :69 escapeTargetValue replaces backslashes/quotes, collapses text whitespace, truncates 40 chars; :70-76 places <escaped> in data-cy/id/href/name/aria-label/text selectors; :77 says browser counts matching elements in document order and Node formats with describeTarget. Fixture hrefs: /events/stinkfest-25/edit-movie?id=88888888-8888-4888-8888-888888888881 (71 chars), /events/stinkfest-25/remove-movie?id=... (73), /users/me/watch-list/remove-movie?id=... (73); unit :169 and :346 mention escaping/truncation and unique targets.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md target escaping/truncation and duplicate handling"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge of the revised spec, active plan, ticket #363, source audit, prior spec/plan challenge reports, cited repo code/tests/fixtures/workflows/docs, package scripts, and installed dependency behavior. A local Playwright Chromium 1260 probe in the worktree was run only to observe console events for HTTP 400/404 documents; no pnpm test, typecheck, lint, build, Playwright suite, fixture, code, spec, plan, ticket, or doc was modified or executed. Only this round-3 report was written.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, pnpm test:e2e, and deliberate checks 11-16 during implementation/validation."
+    },
+    {
+      "text": "Plan provenance was verified: current active plan raw SHA-256 is 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 and its no-status normalized hash is 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6, matching ticket #363 gate artifactSha256. The round-4 draft raw hash a4fcfc03 is accepted from spec :12 and plan report provenance, not independently recomputed because the draft file is not present.",
+      "impact": "low",
+      "validation": "Keep spec :12 provenance note consistent if the plan text changes."
+    },
+    {
+      "text": "Static counts verified from repo inventory: 60 manifest entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474; 37 unit/component spec files; 20 existing Chromium spec tests plus auth.setup.ts = 21 existing Playwright tests; new 8+5+5=18 tests gives EXPECTED_TESTS=39. Existing 286 unit/component tests are taken from the plan baseline and were not executed.",
+      "impact": "low",
+      "validation": "Confirm counts and report run after adding the new files."
+    },
+    {
+      "text": "Unverified `/` behavior was verified statically: server authorization denies GET /api/events/active for unverified viewer, useActiveEvent stores the error, HomeHub renders home-error, and layouts/default.vue renders the verification warning; home-unverified and unverified role expectations now align with existing behavior. The plan and spec do not authorize changing app access rules.",
+      "impact": "low",
+      "validation": "Exercise the unverified manifest entry and role test in pnpm test:e2e and verify no unexpected console/document diagnostic besides expected behavior."
+    }
+  ],
+  "openQuestions": [
+    "For viewer/editor `/admin/users` denial in role checks, should the spec require a request-only assertion (context.request status/body) or add a scoped expected 400 document diagnostic to the role-check path?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised spec sha256 95e401cb3a2a0587b16a2948b8206a914791e83702f1f344b866a440cc6ff074, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized 2f1d8364 matches ticket gate), ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, prior spec rounds 1-2, plan challenge round 4, cited repo source/tests/fixtures/workflows/docs, installed dependency behavior, and a local read-only Chromium probe for 400/404 document console events. Six supported findings remain, none high: three medium (F1 viewportId missing from statusViolation/consumeExpectedDiagnostics shapes and tests; F3 UxLayoutEvidence nestedScroll/cards/lists lack exemption/modal scope facts needed by Node rules; F2 role /admin/users 400 document console error conflicts with shared diagnostics unless request-only or scoped expected diagnostic is specified) and three more test/shape gaps (F4 touch-target size/exemption not tested through collectPageInvariants; F5 fixed-action inset undefined; F6 escapeTargetValue truncates href attributes). Prior round-2 findings F1-F6 are otherwise fixed. No required audit is missing at spec stage (audits_missing=0). Eight risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across scroll/fonts/images/dialogs/drawer; baseline breadth/staleness and assignment of newly observed violations across modal/interaction/role states; UiModal focus/Escape interaction with useFocus/backdrop/autofocus/cleanup; 44px touch-target breadth and exemption classification; fixed-action max-scroll point sampling/circle geometry; expected diagnostics for role denials and unverified/guest auth flows; CI workflow validation/report artifact behavior and targeted reporter runs. What would raise confidence: fix F1-F6 in a fresh spec revision, especially define complete helper inputs/return shapes and evidence flags, add touch-target/exemption tests, specify role denial assertion behavior, then run a fresh challenge and execute verification commands during implementation/validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness. This is the third consecutive revise round (rounds 1 and 2 were partial/revise), so the round cap applies.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap: this is the third consecutive revise (round 1 and round 2 were partial/revise), mapped to outcome fail and recommendation escalate.",
+      "Six supported findings remain: medium F1 helper viewportId shape contradiction, F2 role /admin/users 400 document console error versus shared diagnostics, F3 missing evidence exemption/modal-scope fields, F4 missing touch-target size/exemption tests, plus low F5 fixed-action inset ambiguity and F6 target attribute truncation.",
+      "Confidence 66 is below the default 80 automatic-progression threshold; a human should decide how to revise or scope the remaining spec fixes after the challenge round cap.",
+      "Open question: whether viewer/editor /admin/users denial in role checks should be request-only or support a scoped expected 400 document diagnostic.",
+      "Verification commands, Playwright suite behavior, UI geometry, and accessibility behavior were not executed in this read-only static check beyond the local Chromium console-event probe."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 66,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

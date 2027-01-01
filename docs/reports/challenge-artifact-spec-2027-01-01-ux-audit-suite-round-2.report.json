@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Fresh read of revised spec sha256 1ef13158eee95e79b25106e597c290b5ec9757f8c72449250f834f06f27a537e, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, ticket #363 via read-only gh (OPEN, stage:spec, plan approval recorded), source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, and prior spec round-1 report. Round-1 gaps are fixed: workflow upload touchpoints and verification are present (:113-125, :404), list containment includes row descendants (:80), target descriptor/setup/type shapes exist (:36-75, :103-111), backdrop is excluded from focus trap (:93, :175), existing Escape tests are called out for update (:178-180), and route-load synthetic/deliberate checks exist (:159-161, :390). Two plan-traceability failures remain: F2 markers on self-interactive UiButtonLink roots skip the planned fixed-action coverage for `/movies/what-to-watch` and `/users/me/watch-list` (plan :79, spec :84/:187/:188), and F1 requires the unverified `/` entry and role check to render `home-hub`, a state the approved plan does not promise (:63, :110) and that current middleware denies."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision replaces the approved plan: manifest entries, roles, 17 modal surfaces, search/interaction states, 8 viewports, 44px exemption policy, no-screenshot decision, UiModal fix, and narrow baseline/stale policy trace to plan :25, :58-65, :86-100, :136-143 and human decisions 1A/2A/3A. The unverified `home-hub` assertion in F1 is an unsupported expectation that contradicts repository behavior and should be corrected/routed, not a deliberate product decision smuggled into the spec. Remaining helper shapes are mechanical gaps recorded under spec-shapes, not unflagged product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Verified worktree files: test/e2e/support/test.ts (:12-43, :93-231), fixtures-data.ts fixed IDs and seeded users/events/movies/watch-list/viewing, playwright.config.ts reporters/projects, scripts/check-e2e-results.mjs EXPECTED_TESTS 21 and stats checks, workflows current failure-only artifact upload, Modal.tsx (:63-94 dialog keydown Escape, backdrop always rendered), modal.spec.ts detached Escape tests, layouts/default.vue fixed navbar/pt-16 xl:pt-20/calc(100dvh-4rem) drawer/unverified warning, PublicHeader lg breakpoint menu and container-query brand, Card.vue indicator badge, admin/events/watch-list/what-to-watch marker sites, dev/ui.vue modal catalog, ui-guidelines/release/README docs, 37 unit/component spec files and 21 Playwright tests (20 Chromium + auth.setup). F1: current authorization denies GET `/api/events/active` for unverified users and HomeHub renders home-error, contradicting `home-unverified`/role `home-hub` assertions. F2: UiButtonLink forwards attrs to its root anchor, so markers on watch-list/what-to-watch UiButtonLink roots have no descendant interactive controls for the fixed-action rule. F3: `events/index.vue` repeats `.stats` inside v-for over three events, so `data-cy=\"event-stats\"` is not unique and `describeTarget` yields nth-suffixed targets, contradicting the literal baseline target in F3. F5: BrowserIssue has no status and matching scopes only active page pathname, not issue URL/expectedDiagnostic.path."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Revised spec defines BrowserIssue, UxTargetDescriptor, UxCheckResult/UxCheckPart, UxInvariantInput, UxLayoutEvidence, UxReport, UxBaselineRecord, setup mapping, and title derivation. Failures remain: F3 repeated `data-cy=\"event-stats\"` target becomes `[data-cy=\"event-stats\"]:nth(0..2)` under the stated duplicate rule while the baseline assignment demands literal `[data-cy=\"event-stats\"]`; F5 expected diagnostic shape has `path` and `status` but consumeExpectedDiagnostics matches entry.expectedStatus to record status and entry.path to active page pathname without comparing issue URL pathname or defining an observed diagnostic status on BrowserIssue; F6 leaves `snapshotIssueCounts` return shape, `describeViewport` return value, `marker` attribute selection rule, and classifyViolations return property names unspecified, and synthetic test calls statusViolation with a partial entry."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Tests cover geometry/target/baselines/diagnostics/manifest units, modal component additions, synthetic #347/#359 and negative route-load cases, 8 viewport audits, 5 role checks, and deliberate failures 11-16. Fail F1: `home-unverified` required content and unverified role test assert `home-hub`, which fails against real seeded unverified session and current middleware/HomeHub error state. Fail F2: no test asserts fixed-action clearance runs on the self-marked What to Watch/watch-list fixed actions, and as written the descendant query finds none. Fail F4: `collectHiddenHoverViolations` has no unit or browser assertion; post-focus 32px same-target violations can be masked by the same exact-match baseline. Fail F5: ux-diagnostics case claims subresource/status mismatch remains a diagnostics violation but the specified shape/matching rule lacks observed status and issue path comparison."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded and cover Round-1 gaps: pnpm install --frozen-lockfile, pnpm test (37 files/286 tests baseline from plan), typecheck, lint, build, E2E_SKIP_BUILD/full pnpm test:e2e with expected 37 passed/0 skipped and UX report 60 entries/474 checks/0 failed/0 stale, targeted synthetic/negative playwright command, dev /dev/ui catalog check, Prettier plus grep checks for ux-audit-report and if: always() in both workflows, deliberate failures 11-16, linked issue open checks, and git diff scope review. Missing coverage of F1/F2/F4 is a spec/test defect rather than a missing verification command."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs updates cover test/e2e/README.md (manifest/viewports/invariants/tolerances/exemptions/markers/setup mapping/baseline workflow/report schema/CI ux-audit-report artifact with if: always()/counts update/manual boundary/global setup failure), README.md Testing pointer, docs/agents/release.md artifact and manual-boundary updates, docs/agents/ui-guidelines.md UiModal contract and markers, src/pages/dev/ui.vue contract text/marker, no CHANGELOG entry decision, no generated/migration/Prisma files, and rollback/stop points. Workflows are now named touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope remains within plan: additive data-cy/data-ux markers, shared UiModal accessibility behavior, new UX test/runner/report/baseline files, CI report upload, docs. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled; marker placement and unverified state issues are spec defects, not planned scope additions."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Open gaps (:425-427) states None and says fixed-action coverage, role ownership, and 404 diagnostic handling are settled, but F1 hides an unresolved behavior conflict for unverified `/` that would require a planning/access-rule decision if home-hub is truly wanted, F2 leaves planned fixed-action coverage broken for two known routes, and F5 leaves expected diagnostic path/status scoping unsettled. These gaps are not routed to planning or corrected in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; new untracked dated spec file, no rewritten dated record; plan status active; ticket #363 OPEN with stage:spec label and plan approval approval recorded; worktree HEAD fe1deb3 docs approval commit with intended source changes unchanged. Spec hash binds to exact content checked. Plan hash provenance note (:12) records sdlc normalized vs raw hashes; no frontmatter defect."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:156, :218. Trigger: run manifest entry `home-unverified` or the unverified role check with the seeded unverified viewer session. GET `/api/events/active` requires a verified VIEWER (authorization.server.ts:78-84), so the request fails 400; useActiveEvent catches the error and sets active-event-error (useActiveEvent.ts:38-43), and HomeHub renders `home-error`, not `home-hub` (HomeHub.vue:67-70). Consequence: the manifest entry fails waitForRequiredContent at all 8 viewports with a `route-load` violation that baseline policy :326 forbids baselining, and the unverified role test fails its no-violations assertion; a literal implementation must change auth access outside scope or fail. Fix direction: align `home-unverified` and the unverified role bullet with existing behavior by requiring the signed-in unverified shell/warning (and actual `home-error` or shell marker if kept) and asserting absence of editor/admin actions; if product actually wants unverified home-hub content, stop and route the auth/behavior change to planning, since plan :110 and role assumptions do not authorize new access rules.",
+      "evidence": "Spec :218 requires `[data-cy=\"home-hub\"]` and `.alert-warning`; spec :156 says unverified `/` shows `home-hub`. src/server/utils/authorization.server.ts:78-84 allows GET only for isVerifiedRole(user,\"VIEWER\"); src/composables/useActiveEvent.ts:32-43 catches `/api/events/active` failure into error state; src/components/HomeHub.vue:67-70 renders `data-cy=\"home-error\"` before the home-hub branch; test/unit/authorization.spec.ts:222-240 asserts unverified GET `/api/events/active` returns 400; test/unit/auth-middleware.spec.ts:77-86 asserts unverified data GET is 400; fixtures-data.ts:25-30 seeds unverified emailVerified false; cypress/e2e/home.cy.ts:381-398 mocks the active-event fixture instead of using the real server response.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md manifest entry 17 and Unverified role bullet"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:84, :187, :188 (plan :79). Trigger: add `data-ux-fixed-actions` to the fixed add-movie `UiButtonLink` in watch-list.vue and what-to-watch.vue and run fixed-action clearance. UiButtonLink renders NuxtLink with attrs on its root anchor (ButtonLink.tsx:45-60), so the marker is on the interactive control itself; the invariant selects only descendant interactive controls of `[data-ux-fixed-actions]` (:84), which is empty for those anchors. Consequence: fixed-action clearance never runs on `/movies/what-to-watch` or editor `/users/me/watch-list`, dropping two plan-listed known affected surfaces including the audit What to Watch 320px overlap, so fixed-action violations/baselines are omitted and regressions pass. Fix direction: evaluate visible `[data-ux-fixed-actions]` elements themselves plus their descendant interactive controls (and define target descriptor for a self-marked control), or wrap the fixed actions in non-interactive containers in both pages and update the marker lines; add a test asserting the check observes the What to Watch/watch-list fixed actions.",
+      "evidence": "Spec :187 marks the fixed add-movie `UiButtonLink` in src/pages/users/me/watch-list.vue:37-46; :188 marks fixed add-movie `UiButtonLink` in src/pages/movies/what-to-watch.vue:77-86; src/components/ui/ButtonLink.tsx:45-60 forwards attrs to NuxtLink root; spec :84 says \"for every visible [data-ux-fixed-actions] descendant interactive control\"; plan :79 explicitly lists `/movies/what-to-watch` and `/users/me/watch-list` as known affected entries and says invariant auto-detects visible fixed bottom action controls.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Fixed action clearance rule and watch-list/what-to-watch marker touchpoints"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:75, :185, :324. Trigger: implement `data-cy=\"event-stats\"` on `.stats` in events/index.vue. The `.stats` block is rendered inside `v-for=\"event in events.data\"` over 3 seeded events, so all three elements share one data-cy; describeTarget appends `:nth(matchIndex)` when matchCount > 1, making observed targets `[data-cy=\"event-stats\"]:nth(0)`, `:nth(1)`, `:nth(2)`. Baseline assignment :324 says the baseline targets literal `[data-cy=\"event-stats\"]`, while matching is exact (:129). Consequence: a literal baseline record never matches the observed violations, leaving unbaselined nested-scroll violations and an unmatched baseline; suite cannot go green from the stated assignment. Fix direction: make the marker unique per event card (e.g. include event slug) and update the touchpoint/baseline/tests, or explicitly state nth-suffixed target records per event/viewport in the baseline assignment and add ux-target/ux-baselines expectations for the repeated target.",
+      "evidence": "Spec :185 adds data-cy event-stats to `.stats`; src/pages/events/index.vue:54-95 renders `.stats` inside v-for over events seeded by test/e2e/support/fixtures-data.ts TEST_EVENTS (active, locked, archived = 3); spec :75 appends `:nth(${matchIndex})` when matchCount > 1; spec :129 matching exact on target; spec :324 says target `[data-cy=\"event-stats\"]`.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md events/index marker touchpoint and Event stats baseline assignment"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:89, :101, :109, :162-167, :323, :368-380. Trigger: implement collectHiddenHoverViolations and event-active-editor-reveal on touch viewports. No unit or Playwright test case exercises the function or its `hover-only control hidden on touch layout` message; baseline matching ignores message and matches only entry/viewport/invariant/target, and after focus the same 32px edit/remove control yields a touch-target violation with the same target. Consequence: omitting or breaking the pre-focus hidden-hover check leaves every specified test green because the same card-controls baseline covers the post-focus 32px violation, so the audit touch-discoverability behavior is unverified. Fix direction: add a direct unit or browser fixture test for collectHiddenHoverViolations (hidden marker on touch returns violation with exact message/descriptor; visible marker, non-touch, and absent marker return none) and assert the hidden-hover evidence/message in the manifest flow or dedicated deliberate check so it cannot be masked by the post-focus baseline.",
+      "evidence": "Spec :89 defines hidden hover detection; :101/:109 require pre-focus collection; :323 baseline assignment covers touch-target hover-only/32px violations on editor card controls in event-active-editor-reveal; :368-380 Playwright case list has no hidden-hover assertion; :162-167 unit test list has no invariant/collectHiddenHover unit test; :129 baseline matches entry/viewport/invariant/target only, not message; src/pages/events/[slug].vue:244-284 renders hidden group-hover/group-focus-within action span with 32px size=sm links; plan :81 requires hover-only controls on touch layouts be reported.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md collectHiddenHoverViolations, manifest reveal entry, baseline assignment, and test cases"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:32, :43, :61, :165. Trigger: implement consumeExpectedDiagnostics for public-missing-404 or a same-page subresource 404. BrowserIssue carries only kind/text/url/formatted with no observed status; matching compares entry.expectedStatus to expectedDiagnostic.status but only compares entry.path to active page pathname, never expectedDiagnostic.path or issue.url pathname; manifest validation only checks record path at module load. Consequence: a same-message console 404 from a subresource on the same page can be consumed as the expected document diagnostic, contrary to plan :83 and unit case :165, and the unit requirement for a subresource/status mismatch lacks a defined observed status to test. Fix direction: define observed status source (or explicitly equate expectedDiagnostic.status with entry.expectedStatus and rely on the response tracker for actual HTTP status), require expectedDiagnostic.path to match both entry pathname and the issue URL pathname/document URL as appropriate, and specify how document vs subresource diagnostic URLs are normalized.",
+      "evidence": "Spec :32 BrowserIssue { kind, text, url, formatted }; :43 UxExpectedDiagnostic has path/status; :61 matches entry.expectedStatus to diagnostic status and entry.path pathname to active page pathname only; :55 validates expectedDiagnostics.path against entry pathname at load; :165 unit expects same message on another entry/path and subresource/status mismatch to remain diagnostics violations; plan :83 requires a subresource 404 or same console error on another entry remain fatal; test/e2e/support/test.ts:28-43 records url from message.location().url or page.url() but no status.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md diagnostics types and consumeExpectedDiagnostics rule"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:54, :58-59, :65, :127-129, :161. Trigger: implement exported helper types and synthetic tests. `snapshotIssueCounts` return shape, `describeViewport` return value, `marker` attribute selection rule for UxTargetDescriptor, and classifyViolations return property names are not exact; statusViolation is specified with UxManifestEntry-like `entry` but synthetic test calls `statusViolation({ id: \"x\", expectedStatus: 200 }, 500)` with a partial object. Consequence: helper implementations and tests can drift or fail typecheck/rework, and marker-only targets can format differently across implementations. Fix direction: define exact TS types/return shapes and parameter types (e.g. Pick<UxManifestEntry,\"id\"|\"expectedStatus\"> or full minimal entry in the test), and state how browser evidence chooses `marker` among data-ux attributes.",
+      "evidence": "Spec :58 snapshotIssueCounts returning per-page issue counts; :65 describeViewport listed without return; :45 marker field but :68-75 never defines browser marker selection; :127-129 classifyViolations returns described in prose without field names; :161 calls statusViolation with `{ id: \"x\", expectedStatus: 200 }`; :89-96 other helper signatures reference UxManifestEntry.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md exported helper shapes and synthetic negative test"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge: the revised spec, active plan, ticket #363, source audit, prior spec round-1 report, plan challenge round-4 report, cited repo code/tests/docs/fixtures/workflows, package scripts, and installed dependency behavior were inspected. No pnpm test, typecheck, lint, build, Playwright run, fixture, code, spec, plan, ticket, or doc was modified or executed; only this round-2 report was written.",
+      "impact": "medium",
+      "validation": "Run pnpm test, typecheck, lint, build, pnpm test:e2e, and deliberate checks 11-16 during implementation/validation."
+    },
+    {
+      "text": "Plan provenance is accepted from spec :12: the active checked-out plan raw SHA-256 is 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, while ticket gate hash 2f1d8364 and round-4 draft hash a4fcfc03 differ by frontmatter status normalization; the normalized hash was not independently recomputed.",
+      "impact": "low",
+      "validation": "Reconcile or recompute normalized plan hash before spec approval if tooling requires exact parity."
+    },
+    {
+      "text": "Static counts verified: 60 manifest entries, 480 minus 11 viewport exceptions = 469 manifest checks, plus 5 role checks = 474; existing Playwright tests total 21 (20 Chromium tests + auth.setup.ts), so adding 8+5+3 yields 37; 37 unit/component spec files match the baseline; existing 286 test count is taken from the plan baseline and was not executed.",
+      "impact": "low",
+      "validation": "Confirm test counts after adding unit/component and Playwright UX files."
+    }
+  ],
+  "openQuestions": [
+    "Should unverified `/` be expected to render the home hub (which would require changing server authorization/UI behavior outside #363) or the existing signed-in shell with verification warning and home-error state?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised spec sha256 1ef13158eee95e79b25106e597c290b5ec9757f8c72449250f834f06f27a537e, active plan sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, prior round-1 report, cited repo source/tests/fixtures/workflows/docs, and installed dependency behavior. Six supported findings remain: two high findings (F1 unverified home-hub assertion conflicts with middleware/HomeHub error state and baseline policy; F2 self-marked UiButtonLink fixed actions produce zero descendant controls and skip planned fixed-action coverage on What to Watch and watch-list), three medium findings (F3 repeated event-stats data-cy/nth target conflicts with literal baseline target; F4 collectHiddenHoverViolations untested and maskable by same-target post-focus baseline; F5 expected diagnostic matching omits issue path and observed status), and one low finding (F6 remaining helper/marker/partial-entry shape gaps). No required audit is missing at spec stage (audits_missing=0). Eight risks left open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across fonts/images/dialogs/scroll positions; baseline breadth/staleness across repeated targets and newly observed violations such as 40px file inputs; UiModal focus/escape interaction with useFocus/backdrop/listeners; 44px touch-target breadth beyond audit examples; fixed-action max-scroll geometry and self-marked control coverage; unverified home error-state/diagnostic behavior; and unverified CI workflow/report artifact upload behavior. What would raise confidence: fix F1-F6 in a fresh spec revision (or route the unverified home expectation to planning), reconcile plan hash if needed, then re-run a fresh challenge and execute the verification commands during implementation/validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict: two high findings (F1 unverified home-hub contradicts current authorization/HomeHub error state; F2 fixed-action markers on UiButtonLink roots skip What to Watch and watch-list coverage) and medium/low findings F3-F6 remain.",
+      "Confidence 68 is below the default 80 automatic-progression threshold; a revised spec and fresh challenge round are required before spec approval.",
+      "Open question: whether unverified `/` should render home hub (requiring out-of-scope access changes) or the existing warning plus home-error shell state.",
+      "Verification commands, Playwright behavior, and UI geometry were not executed in this read-only static check."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

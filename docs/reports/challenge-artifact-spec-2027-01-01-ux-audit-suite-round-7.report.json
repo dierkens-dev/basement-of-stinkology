@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of revised spec sha256 5f6c33a3c9f046b5f33e1078556d56670a9f5b923554509179e8191a0504a34e; active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (status-normalized sha256 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 matches ticket #363 plan gate artifactSha256); ticket #363 via read-only gh (OPEN, stage:spec, plan approval 2027-01-01T14:19:09Z); source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80; plan challenge round-4 report pass/proceed confidence 85; prior spec rounds 1-6; worktree HEAD fe1deb3 parent a1100ed. All three plan slices trace: 60 manifest entries across 8 viewports with 11 viewport exceptions = 469 manifest checks; 17 audit modal routes represented by 22 modal entries including search-result and unverified message states; 5 role checks = 474 checksRun; 9 synthetic/integration tests; UiModal focus/Escape; report/baselines with four new linked tickets plus #359; both workflow uploads; docs; rollback/stop. Round-6 F1 is resolved: UxLayoutEvidence.fixedActions is documented as [] while an open dialog exists (:48), fixed-action clearance is skipped entirely while a dialog is open (:87,:90), modal scope skips fixed-action clearance and no longer requires inModal fixedActions (:91), and the fixed-action browser test asserts zero fixed-action-clearance violations with an open dialog (:170,:387). No plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No product, scope, or behavior decision replaces the approved plan. Manifest routes/roles/modal fixtures trace to plan :58-65 and fixtures-data.ts; 8 viewports trace to ticket and plan :25/:67; 44x44 touch rule and inline prose/footer exemption trace to human decision 2A (plan :137); no screenshots trace to 3A (:138); UiModal focus/Escape traces to 1A and plan :86; narrow exact baselines, stale failure, four new linked tickets plus #359 trace to 1A and plan :88-100; unverified home-error/warning and request-only admin denial match current authorization, useActiveEvent, HomeHub, and layout behavior; no CHANGELOG entry per plan :206; no new glossary term or ADR per plan :143. Fixed-action detection is marker-driven across all current fixed action surfaces with markers added only additively."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against worktree HEAD fe1deb3 and cited files: test/e2e/support/test.ts TrackedPage issues:string[], attachDiagnostics console/pageerror capture, wireContext network guard, harness.guest/asUser without contextOptions, trackedPages fixture, waitForHydration; fixtures-data.ts fixed user/event/movie/watch-list/viewing IDs (Heat id 66666666-6666-4666-8666-666666666662 used as watch-list hash, viewing id 88888888-8888-4888-8888-888888888881, watch-list row 77777777-7777-4777-8777-777777777771); playwright.config.ts list/json/html reporters, projects, 30s timeout; scripts/check-e2e-results.mjs EXPECTED_TESTS=21 and stats checks; both workflow E2E jobs run pnpm test:e2e then failure-only Upload Playwright artifacts; Modal.tsx dialog/backdrop/onKeydown Escape without focus trap/aria-modal/initial focus; modal.spec.ts existing detached-dialog Escape tests; layouts/default.vue fixed navbar, pt-16 xl:pt-20 and unverified pt-20 wrapper, calc(100dvh-4rem) drawer, xl:hidden drawer and xl:flex desktop nav, avatar trigger/dropdown, main-nav-drawer/sign-out-mobile; Card.vue badge/root; events/index.vue fixed Add Event container and repeated .stats inside v-for (DaisyUI overflow-x:auto); events/[slug].vue two fixed action containers, hover-only editor span, NuxtPage parent; watch-list.vue/what-to-watch.vue fixed UiButtonLink roots and hover-only editor container; admin/users.vue overflow-x-auto table wrapper, fixed invite container, NuxtPage; profile.vue edit/upload links and verify note; AddMovie/log-movie search input name=search, idle/result markers, Fake Search Movie fixture; all 17 modal pages exist with matching headings, closeTo, query IDs, verify-message markers and fixed fixture emails; dev/ui.vue Modal catalog; authorization.server.ts/middleware returns 400 Unauthorized for viewer/editor on /admin and /api/admin paths; useActiveEvent catches the unverified /api/events/active denial so HomeHub renders home-error with the layout warning; PublicHeader lg:hidden mobile menu and drawer xl:hidden match the declared viewport exceptions; error.vue renders 404 inside default layout with PublicHeader; ui-guidelines/release/README/e2e README docs; 37 unit/component spec files; 21 existing Playwright tests (20 Chromium + auth.setup). Counts verified statically: 60 entries, 480-11=469 manifest checks, plus 5 role checks=474 checksRun; 21+8+5+9=43 EXPECTED_TESTS; 22 modal entries. All current fixed action surfaces in src are marked. No touchpoint is missing."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec defines BrowserIssue/TrackedPage, UxViewport/role/invariant/violation/expectedDiagnostic/manifest/setup/target/check/input/layoutEvidence/report shapes; describeTarget exact precedence/escaping/truncation/nth suffix/marker priority; geometry helpers; diagnostics ExpectedDiagnosticContext and consume rules; navigation about:blank hash full-load; report/baseline shapes; UxLayoutEvidence carries rects and inModal flags on cards/lists/nestedScroll/interactive, declaredScroller, filtered fixedActions underlyingTargets with [] while a dialog is open, drawer panel/signOut descriptors, and mainContent as first visible child; fixed-action skip is internally consistent across :48/:87/:90/:91 and requires no fixedActions inModal field. No remaining shape contradiction."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Tests cover geometry/target/baselines/diagnostics/manifest unit specs; modal component additions (role/aria-modal/tabindex, initial focus including no-content dialog, focus not stolen, backdrop exclusion, Tab/Shift+Tab wrap and outside focus, document Escape, listener cleanup) with existing Escape tests updated for the document listener; 9 ux-invariants tests cover simulated #347 overflow (container-bounds + nested-scroll in modal), #359 badge overflow, 44px touch-target/exemption with nav/div negatives, hidden hover-only marker exact message and hasTouch gating, self-marked fixed-action and header/drawer/other-control exclusions plus modal-skip zero violations, scrolled header clearance, offscreen vs visible broken images, hash navigation after a non-hash route, and negative route-load/modal/statusViolation; 8 viewport audit tests cover every allowed entry, status/null-response route-load, search results, hash state, drawer/menu/avatar states, modal focus/Escape, scoped expected 404 consumption, and partial report on failure; 5 role tests cover guest/viewer/editor/admin/unverified with request-only denials and unexpected diagnostics; existing 20 Chromium plus auth.setup remain; deliberate failures 11-16 and report counts are specified. The round-6 modal fixed-action skip assertion is present."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded: pnpm install --frozen-lockfile; pnpm test (37 existing files/286 tests plus new unit/component); pnpm typecheck; pnpm lint; pnpm build; E2E_SKIP_BUILD=1/full pnpm test:e2e expecting `E2E results ok: 43 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; targeted `pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list` (9 tests, avoids the reporter empty-parts failure); pnpm dev --port 3100 /dev/ui 200 with data-cy=dev-ui-modal-contract text and dev-only 404 in production; read-only `pnpm exec prettier --check .github/workflows/pull_request.yml .github/workflows/main.yml` was run in this check and passed (All matched files use Prettier code style); grep checks for ux-audit-report and if: always() around each upload; deliberate failures 11-16; linked open issue checks; git diff scope review against a1100ed..HEAD. Full pnpm test/typecheck/lint/build/test:e2e suite was not executed in this read-only check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates cover test/e2e/README.md (manifest/viewports/invariants/tolerances/exemptions including modal-backdrop focus-trap exclusion, inline prose/footer exemption, self-marked fixed action discovery, hidden hover pre-focus check, list row-descendant bounds, markers, setup mapping/order, baseline policy/linked tickets, report schema, CI ux-audit-report if-always upload plus retained failure artifacts, count updates, manual QA boundary, global setup report absence), README.md Testing pointer, docs/agents/release.md ux-audit-report CI bullet and manual-boundary replacement of the shell responsiveness bullet, docs/agents/ui-guidelines.md UiModal contract and additive marker list, src/pages/dev/ui.vue contract marker text, no CHANGELOG entry per plan, no generated/migration/Prisma files, and rollback/stop points including the unverified home behavior note. Both workflow files are explicit touchpoints."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within plan: additive data-cy/data-ux markers on existing elements, shared UiModal accessibility behavior, new UX test/runner/report/baseline/navigation files, narrow baseline records tied to four new linked tickets plus #359, request-only role denials, CI report upload, docs, and one hash full-load navigation helper. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled. Four linked ticket titles match issue-tracker.md template sections and no labels unless tracker rules require one; marker-driven fixed-action detection covers every existing fixed action surface in src and the marker list is documented."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:445-447) states None and that plan behavior, scope, role ownership, 404 diagnostic handling, fixed-action coverage, /dev/ui catalog update, and baseline ticket policy are settled. Remaining uncertainties are execution risks (runtime, geometry stability, UiModal behavior, baseline observations), not hidden planning gaps; round-6 F1 is resolved mechanically in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title/status: draft/date: 2027-01-01; file is a new untracked dated spec, no rewritten dated record; plan status active at HEAD fe1deb3; ticket #363 OPEN with stage:spec label and plan approval recorded; spec hashes to exact checked content sha256 5f6c33a3c9f046b5f33e1078556d56670a9f5b923554509179e8191a0504a34e; plan provenance note verified raw 860d4062 and normalized 2f1d8364; source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80; rounds 1-6 exist and no round-7 report existed before this write."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context static read-only challenge of the revised spec, active plan, ticket #363, source audit, prior spec/plan challenge reports, and cited repo source/tests/fixtures/workflows/docs. Commands run were read-only inspection, hash/count/JSON checks, gh issue views, and `pnpm exec prettier --check` on both workflow YAML files (passed). No spec, plan, code, ticket, docs, fixture, or test was modified; only this round-7 report was written. No pnpm test/typecheck/lint/build/test:e2e, dev server, or UI was executed.",
+      "impact": "medium",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, the targeted ux-invariants run, deliberate checks 11-16, and the /dev/ui dev check during implementation and validation."
+    },
+    {
+      "text": "Plan provenance was verified: active plan raw SHA-256 is 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 and its status-normalized hash is 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6, matching ticket #363 plan gate artifactSha256. Round-4 draft raw hash a4fcfc03 is accepted from spec :12 and the round-4 plan challenge report, not independently recomputed because the draft file is not present.",
+      "impact": "low",
+      "validation": "Keep the spec provenance note consistent if plan text changes."
+    },
+    {
+      "text": "Static counts verified from repo inventory: 60 manifest entries, 480 minus 11 viewport exceptions (3 public-mobile-menu, 1 signed-in-drawer-open, 7 avatar-menu-open) = 469 manifest checks, plus 5 role checks = 474 checksRun; 22 modal entries; 37 unit/component spec files; 21 existing Playwright tests including auth.setup.ts; new 8+5+9=22 tests gives EXPECTED_TESTS=43. Existing 286 unit/component tests are taken from the plan baseline and were not executed. #359 is OPEN.",
+      "impact": "low",
+      "validation": "Confirm counts and report output after adding the new files and running pnpm test:e2e."
+    },
+    {
+      "text": "Role/authorization and UI assumptions verified statically: authorizeApiRequest/middleware denies viewer/editor /admin and /api/admin paths with 400 Unauthorized; unverified /api/events/active denial is caught by useActiveEvent so HomeHub renders home-error alongside the layout verification warning; PublicHeader lg:hidden mobile menu and signed-in xl:hidden drawer match declared viewport exceptions; all current fixed action surfaces in src are covered by the planned markers; expected 404 error.vue renders in the default layout with PublicHeader; 17+ modal pages match headings, closeTo parent paths, query IDs, and fixed fixture emails.",
+      "impact": "low",
+      "validation": "Exercise unverified home/profile, request-only role denials, drawer/mobile-menu/avatar entries, all modal entries, and fixed-action surfaces in pnpm test:e2e."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against revised spec sha256 5f6c33a3c9f046b5f33e1078556d56670a9f5b923554509179e8191a0504a34e, active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (normalized 2f1d8364 matches ticket gate), ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, plan challenge round 4, prior spec rounds 1-6, cited repo source/tests/fixtures/workflows/docs, and a read-only workflow Prettier check that passed. Round-6 finding F1 is resolved and no supported finding remains: fixed-action clearance is skipped while an open dialog exists, the collector returns fixedActions: [], modal scope no longer asks for modal fixed-action membership, and the self-marked fixed-action test asserts zero fixed-action-clearance violations with an open dialog. Eight risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness across scroll, fonts, images, drawer, and dialogs; baseline breadth/staleness and assignment of newly observed violations across modal/interaction/role states; UiModal focus/Escape interaction with useFocus, backdrop, autofocus, and listener cleanup; 44px touch-target breadth and exemption classification; fixed-action max-scroll sampling and meaningful-content filtering; expected diagnostics, request-only role denial, unverified SSR flow, and hash navigation; CI report artifact behavior and targeted reporter empty-parts failure. No required audit is named or missing for the spec stage. What would raise confidence: execute pnpm test, typecheck, lint, build, and pnpm test:e2e including deliberate checks 11-16, and run the fresh spec approval check during implementation/validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness. This is an explicitly human-authorized round 7 after the round-6 cap; it returns pass/proceed because no finding remains.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass at confidence 86 with no findings, no not_run checks, no missing audits, and no open questions; spec approval remains the next human gate before implement-ticket."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 7,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}
