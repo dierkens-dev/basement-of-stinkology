@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "write-plan-2026-12-31",
+  "subject": "docs/plans/2026-12-31-primitive-first-ui.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #362 through gh: OPEN, direct ticket with ## Source artifact None, clear problem, intended outcome, evidence, constraints, done criteria, manual QA, follow-up, and epic #365. Linked issue #358 is OPEN with no stage record. Worktree branch feat/362-primitive-first-ui at .worktrees/feat/362-primitive-first-ui was created from origin/main 28b91562d7a628c8424c11a20bd032460f52b5b4 after user-approved setup-repo refresh of docs/agents/issue-tracker.md; stage record created at plan."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Read AGENTS.md, docs/agents/issue-tracker.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, responsive audit lines 55-61, #358, existing shared primitives and auth components, raw control and control-class inventory across src, layouts, pages, movie components, 16 route modal files plus unused Modal.tsx, Cypress auth/modal/search/toggle/upload specs, Playwright harness and uploads/watch-providers specs, Vitest/ESLint/Nuxt configs, and package scripts. Baseline in the worktree on 2026-12-31: pnpm test 29 files / 220 tests passed; pnpm lint, pnpm typecheck, and pnpm build passed."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Grilling round 1 resolved five human decisions: src/components/ui with Ui* names, typed button props plus migration and narrow documented exceptions, UiModal route-dialog migration with search-result extraction deferred, dev-only catalog route with production 404, and #358 through auth primitives. Routine decisions were recorded by the agent. Three independent challenge rounds found and the producer fixed F1-F7: modal shell/box split for missing-data states, plain button variant and typed mappings for unstyled search rows/menu actions/disabled placeholder/What to Watch add button, expanded Slice 2 verification, corrected citations, and UiSubmitButton default primary variant. Round 3 hit the 3-round cap with two low wording/citation findings (F8 AuthTextField/AuthSelect names and F9 raw-tag line ranges); both were fixed in the active plan. Chris approved the plan on 2026-12-31 with 'Follow recommendations', accepting approval without another check round. No open questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2026-12-31-primitive-first-ui.md has frontmatter title/status active/date, Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, six Slices with value/scope/behavior/acceptance/verification/docs/depends/rollback, Risks and stop points, and Open questions None."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Approach is grounded in the repo: dedicated primitive folder with natural Ui* auto-import names, typed control contracts, component tests with happy-dom/Vue Test Utils/JSX transform, migration of all current control violations before the lint gate, split modal primitives preserving missing-data/loading markup, auth primitive fix for #358, dev-only catalog, and local ESLint rules. Tradeoffs, rejected alternatives, and stop points are recorded with reasons."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new domain glossary term resolved and no new ADR was required; GLOSSARY.md and docs/adr are unchanged. The folder/lint choices are recorded in the plan as routine reversible architecture decisions rather than a hard-to-reverse tradeoff."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris approved the active plan after the 3-round challenge cap with two low wording findings fixed in the plan; no fourth challenge check was run.",
+      "impact": "low",
+      "validation": "Implementation/spec stages and validation verify the primitive contracts, lint gate, #358 layout, modal missing-data states, and catalog production guard."
+    },
+    {
+      "text": "Adding @vue/test-utils, happy-dom, and @vitejs/plugin-vue-jsx will resolve compatibly with Nuxt 4.7.1, Vue 3.5, Vite 8, and Vitest 5.1.2 without changing existing unit tests.",
+      "impact": "medium",
+      "validation": "Slice 1 adds dependencies in a ticket branch and runs pnpm test, typecheck, lint, and build; stop and evaluate jsdom if mounting fails."
+    },
+    {
+      "text": "Existing Cypress specs and the Playwright harness can verify migrated controls and #358 layout; some specs remain credential or session gated.",
+      "impact": "medium",
+      "validation": "Slice 2/3/4 verification runs named specs where runnable, updates EXPECTED_TESTS, and records any gated tests without changing their pending state."
+    },
+    {
+      "text": "The user-approved docs/agents/issue-tracker.md refresh from setup-repo remains part of the ticket branch setup and must be preserved/committed with the work.",
+      "impact": "low",
+      "validation": "Review branch status before implementation and include the tracker config refresh in the appropriate commit."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Three fresh challenge rounds tested the draft against the ticket, repo files, configs, and extracted UI inventory. All substantive findings F1-F7 were fixed and confirmed in round 3; only two low wording/citation findings remained and were corrected before human approval. No missing audits. Baseline pnpm test, lint, typecheck, and build passed. Residual risk is in implementation: dependency compatibility, full primitive migration visual fidelity, lint parser coverage, browser suites, and production /dev/ui 404 guard. What would raise confidence: successful Slice 1 component tests and typecheck/build, Slice 2/4 Cypress and search-layout checks, Slice 3 Playwright auth layout widths, Slice 6 rule tests/lint, and built-server production 404 verification.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is a human gate; Chris replied 'Follow recommendations' on 2026-12-31, approving the active plan.",
+      "The plan challenge reached the 3-round cap with two low wording findings (F8, F9); both were fixed in the plan and Chris approved without another check round."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 6,
+    "plan.questions": 5,
+    "plan.rounds": 3,
+    "plan.confidence": 82,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

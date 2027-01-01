@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:a5c1b56af564",
+  "subject": "docs/plans/2026-12-31-primitive-first-ui.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #362 via read-only gh (OPEN, label stage:plan, no comments) and linked issue #358 via read-only gh (OPEN, no labels, no stage record block), docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, docs/adr/0001-0003, responsive audit docs/reports/responsive-design-audit-2026-12-27.md:55-61, and the plan in full. Plan covers every ticket done criterion: docs/agents/ui-guidelines.md and project skill at .agents/skills/primitive-first-ui/SKILL.md, full primitive inventory and contracts with new UiToggle/UiFileInput/UiModal/UiModalActions, component tests with Vitest/Vue Test Utils/happy-dom, dev-only /dev/ui catalog returning 404 outside dev, repo-local no-raw-controls and no-control-classes lint gate with narrow exceptions, migration of all current violations, #358 auth layout fix through AuthCard*/UiTextField primitives with Playwright layout coverage at 320/375/768/1280, and all required pnpm commands. Non-goals match ticket constraints and follow-ups (no Storybook/second component library, no movie search-result markup extraction, no API/auth/dependency behavior changes, existing data-cy markers preserved)."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Chosen approach is clear and grounded: dedicated src/components/ui/ folder with natural Ui* auto-import names and no Nuxt components config override, typed button props with UiButtonLink, field contracts with derived ids and aria wiring, happy-dom component tests, dev-only real-app catalog route, all current violations migrated before enabling repo-local ESLint rules, and #358 plus route modal migration riding on the shared primitives. Tradeoffs and rejected alternatives are recorded with reasons (folder rename churn versus lint boundary, typed props versus class strings, migrate-all versus grandfather list, dev route versus Storybook, happy-dom versus browser contracts, local plugin versus built-in only, in-app primitives versus library). The contract and inventory gaps in F1-F2 are addressed under plan-behavior-paths and Slice 2/4 scope rather than making the overall approach ungrounded."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material repo facts resolve: Input.tsx:44 has input without w-full; TextField.tsx:50-72 and Select.tsx:69-93 have FormControl/Label/Input or select with no aria wiring; Button.tsx:6-30 and SubmitButton.tsx:5-47 match; Modal.tsx:1-41 is unused; grep finds 17 dialog files (16 route modals plus Modal.tsx); auth/Card.tsx:5, CardLinks.tsx:5, CardActions.tsx:5 match; audit lines 55-61 match #358; 27 raw input/button/select/textarea tags across 18 files and 153 btn tokens match; raw control citations match; AddMovie/log-movie duplicated markup ranges match; default.vue drawer and trigger lines match; eslint.config.mjs and vitest.config.ts content claims match; nuxt.config.ts has no components override; .nuxt/components.d.ts shows AuthCard*/Movie* prefixed components and unprefixed root primitives; README/harness/EXPECTED_TESTS and public-shell.cy.ts claims match; docs/agents/ui-guidelines.md and .agents/skills do not exist. Supported low finding F4: several cited line ranges overrun or shift from actual files (eslint.config.mjs is 41 lines not 45; vitest.config.ts is 19 lines not 26; remove-movie modal-action is lines 53-65 not 51-63; PublicHeader.vue has a summary trigger but no label trigger)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "All settled grilling round 1 human decisions are recorded with reasons: Ui* folder and auth/movie locations, typed button props plus banning and migrating all current violations with documented exceptions, UiModal route-dialog migration including unused Modal.tsx with search-result extraction left as follow-up, dev-only catalog route returning 404 outside dev, and landing #358 through shared primitives in #362. Agent decisions record reasons for /dev/ui auth:false and import.meta.dev guard, happy-dom/Vue Test Utils/JSX transform with fallback to jsdom, Ui* naming with UiButton type=button and UiSubmitButton type=submit, repo-local ESLint rules scope and exceptions, typography primitives staying at root, and no glossary term or ADR. No decision contradicts a settled answer or accepted ADR; F1/F2 ask for contract and mapping corrections rather than reversing recorded human decisions."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product, scope, behavior, and hard-to-reverse choices are explicitly recorded as human decisions (plan lines 113-117): folder and naming, typed props plus gate and exceptions, modal route migration and search-result deferral, dev catalog versus Storybook, and #358 through primitives. Ticket #362 has no comments contradicting these, and ticket #358 is open. Remaining branches are routine reversible implementation details recorded as agent decisions with reasons. No open human-owned branch is silently assumed beyond the delivered plan contract; the behavior gaps in F1/F2 are consistency/mapping defects to fix, not hidden product choices."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Normal paths are broadly specified for width, label/for id derivation from name, hint/error ids and aria-invalid/aria-describedby, disabled/loading, button variant/size/shape mapping, slots/attribute forwarding, toggle and file input behavior, modal open/close/Esc/prose/loading, auth card gutter and link wrapping, /dev/ui 404 guard, lint rules and exceptions, and mandatory pending/empty/error states. Supported findings F1 and F2: (F1) UiModal line 64 always renders .modal-box with optional prose, and line 67 says pages keep existing pending/empty/error conditionals inside modal content, but current modals omit or replace modal-box in missing/loading states (remove-movie.vue:48 v-if movieViewing with no else; admin/users/delete.vue:39 and send-verification-email.vue:44 v-if no else; lock/set-active/unlock-event render a bare loading div outside modal-box at lock-event.vue:53), and cypress/e2e/remove-movie-modal.cy.ts:199,221 explicitly asserts dialog .modal-box does not exist on 404. Always rendering modal-box breaks that spec and changes missing-data states. (F2) UiButton contract line 58 only lists DaisyUI variants and existing Button.tsx:26 always adds .btn, but current raw buttons that Slice 2 line 183 must migrate have no .btn classes: AddMovie.vue:147-184 and log-movie.vue:146-183 search result rows (fixed by #347 and asserted by cypress/e2e/movie-dto-ui.cy.ts:103-160) and layouts/default.vue:182-189,331-338 menu refresh buttons. Migrating them to UiButton adds .btn sizing/uppercase/gap and changes visuals. Additionally admin/users.vue:117-119 uses .btn* on a span btn-disabled placeholder and what-to-watch.vue:298-311 passes page-supplied btn/btn-circle/btn-primary classes to SubmitButton; the plan gives no typed mapping for these current violations, so either visuals change or the lint gate cannot pass without an ad hoc exception."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Six slices each deliver observable value and include Value, Scope, Behavior and failure paths, Acceptance criteria, Verification, Docs updates, Depends on, and Rollback or stop. Ordering is valid: Slice 1 moves and tests primitives, Slice 2 migrates raw buttons/links/toggle/file inputs, Slice 3 fixes #358 through auth primitives with Playwright width coverage, Slice 4 migrates all route modals, Slice 5 writes guidelines/skill/catalog, Slice 6 adds rule tests and enables the lint gate after cleanup. Dependencies are explicit and form acyclic. F1/F2 require Slice 2/4 scope and contract corrections but do not show impossible ordering or horizontal-only layers."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Slices name concrete commands (pnpm test, typecheck, lint, build, test:e2e) and coverage for component contracts, rule tests, dev smoke, built-server 404, and Playwright auth layout widths, including EXPECTED_TESTS updates. Supported low finding F3: Slice 2 changes AddMovie/log-movie search result buttons, the What to Watch toggle, and layout menu buttons, but its verification only lists public-shell.cy.ts, home.cy.ts, home-preview.cy.ts, and remove-movie-modal.cy.ts plus grep checks and optional Playwright smoke. It omits the specs that actually cover those controls: cypress/e2e/movie-dto-ui.cy.ts layout assertions, add-movie.cy.ts, log-movie.cy.ts, and what-to-watch.cy.ts. Slice 4 later lists some of them, so a Slice 2 visual regression could pass Slice 2 acceptance before being caught later."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover visual or behavior regression from token mapping and stop on auth/modal/form changes, Nuxt auto-import rename churn, happy-dom/JSX transform gaps with jsdom/stub fallback, lint parser coverage, modal route/Esc/backdrop/form regression guarded by modal specs, #358 auth flow regression across all auth surfaces, dev route exposure requiring built-server 404 check, dependency/lockfile cost, and environment-dependent Cypress gaps with explicit record of what ran. Rollback per slice is revert the slice commit or remove catalog unusable guard. The specific F1/F2 cases fall under the stated visual/behavior regression stop point and existing Cypress guardrails, though fixes should call them out explicitly."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan adds docs/agents/ui-guidelines.md with primitive-first rule, control contract, states, exceptions, review checklist, inventory and catalog instructions, adds .agents/skills/primitive-first-ui/SKILL.md with frontmatter and workflow, and links both from AGENTS.md. It records no new domain glossary term and no new ADR, with rationale that the folder and lint choices are recorded in the plan and broader architecture/tokens are unchanged. No accepted ADR or current-state doc is contradicted, and no migration or generated-file doc update is needed."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with a UI lens and explicit no API/data lens reason. Reused pieces resolve in repo: Button/SubmitButton/Input/Label/FormControl/TextField/Select/Modal root components, src/utils/html-attributes.util.ts class/id defaultProps, src/assets/css/main.css DaisyUI and legacy sizing tokens, auth Card/Body/Title/Actions/Links, page/layout call sites, Cypress auth/modal specs, Playwright harness support/test.ts and check-e2e-results.mjs, and vitest alias config. Missing shared pieces UiButton/UiButtonLink/UiSubmitButton, field contracts, UiToggle/UiFileInput, AuthCard* contracts, UiModal/UiModalActions, docs/skill/catalog, and repo-local lint rules are mapped to Slices 1-6 with acceptance, verification, and docs updates. New pieces are justified by current raw controls and duplicated modal/auth markup, with locations cited in Repo facts. F2's unstyled button need is a contract gap inside an already mapped primitive rather than missing reuse evidence."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename/date 2026-12-31 and status is draft before human plan approval (matching write-plan convention and sibling draft plans). Worktree branch feat/362-primitive-first-ui at HEAD 28b91562d7a628c8424c11a20bd032460f52b5b4 matches the plan base. The plan file is untracked, no earlier dated plan record was rewritten, and docs/reports has no challenge-artifact-plan-2026-12-31-primitive-first-ui-round-* report, so round 1 destination did not exist. docs and docs/reports are real directories inside the worktree with no symlink redirect; the report was created through a new exclusive temporary file and linked into place without overwriting."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-primitive-first-ui.md lines 64, 67, 206, 207. Trigger: implement UiModal per the contract with an always-rendered .modal-box, then migrate remove-movie.vue, admin/users/delete.vue, admin/users/send-verification-email.vue, watch-list/remove-movie.vue, or lock/set-active/unlock-event. Current missing-data states render no .modal-box (or render a bare spinner outside it), and cypress/e2e/remove-movie-modal.cy.ts:199,221 explicitly asserts dialog .modal-box does not exist after a 404. Consequence: the migration adds an empty box or shifts loading markup, breaking an existing modal spec the plan claims stays exact, and contradicting the plan's acceptance that missing-data states satisfy existing modal specs. Fix direction: define UiModal's box behavior explicitly, for example UiModal renders dialog and backdrop while page content supplies conditional .modal-box/loading markup or a separate box wrapper, or add a prop/slot that suppresses the box for missing states. Update the Behavior model and Slice 4 acceptance/component tests to assert .modal-box absence on missing data and the current bare loading state where used, and state whether root src/components/Modal.tsx is deleted or a thin re-export.",
+      "evidence": "Plan line 64: UiModal renders dialog.modal.modal-open.modal-top.sm:modal-middle, .modal-box with optional prose, and backdrop close link; line 67: pages keep existing pending/empty/error conditionals inside modal content and missing/failed fetch keeps current loading box or empty/error content; line 206: loading branch renders the spinner box; line 207 acceptance says existing modal specs including missing-data states still satisfy. src/pages/events/[slug]/remove-movie.vue:48 has <div v-if=\"movieViewing\" class=\"modal-box prose\"> with no else; src/pages/admin/users/delete.vue:39 and send-verification-email.vue:44 conditionally omit the box; src/pages/events/[slug]/lock-event.vue:33-53 renders modal-box on data and a bare <div v-else class=\"loading loading-bars loading-lg\"></div> outside the box; src/pages/users/me/watch-list/remove-movie.vue:45 same conditional; cypress/e2e/remove-movie-modal.cy.ts:198-199 and 220-221 assert dialog[open] exists and dialog .modal-box does not exist on 404.",
+      "location": "docs/plans/2026-12-31-primitive-first-ui.md:64,67,205-207"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2026-12-31-primitive-first-ui.md lines 27, 58-59, 172-173, 183, 185, 228-229. Trigger: Slice 2 migrates every raw <button> and every btn* class use to the typed primitives while preserving visuals. UiButton only supports DaisyUI variants and existing Button always renders .btn, but current raw buttons in the movie search result rows and signed-in menu refresh action have no .btn class and depend on custom/list layout; existing .btn classes on a span placeholder and on SubmitButton are page-supplied. Consequence: using UiButton as specified adds .btn height/gap/uppercase and breaks the #347 search-row layout guarded by movie-dto-ui.cy.ts, or forces an undocumented class override/inline disable that contradicts the plan's narrow exception list and lint gate. The span btn-disabled placeholder and SubmitButton class override have no stated typed mapping, so either lint fails or visuals change. Fix direction: add an explicit unstyled/plain button variant or separate plain button primitive that renders no DaisyUI .btn tokens and document its contract/tests, map the disabled span placeholder to UiButton disabled with shape/size or a justified equivalent, replace what-to-watch SubmitButton class overrides with UiButton props plus allowed layout utilities, enumerate these current violations in Slice 2 scope, and assert no .btn classes appear on the plain rows/menu buttons.",
+      "evidence": "Plan line 58 lists UiButton variants default/primary/secondary/accent/success/error/ghost/outline, sizes default/sm/lg, shapes default/circle/square, block/loading/disabled, with no plain/none variant; line 59 says primitives own DaisyUI classes instead of page-supplied control classes. src/components/Button.tsx:26 always renders class clsx(\"btn\", className); src/assets/css/main.css .btn sets --size 3rem, gap .5rem, line-height 1em, text-transform uppercase. Raw buttons with no btn class: src/components/movie/AddMovie.vue:147-184 and src/pages/events/[slug]/log-movie.vue:146-183 (class flex w-full min-w-0 max-w-full items-center gap-2 p-2, inside menu, fixed by #347 and covered by cypress/e2e/movie-dto-ui.cy.ts:103-160), src/layouts/default.vue:182-189 and 331-338 (unclassed menu-item buttons data-cy refresh-movie-json and refresh-movie-json-mobile). Other current violations not mapped: src/pages/admin/users.vue:117-119 <span class=\"btn btn-circle btn-sm btn-disabled\"> and src/pages/movies/what-to-watch.vue:298-311 SubmitButton with page-supplied class btn btn-circle btn-primary plus layout/ring utilities. Slice 2 line 183 explicitly lists refresh movie JSON and says all raw buttons; line 185 acceptance says no raw <button> remains outside ui; line 27 says migrate every btn* class use.",
+      "location": "docs/plans/2026-12-31-primitive-first-ui.md:27,58-59,172-173,183,185"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-primitive-first-ui.md lines 183, 186. Trigger: Slice 2 changes AddMovie/log-movie result row buttons, the What to Watch toggle, and signed-in menu buttons, but its verification list omits the specs covering those controls and only names public-shell, home, home-preview, and remove-movie-modal. Consequence: a Slice 2 visual or interaction regression can pass the slice's acceptance criteria and only be discovered later or in manual QA, weakening independent slice verification. Fix direction: add cypress/e2e/movie-dto-ui.cy.ts layout assertions, add-movie.cy.ts, log-movie.cy.ts, and what-to-watch.cy.ts to Slice 2 verification (noting credential/session requirements and uncredentialed equivalents where applicable), and add component assertions for the plain button rows/menu variant and UiToggle checked/data-cy placement.",
+      "evidence": "Plan line 186 lists component tests for UiToggle/UiFileInput, grep checks, public-shell.cy.ts, home.cy.ts, home-preview.cy.ts, remove-movie-modal.cy.ts where applicable, and Playwright smoke if available. Existing coverage that exercises the changed controls: cypress/e2e/movie-dto-ui.cy.ts:103-160 (search row layout and modal box bounds for add-movie and log-movie), cypress/e2e/add-movie.cy.ts and log-movie.cy.ts, cypress/e2e/what-to-watch.cy.ts:156,191 (show watched toggle click and retry) and 212-221 (what-to-watch-add button), test/e2e/watch-providers.spec.ts:156 (what-to-watch-add visibility). Slice 4 line 208 later includes movie-dto-ui/add-movie/log-movie/what-to-watch, after Slice 2 has already changed their markup.",
+      "location": "docs/plans/2026-12-31-primitive-first-ui.md:183,186"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2026-12-31-primitive-first-ui.md lines 144-149. Trigger: a reader follows Repo facts citations for eslint.config.mjs, vitest.config.ts, remove-movie modal-action, or trigger markup. Several line ranges overrun the file or are shifted, and PublicHeader.vue is described as having both summary and label triggers when it only has a summary. Consequence: minor traceability friction and inaccurate inventory counts for the trigger exception list, though the substantive facts resolve. Fix direction: correct the cited line ranges to the actual file lengths/lines and name the actual trigger locations: PublicHeader.vue:27-34 summary; layouts/default.vue:86-94 label, 109-110 summary, 152-155 label; remove-movie.vue:53-65 modal-action.",
+      "evidence": "Plan line 148 cites eslint.config.mjs:1-45 but wc -l reports 41 lines (file ends at line 41). Plan line 149 cites vitest.config.ts:1-26 but wc -l reports 19 lines. Plan line 146 cites src/pages/events/[slug]/remove-movie.vue:51-63 for modal-action but the div is at lines 53-65. Plan line 144 says <summary> and <label> triggers in PublicHeader.vue and default.vue; PublicHeader.vue:27-34 has a summary trigger and no label trigger, while layouts/default.vue has labels at 86-94 and 152-155 and summary at 109-110. Cited substantive facts otherwise match files.",
+      "location": "docs/plans/2026-12-31-primitive-first-ui.md:144-149"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The six 2026-12-31 grilling round 1 human decisions recorded in the plan match the human's answers; issue #362 has no comments and the plan is still draft for plan approval.",
+      "impact": "medium",
+      "validation": "Human plan gate after this revise round."
+    },
+    {
+      "text": "Baseline claims (29 unit files, 220 tests, lint/typecheck/build pass at 28b9156) were not rerun in this read-only check; only static file and test inventory was verified.",
+      "impact": "low",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, and pnpm build during implementation and release validation."
+    },
+    {
+      "text": "Component test dependencies (@vue/test-utils, happy-dom, @vitejs/plugin-vue-jsx) can be added at mutually compatible versions without changing Nuxt or Vue; the plan's stop point covers incompatibility.",
+      "impact": "medium",
+      "validation": "Resolve and test dependency versions in Slice 1; stop and evaluate jsdom if mounting fails as planned."
+    },
+    {
+      "text": "Playwright auth layout tests can run against the existing guest fixture and network guard and count deterministically once EXPECTED_TESTS is updated.",
+      "impact": "low",
+      "validation": "pnpm test:e2e with updated scripts/check-e2e-results.mjs in Slice 3."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated fresh against the draft plan, issues #362 and #358 via read-only gh, docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, responsive audit, and cited repo files including components, auth pages, layouts, modals, Cypress and Playwright specs, configs, package.json, pnpm-lock.yaml, .nuxt/components.d.ts, and test inventory. Supported findings: two medium (F1 UiModal .modal-box contract contradicts missing-data modals and remove-movie-modal.cy.ts missing-box assertions; F2 UiButton always renders .btn while raw unstyled search-row and menu buttons plus span/SubmitButton class usages have no typed mapping) and two low (F3 Slice 2 verification omits specs covering changed toggle/search-row/menu controls; F4 minor citation line-range and PublicHeader trigger inaccuracies). Risks left open: modal missing-data and loading markup regression; visual regression in #347 search rows and signed-in menu actions after primitive migration; unresolved mapping for admin users disabled span and what-to-watch SubmitButton overrides; component test transform/dependency compatibility; dev catalog 404 guard implementation; baseline commands and browser suites not run in this read-only check. Missing audits: none identified at plan stage; implementation verification is already planned. What would raise confidence: revise the plan to resolve F1-F4 (UiModal box/loading API and tests, plain button variant plus full current-violation mapping, Slice 2 verification list, corrected citations), then run a fresh challenge round; during implementation run component tests, rule tests, Cypress modal/search/toggle specs, Playwright auth layout spec, production 404 check, and full pnpm checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with two medium findings (F1 UiModal always rendering .modal-box versus missing-data states and Cypress assertions; F2 UiButton lacking an unstyled variant and full mapping for current unstyled buttons, span placeholder, and page-supplied btn classes).",
+      "Confidence 76 is below the 80 automatic-progression threshold, and plan human approval is required after this revise round.",
+      "Low findings F3 (Slice 2 verification misses covering specs) and F4 (citation line/trigger inaccuracies) should be fixed with the next plan revision."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 1,
+      "confidence": 76,
+      "findings_total": 4,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
