@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362, active plan, review round 2 report J1-J8 within approved plan scope, recorded worktree branch."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 4 pass/proceed 90; review-2 spec challenge round 1 pass/proceed 94, findings 0, audits_missing 0."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Read review-2 spec, prior specs, plan, review reports, tickets, AGENTS, issue tracker, release contract, glossary, ADRs, guidelines, and cited code/tests/report/lockfile."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact J1-J8 changes: template AST comment inspection, important modifier stripping, modal invalid-string/valid-object tests, reactive hint/class test, primitive severity assertion, explicit admin modal cases, error-before-slot order test, lockfile transitive evidence."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 8 test groups covering all J1-J8 fixes."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists pnpm test/typecheck/lint/build/prettier check/test:e2e and catalog/Cypress verification."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All fixes translate review round 2 findings within plan scope; Open gaps None."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-2 spec passed challenge with confidence 94 and no missing audits.",
+      "impact": "low",
+      "validation": "docs/reports/challenge-artifact-spec-2026-12-31-primitive-first-ui-review-2-round-1.report.json"
+    },
+    {
+      "text": "Implementation and browser checks remain to be run.",
+      "impact": "medium",
+      "validation": "Run verification after applying J1-J8."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec mechanically covers J1-J8 with pass 94; implementation and browser checks not yet run. No missing audits.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 8,
+    "spec.touchpoints": 8,
+    "spec.confidence": 94,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}
