@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #363",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2027-01-01-ux-audit-suite.md lines 1-59 in full (raw sha256 3ed484aba3b7f2636cb7bdfab01cfa6c6fa23c7aa6795aa8b2e221df4de2efaf), docs/agents/release.md lines 1-24 (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae), docs/agents/issue-tracker.md, ticket #363 via gh (OPEN, labels [stage:validate], body/comments), and workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b035635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4). Alignment holds: push to main runs Main Test, E2E with always-on ux-audit-report upload, then Deploy Development (needs [test, e2e], Pulumi stack dev); PR runs Pull Request Test, E2E, Preview Development (stack dev); tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.32 and runs Migrate Production (Cloud SQL proxy + pnpm prisma migrate deploy), Deploy Production (needs migrate, stack production), Publish Release Notes from matching CHANGELOG section. Rollback line 32 matches release.md:15; no feature flag or canary exists; 24h follow-up matches release.md:24. Read-only anchors verified: origin/main and v1.5.31 peel are a1100edcf19290a0b97f8d15a854cf7167f5d3ac; v1.5.32 absent locally and via HTTPS ls-remote; ticket worktree branch feat/363-ux-audit-suite HEAD 105df875a7d4df90f396755ec0493f5767515332 includes code head 0c963ca0c9a37a07fece9bdd722813d5458d80e3, reviewed e09b22a9f2777759ad91d4f7d0b6866c6ca0a740, validated 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6; git diff --name-only 02670285..HEAD is only docs/reports/verify-change-363-ux-audit-suite.report.json; origin/main...HEAD has 73 planned source/test/docs/workflow/report paths and no prisma, infrastructure, nuxt.config.ts, package.json, pnpm-lock.yaml, API/server, or secret files; linked issues #359 and #370-#373 are OPEN."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "fail",
+      "evidence": "Plan challenge round 4 pass/proceed 85, 0 findings, 0 missing audits; active review-2 spec challenge round 2 pass/proceed 88, 0 findings, 0 missing audits; review round 3 pass/proceed 92, 0 findings, 0 missing audits on code head 0c963ca; validation report docs/reports/verify-change-363-ux-audit-suite.report.json pass/proceed 90, 0 failed criteria, 0 missing audits, sha256 0c81f2bec5539ca223455cee8499107ad9b58792b4adb3386dacfca8d19632e4 matches ticket record; sdlc status --ticket 363 --json shows stage validate, blocked null, gates plan/spec/implement/review/validate pass, heads cleanup null, approvals release null, nextSkill release-change. Two prerequisite/current-state defects remain: plan line 24 says Worktree/ticket stage release while gh labels and sdlc record are stage validate (finding F4), and ticket Manual QA checkbox remains unchecked with plan line 22 calling the real-phone spot check a remaining release-stage/residual manual check not claimed as performed without stating it is waived/no manual steps remain (finding F5)."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- prisma is empty; branch changes no prisma/schema.prisma, migrations, seed, server API, or data files. Plan lines 14, 28, 30, 32 and 54 record no schema/data change and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and should report no pending migrations; stop point line 58 covers unexpected migration. No database or data side effects in planned dev/prod steps."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- .github infrastructure nuxt.config.ts package.json pnpm-lock.yaml shows only .github/workflows/main.yml and pull_request.yml, both adding the already-validated always-on ux-audit-report upload and retaining failure artifacts. No env, secret, IAM, permission, runtime config, dependency, Nuxt config, Pulumi, or feature flag changes. src/pages/dev/ui.vue guard remains dev-only and validation recorded built-server /dev/ui 404; plan line 31 records no config/secret/flag changes. No secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 13-14, 28-34 and action steps 1-6 define a staged flagless rollout: park CHANGELOG and release plan, commit readiness reports only, push ticket branch via HTTPS, PR/merge with head match, Main Test/E2E/Deploy Development to dev, dev readbacks and logs, separate explicit Chris approval for production, docs-only release-notes PR before tag, annotated tag v1.5.32 on final MAIN_SHA, Version Tag Migrate/Deploy/Publish Release Notes, production readbacks, cleanup and 24h follow-up. No traffic split or canary exists in repo; Cloud Run production traffic moves on successful deploy. Disable path is the contract rollback. Exact command gaps are evaluated under release-actions."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 32 matches docs/agents/release.md:15: dev rollback reverts release merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.33) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data to revert and no data-loss path. Stop points lines 56-58 cover pre-merge failure conditions, pre-tag dev/approval failures, and post-tag migration/deploy/release-notes/readback/log failures with human retry/rollback decision."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan line 33 and steps 3 and 6 cover release.md:18-22 post-release checks: workflow job conclusions and E2E ux-audit-report artifact; dev/prod readbacks for /, /faq, /privacy, /changelog with v1.5.32 after release-notes PR, /sign-in, /install, missing path 404 public shell, /api/auth/providers google/credentials/email, /dev/ui 404; signed-in home hub and shell; public header 320/360, signed-in navbar 1024/1280, signed-in drawer 360x640 (retained as extra deployed readbacks beyond the updated release.md manual boundary); deployed Cypress public-shell.cy.ts, changelog.cy.ts, faq.cy.ts where credentials/browser allow; dev service bos-web-service-180a962 and production service bos-web-service-a1b0a08 revisions/traffic plus ERROR/5xx logs since deploy; GitHub Release v1.5.32 body. Success and stop signals are present. Manual real-phone residual ambiguity is recorded under release-prerequisites F5."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Worktree CHANGELOG.md diff adds '## v1.5.32 - 2027-01-01' newest-first above unchanged v1.5.31 with exactly two user-facing bullets: dialogs keep keyboard focus inside and close with Escape; email verification warning fits small phone screens without horizontal scrolling. No refactor, architecture, dependency, CI, database, test, internal process, or security implementation detail is included. version_tag.yml awk matches the v1.5.32 section and Publish Release Notes creates/updates GitHub Release v1.5.32. Plan line 23 and step 4 park/copy CHANGELOG and release plan into a docs-only PR; branch docs/agents/release.md updates automation/manual boundary and CI artifact description. Step 4 command-sequence gaps are recorded under release-actions F1."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified exact paths/commands/anchors: temp dir /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-release-docs path available; main checkout /Users/chris/Code/Personal/basement-of-stinkology at 9d40945 with no collision at docs/reports/release-change-2027-01-01-ux-audit-suite.report.json; HTTPS fetch/push overrides; gh pr create/merge without --delete-branch; sdlc full CLI node /Users/chris/Code/Personal/skills/dist/cli.mjs in steps 1, 5, 6 line 50 with --stage release --approve-release --approved-by --note --follow-up-due, --readiness-report tracked path, --release-report untracked path, --release-commit 40-hex, worktree --remove --merged-head; release-completion evidenceOnlyDelta allows only docs/reports, heads validated 02670285, branch head after readiness commit only docs/reports; tag.gpgSign=false tag creation. Defects: step 4 omits git add and exact commit/gpg-sign override and temp cleanup commands (F1); step 6 cleanup-failure branch contradicts unconditional removed/removed record (F2); step 6 post-release copy/record/remove commands are shorthand/incomplete (F3)."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 34 sets 24 hours after production deploy completion, check immediately after deploy and at +23h reminder, keep #363 open at stage follow-up until pass or explicit risk acceptance; matches docs/agents/release.md:24. Step 6 schedules 24h production-follow-up automation at Deploy Production completion +23h (follow-up due +24h) with prompt to operate from clean post-release worktree, and step 5 records approval with a future --follow-up-due timestamp; release-readiness gate only requires due > approvedAt. Line 52 creates detached post-release worktree at merged MAIN_SHA with preserved release report for post-cleanup record/status and follow-up commands, and stop point line 59 forbids closing #363 before follow-up or risk acceptance. Recorded followUpDueAt alignment to actual deploy completion +24h is a low-impact assumption because the automation is scheduled from deploy completion."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "location": "docs/releases/2027-01-01-ux-audit-suite.md line 46 (Release actions step 4, release-notes PR)",
+      "summary": "Location: step 4 release-notes worktree sequence. Trigger: operator follows step 4 literally after copying parked CHANGELOG.md and docs/releases/2027-01-01-ux-audit-suite.md into the temp docs worktree. Step 4 says only 'commit docs: add v1.5.32 release notes (#363) with hooks disabled' and gives no git add, no exact commit command, no commit.gpgsign=false override, and no temp worktree/branch cleanup commands. Consequence: the copied files remain unstaged so the commit fails or cannot produce DOCS_HEAD, and global /Users/chris/.gitconfig has commit.gpgsign=true so a plain commit can attempt signing and fail or prompt; even if committed, the docs temp worktree and branch docs/363-release-notes are left uncleaned. Fix direction: specify exact commands after the copies: git add CHANGELOG.md docs/releases/2027-01-01-ux-audit-suite.md; git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -m \"docs: add v1.5.32 release notes (#363)\"; DOCS_HEAD=$(git rev-parse HEAD); and after merge cleanup git worktree remove --force /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-release-notes plus git branch -D docs/363-release-notes.",
+      "evidence": "Release plan line 46 omits git add and full commit command while step 1 line 43 explicitly uses git add and git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit. git config --show-origin --get-all commit.gpgsign returns file:/Users/chris/.gitconfig true; git config core.hooksPath is .husky. Compare docs/releases/2026-01-01-primitive-first-ui.md step 4 which gives git add and git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -m plus explicit temp worktree removal. Current ticket worktree status has CHANGELOG.md modified and release plan untracked, matching parked state expected by step 4."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2027-01-01-ux-audit-suite.md lines 50-52 (Release actions step 6, worktree cleanup and post-release record)",
+      "summary": "Location: step 6 worktree cleanup failure branch. Trigger: worktree --remove feat/363-ux-audit-suite fails on report-copy collision, dirty worktree, branch/merged-head mismatch, or filesystem error. Line 50 says record cleanup-pending per contract and do not roll back release, but line 52 unconditionally creates the post-release worktree and records sdlc record --ticket 363 --stage follow-up --worktree-status removed --cleanup removed, then verifies worktree removed/cleanup removed. Consequence: the plan tells the operator both to record cleanup-pending and then to overwrite it with a false removed/removed state while the worktree and branch still exist, breaking release-change cleanup semantics and the follow-up --apply path. Fix direction: make line 52 conditional: on successful removal record --worktree-status removed --cleanup removed and verify removed; on failure run the contract cleanup-pending record with --worktree-status cleanup-pending --cleanup \"pending: <one-line evidence>\", record the failure in release report release-action evidence, keep the release unrolled-back, and leave cleanup-pending for production-follow-up.",
+      "evidence": "Release plan line 50: 'If removal fails, record cleanup-pending per contract and do not roll back release.' Line 52: 'from that worktree record sdlc record --ticket 363 --stage follow-up --worktree-status removed --cleanup removed; verify status reports stage follow-up, worktree removed/cleanup removed'. /Users/chris/Code/Personal/skills/skills/sdlc/release-change/SKILL.md worktree cleanup section requires recording cleanup-pending with one-line evidence on cleanup failure, recording failure in release-action evidence, and not rolling back."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/releases/2027-01-01-ux-audit-suite.md line 52 (Release actions step 6, post-release worktree commands)",
+      "summary": "Location: step 6 post-release worktree copy, record, and follow-up cleanup commands. Trigger: operator works in the clean detached post-release worktree and follows line 52 literally. It says 'copy preserved release report there' without exact cp source/destination path; 'record sdlc record --ticket 363 --stage follow-up --worktree-status removed --cleanup removed' with sdlc shorthand although sdlc is not on PATH and the plan uses node /Users/chris/Code/Personal/skills/dist/cli.mjs elsewhere; and 'copy follow-up report to main checkout before removing temp worktree' without exact copy or worktree removal command. Consequence: operator can run a non-executable command or omit the preserved release report copy, so status/readback cannot load the hash-bound release report or temp worktree/report cleanup is left incomplete. Fix direction: give exact commands with full CLI path and explicit paths: mkdir -p /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-post-release/docs/reports; cp /Users/chris/Code/Personal/basement-of-stinkology/docs/reports/release-change-2027-01-01-ux-audit-suite.report.json /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-post-release/docs/reports/; node /Users/chris/Code/Personal/skills/dist/cli.mjs sdlc record --ticket 363 --stage follow-up --worktree-status removed --cleanup removed; and explicit copy plus git -C /Users/chris/Code/Personal/basement-of-stinkology worktree remove --force /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-363-post-release after follow-up.",
+      "evidence": "Release plan line 52 uses shorthand 'sdlc record' and narrative 'copy preserved release report there' / 'copy follow-up report to main checkout before removing temp worktree'. Earlier plan lines 47 and 50 use the full node /Users/chris/Code/Personal/skills/dist/cli.mjs sdlc record path. Prior ticket 362 round 1 finding F2 and revised plan step 6 explicitly replaced non-executable sdlc shorthand and added exact copy/removal commands for bos-362-post-release; 363 plan regressed to shorthand."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/releases/2027-01-01-ux-audit-suite.md line 24 (Prerequisite evidence, worktree/ticket state)",
+      "summary": "Location: plan current-state line 24. Trigger: operator or readiness audit reads 'Worktree/ticket: stage release' and checks ticket #363 labels or sdlc status before step 5. Actual issue #363 is OPEN with only label stage:validate, and sdlc status reports stage validate, blocked null, nextSkill release-change; plan has no separate early record --stage release step and combines validate-to-release transition with release approval in step 5 after dev deployment. Consequence: current-state traceability is wrong and an operator may wait for or expect stage:release state that does not exist, or mis-order the stage transition. Fix direction: state the actual current stage validate with next stage release, or add an explicit sdlc record --ticket 363 --stage release step at readiness/approval time and update line 24 to match.",
+      "evidence": "gh issue view 363 --json number,state,labels returns OPEN labels [stage:validate]; sdlc status --ticket 363 --json returns stage validate, blocked null, nextSkill release-change, gates validate pass, release-readiness not reached. Plan line 24 says 'Worktree/ticket: stage release; branch feat/363-ux-audit-suite...'; step 5 line 47 is the first command passing --stage release and combines it with --readiness-report and --approve-release."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "location": "docs/releases/2027-01-01-ux-audit-suite.md line 22 (Prerequisite evidence, manual QA residual) with steps 3 and 6",
+      "summary": "Location: prerequisite manual QA residual wording. Trigger: release agent applies release-change contract 'Require no unresolved manual QA item. If any prerequisite fails, stop without releasing' against ticket #363 Manual QA checkbox (unchecked) and plan line 22 'ticket real-phone spot check remains a release-stage/residual manual check; not claimed as performed'. Plan says Chris accepted it as a manual residual but neither states it is waived with no manual steps remaining nor assigns it to dev/prod verification with a recorded result; steps 3 and 6 omit any real-phone spot check and line 48 says deployed flow spot checks remain covered by Cypress/readbacks/logs. Consequence: operator may stop as unresolved manual QA or skip an accepted residual without recording that acceptance in release approval/report. Fix direction: state explicitly that Chris accepted the real-phone spot check as a residual waiver with no manual steps required for release, and require release approval/report to record that acceptance and not claim performed; alternatively assign the spot check to dev or production verification with device/browser/route/result recording.",
+      "evidence": "Ticket #363 Manual QA section has unchecked '- [ ] Spot-check one passing route on a real phone...' with note 2027-01-01 'Remaining manual release-stage/residual check; Chris accepted this as a manual residual on 2027-01-01 after automated coverage passed. Not claimed as performed.' docs/reports/verify-change-363-ux-audit-suite.report.json humanReview.required true reason records the same acceptance. Release plan line 22 says 'remains a release-stage/residual manual check; not claimed as performed'; steps 3 line 45 and 6 line 48 list readbacks/Cypress but no real-phone check or explicit waiver wording. Compare release-change SKILL prerequisite requirement and 362 plan phrase 'no manual steps remaining'."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual real-phone spot check remains unperformed and Chris accepted it as a residual on 2027-01-01; release approval and release report should restate that acceptance and must not claim the spot check was performed.",
+      "impact": "medium",
+      "validation": "Record residual acceptance in release approval note and release report; if F5 wording is fixed, verify ticket/plan state no unwaived manual step remains before merge."
+    },
+    {
+      "text": "Step 5 records release approval with a future --follow-up-due timestamp before Deploy Production, while step 6 schedules automation at Deploy Production completion +23h. Recorded followUpDueAt may not equal actual deploy completion +24h unless updated after deploy at stage release; release-readiness gate only requires due later than approval, and automation schedule governs the actual 24h window.",
+      "impact": "low",
+      "validation": "Optionally run sdlc record --ticket 363 --follow-up-due <deploy completion +24h ISO> at stage release after production deploy before recording release completion; confirm followUp.dueAt in status readback."
+    },
+    {
+      "text": "This fresh challenge was static and read-only: it did not rerun pnpm test, typecheck, lint, build, E2E/Playwright/Cypress, or live dev/production readbacks; it relied on the passing validation report, committed reports, workflows, source diffs, and read-only git/gh/sdlc status evidence.",
+      "impact": "medium",
+      "validation": "PR Test/E2E/Preview Development, Main Test/E2E/Deploy Development for both merges, and Version Tag Migrate/Deploy/Publish Release Notes rerun CI; dev/production steps execute readbacks, deployed Cypress, and Cloud Run logs."
+    },
+    {
+      "text": "Branch HEAD 105df875a7d4df90f396755ec0493f5767515332 includes validated head 02670285e22eb2f99e485d6c2be34bbaa7e9e3b6 with only docs/reports/verify-change-363-ux-audit-suite.report.json after it; step 1 readiness commit adds only docs/reports/challenge-artifact-release-ticket-363-round-*.report.json, preserving evidenceOnlyDelta.",
+      "impact": "low",
+      "validation": "After step 1 commit confirm git diff --name-only 02670285..HEAD contains only docs/reports/*.report.json and heads.cleanup equals BRANCH_HEAD at release completion."
+    },
+    {
+      "text": "docs/agents/release.md was updated on the branch to state no manual responsive pass is required for covered UX surfaces; the plan retains deployed public header/navbar/drawer readbacks as extra conservative checks, which is stricter than the contract and not a conflict.",
+      "impact": "low",
+      "validation": "No action required; deployed Cypress/readbacks remain optional coverage beyond required contract checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2027-01-01-ux-audit-suite.md lines 1-59 in full (sha256 3ed484aba3b7f2636cb7bdfab01cfa6c6fa23c7aa6795aa8b2e221df4de2efaf), docs/agents/release.md (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae) and diff from main, docs/agents/issue-tracker.md, ticket #363 body/comments/labels and linked issues #359/#370-#373 via gh, approved plan and active review-2 spec, plan/spec/review/validation challenge and report histories, CHANGELOG.md diff, all three workflows, scripts/check-e2e-results.mjs counts, source diffs for scope/markers/Modal/null backdrop/alert wrap, test/e2e/ux baseline count 278, Cypress spec counts, git ancestry/base/tag/remote state, worktree list and destination absence, sdlc status and CLI source for release-readiness/release-completion/follow-up/worktree cleanup/evidenceOnlyDelta. Supported findings: two medium (step 4 release-notes command sequence missing git add/commit signing/cleanup; cleanup failure branch overwritten by unconditional removed/removed record) and three low (step 6 post-release shorthand/incomplete commands; stale stage release line; manual QA residual ambiguity). No audits missing. Risks left open: fix plan command/cleanup issues, PR/Main CI, dev deploy/readbacks and Cypress credential limits, docs-only release-notes PR ordering/merge, explicit production approval/tag/deploy, production readbacks/Cloud Run logs, post-release worktree cleanup record and 24h follow-up completion/ticket closure, unperformed real-phone residual, and current static check did not rerun local tests/live environments. What would raise confidence: apply fixes with exact executable commands and conditional cleanup-failure path, clarify manual QA waiver/residual recording and stage state, rerun fresh challenge, then execute dev and production gates with recorded evidence.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Revise verdict with confidence 82, two medium and three low mechanical/current-state findings, no high or critical findings, no not_run checks, and zero missing audits.",
+      "Production approval remains separately required at step 5; clarify accepted real-phone manual QA residual in that approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 82,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}
