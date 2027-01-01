@@ -24,7 +24,7 @@
     {
       "id": "code-touchpoints",
       "status": "pass",
-      "evidence": "Spec lists exact new and modified touchpoints: test/e2e/support/test.ts, test/e2e/ux/{types,viewports,manifest,diagnostics,geometry,target,invariants,navigation,baselines,report,reporter}.ts, playwright.config.ts, scripts/check-e2e-results.mjs, test/e2e/{ux-audit,ux-roles,ux-invariants}.spec.ts, unit tests, Modal.tsx, modal.spec.ts, additive data-cy/data-ux markers in layout/components/pages, dev/ui.vue, docs/agents/ui-guidelines.md, README.md, test/e2e/README.md, docs/agents/release.md, and both workflow YAMLs. No API/schema/migration changes."
+      "evidence": "Spec lists exact new and modified touchpoints: test/e2e/support/test.ts, test/e2e/ux/{types,viewports,manifest,diagnostics,geometry,target,invariants,navigation,baselines,report,reporter}.ts, playwright.config.ts, scripts/check-e2e-results.mjs, test/e2e/{ux-audit,ux-roles,ux-invariants}.spec.ts, unit tests, Modal.tsx, modal.spec.ts, additive data-cy/data-ux markers in layout/components/pages, dev/ui.vue, docs/agents/ui-guidelines.md, README.md, test/e2e/README.md, docs/agents/release.md, and both workflow YAMLs. The 2027-01-01 amendment adds the null-backdrop style guard in src/pages/events/[slug].vue, the unverified verification alert wrap in src/layouts/default.vue, the actual Nuxt 404 message, and the 302 /admin/users request denial expectation. No API/schema/migration changes."
     },
     {
       "id": "test-cases",
@@ -39,7 +39,7 @@
     {
       "id": "no-design-decisions",
       "status": "pass",
-      "evidence": "Human decisions 1A, 2A, 3A from planning remain authoritative; spec adds only routine implementation shapes (manifest/report/baseline/diagnostic schemas, setup mappings, target descriptor rules, test counts). Unverified home expectation aligns with existing authorization behavior and explicitly routes a product change back to planning if intended. No new product, scope, API, data, or UI design decisions were made; open gaps are None."
+      "evidence": "Human decisions 1A, 2A, 3A from planning remain authoritative; spec adds only routine implementation shapes (manifest/report/baseline/diagnostic schemas, setup mappings, target descriptor rules, test counts). The 2027-01-01 amendment was explicitly approved by Chris via decision question: fix the null event backdrop `/events/<slug>/null` request and unverified verification-alert overflow, reconcile the expected Nuxt 404 console text, and assert the observed `/admin/users` 302 sign-in redirect alongside `/api/admin/users` 400. This adds two small UI fixes and no API/data/auth changes; open gaps are None."
     }
   ],
   "findings": [],
@@ -63,20 +63,21 @@
   "openQuestions": [],
   "uncertainty": {
     "level": "low",
-    "basis": "Fresh-context spec challenge round 7 passed all 10 checks at confidence 86 with zero findings and zero missing audits after fixing six medium/low findings in rounds 1-6. Evidence tested included ticket #363, active plan and provenance hashes, source audit, cited code/tests/fixtures/workflows/docs, static counts, and report contract. Open implementation risks remain runtime, geometry flakiness, baseline breadth/staleness, UiModal focus/Escape interactions, 44px breadth, fixed-action filtering, diagnostics/hash/role flows, and CI reporter behavior; none require plan changes. What would raise confidence: execute all verification commands and validation failure checks during implementation and validation.",
+    "basis": "Fresh-context spec challenge round 9 passed all 10 checks at confidence 87 with zero findings and zero missing audits after fixing round-8 F1-F3 in the approved amendment. Evidence tested included ticket #363, active plan and provenance hashes, source audit, cited code/tests/fixtures/workflows/docs, amended working-tree behavior, and observed 43 passed/0 skipped plus 60/474/0/0 report output. Open implementation risks remain runtime, geometry flakiness, baseline breadth/staleness, UiModal focus/Escape interactions, 44px breadth, fixed-action filtering, diagnostics/hash/role flows, and CI reporter behavior; none require plan changes. What would raise confidence: execute validation-stage deliberate failure checks during validation.",
     "calibration": "uncalibrated"
   },
   "humanReview": {
     "required": true,
     "reasons": [
-      "Spec approval is a human gate; Chris replied 'Approve' on 2027-01-01 after the round 7 pass/proceed overview.",
-      "Rounds 4-7 were explicitly authorized after the 3-round challenge cap; no findings remained in round 7."
+      "Spec approval is a human gate; Chris replied \"Approve\" on 2027-01-01 after the round 7 pass/proceed overview.",
+      "Rounds 4-7 were explicitly authorized after the 3-round challenge cap; no findings remained in round 7.",
+      "Chris approved the 2027-01-01 amendment via decision question: fix the null-backdrop request and unverified alert overflow, reconcile the 404 message, and assert the observed /admin/users 302 denial. Fresh challenge round 9 passed at confidence 87."
     ]
   },
   "metrics": {
     "spec.test_cases": 16,
     "spec.touchpoints": 20,
-    "spec.confidence": 86,
+    "spec.confidence": 87,
     "spec.audits_missing": 0,
     "spec.gaps": 0
   }

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Fresh read of amended spec sha256 976c82f3bbed5415657c3d6367c18828eb8bf5d7b900fc99ef67f111cae36f17 (working tree diff vs approved commit c4683e5), active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (matches spec :12; status-normalized hash 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 from round 7), source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, ticket #363 read-only gh (OPEN, stage:implement), and prior spec rounds 1-7. All three plan slices still trace: 60 manifest entries, 8 viewports, 17+ modal surfaces, 5 role checks, 474 checksRun, 43 tests, UiModal focus/Escape, baselines with four linked tickets plus #359, workflow uploads, docs, rollback. The four amendments are explicitly human-approved corrections and do not drop plan scope: null-backdrop guard on events/[slug].vue, unverified alert wrap on layouts/default.vue, exact Nuxt 404 console text in manifest row 13, and viewer/editor /admin/users request behavior 302 to /api/auth/signin?callbackUrl=%2Fadmin%2Fusers plus /api/admin/users 400. No plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "The four amendments are approved corrections to observed repository behavior, not unflagged product or scope decisions: the null-backdrop style guard and alert wrapping are explicitly approved per the caller, manifest row 13 records the actual Nuxt statusText from .output/server/chunks/virtual/entry.mjs:8184 (`Page not found: ${to.fullPath}`), and viewer/editor admin denial records observed 302 HTML behavior with 400 JSON API behavior in test/e2e/ux-roles.spec.ts checkAdminDenied. No new glossary term, ADR, database, API, auth rule, or unrelated UI redesign is introduced. Residual issues F1-F3 are wording/test-traceability/rollback defects, not hidden design decisions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against worktree implementation: src/pages/events/[slug].vue:172-179 now omits background-image when event.data.backdropUrl is falsy (matches spec :24,:199); src/layouts/default.vue:224-233 wraps the unverified alert row with `flex w-full flex-wrap` and `min-w-0` on text (matches spec :24,:195); test/e2e/ux/manifest.ts:177-194 sets expectedStatus 404, path /ux-missing-route, and exact message `Failed to load resource: the server responded with a status of 404 (Page not found: /ux-missing-route)` (matches spec :227); test/e2e/ux-roles.spec.ts:84-113 checks `/api/admin/users` 400 and `/admin/users` maxRedirects 0 302 Location `/api/auth/signin?callbackUrl=%2Fadmin%2Fusers` (matches spec :160,:161,:409). Built .e2e/ux-report.json shows 60 entries, 474 checks, 0 failed, 0 stale, home-unverified executed at all 8 viewports with only touch-target violations (no overflow/viewport bounds), and public-missing-404 with no diagnostics violation. test/e2e/ux-roles.spec.ts:377-426 unverified test checks warning/home-error/profile note/absent links but does not itself measure alert or Resend viewport bounds; that coverage lives in the home-unverified manifest entry in test/e2e/ux-audit.spec.ts and page-overflow/viewport-bounds invariants. No source/test file touchpoint is missing or stale."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "The amendment introduces no new interface or data shape changes beyond exact values: UxExpectedDiagnostic expected message in manifest row 13 now equals test/e2e/ux/manifest.ts:189 and the Nuxt server statusText source; expectedStatus/path/status/justification remain unchanged. Role check expected response values (400, 302 Location) match checkAdminDenied's assertions. The null-backdrop style guard and alert flex classes are markup-only and do not alter UxLayoutEvidence, UxReport, UxBaselineRecord, or diagnostics matching shapes. No shape contradiction remains."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Supported findings F1 and F2 remain. F1: spec :160,:161 and :409 state viewer/editor `/admin/users` request-only returns 302 to `/api/auth/signin?callbackUrl=%2Fadmin%2Fusers` avoiding a browser 400 document console error, but spec :163 still says browser navigation to denied `/admin/users` hits `Chromium emits a 400 document console error that the shared diagnostics fixture rejects`. Built server probe with `Accept: text/html /admin/users` returned HTTP 302 Location `/api/auth/signin?callbackUrl=%2Fadmin%2Fusers` even without a session; Chromium navigation ended at `/sign-in?callbackUrl=...` 200 with zero console errors, so the 400-document rationale is stale after the amendment. F2: spec :156-163 defines five role tests at fixed viewport 1280x800 yet the unverified bullet requires the alert and Resend button to stay within viewport `at every manifest viewport`, and spec :409 says role tests assert `no verification alert overflow`; test/e2e/ux-roles.spec.ts:377-426 has no alert/Resend geometry assertion, while report evidence shows home-unverified manifest entries at all 8 viewports with no page-overflow/viewport-bounds violations. Other test coverage (9 invariants, 8 viewport audit, 5 role, unit/component, deliberate failures 11-16, 43 expected tests) remains specified and present in .e2e/results.json (43 passed, 0 skipped)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands remain repo-grounded: pnpm install --frozen-lockfile; pnpm test; pnpm typecheck; pnpm lint; pnpm build; E2E_SKIP_BUILD=1/full pnpm test:e2e expecting `E2E results ok: 43 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`; targeted ux-invariants run; pnpm dev --port 3100 /dev/ui contract marker; workflow prettier/grep checks; deliberate failures 11-16; linked issue checks; git diff scope review. Existing worktree artifacts .e2e/results.json (43 passed, 0 skipped, unexpected 0, flaky 0) and .e2e/ux-report.json (schemaVersion 1, suite ux-audit, manifestEntries 60, checksRun 474, summary passed 258/baselined 216/failed 0, stale []) match the expected outcomes. This read-only check did not rerun pnpm test/typecheck/lint/build/test:e2e; it ran a read-only built-server HTML probe used for F1 evidence."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Supported finding F3 remains: spec :24 now declares two application behavior changes beyond markers/UiModal (null-backdrop style guard in src/pages/events/[slug].vue and unverified verification alert wrapping in src/layouts/default.vue), and spec :195,:199 add them as touchpoints, but Rollback and stop points (:450) only says to revert `the UiModal/marker changes` and does not mention reverting the null-backdrop guard or alert wrapping. Other docs touchpoints remain complete: test/e2e/README.md UX sections, README.md Testing pointer, docs/agents/release.md ux-audit-report and manual boundary, docs/agents/ui-guidelines.md UiModal contract and additive markers, dev/ui catalog marker, no CHANGELOG entry, no generated/migration/Prisma files. Stale 400-document rationale also appears in test-case docs at :409 (tracked with F1)."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within approved plan plus the four human-approved amendments: additive data-cy/data-ux markers, shared UiModal accessibility, null-backdrop guard, unverified alert wrap, new UX test/report/baseline/navigation files, narrow baselines tied to linked tickets, request-only role denials, CI report upload, and docs. No API/auth/database/migration/dependency/UI redesign/screenshot/Cypress removal or unrelated audit fix is smuggled. The amendments change two localized presentation/behavior lines already in marker-touched files and are explicitly approved; rollback omission is recorded as F3 under spec-docs."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps (:454-456) remains `None` and says plan behavior, scope, role ownership, 404 diagnostic handling, fixed-action coverage, /dev/ui catalog update, and baseline ticket policy are settled. F1-F3 are concrete wording/test-traceability/rollback alignment defects fixable in a fresh spec revision without returning to planning; no hidden planning gap or unapproved behavior decision is present."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Spec frontmatter is title, status active, date 2027-01-01, matching approved commit c4683e5 and the working-tree amendment; file is a dated spec whose approved commit was not rewritten (uncommitted working-tree diff is the authorized amendment). Plan status active, raw sha256 860d4062..., matches ticket #363 plan approval; source audit sha256 e3a6e227...; ticket #363 is OPEN with stage:implement label; rounds 1-7 exist for this artifact and no round-8 report existed before this write; destination docs/reports resolves inside worktree and was not a symlink."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:163,:409 (with :160-161,:24). Trigger: implement or review the viewer/editor and unverified role denial checks after the amendment changed `/admin/users` request-only behavior from 400 to 302 to `/api/auth/signin?callbackUrl=%2Fadmin%2Fusers`. The viewer/editor bullets and test case 9 record 302, but the unverified bullet and test case 9 still claim Chromium emits a 400 document console error when the browser navigates to denied `/admin/users`. Consequence: the rationale is factually stale and internally contradicts the amended 302 behavior; an implementer may expect a diagnostics failure or believe browser navigation asserts denial when the browser is actually redirected to sign-in with no console error, weakening the test intent. Fix direction: keep request-only checks for exact 302 Location and API 400, and replace the `Chromium emits a 400 document console error` rationale with the observed behavior that browser navigation follows the 302 redirect to sign-in and does not assert the server denial.",
+      "evidence": "Spec :160-161 and :409 say `/admin/users` with maxRedirects 0 returns 302 to `/api/auth/signin?callbackUrl=%2Fadmin%2Fusers`; spec :163 and :409 still cite `Chromium emits a 400 document console error that the shared diagnostics fixture rejects`. src/server/middleware/auth.ts denies /admin paths with 400/403; built .output/server/chunks/virtual/entry.mjs:9884 sidebase navigateToAuthPage emits 302, and a read-only probe against the built server returned HTTP 302 Location /api/auth/signin?callbackUrl=%2Fadmin%2Fusers for Accept: text/html /admin/users; Playwright Chromium navigation ended at /sign-in?callbackUrl=... with status 200 and zero console errors. .e2e/results.json shows 43 passed, 0 skipped and .e2e/ux-report.json shows 0 role-check violations.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md role bullets (:160-163) and Playwright test case 9 (:409)"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:156-163,:409. Trigger: implement the amended unverified role check and alert-wrap test coverage. The role test section defines five tests each at viewport 1280x800, but the unverified bullet requires the signed-in verification alert and Resend button to stay within viewport `at every manifest viewport (wrapping at 320-375px)`, and test case 9 says role tests cover `no verification alert overflow`. Consequence: a fixed 1280x800 role test cannot satisfy the every-manifest-viewport requirement as written, current test/e2e/ux-roles.spec.ts has no alert/Resend geometry assertion, and the actual coverage is the home-unverified manifest entry's page-overflow/viewport-bounds checks in ux-audit across 8 viewports; implementers may add a redundant viewport loop or mis-trace which test proves the wrap. Fix direction: state that the home-unverified manifest entry + page-overflow/viewport-bounds invariants verify alert and Resend containment at all 8 manifest viewports, and align the 1280x800 unverified role test wording/test case 9 to the presence/absent assertions it actually performs (or explicitly specify the viewport loop if role-test coverage is intended).",
+      "evidence": "Spec :157 says `One test per role ... at viewport 1280x800`; :163 says alert/Resend stay within viewport `at every manifest viewport`; :409 says role tests render `with no verification alert overflow`. test/e2e/ux-roles.spec.ts:377-426 (role visibility: unverified) checks .alert-warning text, home-error, absent home-hub/actions/admin link, profile note and absent edit/upload links only, with no bounding box or viewport loop. .e2e/ux-report.json contains home-unverified violations at all 8 viewports (320x568, 360x640, 375x812, 375x667, 768x1024, 1024x768, 1099x800, 1280x800), all touch-target only, with no page-overflow or viewport-bounds failures.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md ux-roles.spec.ts role bullets (:156-163) and test case 9 (:409)"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-ux-audit-suite.md:24,:195,:199,:450. Trigger: execute the spec's rollback instructions for Slice 1/2 after the amendment added two production behavior changes. Rollback says to revert `the UiModal/marker changes` but omits the null-backdrop style guard in src/pages/events/[slug].vue and the unverified verification alert wrapping in src/layouts/default.vue, both now declared application behavior changes and listed as touchpoints. Consequence: following rollback leaves those production behavior changes behind (or leaves ambiguity about whether file-level marker reverts also remove them). Fix direction: include reverting both behavior changes in the rollback bullet (or state that files touched for markers also revert these two behavior changes).",
+      "evidence": "Spec :24 lists the null-backdrop guard and verification alert wrapping as application behavior changes; :195 adds `flex-wrap w-full`/`min-w-0` to src/layouts/default.vue; :199 adds the null-backdrop guard to src/pages/events/[slug].vue; :450 rollback only mentions `new test/e2e/ux* files, reporter config/script updates, workflow report upload, docs changes, and the UiModal/marker changes`. Working tree diff confirms both behavior changes are present in src/layouts/default.vue and src/pages/events/[slug].vue.",
+      "location": "docs/specs/2027-01-01-ux-audit-suite.md Rollback and stop points (:450)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a fresh-context read-only challenge of amended spec docs/specs/2027-01-01-ux-audit-suite.md, active plan, ticket #363, source audit, prior spec/plan challenge reports, cited repo source/tests/fixtures/workflows/docs, implementation working-tree changes, existing .e2e/results.json and .e2e/ux-report.json, and a read-only built-server/Chromium probe for /admin/users HTML behavior using dummy local env and no persistent data. No spec, plan, code, ticket, docs, fixture, or test was modified; only this round-8 report was written.",
+      "impact": "medium",
+      "validation": "Fix F1-F3 in a fresh spec revision, then run a fresh challenge and the repository verification commands during validation."
+    },
+    {
+      "text": "The four spec amendments were accepted as explicitly human-approved by the caller; ticket #363 currently has stage:implement and the approved spec commit c4683e5 predates this working-tree amendment. The current spec file is status active and its working-tree diff is limited to the approved amendments and table alignment.",
+      "impact": "low",
+      "validation": "Keep the amendment approval note consistent when committing the revised spec."
+    },
+    {
+      "text": "Plan provenance was verified: active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 matches spec :12; source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80; spec sha256 976c82f3bbed5415657c3d6367c18828eb8bf5d7b900fc99ef67f111cae36f17. Existing implementation artifacts show 43 passed tests, 60 manifest entries, 474 checksRun, 0 failed, 0 stale baselines; counts match the spec.",
+      "impact": "low",
+      "validation": "Recompute hashes and counts if the plan/spec or artifacts change before the next round."
+    },
+    {
+      "text": "The built-server probe used a local dummy-env launch of .output/server/index.mjs solely to observe the HTML response for /admin/users; it did not mutate repository files or data. Viewer-session browser navigation was inferred from the shared error-page/global-auth redirect path plus the passing request-only role check evidence rather than executed with a seeded database session in this read-only check.",
+      "impact": "low",
+      "validation": "Optionally verify viewer/editor browser navigation console output in the E2E harness if F1's rationale is challenged."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "high",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against amended spec sha256 976c82f3bbed5415657c3d6367c18828eb8bf5d7b900fc99ef67f111cae36f17, active plan raw sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1, ticket #363 via read-only gh, source audit sha256 e3a6e2270a52b602c0d15784e7ad348d19844419d7b9ecd317cb970185a46c80, prior spec rounds 1-7, cited source/tests/fixtures/workflows/docs, working-tree implementation changes, existing .e2e results/ux-report artifacts, and a read-only built-server/Chromium probe. One medium finding F2 (role-test viewport coverage contradiction for unverified alert wrap) and two low findings F1 (stale 400-document rationale contradicts amended 302 behavior) and F3 (rollback omits two approved application behavior changes) remain. Eight prior risks remain open: 8-viewport runtime versus 5/10 minute targets; layout measurement flakiness; baseline breadth/staleness and assignment; UiModal focus/Escape interaction; 44px touch-target breadth and exemptions; fixed-action sampling/meaningful-content filtering; expected diagnostics/role denial/unverified SSR/hash navigation; CI report artifact and targeted reporter behavior. No required audit is named or missing for spec stage. What would raise confidence: correct F1-F3 wording/test traceability/rollback in a fresh spec revision and re-check, then run the repository verification commands during validation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Revise verdict: one medium finding F2 (role-test section fixes 1280x800 viewport while requiring alert/Resend containment at every manifest viewport and claims overflow assertions not in the role test) and two low findings F1/F3 (stale 400-document rationale after 302 amendment; rollback omits the two approved behavior changes) remain.",
+      "Confidence 78 is below the default 80 automatic-progression threshold; a corrected spec and fresh challenge round are needed before spec gate progression.",
+      "Full pnpm test/typecheck/lint/build/test:e2e were not rerun in this read-only check; existing .e2e artifacts were inspected and a read-only built-server/Chromium probe was run."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 8,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}
