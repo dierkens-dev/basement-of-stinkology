@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #362",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2026-01-01-primitive-first-ui.md lines 1-54 in full (sha256 3114af9facda93a717794ed13de1dc7af3b67349cddf34581575a41a0e0bb5c7), docs/agents/release.md lines 1-24 (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, and .github/workflows/main.yml, pull_request.yml, version_tag.yml. Contract alignment holds: push to main runs Test, E2E, then Deploy Development (needs [test, e2e], Pulumi up stack dev) with no migration step; PR runs Test, E2E, Preview Development; version_tag.yml tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.31 and runs Migrate Production (Cloud SQL proxy, pnpm prisma migrate deploy), Deploy Production (needs migrate, Pulumi stack production), and Publish Release Notes from the matching CHANGELOG section; rollback matches release.md:15; no flag/canary system exists; 24h follow-up matches release.md:24. Read-only anchors verified: HTTPS refs/heads/main is 28b91562d7a628c8424c11a20bd032460f52b5b4; v1.5.30 exists and peels to 28b9156; HTTPS git ls-remote --tags ... v1.5.31 returned empty; worktree HEAD f9df7f4816fd4c344e148a09fea53083407c2077 includes code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a and validated head 3c2c570f6711de7e38036d595d2dba027fd927ac; ticket #362 OPEN with stage:release label and matching branch/worktree. Action command defects are classified under release-actions."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362 OPEN at stage:release with plan approval 2027-01-01T01:38:56Z, spec approval 2027-01-01T02:31:27Z, plan-cap waiver, and heads implemented a8c57a0/reviewed 8528490/validated 3c2c570. Active plan docs/plans/2026-12-31-primitive-first-ui.md status active; active spec docs/specs/2026-12-31-primitive-first-ui-review-5.md status active; plan challenge round 4 pass/proceed 90; spec challenge latest round pass/proceed 94; review report docs/reports/review-change-362-primitive-first-ui-round-6.report.json pass/proceed confidence 95, 0 findings, 0 missing audits at reviewed commit 8528490 with unchanged code head a39864a; validation report docs/reports/verify-change-362-primitive-first-ui.report.json pass/proceed confidence 89, 0 failed criteria, 0 missing audits at validated commit 3c2c570, sha256 7c383eb65f596371fe03c8b7e6415ded4627f650614420cc2d2fee4da6890bb3 matching ticket record; manual QA residual accepted by Chris on 2027-01-01 recorded in validation report and plan lines 21-22. git diff --name-only 3c2c570..HEAD lists only docs/reports/verify-change-362-primitive-first-ui.report.json; pending worktree paths are modified CHANGELOG.md, untracked release plan, and untracked round-1/round-2 reports (round-3 report written by this check), all handled by step 1. Production tag/deploy remains separately gated after dev results and explicit Chris approval."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "Branch diff origin/main...HEAD changes no prisma/schema.prisma, prisma/migrations, seed, server, or data files; package.json changes only devDependencies. Plan lines 14, 28, 30, 32, 52 record no migration or data change and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and should report no pending migrations; stop point covers unexpected migration."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff origin/main...HEAD and pending release docs add no .github/, infrastructure/, Pulumi config, nuxt.config.ts, env, secret, IAM, permission, runtime dependency, or feature flag changes. src/pages/dev/ui.vue sets auth:false, layout:false and throws createError 404 when !import.meta.dev; validation recorded built server /dev/ui 404; plan line 31 records the guard. No config or secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 14, 28-34 and action steps 1-6 define a flagless staged rollout: park release notes and commit readiness reports only, HTTPS push/PR/squash merge with head match, Main Test/E2E/Deploy Development to dev, dev readbacks, separate explicit human production approval, docs-only release-notes PR before production tag, annotated tag v1.5.31, Version Tag Migrate Production/Deploy Production/Publish Release Notes, production readbacks. No traffic split/canary exists; production traffic moves to the new revision on successful deploy. Disable path is contract rollback. Exact action/command defects are classified under release-actions; rollout ordering itself is sound."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan lines 30, 32, 50-54 match docs/agents/release.md:15: dev rollback reverts the release merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes the next patch tag (for example v1.5.32) to redeploy production, or routes Cloud Run production traffic to the previous revision after owner confirmation. No migrations or data changes to revert and no data loss. Stop points cover pre-merge dirty/base/tag/workflow/readiness failure, pre-tag dev failure or missing approval, and post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan line 33 and steps 3 and 6 cover release.md:18-22 post-release checks: workflow job conclusions; dev/prod readbacks for /, /faq, /privacy, /changelog containing v1.5.31, /sign-in, /install, missing path 404 public shell, /api/auth/providers google/credentials/email, /dev/ui 404; signed-in home hub and signed-in shell checks; public header brand at 320/360px without horizontal scroll; signed-in navbar at 1024/1280px not covering content; signed-in drawer reaching Sign Out at 360x640; deployed auth-layout checks at 320/375/768/1280 for auth routes using Playwright/Chromium where browser runtime and session/token allow, otherwise recording the credential/browser limitation and requiring explicit human risk acceptance before production tag; public-shell.cy.ts and changelog.cy.ts where credentials/token allow; Cloud Run revision/traffic and ERROR/5xx logs; GitHub Release v1.5.31. Prior round-1 F3 observability gap remains fixed."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Worktree CHANGELOG.md adds \"## v1.5.31 - 2027-01-01\" newest-first with one user-facing bullet about sign-in, sign-up, password reset, password update, and email sign-in cards fitting phone and desktop widths with balanced spacing, full-width inputs, and cleanly wrapping action links; no refactor, architecture, dependency, CI, database, test, internal process, or security implementation detail. version_tag.yml awk matches \"## v1.5.31 - 2027-01-01\" and Publish Release Notes creates/updates GitHub Release v1.5.31; plan lines 23, 33, 45, 48 check /changelog and GitHub Release. Prior v1.5.30 remains below. Step 4 release-notes PR command defects are classified under release-actions."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Prior round findings verified fixed: round-2 F1 (HTTPS ls-remote/fetch/push) fixed at plan lines 42, 44, 46, 47, 48 with explicit https://github.com/dierkens-dev/basement-of-stinkology.git URLs; round-2 F2 (stage all readiness reports) fixed at line 43 git add docs/reports/challenge-artifact-release-ticket-362-round-*.report.json, which stages round-1, round-2, and the round-3 report written now; round-2 F3 (validated-head cleanup) resolved by plan line 38 parking CHANGELOG.md and release plan outside the branch and landing them in a separate docs-only PR after #362 merge, so validated-to-branch delta remains docs/reports only (current git diff --name-only 3c2c570..HEAD is docs/reports/verify-change-362-primitive-first-ui.report.json and the new commit adds only readiness reports under docs/reports); round-2 F4 (scope SHA) fixed at line 13 full a1cfc6b19767cdedbd403aa26e93f9e8cd9e52ab and line 42 preflight includes docs/agents/issue-tracker.md, commit exists on branch. Follow-up and approval CLI forms are valid (sdlc record --stage release with --readiness-report/--approve-release/--approved-by/--follow-up-due and --stage follow-up with --release-report/--release-commit flags exist; worktree --remove flag syntax exists). Four supported defects remain as findings F1-F4: step 5 readiness report path references round-2 while round-3 is the highest round and round-2 is partial/revise (F1 high); step 4 release-notes PR lacks git add, -m message, head capture, and exact HTTPS push/PR/merge/fetch commands (F2 medium); step 2 --delete-branch conflicts with step 6 release-completion local branch requirement (F3 medium); step 6 cleanup command uses non-executable <heads.cleanup> placeholder and lacks absence fallback (F4 low)."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets a 24-hour follow-up window after production deploy with checks immediately after deploy and again before close. Plan line 34 sets 24h after production deploy completion, checks immediately after deploy and at +23h reminder, keeps #362 open at stage follow-up until pass or explicit risk acceptance; step 6 schedules 24h production-follow-up automation at Deploy Production completion +23h and records follow-up due +24h; stop points forbid treating post-tag failure as closed. Dev verification is a pre-approval gate and does not start the production window. Window length, start, and before-close timing match release.md:24. Approval readiness-reference and cleanup command defects are classified under release-actions F1/F4."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md lines 43 and 47 (step 1 readiness commit and step 5 production approval command)",
+      "summary": "Location: release actions step 5 exact sdlc release-approval command and step 1 readiness-report staging. Trigger: operator completes step 1, which stages and commits all docs/reports/challenge-artifact-release-ticket-362-round-*.report.json (round-1, round-2, and the new round-3 report), merges #362, then runs the exact step 5 command with `--readiness-report docs/reports/challenge-artifact-release-ticket-362-round-2.report.json --approve-release`. Consequence: the installed sdlc release-readiness gate scans docs/reports and requires the recorded round to equal the highest existing round (`latest round mismatch for ticket-362: recorded 2 highest 3`), and the round-2 report has outcome partial/recommendation revise so validateReportCriteria also rejects `report outcome not pass`; release approval/readiness cannot be recorded, blocking production tag and the later follow-up release-completion transition. Fix direction: after resolving the round-cap escalation and any findings so the latest challenge round passes, update step 5 to reference the latest passing report path (round-3 for this cycle) or compute the highest round dynamically, update the stale \"Stage both readiness rounds\" wording, and confirm the referenced report is tracked on main with pass/proceed, confidence >= 80, and 0 missing audits.",
+      "evidence": "Plan line 43 `git add docs/reports/challenge-artifact-release-ticket-362-round-*.report.json`; plan line 47 `--readiness-report docs/reports/challenge-artifact-release-ticket-362-round-2.report.json`; docs/reports/challenge-artifact-release-ticket-362-round-2.report.json has `\"outcome\": \"partial\"` and `\"recommendation\": \"revise\"`; this check writes round-3 report. Installed CLI /Users/chris/Code/Personal/skills/dist/cli.mjs lines 2897-2927 (findReportRounds/highestRound latest-round check and validateReportCriteria) and lines 2601-2614 (report.outcome must be pass and recommendation proceed). Ticket #362 currently has no release approval and stage is release."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md line 46 (step 4 release-notes PR)",
+      "summary": "Location: step 4 docs-only release-notes PR. Trigger: operator creates the temp worktree, copies parked CHANGELOG.md and docs/releases/2026-01-01-primitive-first-ui.md into it, then runs the written commit command `git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit` without a prior `git add` or a `-m` message; the step also names no cwd, no captured docs-branch head for `--match-head-commit`, and gives push/PR/merge/fetch only as prose (\"push HTTPS\", \"merge with match-head-commit using HTTPS\"), with an ellipsis path in `git worktree remove /private/.../bos-362-release-notes`. Consequence: the commit fails with nothing staged and no message or the operator improvises, the docs-only PR that must land CHANGELOG v1.5.31 on main before tagging is not reproducible, and a missed/failed merge leaves Publish Release Notes with no v1.5.31 section (skip warning) and dev/production /changelog without v1.5.31. Fix direction: give the exact runnable sequence from the temp worktree: `git add CHANGELOG.md docs/releases/2026-01-01-primitive-first-ui.md`, commit with `-m \"docs: add v1.5.31 release notes (#362)\"`, capture `DOCS_HEAD=$(git rev-parse HEAD)`, push with the HTTPS override and explicit URL, `gh pr create --base main --head docs/362-release-notes --title ... --body-file <temp>` with `Refs #362`, `gh pr checks <pr> --watch`, `gh pr merge <pr> --squash --delete-branch --match-head-commit \"$DOCS_HEAD\"`, HTTPS fetch main, record `MAIN_SHA`, and use the full temp worktree path for `git worktree remove`.",
+      "evidence": "Plan line 46 text: \"copy parked `CHANGELOG.md` and `docs/releases/2026-01-01-primitive-first-ui.md` into it; commit `docs: add v1.5.31 release notes (#362)` with `git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit`; push HTTPS; open PR to main referencing `Refs #362` without closing keyword; wait checks; merge with match-head-commit using HTTPS; fetch main and record final `MAIN_SHA`; ... Remove temp worktree after merge (`git worktree remove /private/.../bos-362-release-notes`).\" Unlike step 1 line 43 and step 2 line 44, no git add, commit -m, HTTPS URL, PR/merge flags, or head capture appears. .github/workflows/version_tag.yml Publish Release Notes reads CHANGELOG.md and skips with a warning when the tag section is absent."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md line 44 (step 2 merge) and line 48 (step 6 follow-up/release completion)",
+      "summary": "Location: step 2 gh pr merge --delete-branch versus step 6 sdlc follow-up release-completion command and cleanup. Trigger: operator runs the exact step 2 merge `gh pr merge <pr> --squash --delete-branch --match-head-commit \"$BRANCH_HEAD\"` from the worktree; gh help defines --delete-branch as deleting the local and remote branch after merge, while line 44 also says \"do not delete local ticket branch until release completion/cleanup\". Consequence: if gh or the operator deletes/removes the local branch or linked worktree, step 6 `sdlc record --stage follow-up --release-report ... --release-commit \"$MAIN_SHA\"` resolves refs/heads/feat/362-primitive-first-ui for heads.cleanup and fails with `missing worktree branch head feat/362-primitive-first-ui`, so release completion, heads.cleanup, worktree cleanup, and follow-up updates are blocked after production deploy; the plan has no branch-recreation or absence fallback. Fix direction: remove --delete-branch from step 2 (or explicitly verify the local branch remains at $BRANCH_HEAD before production tag), and add a step 6 branch check with recovery such as recreating `feat/362-primitive-first-ui` at `$BRANCH_HEAD` before invoking sdlc record if it is missing; add explicit evidence/fallback similar to prior #347/#355 release plans.",
+      "evidence": "Plan line 44 command `gh pr merge <pr> --squash --delete-branch --match-head-commit \"$BRANCH_HEAD\"` followed by \"do not delete local ticket branch until release completion/cleanup\"; `gh pr merge --help` (gh 2.103.2) describes `-d, --delete-branch Delete the local and remote branch after merge`. Plan line 48 release-completion command runs from main checkout and requires local branch head; CLI /Users/chris/Code/Personal/skills/dist/cli.mjs lines 2500-2510 gitResolveBranchHead and lines 5059-5085 release-completion transition resolve draft.worktree.branch head and fail `missing worktree branch head ${draft.worktree.branch}` when absent. Current worktree branch feat/362-primitive-first-ui exists at f9df7f4."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md line 48 (step 6 worktree cleanup and record commands)",
+      "summary": "Location: step 6 release completion and worktree cleanup. Trigger: operator follows line 48 literally, which says verify `heads.cleanup` equals ticket branch head then run `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat/362-primitive-first-ui --merged-head <heads.cleanup>` with an angle-bracket placeholder rather than a full 40-character SHA, and supplies no command to read heads.cleanup or to handle an already-absent worktree/branch. Consequence: `worktree --remove` rejects a literal or short placeholder with `--merged-head must be a full 40-character SHA` (`--merged-head <sha>` parse error), or if the worktree/branch was already removed by merge/cleanup it fails `remove-worktree: feat/362-primitive-first-ui not found`; the operator must improvise and cleanup evidence can be incomplete. Fix direction: name the exact value source and runnable command, for example use `\"$BRANCH_HEAD\"` after verifying it equals recorded `heads.cleanup`, or extract the full SHA from the ticket record; add precheck `git worktree list` and `git show-ref --verify refs/heads/feat/362-primitive-first-ui` with an absence branch that records git-absence evidence as removed instead of invoking --remove.",
+      "evidence": "Plan line 48 text: \"verify `heads.cleanup` equals ticket branch head (includes only docs/reports after validated head); from main run `node /Users/chris/Code/Personal/skills/dist/cli.mjs worktree --remove feat/362-primitive-first-ui --merged-head <heads.cleanup>`\". CLI /Users/chris/Code/Personal/skills/dist/cli.mjs lines 7977-8031 parseRemoveArgs require a full /^[0-9a-f]{40}$/ SHA and lines 7400-7445 removeWorktree fail when branch match not found; prior #347/#355 plans include worktree/branch absence fallback."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The round-3 readiness report written by this check will be present when step 1 runs its round-* git add, making round-3 the highest readiness round; even if round-3 were excluded, step 1 clean-tree verification would fail and round-2 alone still fails release-readiness because its outcome is partial/revise.",
+      "impact": "high",
+      "validation": "Plan line 43 stages docs/reports/challenge-artifact-release-ticket-362-round-*.report.json and requires clean git status after commit; CLI latest-round and outcome checks statically verified."
+    },
+    {
+      "text": "Reviewed code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a remains the implementation to release; commits through f9df7f4 add only docs/reports evidence and the new readiness commit adds only docs/reports.",
+      "impact": "low",
+      "validation": "git diff --name-only 3c2c570f6711de7e38036d595d2dba027fd927ac..HEAD lists only docs/reports/verify-change-362-primitive-first-ui.report.json; origin/main...HEAD contains no prisma, server, infrastructure, workflow, or runtime config changes."
+    },
+    {
+      "text": "Plan, spec, review, validation, and prerequisite reports are accepted as recorded evidence; this fresh check did not rerun pnpm test, pnpm test:e2e, typecheck, lint, build, Playwright, or live dev/production checks.",
+      "impact": "medium",
+      "validation": "PR/Test/E2E and Main/Version Tag CI rerun checks; dev and production steps execute readbacks, release-notes, and observability checks."
+    },
+    {
+      "text": "CLI behavior was verified by statically reading /Users/chris/Code/Personal/skills/dist/cli.mjs, gh help, ticket #362 state, and repo files rather than executing sdlc record/worktree side effects or reading secrets.",
+      "impact": "medium",
+      "validation": "Producer should run exact sdlc commands after fixing F1-F4 against actual ticket/main state before production approval, and no config or secret value was read or emitted."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read release plan docs/releases/2026-01-01-primitive-first-ui.md lines 1-54 in full (sha256 3114af9facda93a717794ed13de1dc7af3b67349cddf34581575a41a0e0bb5c7), docs/agents/release.md lines 1-24 (sha256 c9c7090f3867703bf78f15bccd02ed34dc4e12fe38a686f424de451e63f2d67b), docs/agents/issue-tracker.md, prior challenge rounds 1-2, active plan, review-5 spec, review round 6 and validation reports, CHANGELOG, all three workflows, package/config/prisma diffs, ticket #362 via read-only gh, git status/log/diff/refs/remotes, HTTPS ls-remote anchors (main 28b9156, v1.5.30 present, v1.5.31 absent), commit a1cfc6b19767cdedbd403aa26e93f9e8cd9e52ab exists, and installed sdlc CLI/gh help code for report/readiness/evidence/cleanup constraints. Prior F1-F4 are fixed, but new findings remain: F1 high release approval references round-2 while round-3 is highest and round-2 is partial/revise; F2 medium step 4 release-notes PR commit/push/PR/merge commands incomplete or non-executable; F3 medium step 2 --delete-branch conflicts with step 6 local branch requirement; F4 low step 6 cleanup placeholder/no absence fallback. This is the third consecutive partial/revise round (round 1 partial, round 2 partial), so the round cap applies. Missing audits: 0. Risks left open: PR/Main CI, dev deploy/readbacks, deployed auth-layout checks with browser/credential limitation, docs-only release-notes PR ordering/merge, production approval/tag/deploy, production readbacks/logs, release completion/cleanup outcome, and 24h follow-up are unexecuted or unauthorized; local tests/live GCP checks not independently rerun. What would raise confidence: fix F1-F4 after human resolution of the round-cap escalation, ensure the latest readiness round is pass/proceed and referenced by the approval command, provide exact step 4 and cleanup commands with branch/absence handling, then execute dev/production gates with recorded evidence.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Third consecutive partial/revise round (rounds 1 and 2 partial, round 3 partial with supported findings): outcome fail and escalate for human decision.",
+      "High finding F1: production release approval command references round-2 readiness report while round-3 is the highest round and round-2 is partial/revise, so the sdlc release-readiness gate fails and blocks approval, production tag, and follow-up release completion.",
+      "Medium findings F2 (step 4 release-notes PR lacks staging, commit message, head capture, and exact HTTPS commands), F3 (step 2 --delete-branch can remove local branch needed by step 6 release completion), and low finding F4 (step 6 cleanup placeholder and missing absence fallback) require revision before release actions.",
+      "Production approval remains separately required after dev verification; this challenge does not authorize release, merge, tag, or outward actions."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 70,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

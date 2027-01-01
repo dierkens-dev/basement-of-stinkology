@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "ticket-362",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2026-01-01-primitive-first-ui.md lines 1-48 in full, docs/agents/release.md lines 1-24, docs/agents/issue-tracker.md, and .github/workflows/main.yml, pull_request.yml, version_tag.yml. Contract alignment holds: pushes to main run Test, E2E, then Deploy Development (needs [test, e2e], Pulumi up stack dev) with no migration step; PR runs Test, E2E, Preview Development; version_tag.yml tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.31 and runs Migrate Production (Cloud SQL proxy basement-of-stinkology:us-central1:bos-postgres-instance-a04d6d6, pnpm prisma migrate deploy), Deploy Production (needs migrate, Pulumi stack production), and Publish Release Notes from the matching CHANGELOG section; rollback matches release.md:15; no feature flag/canary system exists; 24h follow-up matches release.md:24. Read-only anchors verified: origin/main 28b91562d7a628c8424c11a20bd032460f52b5b4 equals v1.5.30 peeled commit; v1.5.31 absent locally; local main checkout differs from origin/main and is dirty/untracked, so release actions must run from the worktree; worktree branch feat/362-primitive-first-ui at f9df7f4816fd4c344e148a09fea53083407c2077; ticket #362 OPEN with stage:release and matching approvals/heads/worktree record. Exact action/command and observability defects are classified under release-actions and release-observability."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Ticket #362 OPEN at stage:release with plan approved 2027-01-01T01:38:56Z and spec approved 2027-01-01T02:31:27Z, plus recorded plan-cap waiver. Active plan docs/plans/2026-12-31-primitive-first-ui.md status active; active spec docs/specs/2026-12-31-primitive-first-ui-review-5.md status active superseding review-4; review report docs/reports/review-change-362-primitive-first-ui-round-6.report.json pass/proceed confidence 95, 0 findings, 0 missing audits at reviewed full commit 8528490da6edc92a4fe905bfe6d406cbb70bec1c and unchanged code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; validation report docs/reports/verify-change-362-primitive-first-ui.report.json pass/proceed confidence 89, 0 failed criteria, 0 missing audits at validated full commit 3c2c570f6711de7e38036d595d2dba027fd927ac; manual QA residual accepted by Chris on 2027-01-01 as recorded. git diff --name-only a39864a..HEAD lists only docs/spec/report files; pending worktree changes are CHANGELOG.md plus untracked release plan/challenge report only. Production tag/deploy remains separately gated after dev results and explicit Chris approval."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "Branch diff origin/main...HEAD changes no prisma/schema.prisma, prisma/migrations, seed, server, or data files; package/config/infrastructure unchanged except dev dependencies. Release plan lines 14, 28, 30, 32, 48 record no migration or data change and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and should report no pending migrations; plan expects no-op/skip and stop after tag on unexpected migration."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff origin/main...HEAD and pending release docs add no .github/, infrastructure/, Pulumi config, nuxt.config.ts, env, secret, IAM, permission, dependency runtime changes, or feature flag changes; package.json dependencies block is unchanged and only devDependencies/lockfile changed. src/pages/dev/ui.vue sets auth:false, layout:false and throws createError 404 when !import.meta.dev; built server check recorded 404. .output/public/_nuxt/DXORXWXo.js is a 416-byte production chunk containing only the 404-throw setup (catalog markup absent/tree-shaken), though the route manifest entry and stub chunk remain in the client bundle; that still matches the plan's no-production-catalog claim and validation built-server 404. No config or secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 14, 28-34 and action steps 1-5 define a flagless staged rollout: release docs/PR to main, PR checks Test/E2E/Preview Development, squash merge with head match, Main Test/E2E/Deploy Development to dev, dev readbacks, stop for separate explicit human production approval, annotated tag v1.5.31, Version Tag Migrate Production/Deploy Production/Publish Release Notes, production readbacks. No traffic split/canary exists; production traffic moves to new revision on successful deploy. Disable path is contract rollback. Exact action/command defects are tracked under release-actions; rollout ordering itself is sound."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan lines 30, 32, 46-48 match docs/agents/release.md:15: dev rollback reverts the release merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes the next patch tag (for example v1.5.32) or routes Cloud Run production traffic to the previous revision after owner confirmation. No migrations or data changes to revert and no data loss. Stop points cover pre-merge mismatch/dirty/tag/workflow/readiness failure, pre-tag dev failure or missing approval, and post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan lines 33, 39, 41 list workflow job conclusions, route HTTP readbacks (/ , /faq, /privacy, /changelog with v1.5.31, /sign-in, /install, 404, /api/auth/providers, /dev/ui 404), public-shell/changelog Cypress where runnable, Cloud Run revision/traffic and ERROR/5xx logs, and GitHub Release. Missing from both alignment and action steps: release.md:18-22 post-release checks for signed-in home hub, public header at 320/360px, signed-in navbar at 1024/1280px, signed-in drawer reaching Sign Out at 360x640, and deployed verification of the changed auth-card responsiveness at 320/375/768/1280 (only /sign-in 200 and local/reported Playwright coverage are mentioned). A readback pass could therefore miss a deployed #358 layout regression or signed-in shell breakage."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Worktree CHANGELOG.md adds '## v1.5.31 - 2027-01-01' newest-first with one user-facing bullet about sign-in/sign-up/password reset/password update/email sign-in cards fitting phone/desktop widths with balanced spacing, full-width inputs, and wrapping action links; no refactor, architecture, dependency, CI, database, test, internal process, or security implementation detail. version_tag.yml awk matches '## v1.5.31 - 2027-01-01' and Publish Release Notes creates/updates GitHub Release v1.5.31. Plan prerequisite line 23 and steps 3-4 check /changelog contains v1.5.31 and GitHub Release exists. Prior v1.5.30 remains below. Missing commit of CHANGELOG is classified under release-actions."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Plan steps 1-5 are prose summaries without exact commands and omit required ordering/state: current worktree has modified CHANGELOG.md and untracked release plan/challenge report, step 1 requires a clean worktree and says only 'confirm release docs diff only' and 'Push branch via HTTPS', and no step commits the release docs/challenge report or captures a post-docs branch SHA before push/merge; no exact git commit/push/gh pr create/gh pr merge/tag creation/peel-check/HTTPS tag push commands are given, despite SSH push failing in this environment and prior release plans requiring HTTPS explicit URLs and tag commands. Step 5 also instructs `sdlc record --stage follow-up --release-report ... --release-commit <main-sha>` but no `sdlc` binary exists on PATH; the repo convention is `pnpm dev sdlc record --ticket 362 ...` or the skills CLI `node /Users/chris/Code/Personal/skills/dist/cli.mjs`, and the plan has no release-approval record command (`--stage release --readiness-report <path> --approve-release --approved-by <human> --follow-up-due <ISO>`)."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "docs/agents/release.md:24 sets a 24-hour follow-up window after production deploy with checks immediately after deploy and again before close. Plan line 34 sets 24h after production deploy completion, check immediately after deploy and at +23h reminder, keep #362 open at stage:follow-up until pass or explicit risk acceptance; step 5 schedules the automation prompt and records release completion; stop point line 48 forbids treating post-tag failure as closed. Dev verification is a pre-approval gate and does not start the production window. Window length, start, and before-close check timing are suitable."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md lines 38-42 (Release actions and order steps 1-3)",
+      "summary": "Location: release-actions steps 1-3. Trigger: operator follows step 1 on the current worktree, where CHANGELOG.md is modified and the release plan/challenge report is untracked, and step 1 says to confirm a clean worktree and 'confirm release docs diff only' then push branch and create PR without any commit step or exact command. Consequence: the preflight cannot pass as written, or an operator pushes branch head f9df7f4/commits something ad hoc without the CHANGELOG v1.5.31 entry or release docs/challenge report reaching main; if CHANGELOG is not on main before tag, Publish Release Notes finds no v1.5.31 section and skips with a warning, failing the user-facing release-notes contract. Exact release commit/push/merge/tag commands and post-docs BRANCH_HEAD capture are also absent, and SSH push failed in this environment while step 1 only says 'via HTTPS'. Fix direction: add an explicit release-docs commit step with exact git add/commit paths and post-commit cleanliness/diff check from reviewed code head a39864a (or validated docs chain), capture full 40-character post-docs BRANCH_HEAD, and provide exact HTTPS push, gh pr create/merge --match-head-commit, annotated tag creation/peel verification, and explicit HTTPS tag push commands."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md lines 40-42 (step 3 approval recording and step 5 sdlc record command)",
+      "summary": "Location: release actions step 5 and step 3 approval recording. Trigger: operator tries to record release completion or the production approval using the plan text. Consequence: `sdlc record --stage follow-up --release-report ... --release-commit <main-sha>` is not an executable command (`which sdlc` returns not found; ellipsis placeholders and missing --ticket 362), and there is no command to record the release-stage approval after Chris approves production (`--stage release --readiness-report <path> --approve-release --approved-by <human> --follow-up-due <ISO>`). Thus the ticket stage/approval record and follow-up due timestamp may not be recorded correctly before production actions. Fix direction: replace with the repo's actual CLI invocation (`pnpm dev sdlc record --ticket 362 ...` or `node /Users/chris/Code/Personal/skills/dist/cli.mjs ...`) and list exact record commands and flags for release readiness/approval and follow-up completion, including full report paths and 40-hex release commit."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md line 33 (Observability/health), lines 39 and 41 (dev/production readbacks)",
+      "summary": "Location: release-observability alignment and action steps 2/4. Trigger: dev and production deploys succeed and all listed HTTP checks pass, but the auth-card layout at 320/375/768/1280 regresses in the deployed environment or signed-in shell/navigation breaks. Consequence: plan's stated success signals omit docs/agents/release.md:18-22 required post-release checks (signed-in home hub, public header 320/360px, signed-in navbar 1024/1280px, signed-in drawer reaches Sign Out at 360x640) and only check `/sign-in` returns 200, so the release could be declared healthy without exercising the changed #358 flow or signed-in shell. Fix direction: add those contract readbacks/responsive checks and a deployed auth-layout verification (for example Playwright auth-layout or explicit visual checks at 320/375/768/1280 against dev and production, noting credential/token constraints and risk-acceptance path if unavailable)."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "location": "docs/releases/2026-01-01-primitive-first-ui.md line 13 (Scope) and line 38 (preflight)",
+      "summary": "Location: scope and preflight. Trigger: operator inspects branch diff from origin/main. Consequence: the branch includes commit a1cfc6b0 'chore: refresh issue tracker contract' modifying docs/agents/issue-tracker.md (43 lines) that is not named in the plan's scope ('supporting docs/reports') and is not checked by preflight, so the release would ship an unlisted tracker contract change and the 'release docs diff only' preflight wording does not tell the operator which existing branch paths are expected. Fix direction: list docs/agents/issue-tracker.md in scope or remove it from the release branch if unintended, and make preflight compare origin/main...HEAD against the expected source/docs path set before merge/tag."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Reviewed code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a remains the implementation to release; later commits through f9df7f4 add only docs/spec/validation evidence, and pending worktree changes are release docs only.",
+      "impact": "low",
+      "validation": "git diff --name-only a39864a..HEAD lists only docs/plans, docs/specs, and docs/reports; git diff origin/main...HEAD shows no prisma, server, infrastructure, workflow, or runtime config changes."
+    },
+    {
+      "text": "Plan, spec, review, validation, and prerequisite reports are accepted as recorded evidence; this fresh challenge did not rerun pnpm test, pnpm test:e2e, typecheck, lint, build, Playwright, or live dev/production checks.",
+      "impact": "medium",
+      "validation": "PR/Test/E2E and Main/Version Tag CI rerun checks; dev and production steps execute readbacks, release-notes, and observability checks."
+    },
+    {
+      "text": "No config or secret value was read or emitted; ignored .env files, GCP state, live dev/production revisions, and production approval were not inspected and remain release-step gates.",
+      "impact": "medium",
+      "validation": "Steps 2-4 require dev/production readbacks, Cloud Run logs, and separate explicit Chris approval before tagging."
+    },
+    {
+      "text": "The release plan's v1.5.31 CHANGELOG section and /dev/ui 404 claim are consistent with the current tree and built output; production client chunk still keeps a route manifest entry and 416-byte 404 stub chunk, which is harmless because the catalog UI was tree-shaken and server/client guards throw 404.",
+      "impact": "low",
+      "validation": "Built server validation recorded GET /dev/ui 404; .output/public/_nuxt/DXORXWXo.js contains only the 404 createError setup; no catalog markup found in .output/public."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read full release plan and release contract, ticket #362 body/state/approvals, active plan and review-5 spec, review round 6 and validation reports, CHANGELOG, all three workflows, package.json/config diff, dev catalog source and built output, git refs/log/diff/status/tags, local tag v1.5.30 peeling to origin/main 28b9156, and skills CLI/release eval contract. Findings remain: release-actions lacks release-docs commit step and exact commands/post-docs SHA capture (F1), missing executable tracker/approval record commands (F2), observability omits contract signed-in/responsive and deployed auth-layout checks (F3), and scope omits issue-tracker doc change (F4). Missing audits: 0. Risks left open: PR/Main CI, dev deploy/readbacks, production approval/tag/deploy, production readbacks/logs, post-release release-notes verification, cleanup outcome, and 24h follow-up are unexecuted or unauthorized; local tests/live GCP checks were not independently rerun. What would raise confidence: add exact release-docs commit and HTTPS push/merge/tag commands with post-docs BRANCH_HEAD capture, add valid sdlc approval/follow-up commands, add missing contract observability checks, account for issue-tracker doc scope, then execute dev/production gates with recorded evidence."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "High finding F1: release plan ordering omits committing release docs/changelog before push/merge and lacks exact commands, which could ship v1.5.31 without its CHANGELOG section on main and skip Publish Release Notes.",
+      "Medium findings F2 (invalid/incomplete sdlc record commands and missing release approval record) and F3 (missing contract observability/signed-in/responsive checks) require revision before gate.",
+      "Production approval remains separately required after dev verification; this challenge does not authorize release, merge, tag, or outward actions."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 76,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}
