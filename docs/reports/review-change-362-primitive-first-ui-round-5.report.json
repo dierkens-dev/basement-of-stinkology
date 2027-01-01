@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/362-primitive-first-ui",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full commit c95dcdc; code head a39864a5232d6364fc15ed1b6feaa786fe6bb34a; worktree clean."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round4 pass 90; review-4 spec challenge round2 pass 93; no missing audits."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four fresh lenses round5: behavior 95, tests 94, security 95, architecture found only docs evidence defects."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge verified R4-F1 clean and rejected hash mismatch as normalized artifactSha256 design; accepted one low docs traceability finding R5-F1; confidence 94."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "Hash mismatch finding rejected: sdlc artifactSha256 removes frontmatter status line, producing recorded 2e8319... and matching implement review-4 report; raw hash difference is expected."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens no defects; R4-F1 strict regex and tests verified; pnpm test 37/286, typecheck/lint pass."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "No code architecture defects; only stale 2027-01-01 report filename references in write-spec/review-4 challenge reports R5-F1."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens no defects; R4-F1 tests non-vacuous for string/object control chars; targeted 14 and full 286 pass."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens no defects; strict rooted-path regex closes control/backslash/whitespace bypass; catalog guard/auth/secrets unchanged."
+    },
+    {
+      "id": "fix-loop-cap",
+      "status": "fail",
+      "evidence": "Round4 was fail/escalate cap; human authorized one extra round for R4-F1; round5 code clean but new low docs finding R5-F1 means authorization spent. Further fix/waiver needs explicit human authorization."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R5-F1",
+      "severity": "low",
+      "summary": "docs traceability | docs/reports/write-spec-2026-12-31-primitive-first-ui-review-4.report.json line 50 and review-4 challenge report assumptions cite nonexistent 2027-01-01 filenames; actual files use 2026-12-31 prefix. Fix stale report filenames in committed docs evidence.",
+      "evidence": "Actual challenge files challenge-artifact-spec-2026-12-31-primitive-first-ui-review-4-round-{1,2}.report.json exist and match ticket #362 gate; stale 2027-01-01 references do not resolve. Code head a39864a clean; pnpm test 286, typecheck/lint pass.",
+      "location": "docs/reports/write-spec-2026-12-31-primitive-first-ui-review-4.report.json and review-4 challenge reports"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "R4-F1 fix is complete and code/test/security lenses are clean; only a low committed-report filename reference mismatch remains.",
+      "impact": "low",
+      "validation": "Human decision to authorize docs fix plus review round6, or fix docs and proceed with recorded waiver/risk acceptance."
+    }
+  ],
+  "openQuestions": [
+    "Authorize fixing the stale report filenames and either run review round 6 or proceed with a recorded review waiver?"
+  ],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Four fresh lenses and judge verified code clean; only stale docs report path references remain (R5-F1). No missing audits. What raises confidence: correct report filenames; fresh review or human waiver.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "fix-loop-cap: extra authorized round spent on clean code but new low docs traceability finding",
+      "R5-F1 needs human authorization for docs fix and next gate path (round6 or waiver)."
+    ]
+  },
+  "metrics": {
+    "review.round": 5,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 1,
+    "review.confidence": 94,
+    "review.audits_missing": 0,
+    "review.escalations": 1
+  }
+}
