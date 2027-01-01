@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab",
+  "subject": "docs/specs/2026-12-31-primitive-first-ui.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Round-2 fresh read of the revised spec in full (sha256 b179a7fddfefb22598fda0b6b93dc4cb23ff17d8ee8d2d0da295ee30ee7edee6), approved active plan in full (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), round-1 spec challenge report (sha256 8d8480b42f2a6f929496e45b91c8cda38938083021b777bcc9cf4a60db66a093), issues #362 and #358 via read-only gh, docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, plan challenge reports rounds 1-4, responsive audit, and cited repo files. The revised spec now traces all plan scope: all 13 Ui* primitives and 8 root primitive deletions, auth card/actions/links contracts and six auth pages, migration lists covering every current raw control and banned class file (33 files outside deleted root primitives and new ui folder), all 16 route modal migrations including both remove-movie files, three component-test devDependencies plus vitest/eslint config, docs guidelines/skill/catalog with feature inventory and missing-data/loading modal demos, repo-local ESLint rules including require-disable-reason, and Playwright auth layout coverage at 320/375/768/1280. Round-1 findings F1-F8 are verified addressed: F1 line 59 and test 13 now name both event and watch-list remove-movie missing-data states; F2 lines 32, 53, 98, 133, 135 and tests 11/19-22 establish text links versus UiButtonLink and inline/nowrap contract (with residual Playwright assertion gap recorded as F9); F3 lines 115-116 and test 6 define UiTextField props and preserve update:value/onInput/blur with no direct input emit on typing; F4 line 27 extends explicit Vue/VueUse imports to auth Card/Actions/Links and lines 98/126 specify resolveComponent NuxtLink plus global stub strategy; F5 line 33 drops password-reset separator claim and line 39 adds UiSubmitButton to AddMovie; F6 line 185 adds profile-access.cy.ts and auth.cy.ts, line 128 forwards UiModalBox data-cy/aria with test 13, and line 186 uses node --env-file=.env; F7 adds require-disable-reason rule and tests 23-24; F8 lines 148 and 192 restore feature-component inventory and three modal demos. No plan scope dropped; residual F9-F12 are mechanical test/shape clarity defects."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, or behavior decision is made beyond the approved plan decisions. The Ui* folder and auth/movie placement, typed button props with plain variant and UiSubmitButton primary default, split UiModal/UiModalBox/UiModalActions preserving missing-data and bare-loading markup, AuthCard/AuthCardActions/AuthCardLinks gutter and wrapping approach for #358, dev-only /dev/ui with auth:false and import.meta.dev 404 guard, repo-local rules with narrow documented inline exceptions, root H1-H6/P retention, and no glossary or ADR change all trace to plan lines 115-126 and slices 1-6. Rendered class choices (w-[calc(100%-2rem)], flex-col gap-3 actions, token regex, generated id fallback, no-closeTo emit close) remain implementation shapes inside plan intent. Residual findings F9-F12 are test/shape defects fixable against the plan, not hidden product choices."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve in the worktree at 14679fe on feat/362-primitive-first-ui: root Button/SubmitButton/Input/Label/FormControl/TextField/Select/Modal exist and are listed for deletion/move; auth Card/CardActions/CardLinks exist and currently lack Vue imports; 17 dialog files = 16 route modals named in spec plus unused components/Modal.tsx; raw control grep finds the cited 27 tags across 18 files including hidden input src/pages/password-update.vue:93 and drawer checkbox src/layouts/default.vue:81; banned class-token file inventory matches the spec's component/layout/admin/event/member/auth migration lists (33 files including sign-up.vue and profile/watch-list pages); 16 modal-action occurrences across 16 files; escapeDialog and Close Modal destinations match each modal closeTo; conditional modal-box/bare loading patterns match lines 57-59; vitest.config.ts is node env/unit include only; eslint.config.mjs is Nuxt flat config without local rules; package.json lacks direct @vue/test-utils, happy-dom, @vitejs/plugin-vue-jsx with plugin-vue-jsx 5.1.8 transitive in pnpm-lock.yaml; scripts/check-e2e-results.mjs EXPECTED_TESTS is 17 (16 Playwright spec tests plus auth.setup.ts, so +4 auth-layout = 21); test/unit has 29 spec files; docs/agents/ui-guidelines.md and .agents/skills/primitive-first-ui/SKILL.md are absent and AGENTS.md links only issue-tracker.md; docs/agents/issue-tracker.md has the provider setup-repo refresh noted at line 68; all 14 named Cypress specs exist including profile-access.cy.ts and auth.cy.ts; upload Playwright specs target input[type=file]. No missing or stale touchpoint found beyond the interface wording issues recorded under spec-shapes."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "fail",
+      "evidence": "Most shapes are explicit and match current code: ButtonVariant/Size/Shape and UiButton/UiSubmitButton class mapping including plain and loading spinner/invisible label/aria-busy; UiButtonLink render/attr/class contract with resolveComponent NuxtLink and global stub; UiTextField/UiSelect props including inputProps with autoFocus/type/name/value/disabled/onInput/onBlur, computed id from id/name/useId, hint/error ids, aria-describedby/aria-invalid, current error normalization and legacy inputValue; UiInput/String/Select width classes; UiLabel/UiFormControl; UiModal dialog/backdrop/Esc/navigateTo/close emit; UiModalBox prose and data-cy/aria forwarding; UiModalActions; AuthCard/AuthCardActions/AuthCardLinks classes and separator grouping; lint token regex and scopes with require-disable-reason; /dev/ui guard, markers, and demos. Fail F10: line 53 says every btn NuxtLink becomes UiButtonLink with typed variant, size, shape, and outline or ghost props, but lines 75-84 define ButtonVariant values ghost/outline and line 98 UiButtonLink's prop list has only to/variant/size/shape/block/class/id with no boolean outline or ghost props. Fail F11: line 120 declares class as a UiToggle prop and then says inheritAttrs:false/useAttrs makes data-cy, aria-*, and class land on the input; a declared prop is excluded from attrs in Vue so the class prop has no specified destination and test 9 does not assert it."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-24 cover every new component file, rule valid/invalid Vue and JSX cases including hidden input and primitive config exemption, modal open/backdrop/Esc/no-closeTo/conditional box/bare loading, auth card class contracts, Playwright auth layout at 320/375/768/1280, built-server guard, dev smoke, and EXPECTED_TESTS +4 math. Fail F9: shape line 135 states component and Playwright tests assert the text-link class includes inline-flex and whitespace-nowrap, separator groups contain their adjacent link, and link boxes do not wrap inside a single label; test 11 covers component class assertions, but Playwright test cases 19-22 (lines 170-173) only assert links/separator groups stay inside card, links are not clipped, and no separator sits alone, omitting the class/whitespace-nowrap and single-line/internal-wrap assertions. The 375px Add to Home Screen two-line wrap recorded in the audit stays inside the card and is not clipped, so it can pass the specified Playwright tests. Fail F12: line 142 requires require-disable-reason to reject bare eslint-disable, eslint-disable-line, and eslint-disable-next-line directives, but test 24 only exercises eslint-disable-next-line in one Vue and one JSX sample, leaving block eslint-disable and eslint-disable-line behavior untested. Other round-1 test gaps are fixed: test 6 matches current no-direct-input-emit behavior, test 13 covers both remove-movie patterns and admin missing-data patterns, and tests 15-18/23-24 cover inline reasons and config exemption."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands are repo-grounded and complete: pnpm install lockfile scope for the three devDependencies with Node 24.24.0/26.5.0 check; pnpm test baseline 29 files/220 tests plus new component/rule tests; typecheck, lint, build; pnpm test:e2e with EXPECTED_TESTS 17 to 21 matching scripts/check-e2e-results.mjs and 16 spec tests plus auth.setup.ts; 14 targeted Cypress specs all present including profile-access.cy.ts and credential-gated auth.cy.ts with pending-recording rule; built-server production guard uses node --env-file=.env .output/server/index.mjs with GET / readiness and curl /dev/ui expects 404; dev catalog smoke on /dev/ui expects 200 plus data-cy markers; grep cleanup covers raw tags and banned tokens with documented exceptions; stop points cover deps, mounting/jsdom, visual mappings, modal states, #358, lint parser, and production guard. Residual F9 concerns assertions inside the Playwright test cases rather than the verification command list; no missing command found."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs section covers docs/agents/ui-guidelines.md with primitive-first rule, control contract, mandatory pending/empty/error states, page-layout-to-primitive criteria, folder/naming convention, primitive inventory including every src/components/ui/* entry plus AuthCard* and H1-H6/P, feature component inventory (HomeHub, PublicHeader, PublicFooter, PublicLanding, Toast, movie/Card, movie/WatchProviders, movie/AddMovie) with purpose/composed primitives/non-exempt status, lint rules and exceptions including require-disable-reason, list pattern contract, catalog instructions, and review checklist; .agents/skills/primitive-first-ui/SKILL.md with frontmatter name/description and workflow; AGENTS.md Agent skills links; dev/ui catalog markers and normal/missing-data/loading modal plus auth wrapping demos; keeping docs/agents/issue-tracker.md branch refresh committed; no CHANGELOG update in plan stage with release-stage decision noted; git-revert rollback and stop points. Round-1 F8 is verified fixed."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope remains inside the approved plan: no Storybook, second component library, or ornamental tooling; no extraction of duplicated AddMovie/log-movie search-result markup (line 48 maps row buttons to UiButton variant plain preserving existing layout classes); no API, server, database, auth-provider, validation, email, or dependency behavior changes beyond three test devDependencies; no Cypress removal or porting; no production catalog navigation link; no blanket lint disables or page-level #358 CSS; rollback and stop points are mechanical. Findings F9-F12 are omissions/contradictions in existing test and shape scope, not smuggled work."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps says None and no unresolved product or architecture choice is hidden. GLOSSARY.md (Installed mode) and ADRs 0001-0003 are unchanged and not contradicted: ADR 0001 Google auth behavior stays, ADR 0002 movie cache untouched, ADR 0003 Playwright harness reused for auth-layout coverage while Cypress remains until #364. Findings F9-F12 route mechanically back to spec revision, not planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches filename date 2026-12-31 and section title; status draft is appropriate for an unapproved spec at stage:spec. The spec is a new untracked file at worktree HEAD 14679fe on branch feat/362-primitive-first-ui; no earlier dated spec record was rewritten. Ticket #362 is OPEN with label stage:spec and sdlc-state plan approval/waiver; linked #358 is OPEN. Only pre-existing docs/agents/issue-tracker.md modification from setup-repo refresh is present, noted at spec line 68. Existing report is round-1 only, so this is round 2; docs and docs/reports are real directories inside the worktree with no symlink redirect and the round-2 destination did not exist before writing. Round-1 report and round-4 plan challenge report hashes match the ticket sdlc-state values."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F9",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui.md:135 and :170-173. Trigger: implement the Playwright auth-layout tests from test cases 19-22. Line 135 requires component and Playwright tests to assert that auth text links carry inline-flex and whitespace-nowrap, separator groups contain their adjacent link, and link boxes do not wrap inside a single label, but test cases 19-22 only say action links and separator groups stay inside the card, links are not clipped, and no separator sits alone. Consequence: the 375px Add to Home Screen two-line wrap recorded in the audit stays inside the card and is not clipped, so the specified Playwright tests can pass while #358's link-wrap regression remains. Fix direction: add exact Playwright assertions to test cases 19-22 that each action link has inline-flex and whitespace-nowrap (or computed white-space: nowrap), that no action link box is taller than a single line / internally wrapped, and that each separator group contains its adjacent link; align the test bullet text with line 135.",
+      "evidence": "Spec line 135: 'Component and Playwright tests assert the text-link class includes inline-flex and whitespace-nowrap, the separator groups contain their adjacent link, and link boxes do not wrap inside a single label.' Test cases 19-22 (lines 170-173): 'action links and separator groups stay inside the card, links are not clipped, and no separator sits alone; submit button and links below it have at least 8px vertical gap.' docs/reports/responsive-design-audit-2026-12-27.md:55-61 records the 375px Add to Home Screen link wrapping to two lines; a two-line link remains inside card bounds and unclipped. Test 11 line 162 asserts component classes, but the Playwright bullets omit the class/single-line assertions.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui.md:170"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui.md:53. Trigger: migrate NuxtLinks with btn-outline or btn-ghost classes to UiButtonLink. Line 53 says UiButtonLink takes typed variant, size, shape, and outline or ghost props, but ButtonVariant at lines 75-84 includes ghost and outline as variant values, line 92 maps variant ghost/outline to btn-ghost/btn-outline, and line 98 lists UiButtonLink props as to, variant, size, shape, block, class, id with no boolean outline or ghost props. Consequence: an implementer can add conflicting boolean outline/ghost props or write different migrations and tests for the same classes. Fix direction: rewrite line 53 to say UiButtonLink takes typed variant, size, and shape props including variant=\"outline\" and variant=\"ghost\" as mapped from existing btn-* classes, and remove the separate outline/ghost props wording.",
+      "evidence": "Spec line 53: 'Every NuxtLink with btn or btn-* classes becomes UiButtonLink with typed variant, size, shape, and outline or ghost props as mapped from the existing classes.' Spec lines 75-84: ButtonVariant includes 'ghost' and 'outline'; line 92 maps ghost/outline variants to btn-ghost/btn-outline; line 98 UiButtonLink props: to, variant, size, shape, block, class, id. Existing NuxtLinks use btn-outline (src/components/PublicLanding.vue:38, layouts/default.vue:154) and btn-ghost (src/components/HomeHub.vue:159, layouts/default.vue:99).",
+      "location": "docs/specs/2026-12-31-primitive-first-ui.md:53"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui.md:120. Trigger: pass a class alongside data-cy or aria attributes to UiToggle per the forwarding contract. Line 120 lists class as a declared UiToggle prop and then says inheritAttrs:false and useAttrs make data-cy, aria-*, and class intended for the control land on the input rather than the wrapper label; declared props are not included in Vue attrs, and test 9 never asserts caller class placement. Consequence: an implementation that spreads only attrs can drop the class prop or leave it on the root label, violating line 89 attribute forwarding. Fix direction: state explicitly that class is merged onto the input class list (for example clsx(\"toggle\", props.class)) while the root label keeps label cursor-pointer gap-2, or drop class from declared props so attrs carries it to the input; add an assertion to test 9 that a passed class lands on the input.",
+      "evidence": "Spec line 120 declares UiToggle props including 'class string' and then says 'Use inheritAttrs: false and useAttrs so data-cy, aria-*, and class intended for the control land on the input, not the wrapper label.' Spec line 89 says all primitives forward data-cy, aria-*, and listeners to the native control. Spec line 160 test 9 asserts label text, toggle class, data-cy on input, model events, disabled, and label wrapping, but does not assert a passed class landing on the input. In Vue 3 declared props are excluded from useAttrs() output.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui.md:120"
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "summary": "Location: docs/specs/2026-12-31-primitive-first-ui.md:142 and :175. Trigger: silence a control rule with eslint-disable block or eslint-disable-line syntax without a reason. Line 142 requires require-disable-reason to scan source text for eslint-disable, eslint-disable-line, and eslint-disable-next-line comments and reject any directive without a non-empty -- reason, but test 24 only exercises eslint-disable-next-line in one Vue template and one JSX sample. Consequence: a broken scan for the block or line directive forms passes the rule tests, and a bare disable in one of those forms can bypass the documented-reason guarantee. Fix direction: extend test case 24 with bare-fails and reasoned-passes cases for eslint-disable and eslint-disable-line directives in Vue and JSX samples (and any other directive forms the rule claims to inspect).",
+      "evidence": "Spec line 142: 'It scans the source text for eslint-disable, eslint-disable-line, and eslint-disable-next-line directive comments and reports any directive without a non-empty -- <reason> description.' Spec line 175 test 24 only uses '<!-- eslint-disable-next-line ui-primitives/no-raw-controls -->' and '// eslint-disable-next-line ui-primitives/no-control-classes' samples with and without reasons. Spec line 65 registers require-disable-reason in eslint config. No test case covers eslint-disable or eslint-disable-line.",
+      "location": "docs/specs/2026-12-31-primitive-first-ui.md:142"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "The approved active plan is the current committed plan at docs/plans/2026-12-31-primitive-first-ui.md (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb). Ticket #362 sdlc-state plan gate still records artifactSha256 4dfbedac7665b86b8ab498c45d6d2eeb278d701299549849ee1bf99a441786e2; plan round-4 report notes the same mismatch and treats the current committed plan as approved after the F8/F9 wording fixes and waiver.",
+      "impact": "medium",
+      "validation": "Confirm or refresh the plan gate artifactSha256 against the current plan if downstream spec gate checks compare hashes."
+    },
+    {
+      "text": "This read-only static check did not run pnpm test, pnpm typecheck, pnpm lint, pnpm build, Playwright, or Cypress. Baseline 29 unit spec files and EXPECTED_TESTS 17 (16 spec tests plus auth.setup.ts) were verified by file inventory; package.json lacks the three planned direct devDependencies and node_modules has none of @vue/test-utils, happy-dom, or @vitejs/plugin-vue-jsx installed.",
+      "impact": "low",
+      "validation": "Run baseline and new verification commands during spec-approved implementation, including component/rule tests, Playwright auth layout with explicit link-wrap assertions, targeted Cypress specs, and built-server /dev/ui 404 check."
+    },
+    {
+      "text": "The three planned devDependencies can be added at mutually compatible current versions with Nuxt 4.7.1, Vue 3.5.48, Vite 8.4.6, and Vitest 5.1.2 without changing framework versions; @vitejs/plugin-vue-jsx 5.1.8 is present transitively in pnpm-lock.yaml and the spec carries the planned stop point with jsdom evaluation.",
+      "impact": "medium",
+      "validation": "Resolve and mount component tests in Slice 1; stop and evaluate jsdom if happy-dom/JSX mounting fails as planned."
+    },
+    {
+      "text": "Playwright auth-layout specs can run under the existing deterministic guest fixture and network guard with 4 new tests bringing EXPECTED_TESTS from 17 to 21, and Cypress credential/session-gated specs including auth.cy.ts can be run or recorded pending without changing them.",
+      "impact": "low",
+      "validation": "Run pnpm test:e2e with updated EXPECTED_TESTS and record which targeted Cypress specs ran or stayed pending during verification."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against the revised spec (sha256 b179a7fddfefb22598fda0b6b93dc4cb23ff17d8ee8d2d0da295ee30ee7edee6), approved plan (sha256 ce5fbd145c82be22318f7e0a189665c59434759b9996f0c43447fbf0713fc1eb), issues #362 and #358 via read-only gh, docs/agents/issue-tracker.md, AGENTS.md, docs/agents/release.md, GLOSSARY.md, ADRs 0001-0003, plan challenge reports 1-4, responsive audit, and cited repo files. Round-1 findings F1-F8 are verified fixed; remaining supported findings are F9 medium (Playwright auth test cases 19-22 omit the inline-flex/whitespace-nowrap and single-line wrapping assertions required by line 135, risking #358 regression) and F10-F12 low (outline/ghost props contradiction at line 53, UiToggle class-vs-useAttrs contradiction at line 120, and require-disable-reason tests missing block/line directive forms). Risks left open: F9-F12 require a revised spec and fresh challenge round; ticket plan gate artifactSha256 mismatch noted in assumptions; component dependency resolution and happy-dom/JSX mounting unverified in this static check; visual/behavior fidelity of the full primitive migration, #358 layout, modal states, and production /dev/ui 404 guard cannot be proven statically. Missing audits: none identified. What would raise confidence: revise the spec to address F9-F12, confirm or refresh the plan gate hash, then re-challenge in a fresh context; during implementation run component tests, ESLint rule tests, Playwright auth layout with explicit link-wrap assertions, targeted Cypress specs including profile-access and auth when credentials/session exist, grep cleanup checks, and the built-server /dev/ui 404 guard. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with medium finding F9: Playwright auth test cases 19-22 omit the text-link class/single-line assertions required by spec line 135, so the 375px Add to Home Screen wrap regression could pass #358 verification.",
+      "Low findings F10-F12 cover an outline/ghost prop contradiction in NuxtLink migration, a UiToggle class/useAttrs contradiction, and missing require-disable-reason tests for block and line directive forms.",
+      "Confidence 78 is below the default 80 automatic-progression threshold; human spec approval is required after the producer fixes F9-F12 and a fresh challenge round passes."
+    ]
+  },
+  "metrics": {
+    "challenge": {
+      "round": 2,
+      "confidence": 78,
+      "findings_total": 4,
+      "risks_open": 4,
+      "audits_missing": 0
+    }
+  }
+}
