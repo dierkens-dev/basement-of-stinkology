@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-ux-audit-suite-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read review-fix revision sha256 2ce063becb16813522d0df7899381f33b2db59c18555658411b668f488972686 in full, active plan docs/plans/2027-01-01-ux-audit-suite.md sha256 860d4062034d5b2f60baf6c3077363f4b56a275ff39cd2d22559159e2ca7a6d1 (status-line-normalized sha256 2f1d8364f8771f1519f1f53d57b57ab9fc5c370c8520f871f8160bb993e3a8c6 matching spec :13), original active spec docs/specs/2027-01-01-ux-audit-suite.md sha256 67fd0ea7b2cbea620121998417a4d6da05c6b67846e9f82e638601593cb1b4b7, accepted review findings F1-F11 in docs/reports/review-change-363-ux-audit-suite-round-1.report.json, prior challenge reports round 1 and round 2, ticket #363 via read-only gh (OPEN, stage:spec), and current source/tests/fixtures/workflows/docs at HEAD 142adffab75d67433fcfdacd8ae055fd4118b662. The revision traces every change to the approved plan and accepted review findings: upload input markers and regenerated baseline targets, shared focusable utility and predicate, modal requiredContent validation, shared UX_INVARIANTS/MARKER_ATTRIBUTES/TARGET_TEXT_LIMIT contracts, diagnostics helper reuse, modal component tests, meaningful fixed-header exclusion, wider plan-stated role assertions, and narrowed drawer vertical exemption. No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, auth, data, or UI design decision replaces the approved plan. The revision is mechanical review-fix detail within accepted plan behavior: additive data-cy markers on the two upload inputs, shared focusable selector/predicate utility, modal requiredContent validation, shared runtime invariant/marker/text constants, runner diagnostics helper reuse, added modal/component and focusable unit tests, plan-stated role assertions, and F10 drawer vertical-exemption narrowing with horizontal bounds enforced. No hidden gap requires routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve against current code at HEAD 142adff. Verified test/e2e/support/test.ts BrowserIssue/session options/network guard, test/e2e/ux/{types,viewports,manifest,diagnostics,geometry,target,invariants,baselines,navigation,report,reporter}.ts, test/e2e/ux-audit.spec.ts, test/e2e/ux-roles.spec.ts, test/e2e/ux-invariants.spec.ts, test/unit/ux-*.spec.ts, src/components/ui/Modal.tsx, src/components/ui/FileInput.tsx attrs forwarding to native input, src/components/ui/ModalBox.tsx, test/component/modal.spec.ts, playlist/page marker hosts, src/pages/dev/ui.vue dev-ui-modal-contract, docs/agents/ui-guidelines.md UiModal row, scripts/check-e2e-results.mjs current EXPECTED_TESTS=43, and both workflow files. Round-1 F1 targets match current test/e2e/ux/baselines.ts:1873,3250 still using '[id=\"v-0-0-0-0\"]'; spec :139,:207-210,:464 names stable avatar-upload-input/backdrop-upload-input markers and both baseline updates. Round-1 F2/R2-F1 new test/unit/focusable.spec.ts is specified at :186,:191,:388,:393 alongside the happy-dom rect strategy at :396. Round-2 F3/F5 specs map to current invariants.ts requiredContent gap, duplicated VALID_INVARIANTS in manifest.ts/baselines.ts, and inline runner diagnostics logic in ux-audit.spec.ts."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Interface shapes, validation, and compatibility are explicit. Verified UX_INVARIANTS readonly runtime tuple with UxInvariantId derivation and no second registry (:43), UxViewportId/UxRole/UxViolation/UxExpectedDiagnostic/UxManifestEntry/UxTargetDescriptor/UxCheckResult/UxInvariantInput exact fields (:40-50), UxLayoutEvidence fields including interactive.inDrawer, fixedActions empty in open dialogs, cards/lists/nestedScroll inModal, and drawer panel/signOut (:50), UxReport shape (:143-146,:291-325), baseline record fields and exact matching/no wildcard rules (:136-139), shared FOCUSABLE_SELECTOR/isFocusableElement/getVisibleFocusables contract (:190-192), Node Playwright locator `dialog[open] :is(FOCUSABLE_SELECTOR):not(.modal-backdrop, .modal-backdrop *)` filtered with Playwright visible semantics and no hardcoded page.evaluate filter (:99), and waitForRequiredContent rootSelector/statusViolation shapes (:101-102). Current types.ts and @playwright/test 1.66.1 align; no ambiguous storage or compatibility change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round-2 finding R2-F1 is resolved: spec adds test/unit/focusable.spec.ts at :186,:191,:388,:393 covering shared FOCUSABLE_SELECTOR, isFocusableElement, and getVisibleFocusables for .modal-backdrop exclusion, display:none, visibility:hidden, zero-size-rect exclusion, and visible controls, explicitly using per-element getBoundingClientRect stubs in happy-dom so the zero-size branch is exercised independently of the modal non-empty-rect stub; this uses the existing modal.spec.ts happy-dom environment pattern (vitest config default node; file docblock pattern present). Modal component cases retain role/aria/tabindex, initial focus/no-content/inside-content/backdrop exclusion, Tab/Shift+Tab wrap, outside focus, no-content containment, Escape/listener detachment, and existing behavior (:394-400). All other test contracts remain exact: drawer bounds discriminating test :409, split negative modal/status test :414 matching waitForRequiredContent returning UxViolation[] and both collectDialogInvariants missing-box/missing-requiredContent branches, meaningful fixed-header test :411, offscreen-image test :412, hash-navigation test :413, role assertions :421-423, 44px touch/exemption :407, hidden hover-only :408, self-marked fixed action/exclusion/modal skip :410, unit baseline/target/diagnostics/geometry/manifest cases :365-393, 44-test and 474-check counts :287,:424. Tests would fail before implementation: new focusable cases fail without util/predicate, and existing review-fix gaps remain covered."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands are repo-grounded from .worktrees/feat/363-ux-audit-suite: pnpm install --frozen-lockfile, pnpm test, pnpm typecheck, pnpm lint, pnpm build, E2E_SKIP_BUILD=1/full pnpm test:e2e expecting 'E2E results ok: 44 passed, 0 skipped' and 'UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines', targeted pnpm exec playwright test test/e2e/ux-invariants.spec.ts --reporter=list (10 checks), pnpm dev --port 3100 /dev/ui contract check, prettier/grep workflow checks, deliberate failure cases 11-16, linked issue checks, and git diff scope check (:439-450). Current scripts/check-e2e-results.mjs has EXPECTED_TESTS=43 and current .e2e/results.json has 43 passed/0 skipped, so the spec's required update to 44 at :153 is needed; current .e2e/ux-report.json has 60 entries, 474 checks, 0 failed, 0 stale matching counts. No repository test/build commands were run in this read-only challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and generated updates are complete and current: test/e2e/README.md sections list manifest/viewports, invariant rules including drawer horizontal-only viewport bounds, modal focus/backdrop behavior, markers including upload input data-cy, setup mapping/order, baseline/report workflow, CI artifact, count updates to 44, expected diagnostic rules, and manual QA boundary (:454); README.md pointer (:455); docs/agents/release.md CI and post-release manual checks (:456); docs/agents/ui-guidelines.md UiModal contract and markers (:457, current row at docs/agents/ui-guidelines.md:49); dev/ui catalog contract (:214,:458, present at src/pages/dev/ui.vue:148); rollback names new src/utils/focusable.util.ts, its tests/shared dependency, upload markers, regenerated baselines, null-backdrop guard, and alert wrapping (:464); no CHANGELOG/generated/migration changes (:459-460). Existing docs targets resolve."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope stays within the approved plan and accepted review findings: additive upload input markers with regenerated exact baseline targets, shared focusable selector/predicate utility, modal requiredContent validation, shared runtime invariant/marker/text constants, diagnostics helper reuse, added focusable unit and modal component tests, meaningful fixed-header synthetic exclusion, plan-stated role assertions, and a narrow drawer horizontal-bounds rule with test. No API, database, migration, dependency, auth rule, screenshot baseline, Cypress removal, or unrelated audit fix is added; F11 remains a recorded residual risk rather than expanded scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps lists None with review round 1 disposition: F1-F8 and advisory F9-F10 addressed in this revision, F11 recorded as residual risk (:16,:470). The round-2 challenge finding R2-F1 is addressed by the new focusable.spec.ts unit test. No product or planning decision is hidden; all supported prior findings were mechanical test/touchpoint/shape/docs defects resolved in this revision. Active plan, original active spec, and ticket #363 stage:spec remain authoritative."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter is valid for a pre-approval revision: title matches H1, status draft, date 2027-01-01, Supersedes docs/specs/2027-01-01-ux-audit-suite.md; original spec remains active and unmodified (sha256 67fd0ea7...). Subject sha256 2ce063becb16813522d0df7899381f33b2db59c18555658411b668f488972686 matches caller and current file. Git worktree at HEAD 142adffab75d67433fcfdacd8ae055fd4118b662 has only the untracked review-1 spec and prior round reports. Ticket #363 is OPEN with stage:spec. Existing reports for artifact key 2027-01-01-ux-audit-suite-review-1 are rounds 1 and 2, so this is round 3; docs/reports resolves to the real in-repo directory with no symlink redirect and destination was absent."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context challenge of draft review-fix revision round 3 against HEAD 142adff and the existing pre-review-fix implementation; the review fixes are specified but not implemented, so no source edit was expected in this stage.",
+      "impact": "low",
+      "validation": "After spec approval, implement the revision and run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e."
+    },
+    {
+      "text": "Existing .e2e/results.json (43 passed/0 skipped) and .e2e/ux-report.json (60 entries, 474 checks, 0 failed/0 stale, 16 [id=\"v-0-0-0-0\"] touch-target violations across the two upload entries) were inspected as evidence rather than regenerated in this read-only check.",
+      "impact": "low",
+      "validation": "After implementation, rerun pnpm test:e2e and confirm 44 passed, zero stale baselines, and no baseline targeting the old useId selector."
+    },
+    {
+      "text": "Vitest default node environment plus modal.spec.ts happy-dom docblock pattern, FileInput attrs forwarding, Playwright 1.66.1 visible filter, and current marker/layout guards were verified statically from installed source and repository files, not by running tests.",
+      "impact": "low",
+      "validation": "Run component, unit, and Playwright suites after implementing the revision, including the new focusable.spec.ts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 3 evaluated review-fix revision sha256 2ce063becb16813522d0df7899381f33b2db59c18555658411b668f488972686 against active plan sha256 860d4062... (normalized 2f1d8364...), original active spec sha256 67fd0ea7..., review-change round 1 report F1-F11, round-1 and round-2 challenge reports, ticket #363 (OPEN, stage:spec), current source/tests/fixtures/workflows/docs at HEAD 142adff, and existing .e2e results/report evidence. Prior round findings F1-F6 and R2-F1 are substantively fixed: baseline regeneration targets are named, happy-dom non-empty rect stubbing is specified, browser focusable contract uses a shared selector with a Node Playwright visible locator, focusable.spec.ts now directly tests the zero-size/display/visibility/backdrop predicate cases, drawer horizontal-only bounds have a discriminating synthetic test, negative modal/status assertions are split by return shape, and rollback/docs name the shared utility and drawer rule. No supported finding remains. Residual risks left open: F11 shared issues array across TrackedPages if a context opens multiple pages; 8-viewport/474-check runtime versus 5/10 minute stop points; layout measurement flakiness; baseline breadth/staleness tied to open linked fix tickets; unexecuted implementation verification for happy-dom stubbing, Playwright visible filtering, and full e2e; and the manual real-device/PWA/subjective QA boundary. No required audit is named or missing for spec stage. What would raise confidence: implement the revision, run pnpm test/typecheck/lint/build/test:e2e plus targeted ux-invariants tests, confirm zero stale baselines and clean old-useId grep, then validate deliberate failure checks in a fresh context.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 89,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

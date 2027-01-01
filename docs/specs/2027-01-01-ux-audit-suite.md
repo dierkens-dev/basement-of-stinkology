@@ -1,6 +1,6 @@
 ---
 title: Automated responsive and UX invariant audit suite
-status: active
+status: superseded
 date: 2027-01-01
 ---
 
