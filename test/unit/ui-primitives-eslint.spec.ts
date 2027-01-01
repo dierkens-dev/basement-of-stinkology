@@ -184,12 +184,17 @@ it("rejects important-modifier control tokens and ignores false HTML comments", 
   ]) {
     expect(classMessages(code, true).length, code).toBeGreaterThan(0);
   }
-  expect(
-    classMessages('const x = <div className="!btn" />;').length,
-  ).toBeGreaterThan(0);
+  for (const code of [
+    'const x = <div className="!btn" />;',
+    'const x = <div className="btn!" />;',
+    'const x = <div className="hover:input-error!" />;',
+  ]) {
+    expect(classMessages(code).length, code).toBeGreaterThan(0);
+  }
   expect(
     classMessages('<template><div class="!mt-0" /></template>', true),
   ).toEqual([]);
+  expect(classMessages('const x = <div className="!mt-0" />;')).toEqual([]);
   const reasonLines = (code: string, vue = false) =>
     lint(code, { vue }).filter(
       (m) => m.ruleId === `${pluginName}/require-disable-reason`,

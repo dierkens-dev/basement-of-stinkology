@@ -77,7 +77,17 @@ describe("UiModal", () => {
     expect(navigateTo).not.toHaveBeenCalled();
     expect(valid.emitted("close")).toBeUndefined();
 
-    for (const closeTo of [{}, "", "events/x"]) {
+    for (const closeTo of [
+      {},
+      "",
+      "events/x",
+      "//evil.example",
+      "/\\evil.example",
+      { path: "//evil.example" },
+      { path: "/\\evil.example" },
+      { path: "events/x" },
+      { path: "" },
+    ]) {
       const invalid = mount(Modal, {
         props: { closeTo },
         global: globalStubs,

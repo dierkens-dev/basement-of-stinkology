@@ -30,12 +30,21 @@ export default defineComponent({
     const attrs = useAttrs();
     const NuxtLink = resolveComponent("NuxtLink");
 
+    function isRootedPath(value: unknown): boolean {
+      return (
+        typeof value === "string" &&
+        value.startsWith("/") &&
+        !value.startsWith("//") &&
+        !value.startsWith("/\\")
+      );
+    }
+
     function validCloseTo(value: unknown): boolean {
-      if (typeof value === "string") return value.startsWith("/");
+      if (typeof value === "string") return isRootedPath(value);
       if (value && typeof value === "object") {
         const target = value as { path?: unknown; name?: unknown };
         return (
-          (typeof target.path === "string" && target.path.length > 0) ||
+          isRootedPath(target.path) ||
           (typeof target.name === "string" && target.name.length > 0)
         );
       }
