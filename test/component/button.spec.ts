@@ -30,7 +30,10 @@ describe("UiButton", () => {
     ["ghost", "btn-ghost"],
     ["outline", "btn-outline"],
   ] as const)("maps %s variant to %s", (variant, expected) => {
-    const wrapper = mount(Button, { props: { variant }, slots: { default: "Go" } });
+    const wrapper = mount(Button, {
+      props: { variant },
+      slots: { default: "Go" },
+    });
     expect(wrapper.get("button").classes()).toEqual(
       expect.arrayContaining(["btn", expected]),
     );
@@ -46,6 +49,9 @@ describe("UiButton", () => {
     expect(button.classes()).toEqual(layoutClass.split(" "));
     expect(button.classes().some((name) => name.startsWith("btn"))).toBe(false);
     expect(button.classes()).not.toContain("btn-disabled");
+    expect(
+      button.findAll("span").find((span) => span.text() === "Row")?.classes(),
+    ).toContain("contents");
   });
 
   it("maps size, shape, and block classes", () => {
@@ -57,7 +63,10 @@ describe("UiButton", () => {
       expect.arrayContaining(["btn", "btn-sm", "btn-circle"]),
     );
 
-    const large = mount(Button, { props: { size: "lg" }, slots: { default: "Big" } });
+    const large = mount(Button, {
+      props: { size: "lg" },
+      slots: { default: "Big" },
+    });
     expect(large.get("button").classes()).toContain("btn-lg");
 
     const square = mount(Button, {
@@ -66,7 +75,10 @@ describe("UiButton", () => {
     });
     expect(square.get("button").classes()).toContain("btn-square");
 
-    const block = mount(Button, { props: { block: true }, slots: { default: "Full" } });
+    const block = mount(Button, {
+      props: { block: true },
+      slots: { default: "Full" },
+    });
     expect(block.get("button").classes()).toContain("btn-block");
 
     const plainBlock = mount(Button, {
@@ -94,7 +106,12 @@ describe("UiButton", () => {
       slots: { default: "Plain disabled" },
     });
     expect(plain.get("button").attributes("disabled")).toBeDefined();
-    expect(plain.get("button").classes().some((name) => name.startsWith("btn"))).toBe(false);
+    expect(
+      plain
+        .get("button")
+        .classes()
+        .some((name) => name.startsWith("btn")),
+    ).toBe(false);
   });
 
   it("renders loading state with spinner, hidden label, disabled, aria-busy, and default type", async () => {
@@ -111,7 +128,9 @@ describe("UiButton", () => {
       expect.arrayContaining(["loading-spinner", "absolute", "loading"]),
     );
     expect(wrapper.text()).toContain("Saving");
-    const label = wrapper.findAll("span").find((span) => span.text() === "Saving");
+    const label = wrapper
+      .findAll("span")
+      .find((span) => span.text() === "Saving");
     expect(label?.classes()).toContain("invisible");
     await button.trigger("click");
     expect(onClick).not.toHaveBeenCalled();
@@ -119,7 +138,10 @@ describe("UiButton", () => {
 
   it("calls onClick when enabled", async () => {
     const onClick = vi.fn();
-    const wrapper = mount(Button, { props: { onClick }, slots: { default: "Go" } });
+    const wrapper = mount(Button, {
+      props: { onClick },
+      slots: { default: "Go" },
+    });
     await wrapper.get("button").trigger("click");
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -130,12 +152,21 @@ describe("UiSubmitButton", () => {
     const wrapper = mount(SubmitButton, { slots: { default: "Submit" } });
     const button = wrapper.get("button");
     expect(button.attributes("type")).toBe("submit");
-    expect(button.classes()).toEqual(expect.arrayContaining(["btn", "btn-primary"]));
+    expect(button.classes()).toEqual(
+      expect.arrayContaining(["btn", "btn-primary"]),
+    );
   });
 
   it("forwards visual props and loading/disabled to UiButton", () => {
     const wrapper = mount(SubmitButton, {
-      props: { variant: "outline", size: "sm", shape: "circle", block: true, loading: true, disabled: true },
+      props: {
+        variant: "outline",
+        size: "sm",
+        shape: "circle",
+        block: true,
+        loading: true,
+        disabled: true,
+      },
       slots: { default: "Send" },
     });
     const button = wrapper.get("button");
@@ -157,7 +188,12 @@ describe("UiSubmitButton", () => {
 describe("UiButtonLink", () => {
   it("renders NuxtLink with to, slot, attrs, and button classes", () => {
     const wrapper = mount(ButtonLink, {
-      props: { to: "/events", variant: "primary", size: "sm", "data-cy": "events-link" },
+      props: {
+        to: "/events",
+        variant: "primary",
+        size: "sm",
+        "data-cy": "events-link",
+      },
       slots: { default: "Events" },
       global: { components: { NuxtLink: NuxtLinkStub } },
     });
@@ -173,12 +209,20 @@ describe("UiButtonLink", () => {
 
   it("supports plain, shape, and block variants", () => {
     const wrapper = mount(ButtonLink, {
-      props: { to: "/sin", variant: "plain", shape: "circle", block: true, class: "flex p-2" },
+      props: {
+        to: "/sin",
+        variant: "plain",
+        shape: "circle",
+        block: true,
+        class: "flex p-2",
+      },
       slots: { default: "Plain" },
       global: { components: { NuxtLink: NuxtLinkStub } },
     });
     const link = wrapper.get("a");
-    expect(link.classes()).toEqual(expect.arrayContaining(["flex", "p-2", "w-full"]));
+    expect(link.classes()).toEqual(
+      expect.arrayContaining(["flex", "p-2", "w-full"]),
+    );
     expect(link.classes().some((name) => name.startsWith("btn"))).toBe(false);
   });
 });

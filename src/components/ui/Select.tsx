@@ -1,5 +1,12 @@
 import { clsx } from "clsx";
-import { computed, defineComponent, useAttrs, useId, type PropType, type SelectHTMLAttributes } from "vue";
+import {
+  computed,
+  defineComponent,
+  useAttrs,
+  useId,
+  type PropType,
+  type SelectHTMLAttributes,
+} from "vue";
 import { defaultProps } from "~/utils/html-attributes.util";
 import FormControl from "./FormControl";
 import Label from "./Label";
@@ -17,7 +24,7 @@ export default defineComponent({
       default: undefined,
     },
     errors: {
-      type: Array as PropType<string[]> | PropType<string>,
+      type: [Array, String] as PropType<string[] | string>,
       default: () => [],
     },
     autoFocus: {

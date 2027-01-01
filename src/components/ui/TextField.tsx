@@ -18,7 +18,7 @@ export default defineComponent({
       default: undefined,
     },
     errors: {
-      type: Array as PropType<string[]> | PropType<string>,
+      type: [Array, String] as PropType<string[] | string>,
       default: () => [],
     },
     ...inputProps,

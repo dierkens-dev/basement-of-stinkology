@@ -1,5 +1,10 @@
 import { clsx, type ClassValue } from "clsx";
-import { defineComponent, useAttrs, type ButtonHTMLAttributes, type PropType } from "vue";
+import {
+  defineComponent,
+  useAttrs,
+  type ButtonHTMLAttributes,
+  type PropType,
+} from "vue";
 import { defaultProps } from "~/utils/html-attributes.util";
 
 export type ButtonVariant =
@@ -110,7 +115,12 @@ export default defineComponent({
               loading: props.loading,
             })}
           ></span>
-          <span class={clsx({ invisible: props.loading })}>
+          <span
+            class={clsx({
+              invisible: props.loading,
+              contents: props.variant === "plain",
+            })}
+          >
             {slots.default && slots.default()}
           </span>
         </button>
