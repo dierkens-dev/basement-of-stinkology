@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full merge head b90b4d42c8e18e6d8d50120c89955856ad95cb16 (final code/test head before this evidence-only report commit). Review round 4 passed confidence 90 at merged head b90b4d4; prior round 3 passed confidence 93 at 3856db5; worktree clean before report commit; active plan/spec historical baseline with Chris-approved CI layout fix addendum, merged main #359 v1.5.33, and Chris-chosen v1.5.34."
+    },
+    {
+      "id": "command-install-frozen-lockfile",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0, lockfile up to date, postinstall nuxt prepare and prisma generate completed."
+    },
+    {
+      "id": "command-unit-tests",
+      "status": "pass",
+      "evidence": "pnpm test exit 0, Vitest 46 files / 332 tests passed in 1.44s."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0, nuxi typecheck completed with no errors."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0, eslint . completed with no errors."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0, Nuxt client/server/nitro build completed in 8.94s."
+    },
+    {
+      "id": "command-e2e",
+      "status": "pass",
+      "evidence": "pnpm test:e2e exit 0, 221 passed / 0 skipped in 3.1m, E2E results ok, UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines."
+    },
+    {
+      "id": "command-check-e2e-results",
+      "status": "pass",
+      "evidence": "node scripts/check-e2e-results.mjs exit 0: 221 passed, 0 skipped; UX report 60 entries, 474 checks, 0 failed, 0 stale baselines."
+    },
+    {
+      "id": "command-cypress-removed",
+      "status": "pass",
+      "evidence": "test ! -e cypress && test ! -e cypress.config.ts exit 0. Git grep for cypress outside historical docs/audits/reports/plans/specs/discoveries/releases/adr/GLOSSARY found no active code, config, script, or current doc references. pnpm exec cypress --version failed with command not found (exit 254), confirming dependency/script removal."
+    },
+    {
+      "id": "command-static-helper-checks",
+      "status": "pass",
+      "evidence": "Static grep confirms no local function/const copies of triggerVisibilityRefresh, waitForSessionResponse, waitForSessionRefresh, refreshSession, verifyUserEmail, verifyUnverifiedViewer, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, getConsoleMessages, assertNoHydrationOrConsoleErrors, or mockJsonRoute in test/e2e/*.spec.ts; no direct fetch('/api/auth/session') in specs. Merge delta only resolved test/e2e/README.md and baselines; no helper copies introduced."
+    },
+    {
+      "id": "command-git-diff-check",
+      "status": "pass",
+      "evidence": "git diff --check exit 0; no whitespace errors. Merge conflict markers absent from test/e2e/README.md and baselines."
+    },
+    {
+      "id": "criterion-1-parity",
+      "status": "pass",
+      "evidence": "All 19 baseline Cypress specs ported with assertion parity; three pure logic specs moved to Vitest; Add/Log/Movie DTO specs consolidated into movie-search.spec.ts. Final counts: 221 Playwright tests with 0 skipped and 46 Vitest files / 332 tests; Cypress files, config, scripts, dependency, and active references removed. Merge retains main #359 Card.vue badge fix and removes #359 baseline debt while keeping three #371 unverifiedEditor records (279 baseline records total)."
+    },
+    {
+      "id": "criterion-2-member-flows",
+      "status": "pass",
+      "evidence": "Coverage for #234-#255 runs against seeded roles, real Postgres/API/WireMock/GCS paths with at least one two-context scenario (admin lock/unlock observed by editor and admin delete observed by second context). Property-level live API contract tests and duplicate invite/log server fixes pass after merge."
+    },
+    {
+      "id": "criterion-3-ux-baselines",
+      "status": "pass",
+      "evidence": "UX report 60 entries / 474 checks / 0 failed / 0 stale baselines. Merged UX_BASELINES has 279 records: main's 276 after #359 removed its two resolved records, plus the three additive #371 unverifiedEditor admin-row touch-target records at all eight viewports. Current-debt README lists the four linked audit tickets and the unverifiedEditor note."
+    },
+    {
+      "id": "criterion-4-plan-scope",
+      "status": "pass",
+      "evidence": "Approved option A events page hydration fix in src/pages/events/[slug].vue is implemented and passes #245/#254 with zero console/hydration diagnostics; duplicate-invite 400 and duplicate-log 409 fixes have unit and E2E coverage; F2-F6 review fixes verified by round 2; Chris-approved CI layout fix verified by round 3; main #359 badge fix merged with conflict resolution verified by round 4. No branch change to CHANGELOG.md; v1.5.33 notes from main retained, and Chris chose v1.5.34 for #364."
+    },
+    {
+      "id": "criterion-5-ci-workflows",
+      "status": "pass",
+      "evidence": "CI workflows unchanged and configured for Playwright: .github/workflows/pull_request.yml:39 and .github/workflows/main.yml:42 run pnpm test:e2e and upload the UX report artifact; the exact command passed locally with 221 tests and UX 60/474. Actual GitHub Linux CI rerun on merged head happens after push in release workflow and must confirm previous layout failures are fixed and merge checks pass against main 4709e68."
+    },
+    {
+      "id": "criterion-6-issue-mapping",
+      "status": "pass",
+      "evidence": "Plan Issue mapping table maps #234-#255 to covering specs with dispositions, including #239 obsolete under invite-only #340 and #240 duplicate of #241. Child issues remain open before CI/release; comments and closures with spec links are a release/follow-up action after CI passes, per issue-tracker rule that only production-follow-up closes tickets."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Confirmed ticket Manual QA item remains documented as manual: test/e2e/README.md and docs/agents/release.md keep real-device spot checks, PWA install checks, and subjective design review manual while UX audit covers responsive manifest surfaces. No unresolved manual QA requires human confirmation for this test-suite migration."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "CI execution and #234-#255 comment/closure readbacks occur after push/release in the release and follow-up stages; local validation ran the exact workflow command and verified mappings at merged head.",
+      "impact": "medium",
+      "validation": "PR #376 E2E/main E2E run must confirm 221 passed, 0 skipped, UX 60/474/0 stale, and green Linux public-shell header/drawer tests; then add spec links and close #234-#255 with duplicate/obsolete reasons."
+    },
+    {
+      "text": "Main moved after round 3 because #359 v1.5.33 merged; merge of origin/main 4709e68 into #364 was validated at merged head b90b4d4 with only test/e2e/README.md conflict resolution and automatic baseline merge.",
+      "impact": "medium",
+      "validation": "Full Vitest/Playwright/UX/typecheck/lint/build passed at b90b4d4; review round 4 and readiness round 4 will verify merged delta and updated release plan for v1.5.34."
+    },
+    {
+      "text": "Manual QA item is a documentation confirmation rather than a physical device run; ticket wording asks that device-specific checks remain documented as manual.",
+      "impact": "low",
+      "validation": "Verified references in test/e2e/README.md and docs/agents/release.md state real-device/PWA checks remain manual."
+    },
+    {
+      "text": "The approved plan and spec remain the historical scope baseline; the subsequent human-approved CI layout fix addendum and v1.5.34 version choice are recorded in ticket comments, state transitions, and the parked release plan.",
+      "impact": "low",
+      "validation": "Ticket comment #8299126856 records the CI fix approval and v1.5.34 decision; release plan documents exact behavior, test contract, and version."
+    },
+    {
+      "text": "Review round 3 accepted one low advisory ARCH-R3-1: local macOS suite does not explicitly exercise the 305-319px header container width band; round 4 carried it non-blocking.",
+      "impact": "low",
+      "validation": "Judge classified it low advisory non-blocking; GitHub Linux PR E2E rerun directly verifies the band at 320px viewport minus scrollbar."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Validated at merged commit b90b4d42c8e18e6d8d50120c89955856ad95cb16 in clean worktree: frozen install, Vitest 46/332, typecheck, lint, build, full Playwright 221/0 skipped in 3.1m, UX report 60/474/0 failed/0 stale, Cypress removal scans, static helper checks, and git diff check all pass. Review round 4 passed confidence 90 with one carried low advisory and zero missing audits; prior round 3 passed 93. Residual risks: GitHub Linux CI rerun on merged head and #234-#255 issue closure/readbacks occur in release/follow-up after push. What would raise confidence: green PR E2E on Linux and issue readback evidence after release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 18,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 6,
+    "verify.criteria_verified": 6,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 93,
+    "verify.audits_missing": 0
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-change",
+  "skillVersion": "verify-change-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Validated full commit ab718a5786ab1c2463c009464bfcb24752c742bb (current HEAD before this evidence-only report commit). Reviewed code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a; review round 2 passed confidence 91; worktree clean before report commit; plan and spec active with approved review-fix revision."
+    },
+    {
+      "id": "command-install-frozen-lockfile",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0 (4.6s), lockfile up to date, postinstall nuxt prepare and prisma generate completed."
+    },
+    {
+      "id": "command-unit-tests",
+      "status": "pass",
+      "evidence": "pnpm test exit 0, Vitest 46 files / 332 tests passed in 2.11s."
+    },
+    {
+      "id": "command-typecheck",
+      "status": "pass",
+      "evidence": "pnpm typecheck exit 0, nuxi typecheck completed with no errors."
+    },
+    {
+      "id": "command-lint",
+      "status": "pass",
+      "evidence": "pnpm lint exit 0, eslint . completed with no errors."
+    },
+    {
+      "id": "command-build",
+      "status": "pass",
+      "evidence": "pnpm build exit 0, Nuxt client/server/nitro build completed in 9.72s."
+    },
+    {
+      "id": "command-e2e",
+      "status": "pass",
+      "evidence": "pnpm test:e2e exit 0, 221 passed / 0 skipped in 3.3m, E2E results ok, UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines."
+    },
+    {
+      "id": "command-check-e2e-results",
+      "status": "pass",
+      "evidence": "node scripts/check-e2e-results.mjs exit 0: 221 passed, 0 skipped; UX report 60 entries, 474 checks, 0 failed, 0 stale baselines."
+    },
+    {
+      "id": "command-cypress-removed",
+      "status": "pass",
+      "evidence": "test ! -e cypress && test ! -e cypress.config.ts exit 0. git grep -n -i cypress excluding historical docs returned no matches (exit 1). pnpm exec cypress --version failed with command not found (exit 254), confirming dependency/script removal."
+    },
+    {
+      "id": "command-static-helper-checks",
+      "status": "pass",
+      "evidence": "Static grep confirms no local function/const copies of triggerVisibilityRefresh, waitForSessionResponse, waitForSessionRefresh, refreshSession, verifyUserEmail, verifyUnverifiedViewer, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, getConsoleMessages, or assertNoHydrationOrConsoleErrors in test/e2e/*.spec.ts; no direct fetch('/api/auth/session') or payload auth-state writes; no local function mockJsonRoute in specs. Code inspection confirms waitForMailjetMessage catches poll timeout and throws No Mailjet message for <to> with optional status."
+    },
+    {
+      "id": "command-git-diff-check",
+      "status": "pass",
+      "evidence": "git diff --check exit 0; no whitespace errors."
+    },
+    {
+      "id": "criterion-1-parity",
+      "status": "pass",
+      "evidence": "All 19 baseline Cypress specs ported with assertion parity; three pure logic specs moved to Vitest; Add/Log/Movie DTO specs consolidated into movie-search.spec.ts. Final counts: 221 Playwright tests with 0 skipped and 46 Vitest files / 332 tests; Cypress files, config, scripts, dependency, and current references removed."
+    },
+    {
+      "id": "criterion-2-member-flows",
+      "status": "pass",
+      "evidence": "Coverage for #234-#255 runs against seeded roles, real Postgres/API/WireMock/GCS paths with at least one two-context scenario (admin lock/unlock observed by editor and admin delete observed by second context). Property-level live API contract tests and duplicate invite/log server fixes pass."
+    },
+    {
+      "id": "criterion-3-ux-baselines",
+      "status": "pass",
+      "evidence": "UX report 60 entries / 474 checks / 0 failed / 0 stale baselines; UX_BASELINES has 281 records including the three additive #371 unverifiedEditor admin-row touch-target records at all eight viewports."
+    },
+    {
+      "id": "criterion-4-plan-scope",
+      "status": "pass",
+      "evidence": "Approved option A events page hydration fix in src/pages/events/[slug].vue is implemented and passes #245/#254 with zero console/hydration diagnostics; duplicate-invite 400 and duplicate-log 409 fixes have unit and E2E coverage; F2-F6 review fixes implemented and verified by review round 2 at confidence 91."
+    },
+    {
+      "id": "criterion-5-ci-workflows",
+      "status": "pass",
+      "evidence": "CI workflows unchanged and configured for Playwright: .github/workflows/pull_request.yml:39 and .github/workflows/main.yml:42 run pnpm test:e2e and upload the UX report artifact; the exact command passed locally with 221 tests and UX 60/474. Actual CI execution on this new head happens after push in release workflow."
+    },
+    {
+      "id": "criterion-6-issue-mapping",
+      "status": "pass",
+      "evidence": "Plan Issue mapping table maps #234-#255 to covering specs with dispositions, including #239 obsolete under invite-only #340 and #240 duplicate of #241. Child issues remain open before CI/release; comments and closures with spec links are a release/follow-up action after CI passes, per issue-tracker rule that only production-follow-up closes tickets."
+    },
+    {
+      "id": "manual-qa",
+      "status": "pass",
+      "evidence": "Confirmed ticket Manual QA item remains documented as manual: test/e2e/README.md:165-167 and docs/agents/release.md:19 keep real-device spot checks, PWA install checks, and subjective design review manual while UX audit covers responsive manifest surfaces. No unresolved manual QA requires human confirmation for this test-suite migration."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "CI execution and #234-#255 comment/closure readbacks occur after push/release in the release and follow-up stages; local validation ran the exact workflow command and verified mappings.",
+      "impact": "medium",
+      "validation": "Release PR/main E2E run must confirm 221 passed, 0 skipped, UX 60/474/0 stale; then add spec links and close #234-#255 with duplicate/obsolete reasons."
+    },
+    {
+      "text": "Manual QA item is a documentation confirmation rather than a physical device run; ticket wording asks that device-specific checks remain documented as manual.",
+      "impact": "low",
+      "validation": "Verified references in test/e2e/README.md and docs/agents/release.md state real-device/PWA checks remain manual."
+    },
+    {
+      "text": "Review round 2 advisory findings ARCH-1/ARCH-2/ARCH-3 are optional cleanup outside approved scope; none fails an acceptance criterion.",
+      "impact": "low",
+      "validation": "Judge classified them low advisory; could be captured as follow-up ideas after release."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Validated at commit ab718a5786ab1c2463c009464bfcb24752c742bb in clean worktree: frozen install, Vitest 46/332, typecheck, lint, build, full Playwright 221/0 skipped in 3.3m, UX report 60/474/0 failed/0 stale, Cypress removal scans, static helper checks, and git diff check all pass. Review round 2 passed confidence 91; plan/spec challenges passed 86/88; no missing audits. Residual risks: actual CI run on new head and #234-#255 issue closure/readbacks occur in release/follow-up after push; advisory cleanup remains optional. What would raise confidence: CI E2E pass and issue readback evidence after release.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "verify.checks_run": 18,
+    "verify.checks_failed": 0,
+    "verify.criteria_total": 6,
+    "verify.criteria_verified": 6,
+    "verify.manual_qa_required": 1,
+    "verify.confidence": 94,
+    "verify.audits_missing": 0
+  }
+}

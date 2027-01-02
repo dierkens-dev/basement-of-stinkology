@@ -35,7 +35,7 @@ type SessionOptions = {
 
 type Harness = {
   asUser: (
-    key: "admin" | "editor" | "viewer" | "unverified",
+    key: "admin" | "editor" | "viewer" | "unverified" | "unverifiedEditor",
     options?: SessionOptions,
   ) => Promise<{
     context: import("@playwright/test").BrowserContext;

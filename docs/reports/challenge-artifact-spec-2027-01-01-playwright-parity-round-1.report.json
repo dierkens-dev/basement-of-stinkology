@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-01-playwright-parity.md sha256 f3c06090f4ecb196f15d42a30b70eae94953bdb464844f74ee0667f1f34f7fa8 in full, active plan docs/plans/2027-01-01-playwright-parity.md (raw sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619; status-line-removed sha256 af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f matching ticket #364's approved plan gate), ticket #364 (OPEN, stage:spec) and related #229 via read-only gh, and cited code/tests/config/docs at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. The spec traces all five plan slices, all 19 Cypress specs and 182 it blocks, the #234-#255 flow mapping, the two agreed server fixes, the unverifiedEditor fixture, three additive #371 UX baseline records, expected counts (44 baseline to 98/133/187/221 Playwright; 46 files/332 Vitest tests), and Cypress retirement. Macro plan scope is present; specific assertion-parity omissions and the optional scenarios helper are recorded under spec-tests F3/F5 and spec-scope F4."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, scope, auth, data, or user-visible decision is made beyond the approved plan and grilling round 1. Duplicate invite 400 and duplicate log 409 behavior, #239 obsolete and #240 duplicate dispositions, moving three pure specs to Vitest, placing #234 in smoke and #239 in auth-recovery, the unverifiedEditor UUID/email/role, baseline record ids/targets, helper signatures, and expected counts are mechanical choices within approved plan behavior. No gap needs routing back to planning."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All required touchpoints resolve against current code. src/server/api/admin/users/index.post.ts:13-20 creates before sendEmailInvitation and rolls back deleteMany at :20; movie-catalog.server.ts:75-84 has the recursive P2002 cause check; invite-user.vue:43-45 has the fallback copy. src/server/api/movies/log.post.ts:17-45 checks event/lock, calls ensureMovie at :32 then ensureMovieWatchProviders at :33 before create at :35. fixtures-data.ts:3-48 has five current users plus CREDENTIAL_USER_KEYS; db.ts:29 loops TEST_USERS; auth-emulator.ts:41-58 and test/e2e/auth.setup.ts:9-27 loop CREDENTIAL_USER_KEYS; test.ts:36-48 has the asUser key union. test/e2e/ux/baselines.ts currently has 278 records and all 8 viewports; admin/users.vue:76,100,116,131 expose the three per-user data-cy markers. wiremock.ts:3-18,76-106 and :108-116 expose the types, journal helper, and extractActionLink; account-email.spec.ts:16-27 has the local wait helper. Existing pages/APIs/tests and exact cleanup line references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; test/e2e/README.md:3,104; docs/agents/release.md:11-12; .agents/skills/primitive-first-ui/SKILL.md:18. The optional scenarios.ts touchpoint is assessed under spec-scope F4."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: unverifiedEditor id 44444444-4444-4444-8444-444444444445 is unique against TEST_USERS; duplicate-invite 400 body matches createError plus invite-user.vue readFetchError fallback; failed-invite 502 path matches the current no-retry Mailjet single POST and rollback; duplicate-log 409 check matches log.post.ts ordering; WiremockRequest.response.status matches WireMock request-journal shape and MailjetMessage status default 0 is explicit; createGate/trackRequests/mockJsonRoute/fulfillJson/waitForMailjetMessage signatures are usable by listed tests; no schema or migration change; persistence/reset semantics match resetState(); count arithmetic matches current 43 unit files/44 Playwright tests and 278 baseline records becoming 281. Route-helper and optional scenarios detail is limited to spec-scope F4, not a required shape."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F2, F3, and F5. Expected-source counts and slice totals are consistent (2/4/3 Vitest; 21/11/3/19; 22+1, 6, 5; 15, 22, 13, 4; 19, 6, 3, +5, +1; 44->98/133/187/221). However many listed UI tests expect browser-fetched 4xx/5xx responses (for example :121, :126, :127, :143-158, :168) without any narrow allowBrowserMessage pattern/justification even though test.ts:50-69,194-208 fails on unexpected console errors and account-email.spec.ts:125-130 already requires one for a 401 (F2). The movie-search cases at :148 and :153 omit the source clear-failed-search-without-retry assertions in cypress/e2e/add-movie.cy.ts:196-219 and cypress/e2e/log-movie.cy.ts:124-177 despite the parity claim at :73 (F3). The #248 assertion at :172 says a What to Watch card is no longer present even though seeded viewer watch-list row Heat (fixtures-data.ts:103-108) remains visible through watch-lists/movies.get.ts and what-to-watch.vue:178-183 (F5)."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F1. Most commands match repo scripts and harness seams: pnpm test, typecheck, lint, build, E2E_SKIP_BUILD=1 pnpm test:e2e (global-setup.ts build skip), scripts/check-e2e-results.mjs counts, targeted Vitest/Playwright filters, frozen-lockfile install, and issue readbacks. But the Slice 5 Cypress-reference check at :185, git grep -n -i cypress -- ':!docs/plans' ':!docs/releases' ':!docs/specs' ':!docs/reports' ':!docs/discoveries', cannot exit 1/no matches after the named cleanup because docs/adr/0003-deterministic-e2e-test-infrastructure.md:9,29 and docs/audits/2026-12-25-access-hardening-audits.md:13 and docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md:40,79,136 still match. Spec :13 keeps ADR 0003 accepted, plan :40 says no changes to ADRs/historical records, and spec :93 does not authorize editing dated audits, so the verification gate as written either fails or forces out-of-scope historical edits."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated/config updates are identified and complete in scope: test/e2e/README.md intro, fixture list, helper docs, session exception, baseline note, spec catalog, and 44-to-221 count; README.md:54 removal; docs/agents/release.md:11-12 cleanup; .agents/skills/primitive-first-ui/SKILL.md:18 step 7; package.json/lockfile/workspace/dockerignore/eslint/gitignore Slice 5 cleanups; no Prisma, migration, generated client, release note, or new ADR/glossary change is required. Historical ADR/audit grep handling is a verification defect recorded as F1 rather than a missing current doc update."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "Finding F4. Aside from the conditional helper, scope matches the approved plan: two server fixes, Vitest move, harness helpers, fixture/baselines, ported/extended specs, Cypress retirement, and docs/config cleanup. However :51 introduces test/e2e/support/scenarios.ts as a new file 'only if needed by more than one spec' with 'for example' helpers openAddMovieModal(page) and openLogMovieModal(page). Creation, exact exports, and whether README :89 must document it are undecided, leaving mechanical scope and review surface ambiguous."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps is None and no hidden product or planning decision remains: duplicate-log behavior, duplicate-invite handling, #239 obsolete, #240 duplicate, assertion-parity consolidation, session-transition exception, and additive #371 baseline allowance were settled in the approved plan. Findings F1-F5 are mechanical verification, diagnostics, test-parity, wording, and scope fixes that can be corrected in the draft without returning to planning."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches the dated stem and plan, and Source links active plan docs/plans/2027-01-01-playwright-parity.md. The spec is untracked and newly created at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no dated record was rewritten. Plan status-line-removed sha256 af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f matches ticket #364 plan gate. docs and docs/reports resolve to /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat/364-playwright-parity/docs/reports with no symlink redirect; destination was absent and no prior challenge-artifact-spec-2027-01-01-playwright-parity report exists, so this is round 1; the report was written via a newly created exclusive no-follow temporary file in the verified directory and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:13,93,185,191. Trigger: implement Slice 5 cleanup and run the specified static Cypress scan command exactly as written. Current git grep with the stated exclusions still reports matches in docs/adr/0003-deterministic-e2e-test-infrastructure.md:9,29 and docs/audits/2026-12-25-access-hardening-audits.md:13 and docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md:40,79,136, which are historical records or the accepted ADR the spec/plan keep unchanged. Consequence: the Slice 5 verification cannot exit 1/no matches unless the implementer edits historical ADR/audit documents, contradicting plan line 40 and the spec's accepted-ADR and historical-record statements, or ignores a failing acceptance check. Fix direction: add ':!docs/adr' and ':!docs/audits' to the static scan (and explicitly state those historical files remain unchanged), or restrict the scan to current operational/config/test surfaces with an exact allowed-match list and expected exit.",
+      "evidence": "Spec :185 command: git grep -n -i cypress -- ':!docs/plans' ':!docs/releases' ':!docs/specs' ':!docs/reports' ':!docs/discoveries' exits 1/no matches. Ran that exact read-only command at HEAD 55d1f12; matches remain in docs/adr/0003-deterministic-e2e-test-infrastructure.md:9,29 and docs/audits/2026-12-25-access-hardening-audits.md:13 and docs/audits/2026-12-31-movie-data-and-api-proxy-audit.md:40,79,136 (alongside the current files Slice 5 cleans). Spec :13 keeps ADR 0003 accepted; spec :191 says no new ADR; plan :40 says no changes to historical plans, release reports, or ADRs.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:13,93,185,191"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:121,126-127,143-158,168,200. Trigger: implement the ported and new Playwright tests that exercise expected HTTP 400/401/409/500/502 UI responses through browser fetch or page.route, including duplicate invite, failed Mailjet invite, search error/retry, submit failures, duplicate log, auth form errors, and home/events/what-to-watch error states. test/e2e/support/test.ts:50-69 records Chromium console errors and :194-208 fails every test on unexpected messages; account-email.spec.ts:125-130 shows even one expected 401 needs a justified allowBrowserMessage annotation. The spec only forbids broad allowlists at :200 and never names per-test narrow patterns/justifications. Consequence: most error-state tests will fail diagnostics teardown until implementers invent allowlist entries, risking ad hoc or broad suppressions that the stop point forbids. Fix direction: list the exact narrow allowBrowserMessage regex (status and URL/endpoint) and justification for each expected error response in the test cases that need one, state that context.request calls need none, and require keeping the allowance list narrow and explicit.",
+      "evidence": "test/e2e/support/test.ts:50-69 pushes console-error issues for message.type()==='error' and :194-208 throws during trackedPages teardown for issues not matching allowlistedPatterns; allowBrowserMessage at :82-98 requires justification. test/e2e/account-email.spec.ts:125-130 registers /Failed to load resource: the server responded with a status of 401/i for the expected 401 sign-in failure. test/e2e/README.md:59-71 documents the helper. Plan :51 and :267 anticipate narrow allowances for expected 4xx/5xx paths, but spec test cases :110-172 include numerous expected error states with no allowance list.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:121,126-127,143-158,168,200"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:73,148,153. Trigger: implement movie-search.spec.ts cases 11 and 16 as written. Both cases only clear the input after a successful retry; the source specs also assert clearing directly from the failed-search/error state returns to idle without any new request. Consequence: the port drops existing assertions required by the ticket constraint and plan assertion parity, so a regression in error-to-idle clearing would pass the Playwright suite. Fix direction: add the clear-from-error-state assertions to both cases (or a distinct step within the same 19 tests): after the 500/error assertion and before retry, clear the input, assert the idle copy, assert error/results/loading/no-results are absent, track the request count, then perform the retry/clear flow exactly as retained.",
+      "evidence": "Spec table :73 claims all assertions from add-movie, log-movie, and movie-dto-ui are folded into 19 tests. cypress/e2e/add-movie.cy.ts:196-219 'returns to idle when clearing a failed search' types matrix, sees add-movie-error, clears, asserts add-movie-idle visible, error/results/loading/no-results absent, and request count unchanged. cypress/e2e/log-movie.cy.ts:124-177 similarly clears both after successful results and from the failed-search state with unchanged request count. Spec case 11 :148 says 'fail first search 500, assert error copy, retry with success, assert results, clear to idle and no extra request'; case 16 :153 says 'fail first 500, error copy, retry succeeds, clear to idle with no extra request'. Neither clears while still in error state.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:73,148,153"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:51,89. Trigger: implement tests that open Add Movie or Log Movie modals and decide whether to share action helpers. Spec :51 declares test/e2e/support/scenarios.ts as new but conditional ('only if needed by more than one spec', 'for example' openAddMovieModal/openLogMovieModal), while :89 docs updates only name email.ts and routes.ts. Consequence: whether the file exists, its exact exports, and its README documentation are left to implementation choice, making scope/review expectations ambiguous. Fix direction: either commit to exact shared helper names/exports and add scenarios.ts to the README updates, or remove the optional touchpoint and keep helpers local to each spec.",
+      "evidence": "Spec :51: 'test/e2e/support/scenarios.ts (new): only if needed by more than one spec, extract shared UI action helpers that have identical behavior across specs, for example openAddMovieModal(page) and openLogMovieModal(page). Do not move source-specific assertions or role behavior here; each spec keeps its exact assertions and selects.' Spec :89 names only support/email.ts and support/routes.ts among new helper docs. Existing specs have local action helpers or inline steps instead of a shared scenarios module.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:51,89"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:172. Trigger: implement the #248 test 'What to Watch card no longer present' after the editor removes fake movie 103. The seeded viewer watch-list row Heat remains for the active event, and What to Watch aggregates all active-event watch-list rows, so the page still renders a what-to-watch-card for Heat. If read literally as zero cards the assertion fails; it should target the removed movie. Consequence: ambiguous assertion wording causes an avoidable failing test or weak interpretation. Fix direction: specify that no what-to-watch-card contains Fake Search Movie (or no card for 103) while the seeded Heat card remains, matching the wording used in test #22 at :164.",
+      "evidence": "Spec :172 says after removing fake 103: 'asserts DB row gone and empty-state text No movies in your watch list; What to Watch card no longer present.' test/e2e/support/fixtures-data.ts:103-108 seeds TEST_WATCHLIST_ROW with userId viewer, movie Heat, event active; src/server/api/watch-lists/movies.get.ts queries all userWatchListMovie rows where eventId is the active event; src/pages/movies/what-to-watch.vue:178-183 renders data-cy='what-to-watch-card' for each visible result. Spec :164 on the same flow correctly says 'assert one card for that movie'.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:172"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context challenge of the untracked draft spec at HEAD 55d1f12; no tests, builds, Playwright, Cypress, package installs, or tracker edits were run. Consequences of F1-F5 were verified statically from the spec, plan, ticket, source, tests, fixtures, configs, and docs.",
+      "impact": "medium",
+      "validation": "Revise the spec for F1-F5, re-check in a fresh context, then execute the implementation slices and repo verification commands."
+    },
+    {
+      "text": "Chromium will emit console error messages for the expected browser-fetched 4xx/5xx responses in the new tests, as it does for the existing expected 401 in account-email.spec.ts; if a specific response type does not emit a console message, the required allowlist for it can be omitted.",
+      "impact": "medium",
+      "validation": "Run targeted ported error-state specs after implementation and add only the exact narrow allowBrowserMessage entries that the diagnostics fixture actually requires."
+    },
+    {
+      "text": "The three additive #371 baseline records, the 60-entry/474-check UX report, the 278-to-281 baseline count, and the status-aware WireMock journal helper were verified statically only and not executed. Plan status-line-removed hash matches the ticket plan gate and no audits are required for the spec stage.",
+      "impact": "medium",
+      "validation": "Run Slice 2 and Slice 4 targeted Playwright tests and the full pnpm test:e2e during implementation; confirm 60 entries/474 checks/0 failed/0 stale and only the three new baselines matched."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 evaluated spec sha256 f3c06090f4ecb196f15d42a30b70eae94953bdb464844f74ee0667f1f34f7fa8 against active plan sha256 (status-line-removed af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f matching ticket #364's approved plan gate), ticket #364, related #229, and cited source/tests/fixtures/configs/docs at HEAD 55d1f12. Supported findings: F1 medium static Cypress scan contradicts unchanged historical ADR/audits; F2 medium missing narrow allowBrowserMessage allowances for expected 4xx/5xx tests; F3 medium dropped clear-failed-search assertion parity in movie-search cases 11 and 16; F4 low conditional/undocumented scenarios.ts scope; F5 low ambiguous What to Watch card assertion after #248. Risks left open: diagnostics allowlist pressure and potential broad-suppression temptation; assertion parity/runtime ceiling of consolidated 19-test movie-search and 221-test single-worker suite; unexecuted unverifiedEditor fixture and three-baseline UX audit behavior; failed-invite status-aware WireMock helper and duplicate-invite/duplicate-log runtime behavior; static scan false failures from historical records; optional helper scope. Missing audits: none required for the spec stage. What would raise confidence: resolve F1-F5 in the draft, provide the exact diagnostics allowance table and restored failed-search-clear assertions, then run a fresh-context challenge and during implementation run targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e to confirm 46 files/332 tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, and only the three new #371 baselines matched. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 1 returns revise/partial with three medium findings (static Cypress scan contradicts historical ADR/audits, expected HTTP error diagnostics allowances are missing, and movie-search cases drop source clear-failed-search assertion parity) plus two low scope/assertion wording findings that need correction and a fresh-context re-check before spec approval.",
+      "This is round 1 for artifact key 2027-01-01-playwright-parity, so the three-round revise cap has not triggered; the spec remains draft with a pending human spec gate.",
+      "No tests, builds, or tracker operations were run in this read-only challenge; runtime verification of the fixture/baseline and new helper behavior remains for implementation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

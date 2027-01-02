@@ -1,6 +1,6 @@
 # Playwright E2E harness
 
-`pnpm test:e2e` runs a deterministic Playwright suite against a disposable offline stack. Cypress remains available through `pnpm e2e` until #364 retires it.
+`pnpm test:e2e` runs the deterministic Playwright suite against a disposable offline stack. Playwright is the only browser test runner.
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ Update `EXPECTED_TESTS` in `scripts/check-e2e-results.mjs` in the same change wh
 
 `test/e2e/support/fixtures-data.ts` defines fixed UUIDs, emails, password `E2e-Password-123!`, events, movies, watch-list rows, and viewing rows. Before each test `resetState()` truncates and reseeds Postgres fixtures, recreates credential-bearing Auth emulator users, clears the WireMock request journal, and deletes fake-GCS objects.
 
-- Credential-bearing users: `admin@example.test` (ADMIN verified), `editor@example.test` (EDITOR verified), `viewer@example.test` (VIEWER verified), `unverified@example.test` (VIEWER unverified). They exist in Prisma and the Firebase Auth emulator.
+- Credential-bearing users: `admin@example.test` (ADMIN verified), `editor@example.test` (EDITOR verified), `viewer@example.test` (VIEWER verified), `unverified@example.test` (VIEWER unverified), `unverified-editor@example.test` (EDITOR unverified). They exist in Prisma and the Firebase Auth emulator.
 - `invited@example.test` is Prisma-only with no Firebase Auth account and reports `isRegistered: false`; it cannot sign in until an invite is accepted.
 - Active event: `stinkfest-25` (id `99999999-9999-4999-8999-999999999991`). Locked event: `stinkfest-24`. Archive: `stinkfest-23`.
 - `The Matrix` (TMDB 101) and `Heat` (TMDB 102) are seeded; viewer's watch list contains Heat for the active event. Adding a movie in specs uses fake TMDB id 103.
@@ -44,10 +44,11 @@ test("example", async ({ harness }) => {
 });
 ```
 
-- `harness.asUser(key)` creates a fresh context with `baseURL` from `.e2e/runtime.json` and that user's `storageState` for `admin | editor | viewer | unverified`.
+- `harness.asUser(key)` creates a fresh context with `baseURL` from `.e2e/runtime.json` and that user's `storageState` for `admin | editor | viewer | unverified | unverifiedEditor`.
 - `harness.guest()` creates a fresh context with `baseURL` and no session for sign-in/sign-out/action-link tests.
 - Open two sessions in one test for multi-user checks (for example an admin and an editor context).
 - `waitForHydration(page)` waits for the Nuxt Vue app to mount before filling fields.
+- Synthetic `/api/auth/session` route mocks are limited to the documented tests that need browser-only session responses. Verification-transition tests must complete the real verification action link and assert Prisma plus emulator `emailVerified: true` before refreshing or mocking a session. Synthetic mock identities (`home-e2e-editor`, `test-editor`, `test-editor-b`) are not database fixtures; use full `{ user, expires }` payloads via `support/session.ts` and trigger `visibilitychange` only after initial hydration/load through the shared helpers. Guest session-switch tests mock active-event/preview/watch-list routes explicitly.
 
 ## Browser diagnostics and network
 
@@ -70,6 +71,23 @@ allowBrowserMessage(
 
 The helper throws when the justification is blank. Add the smallest regex that matches only the expected message.
 
+## Flow helpers
+
+- `test/e2e/support/email.ts` exports `waitForMailjetMessage(to, { status? })`, which polls `getMailjetMessages()` for Mailjet requests matching recipient and optional response status. The timeout error reads `No Mailjet message for <to>`, plus `with status <status>` when a status is provided. `getMailjetMessages()` now includes the WireMock response status so failed-invite tests can assert the 502 attempt without requiring an empty journal.
+- `test/e2e/support/routes.ts` exports `createGate()`, `trackRequests(page, predicate)`, `mockJsonRoute(page, matcher, options)`, and `fulfillJson(route, status, body)` for deterministic loading, error, malformed-response, and request-count assertions.
+- `test/e2e/support/session.ts` exports the synthetic session payloads (`editorSessionPayload`, `editorBSessionPayload`, `adminSessionPayload`, `unverifiedEditorSessionPayload`), `triggerVisibilityRefresh`, `waitForSessionResponse`, `refreshSessionOnVisibility`, `pushClientRoute`, and `verifyUserEmail`. Visibility refresh tests dispatch `visibilitychange` only and wait for the app's real `/api/auth/session` response under route mocks; no test fetches the session itself or writes Nuxt payload auth state.
+- `test/e2e/support/data.ts` exports `clearActiveEventRows`, `insertMovie`, `captureConsole`, `getConsoleMessages`, and `assertNoHydrationOrConsoleErrors` for active-event row cleanup, deterministic movie seeds, and console capture.
+- Route-mock bodies with media must use absolute guard-allowed URLs (`https://image.tmdb.org/t/p/...` or `https://storage.googleapis.com/...`) or derive from seeded DTO rows; relative `/m.jpg` or `/p.jpg` paths 404 locally.
+
+## Spec catalog
+
+- `smoke.spec.ts`: admin/editor/viewer role smoke, sign-out/callback redirect, and protected-URL redirect.
+- `auth-layout.spec.ts`, `auth-recovery.spec.ts`, `profile-access.spec.ts`, `admin-users.spec.ts`, `account-email.spec.ts`: auth layouts, recovery endpoints, unverified/verified profile controls, admin user management, invite/reset/verification emails.
+- `public-shell.spec.ts`, `faq.spec.ts`, `changelog.spec.ts`, `install.spec.ts`: public shell, static content, release notes, install/PWA behavior.
+- `home.spec.ts`, `events.spec.ts`, `what-to-watch.spec.ts`, `remove-movie-modal.spec.ts`: hub, event archive/detail/mutations, watch list, What to Watch, remove modals.
+- `movie-search.spec.ts`, `movie-refresh.spec.ts`, `movies.spec.ts`, `uploads.spec.ts`, `role-access.spec.ts`: search/modal states, admin refresh, TMDB add flow, uploads, role matrix.
+- `watch-providers.spec.ts`, UX `ux-*.spec.ts`, and Vitest unit/component specs.
+
 ## Adding a spec
 
 1. Add `test/e2e/<name>.spec.ts` importing `test`, `expect`, and `waitForHydration` from `./support/test`.
@@ -89,7 +107,7 @@ Test-only env overrides are accepted only for loopback hosts; a non-loopback val
 ## WireMock fakes (Slice 2)
 
 - Mappings live in `test/e2e/wiremock/mappings/`: TMDB search returns fake movie 103, TMDB movie 103 returns detail fields; Mailjet `POST /v3.1/send` returns a success payload.
-- `test/e2e/support/wiremock.ts` provides `getWiremockRequests()`, `resetWiremockJournal()`, `addWiremockStub(mapping)`, `getMailjetMessages()`, and `extractActionLink(text)`.
+- `test/e2e/support/wiremock.ts` provides `getWiremockRequests()`, `resetWiremockJournal()`, `addWiremockStub(mapping)`, `getMailjetMessages()` (including response `status`), and `extractActionLink(text)`.
 - Email subjects/recipients and `Messages[0].TextPart` are read from the WireMock request journal; links are app-origin `/users/profile/action?...` action links after the loopback rewrite.
 - Add new stubs as single mapping objects per JSON file (WireMock rejects top-level arrays) or via `addWiremockStub()` for test-local cases.
 
@@ -101,7 +119,7 @@ Test-only env overrides are accepted only for loopback hosts; a non-loopback val
 
 ## UX invariant audit suite
 
-`test/e2e/ux/` contains the deterministic responsive and UX invariant audit. `test/e2e/ux/manifest.ts` defines 60 states across public guest routes, signed-in member routes, admin routes, modal routes, search results, and interaction states for `guest`, `viewer`, `editor`, `admin`, and `unverified` roles. Every state runs at the 8 configured viewports: `320x568`, `360x640`, `375x812`, `375x667`, `768x1024`, `1024x768`, `1099x800`, and `1280x800` (state-specific viewport overrides exist for the public mobile menu, signed-in drawer, and desktop avatar menu). The suite runs in the same `pnpm test:e2e` command and adds 8 viewport tests, 5 role-visibility tests, and 10 invariant/integration tests; `scripts/check-e2e-results.mjs` requires 44 passed tests, 0 skipped, 60 manifest entries, and 474 checks.
+`test/e2e/ux/` contains the deterministic responsive and UX invariant audit. `test/e2e/ux/manifest.ts` defines 60 states across public guest routes, signed-in member routes, admin routes, modal routes, search results, and interaction states for `guest`, `viewer`, `editor`, `admin`, and `unverified` roles. Every state runs at the 8 configured viewports: `320x568`, `360x640`, `375x812`, `375x667`, `768x1024`, `1024x768`, `1099x800`, and `1280x800` (state-specific viewport overrides exist for the public mobile menu, signed-in drawer, and desktop avatar menu). The suite runs in the same `pnpm test:e2e` command and adds 8 viewport tests, 5 role-visibility tests, and 10 invariant/integration tests; `scripts/check-e2e-results.mjs` requires 221 passed tests, 0 skipped, 60 manifest entries, and 474 checks.
 
 ### Manifest and setup rules
 
@@ -138,7 +156,7 @@ Additive layout/test markers used by the UX audit (see `docs/agents/ui-guideline
 
 ### Baselines and linked fixes
 
-`test/e2e/ux/baselines.ts` holds explicit known-debt records. Each record has a unique id, exact manifest entry id, non-empty viewport list, invariant id, exact target descriptor, positive issue number, matching GitHub issue URL, and reason. Matching is exact; wildcards are literal. An unmatched violation fails its viewport test; a baseline matching no violation is reported in `baselines.stale` and fails the post-check. Current debt is limited to the four linked audit tickets created with this suite (fixed-action overlap, standalone touch targets, movie-card hover/32px controls, event stats nested scroll). When a linked fix lands, remove its baseline records so the post-check passes. Do not add baselines for dialog focus/Escape or unrelated new violations.
+`test/e2e/ux/baselines.ts` holds explicit known-debt records. Each record has a unique id, exact manifest entry id, non-empty viewport list, invariant id, exact target descriptor, positive issue number, matching GitHub issue URL, and reason. Matching is exact; wildcards are literal. An unmatched violation fails its viewport test; a baseline matching no violation is reported in `baselines.stale` and fails the post-check. Current debt is limited to the four linked audit tickets created with this suite (fixed-action overlap, standalone touch targets, movie-card hover/32px controls, event stats nested scroll). The `unverifiedEditor` fixture adds three additive #371 touch-target records for its admin-row edit/delete/send-verification controls at all eight viewports; keep those exact records and do not add unrelated baselines. When a linked fix lands, remove its baseline records so the post-check passes. Do not add baselines for dialog focus/Escape or unrelated new violations.
 
 ### Report artifact
 

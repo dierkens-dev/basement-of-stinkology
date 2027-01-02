@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #364 (Source artifact None), approved active plan docs/plans/2027-01-01-playwright-parity.md, GLOSSARY.md, ADR 0003, and repo context in the ticket worktree feat/364-playwright-parity at .worktrees/feat/364-playwright-parity. Plan approval by Chris recorded 2027-01-01T21:02:23Z after plan challenge round 3 pass at confidence 86. No existing spec existed before this draft."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report docs/reports/challenge-artifact-plan-2027-01-01-playwright-parity-round-3.report.json passed with recommendation proceed, confidence 86, 0 findings, and 0 missing audits; plan status active. Spec challenge rounds 1-9 found and fixed test-recipe, allowance, fixture/order, session-transition, and media-URL gaps; round 10 docs/reports/challenge-artifact-spec-2027-01-01-playwright-parity-round-10.report.json passed with recommendation proceed, confidence 85, 0 findings, and 0 missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec was grounded against the repo at HEAD 55d1f12 and base aafd5ca: 19 Cypress specs with 182 source it blocks, test/e2e harness/support/README, scripts/check-e2e-results.mjs, playwright.config.ts, UX manifest/baselines/reporter, fixtures-data/db/reset/auth-emulator/wiremock/gcs, admin invite and movie log handlers, authorization middleware, queue/event/movie/watch-list/profile pages and components, package/workspace/dockerignore/eslint/gitignore configs, CI workflows, current README/release/primitive docs, and ticket #229 clauses for #234-#255."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact server changes in src/server/api/admin/users/index.post.ts and src/server/api/movies/log.post.ts; harness changes in fixtures-data.ts, support/test.ts, ux/baselines.ts, support/wiremock.ts, new support/email.ts and support/routes.ts; all target Vitest and Playwright spec files; expected test count updates in scripts/check-e2e-results.mjs; Cypress deletions per slice; Slice 5 removal list for package/workspace/dockerignore/eslint/gitignore/lockfile/docs; and current docs updates including test/e2e README lines 25/47."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec contains 26 numbered test groups with exact assertions and fails-before notes, including Vitest ports of three pure logic specs; public-shell session recipes with full payloads and gate release timing; auth/admin duplicate invite/failed Mailjet/delete-self-delete flows; exact Home/Events/What-to-Watch DB cleanup/seed rows and voteAverage ordering; 19 consolidated movie-search cases with exact error/no-results copy and clear-from-error request-count steps; role-access UI/API matrix; uploads hero and two-context lock flows; a 21-test Events setup table with guard-safe media URLs; contributor card-scoped set assertions; and an exact expected browser diagnostic allowance table."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec gives per-slice commands and outcomes: pnpm test, typecheck, lint, build, pnpm test:e2e with expected counts 98/133/187/221 and zero skips, UX report 60 entries/474 checks/0 failed/0 stale, scripts/check-e2e-results.mjs exit 0, targeted specs for each slice, final pnpm install --frozen-lockfile, expected Vitest 46 files/332 tests, static Cypress scan excluding historical plans/releases/specs/reports/discoveries/adr/audits, absent cypress/config, and #234-#255 issue readbacks."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All product and scope decisions trace to the approved plan: two agreed server fixes, #239 obsolete/#240 duplicate mappings, unverifiedEditor fixture with three additive #371 UX baselines, assertion parity with consolidation, one worker, real seeded DB state with narrow documented session-mock exception, and no migrations or new UI primitives. Exact routine implementation details (selectors, rows, payloads, routes, counts) are specified without changing plan behavior."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "All new Playwright fixtures, route mocks, session refresh sequences, and the three additive UX baselines are unexecuted until implementation.",
+      "impact": "medium",
+      "validation": "Slice runs must pass targeted specs plus pnpm test:e2e with 221 tests, 60 UX entries/474 checks/0 failed/0 stale, and only the three new #371 baselines matched."
+    },
+    {
+      "text": "The consolidated 19-test movie-search suite and 221-test single-worker E2E run may be slow.",
+      "impact": "medium",
+      "validation": "Measure per slice; optimize navigation/grouping only with assertion parity, never by dropping assertions or adding skips."
+    },
+    {
+      "text": "Duplicate-invite/log fixes and failed-invite WireMock response-status parsing are unproven at runtime.",
+      "impact": "medium",
+      "validation": "Targeted unit tests for P2002 and 409 handlers plus Slice 2 admin-users failed-invite test and Slice 4 duplicate-log E2E test."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 10 passed all 10 spec checklist checks at confidence 85 with 0 findings and 0 missing audits after resolving findings from rounds 1-9. Evidence tested includes approved plan, ticket #364, #229 intent, all cited source/tests/configs/docs, and challenge reports. No missing audits required at spec stage. Remaining uncertainty is implementation-time validation of executed tests, runtime, route-mock/session timing, real DB fixture setup, WireMock status parsing, and UX baseline matching.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval is a human gate; Chris replied 'Approved' on 2027-01-01 after the round 10 pass/proceed overview."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 26,
+    "spec.touchpoints": 24,
+    "spec.confidence": 85,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #364 via read-only gh (OPEN, stage:plan, title/body, lastTransitionReason 'Review round 1 F1 scope change: add events page hydration fix to plan scope (human option A) and F2-F6 test/helper fixes', approvals empty). Plan lines 10-20 and 22-45 cover the ticket problem, intended outcome, all done criteria, record 19 tracked Cypress specs versus the ticket's 20 with evidence, incorporate accepted review findings F1-F6, and retain #239 obsolete, #240 duplicate, and Cypress retirement. Human authorization of F1 via option A is recorded at line 122; no other scope broadening is present."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach and tradeoffs lines 105-115 extend the existing deterministic Playwright harness, keep real seeded DB/emulator/WireMock/GCS for flows, limit route mocks to synthetic states plus the recorded session exception, move three pure specs to Vitest, add two server fixes plus the approved events hydration fix, and keep one worker with slice checkpoints. Rejected alternatives lines 136-144 remain grounded. Review-fix behavior lines 97-103 specify F1-F6 outcomes. No fatal approach gap."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Finding F1. Plan lines 26, 66, 150-158, and 281 describe pre-implementation repo state in present tense, but current HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6 contradicts them: src/pages/events/[slug].vue:6-17 already uses onMounted plus route.hash watcher; test/e2e/support/wiremock.ts:104 already reads entry.response?.status; package.json:5-20 and :21-50 no longer contain e2e/cypress scripts or a cypress devDependency; cypress/ and cypress.config.ts are absent; test/e2e/support/fixtures-data.ts:32,55 and test/e2e/ux/baselines.ts:3942,3964,3986 already contain unverifiedEditor and the three #371 records; scripts/check-e2e-results.mjs:3 expects 221 tests. Citations such as wiremock.ts:76-106 'ignores response status' and events/[slug].vue render-time hash comparison do not resolve at HEAD."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "fail",
+      "evidence": "Finding F2. Human decision line 122 approves the third production change (events page hydration fix) and tradeoff line 113 says two runtime fixes plus one hydration fix, but Slice 4 rollback/stop line 262 still says to stop on production defects 'beyond the two agreed fixes' and Slice 4 scope/acceptance/verification lines 256-259 omit src/pages/events/[slug].vue and the #245/#254 zero-diagnostic hash-return proof. The slice rule contradicts the accepted decision."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human decisions lines 119-124 record grilling round 1 product choices with reasons and the 2027-01-02 review round 1 option A approval for the events page hydration fix. F2-F6 are accepted review fixes to test/helper code, not new product decisions. Open questions line 288 leaves duplicate-log concurrency hardening as an explicit follow-up design question outside the ticket. No hidden product branch remains."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior and failure paths lines 47-103 cover F1 SSR/mount hydration timing and zero-diagnostic hash returns, F2 visibilitychange-only session refresh with no direct $nuxt.payload.state writes, F3 retry POST status 200 plus follow-up refresh and action-error clearing proof, F4 Mailjet timeout diagnostic including expected status, F5 shared mockJsonRoute contract, and F6 duplicated session/verification/router-push/data/console helper extraction. Existing flow and failure states remain covered."
+    },
+    {
+      "id": "plan-slices",
+      "status": "fail",
+      "evidence": "Finding F3 (with F2). Slices 1-5 remain vertical and ordered for the original port, but review-fix work is not integrated into slice scope, acceptance, or verification: no slice names creation or adoption of test/e2e/support/session.ts or test/e2e/support/data.ts, the F3/F4/F5 test corrections, or the F1 src/pages/events/[slug].vue change; slice lines 223-273 do not map them to checkpoints or deletion/cleanup steps."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Finding F3. Each slice still names pnpm test, pnpm test:e2e, targeted specs, typecheck, lint, build, and check-e2e-results, but no slice acceptance or verification specifically proves F1 hash-return zero console/hydration diagnostics, F2 absence of direct auth payload state writes and duplicate session fetches, F3 retry response/refresh proof, F4 timeout diagnostic text, or F5/F6 removal of local helpers. Existing suite commands can pass while those review fixes are missed."
+    },
+    {
+      "id": "plan-risk",
+      "status": "fail",
+      "evidence": "Finding F2. Risks and stop points lines 275-284 cover runtime, route-mock drift, UX baseline debt, diagnostic pressure, failed-invite observability, duplicate-log intent, issue interpretation, and Cypress timing, but Slice 4 stop line 262 still treats the approved events hydration change as an unapproved production defect beyond two agreed fixes, contradicting the recorded F1 authorization and tradeoff text."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Plan names current docs updates across slices: test/e2e/README.md catalogs and helper/session-transition notes lines 227, 238, 249, 260, 267; Slice 5 lines 267-271 cleans README, test/e2e/README, docs/agents/release.md, and primitive-first skill workflow references. Planning lenses line 165 says new support helpers are documented in test/e2e/README.md. ADR 0003 remains accepted and no glossary, schema, migration, or generated-file update is required. Stale present-tense Cypress claims are captured in F1; helper docs lack slice assignment in F3."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "fail",
+      "evidence": "Finding F3. ## Planning lenses exists at lines 161-165 with UI/API/data triggers, reused paths, and reasons, and original reused pieces resolve. However the newly added missing shared pieces test/e2e/support/session.ts and test/e2e/support/data.ts have no slice mapping, unlike email.ts (Slice 2), wiremock helper (Slice 2), routes.ts (Slice 2/3), unverifiedEditor fixture (Slice 2), and baselines (Slice 2). This fails the rule that a missing shared piece maps to an early slice."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft matches pre-approval state, date 2027-01-02 matches the dated stem, and Supersedes points to docs/plans/2027-01-01-playwright-parity.md, which remains active and unchanged at HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6 (sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619). The new plan is untracked (sha256 f750911a869ba356ddb8f2ae605d74d62d910a67d59704905435af3d1af62f38). No earlier challenge report exists for key 2027-01-02-playwright-parity-review-1, so this is round 1; docs/reports resolves to the real worktree directory with no symlink redirect and the destination was absent."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md lines 26, 66, 150-158, 281. Trigger: write-spec or implementation reads present-tense Repo facts and #252 behavior against current worktree HEAD after implementation 999444f. Current code contradicts several claims: src/pages/events/[slug].vue:6-17 already uses onMounted plus a route.hash watcher; test/e2e/support/wiremock.ts:104 already includes entry.response?.status; package.json has no e2e/cypress scripts or cypress dependency and cypress/ and cypress.config.ts are gone; unverifiedEditor and the three #371 UX baselines already exist; check-e2e-results expects 221 tests. Consequence: cited facts do not resolve, completed work looks pending, and write-spec or implementation can repeat or mis-scope the events page fix, WireMock helper, fixture additions, and Cypress cleanup. Fix direction: label Repo facts as baseline aafd5ca and add a current-worktree state note describing what already landed, or update present-tense claims to current HEAD while keeping review-fix scope explicitly limited to F1-F6 corrections.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:26,66,150-158,281",
+      "evidence": "HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6; src/pages/events/[slug].vue:6-17; test/e2e/support/wiremock.ts:12-22,104; package.json:5-20,21-50; absence of cypress/ and cypress.config.ts; test/e2e/support/fixtures-data.ts:32,55; test/e2e/ux/baselines.ts:3942,3964,3986; scripts/check-e2e-results.mjs:3; git show aafd5ca:package.json:42 shows cypress existed only at baseline; review report F1 describes the prepatch route.hash comparison."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md lines 113, 122, 256-262. Trigger: implementer applies Slice 4 rollback/stop text to the events hydration change exposed by #245/#254 flows. The stop condition still stops or escalates on production defects 'beyond the two agreed fixes', while the 2027-01-02 human decision explicitly approves a third production fix and the tradeoff section says two runtime fixes plus one hydration fix. Slice 4 scope, acceptance, and verification also omit src/pages/events/[slug].vue and the #245/#254 zero console/hydration diagnostic proof. Consequence: the approved F1 change remains classified as an unapproved defect and write-spec lacks slice-scoped authorization and verification, recreating the review round 1 scope contradiction. Fix direction: add the events hydration fix and hash-return zero-diagnostic checks to Slice 4 scope, acceptance, and verification, and rewrite the stop condition to reference all approved fixes while still stopping on new unapproved production defects.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:113,122,256-262",
+      "evidence": "Plan line 262 retains 'beyond the two agreed fixes'; line 113 says 'Two small runtime fixes plus one hydration fix'; line 122 records human option A approving src/pages/events/[slug].vue; plan line 31 includes the file in scope; review report F1 required plan/spec touchpoint and authorization update; Slice 4 lines 256-259 list duplicates, role flows, and specs but not the events page behavior or verification."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md lines 165 and 223-273. Trigger: write-spec or implementation follows slice scopes to deliver accepted review findings F2-F6. test/e2e/support/session.ts and test/e2e/support/data.ts are listed as missing shared pieces without a slice label, and no slice scope, acceptance, docs update, or verification requires creating/adopting them or removing duplicated triggerVisibilityRefresh, verifyUserEmail, router-push, active-event cleanup, movie insertion, and console helpers. F3 retry proof, F4 Mailjet timeout diagnostic, and F5 shared mock route adoption also have no slice-level acceptance or verification. Consequence: accepted F2-F6 fixes can be omitted or partially applied while existing suite commands remain green, and plan-reuse fails because a missing shared piece is not mapped to an early slice. Fix direction: assign session.ts/data.ts and the F3-F5 test corrections to explicit slices or a review-fix slice, then add scope, README docs, acceptance, and verification checks such as grep-failing local helper definitions or direct payload.state writes and running the targeted specs.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:165,223-273",
+      "evidence": "Plan line 165 names test/e2e/support/session.ts and test/e2e/support/data.ts without Slice N unlike email.ts, wiremock, routes.ts, unverifiedEditor, and baselines; Slice 1-5 scope/docs/acceptance/verification lines 223-273 never name session.ts or data.ts or the F3/F4/F5 corrected behaviors; current duplicate helpers exist at public-shell.spec.ts:23,98, changelog.spec.ts:10,48, faq.spec.ts:10,79, install.spec.ts:112,198, home.spec.ts:135,162,236, events.spec.ts:90,108,155,228,238, what-to-watch.spec.ts:79,97,144,168, profile-access.spec.ts:15, role-access.spec.ts:17, and auth-recovery.spec.ts:48; review report F2-F6 defines the required fixes."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a static read-only check. No tests, builds, package commands, or browser runs were executed, and no plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "low",
+      "validation": "Run the plan verification commands after applying the F1-F6 fixes."
+    },
+    {
+      "text": "Ticket #364 records the 2027-01-02 human approval only through the caller statement and the sdlc-state lastTransitionReason field; the approvals object remained empty in the read-only ticket body.",
+      "impact": "medium",
+      "validation": "Record the normal plan approval at the human gate after this revise round."
+    },
+    {
+      "text": "The revised plan is being authored after implementation 999444f and docs commits 216e897/4e524c1, so current-state checks compare against HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6; if the plan intentionally documents baseline aafd5ca, it must label that state explicitly.",
+      "impact": "medium",
+      "validation": "Producer clarifies baseline versus current state in Repo facts and re-checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checklist ids against plan sha256 f750911a869ba356ddb8f2ae605d74d62d910a67d59704905435af3d1af62f38, review report sha256 ed15cf25044457b5af5f069c701199e3940229431cdbff8012490303dd505b28, active plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364 via read-only gh, and cited repo files at HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6. Missing audits: none required for the plan stage. Risks left open: stale current-state claims can mislead write-spec, Slice 4 stop text contradicts approved F1 authorization, review-fix helpers and F3-F5 corrections lack slice mapping/verification, and F1-F6 fixes were not executed here. What would raise confidence: add current-state facts or baseline labels, fold F1-F6 into slice scope/docs/acceptance/verification, align the Slice 4 stop rule, then re-check in fresh context; after implementation run targeted specs and full pnpm test:e2e with zero diagnostics and UX 60/474. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with medium findings F1-F3 in repo evidence, approved-scope stop condition, and slice/verification mapping; the plan is not clear for its human gate.",
+      "Confidence 74 is below the 80 automatic-progression threshold; F1 requires aligning Repo facts to current worktree state or clearly labeling baseline, F2 requires aligning Slice 4 scope and stop condition with the approved option A hydration fix, and F3 requires mapping F2-F6 shared helpers and test corrections to slices.",
+      "This is round 1 of revise for the new artifact key 2027-01-02-playwright-parity-review-1; the three-round cap is not reached, and a fresh check follows the producer revision."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

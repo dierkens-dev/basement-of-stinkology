@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #364",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read parked release plan /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md lines 1-62 in full (raw sha256 ce560c5ee9b4de08ace53ff5d63189c0ce211fe82ed3e83b93be95ab48694a95), docs/agents/release.md (sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1), docs/agents/issue-tracker.md, ticket #364 body/labels/comment #8299126856 via gh, workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b635635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4), and infrastructure/app/compute/web-cloud-run.ts. Plan matches contract: main merge runs Test/E2E/Deploy Development; annotated tag v1.5.34 matches v[12].[0-9]+.[0-9]+ and runs Migrate Production (pnpm prisma migrate deploy), Deploy Production (Pulumi stack production), and Publish Release Notes (skips with job summary warning when no matching CHANGELOG section); no flags or canary; rollback line 38 matches release.md:15 and names next patch tag v1.5.35; 24h follow-up line 40 matches release.md:24. Version v1.5.34 is consistent with main CHANGELOG v1.5.33 and tag v1.5.33; v1.5.34 absent locally/remotely; v1.5.32 and v1.5.33 present. Plan frontmatter status draft matches existing docs/releases convention. New action, observability, and approval-record defects are F1-F4 below."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-playwright-parity-review-1.md raw sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6 and status-normalized sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871 match ticket record; plan challenge round 3 pass/proceed confidence 86, 0 findings, 0 missing audits. Active spec docs/specs/2027-01-02-playwright-parity-review-1.md raw sha256 2d937e84930c7547970672524bc67133fa3290ec5a83e64649b73c38f321a40d and status-normalized sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba match ticket record; spec challenge round 4 pass/proceed confidence 88, 0 findings, 0 missing audits. Review round 4 docs/reports/review-change-364-playwright-parity-round-4.report.json sha256 0b5c34c5176e86e77b79d72d7e8c15c3f568c53b93c19855c7fda434693d40fc matches ticket record: pass/proceed confidence 90 at merged head b90b4d4, 0 missing audits, one low advisory ARCH-R3-1 non-blocking. Validation docs/reports/verify-change-364-playwright-parity-main-merge-v1-5-34.report.json sha256 d331d77e7256a3fdaab6ae0ed991771abaf5b4b0c719efc76304937976a03756 matches ticket record: pass/proceed confidence 93, 18 checks 0 failed, 6 criteria verified, 1 manual QA documentation confirmation, 0 missing audits. Implement main-merge report sha256 b6cab62c2fff818da3ebe9a45c492573cf93ef5f1474e770ca2753e9a77ee08a matches ticket record. sdlc status #364: stage release, blocked null, plan/spec/implement/review/validate gates pass, heads implemented/reviewed/validated all b90b4d4, cleanup null, release approval null expected before step 6. Review/validation round 3 prereq gaps fixed at new merged head. Ticket item manual QA remains documented boundary in test/e2e/README.md:165-167 and docs/agents/release.md:19; no physical-device run claimed. Round 3 F3 fixed: ticket comment #8299126856 records CI layout fix addendum and Chris choice of v1.5.34. Local delta b90b4d4..HEAD is three docs/reports evidence files; issue state OPEN stage:release. Remaining skipped-notes approval wording issue recorded as F4."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main..HEAD -- prisma infrastructure nuxt.config.ts .github is empty. Production source delta is limited to src/server/api/admin/users/index.post.ts (P2002 duplicate invite returns 400 form error before create/email), src/server/api/movies/log.post.ts (existing viewing returns 409 before provider fetch/create), src/pages/events/[slug].vue (onMounted and route.hash watcher hydration state), and src/components/PublicHeader.vue (container query narrow padding). No schema, migration, seed, auth-rule, or data change exists; plan lines 14, 17, 36, 38, 61 state no migration and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and expects no pending migrations; stop point line 61 covers unexpected migration."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff origin/main..HEAD modifies package.json only to remove e2e/cypress scripts and cypress devDependency, pnpm-workspace.yaml only to remove cypress from onlyBuiltDependencies, pnpm-lock.yaml to remove Cypress dependency tree, .dockerignore/.gitignore/eslint.config.mjs only to remove Cypress entries, scripts/check-e2e-results.mjs only EXPECTED_TESTS 221, and current docs (.agents/skills/primitive-first-ui/SKILL.md, README.md, docs/agents/release.md) to Playwright-only. No .github workflow, infrastructure/Pulumi, nuxt.config.ts, runtime env, secret, IAM, feature flag, or production test route change exists. src/pages/dev/ui.vue still throws 404 when not import.meta.dev and validation recorded built-server /dev/ui 404. src/server/api/auth/[...].ts configures credentials, email, and conditional Google provider consistent with planned google/credentials/email readback. No secret values were read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 13-17, 30-40, 43-55 and 58-62 define a flagless staged rollout: commit readiness evidence on branch, push via HTTPS to existing PR #376, wait PR checks, squash merge with --match-head-commit, watch Main Test/E2E/Deploy Development to dev, add release plan through a docs-only PR and watch Main again, verify dev, stop for separate explicit Chris production approval, create and push annotated tag v1.5.34 on verified main, watch Version Tag Migrate/Deploy/Publish Release Notes, verify production readbacks/logs, record release report/follow-up/cleanup. No traffic-splitting or canary configuration exists in repo; Cloud Run production traffic changes on successful deploy; disable path is contract rollback. Defects in Cloud Run target names, readiness commit ordering, and prior #359 release gating are F1-F3."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 38 matches docs/agents/release.md:15: dev rollback reverts feature merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.35) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data changes exist, so rollback has no migration caveat and loses no data. Stop points lines 59-62 cover pre-push/merge dirty tree, base/tag mismatch, failing readiness challenge, workflow or PR check failure, pre-tag dev deploy/readback/log/docs-PR/main-workflow/approval failure, post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision, and keeping #364 open until 24h follow-up or explicit risk acceptance."
+    },
+    {
+      "id": "release-observability",
+      "status": "fail",
+      "evidence": "Plan lines 39, 50, and 52 define workflow job conclusions and E2E ux-audit-report artifact showing 221 passed/0 skipped and UX 60/474/0 failed/0 stale; dev/prod readbacks for /, /faq, /privacy, /changelog (v1.5.33), /sign-in, /install, missing path 404 public shell, /dev/ui 404, /api/auth/providers google/credentials/email; signed-out and signed-in markers with recorded residual if credentials unavailable; deployed changed-flow residual; GitHub Release v1.5.34 absent and skipped summary. Local node scripts/check-e2e-results.mjs on existing .e2e files exits 0: 221 passed, 0 skipped; UX 60 entries, 474 checks, 0 failed, 0 stale baselines. F1 blocks Cloud Run observability: plan names only logical service bos-web-service, but gcloud run services list in project basement-of-stinkology region us-central1 returns bos-web-service-180a962 (stack=dev) and bos-web-service-a1b0a08 (stack=production), and gcloud run services describe bos-web-service fails with Cannot find service [bos-web-service]. Live read-only checks at 2027-01-02T05:01Z-05:03Z: dev /changelog 200 with v1.5.33, production /changelog 200 with v1.5.32 until #359 deploy completes (F3), src components markers exist, Cloud Run revision/traffic readback succeeds only with actual names."
+    },
+    {
+      "id": "release-notes",
+      "status": "fail",
+      "evidence": "Plan line 27 correctly records approved spec no release notes change, main CHANGELOG top v1.5.33, branch diff origin/main..HEAD has no CHANGELOG.md change, #364 v1.5.34 adds no section, Publish Release Notes expected to skip with summary warning, /changelog remains v1.5.33, and step 6 release approval note restates no CHANGELOG entry per skipped-notes decision; version_tag.yml release job skips when notes_file has no non-whitespace and writes summary warning. CHANGELOG.md unchanged on branch with top separate v1.5.32 and v1.5.33 on main. F4 low: line 27 says Chris approved that spec plus release including the skipped-notes decision for v1.5.34, but ticket comment #8299126856 records only CI layout fix addendum and v1.5.34 choice, sdlc status approvals.release is null, and no durable record states Chris approved skipping notes for v1.5.34 before step 6."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Static command audit verified many details: temp dirs bos-364-release-docs present, bos-364-release-plan and bos-364-post-release absent; docs/reports in worktree and main checkout are real directories, destination docs/reports/challenge-artifact-release-ticket-364-round-4.report.json absent before this report; main checkout /Users/chris/Code/Personal/basement-of-stinkology on local main aafd5ca with untracked docs/reports only; branch docs/364-release-plan absent; PR #376 open titled Port Cypress specs to Playwright and cover member flows (#364), body contains Refs #364, headRefOid stale 54f549e and CONFLICTING/DIRTY until step 3 pushes local HEAD; local HEAD 0779ed4 descends from origin/main 4709e68 via merge b90b4d4 and delta b90b4d4..HEAD is three docs/reports files; HTTPS push/fetch overrides, tag.gpgSign=false, commit.gpgsign/hooksPath overrides appropriate; full node /Users/chris/Code/Personal/skills/dist/cli.mjs paths; CLI source requires latest round report tracked, exact subject Release readiness for ticket #364, outcome pass, recommendation proceed, confidence >=80, audits_missing 0, all checks pass, release approval with future followUpDue, evidenceOnlyDelta docs/reports-only after validated head, release-change report with subject ticket #364 and release-result check, worktree --remove --merged-head matches branch head. Step 6 preserves separate explicit Chris production approval stop; step 7 includes report path, follow-up record, worktree removal fallback cp/worktree remove/branch -D, cleanup-pending CLI, detached post-release worktree, status verification. Blocking defects: F1 Cloud Run names absent in steps 5 and 7; F2 preflight step 1 line 46 requires clean status while round-4 report is written untracked and step 2 line 47 only confirms committed without git add/commit command; F3 plan line 46 permits v1.5.33 present or pending #359 and step 6 tags v1.5.34 without checking #359 production Version Tag workflow completion or failure, while run 53251081230 is in_progress at Deploy Production and production /changelog is still v1.5.32 with GitHub Release v1.5.33 absent."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 40 sets 24 hours after production Deploy Production completion, with immediate post-deploy check and +23h reminder, keep #364 open at stage follow-up until pass or explicit human risk acceptance, matching docs/agents/release.md:24. Step 6 records future --follow-up-due with release approval; step 7 schedules 24h production-follow-up automation at Deploy Production completion +23h (due +24h) to operate from clean post-release worktree; line 55 keeps clean post-release worktree through follow-up, copies follow-up report back, adds spec links and closes #234-#255 after CI pass, and stop point line 62 forbids closing #364 before follow-up or explicit risk acceptance. Recorded followUpDueAt at approval may drift from actual deploy completion +24h because automation is scheduled at completion; low-impact assumption recorded, and current ticket followUp.dueAt is null expected before release approval."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: parked release plan lines 39, 50, and 52. Trigger: operator runs dev and production Cloud Run revision/traffic and ERROR/5xx log readbacks for bos-web-service as written. Missing evidence/correct target: Pulumi logical resource name is bos-web-service, but physical Cloud Run services in project basement-of-stinkology region us-central1 are bos-web-service-180a962 (stack=dev) and bos-web-service-a1b0a08 (stack=production); gcloud run services describe bos-web-service fails with Cannot find service [bos-web-service]. Consequence if accepted: steps 5 and 7 Cloud Run observability checks fail or target the wrong stack, so 100% new revision and zero ERROR/5xx evidence is missing or misrecorded, and plan loses the prior verified service names. Fix direction: name bos-web-service-180a962 for dev and bos-web-service-a1b0a08 for production (or select by stack=dev/production label) and include exact gcloud run services describe and gcloud logging read commands with project, region, revision/traffic format, and ERROR/5xx timestamp query.",
+      "evidence": "gcloud run services list --project basement-of-stinkology --region us-central1: bos-web-service-180a962 stack=dev revision bos-web-service-180a962-00092-xgn; bos-web-service-a1b0a08 stack=production revision bos-web-service-a1b0a08-00036-q8k. gcloud run services describe bos-web-service --project basement-of-stinkology --region us-central1 -> ERROR Cannot find service [bos-web-service]. Prior verified plans docs/releases/2026-12-31-deterministic-e2e-harness.md:44,46 and docs/releases/2027-01-01-ux-audit-suite.md:45,48 and round 1/2/3 reports named exact services; plan lines 39,50,52 now say only bos-web-service. infrastructure/app/compute/web-cloud-run.ts:121 uses Pulumi logical name bos-web-service.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:39,50,52"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: parked release plan lines 44-47 (preflight and step 2). Trigger: challenge writes docs/reports/challenge-artifact-release-ticket-364-round-4.report.json untracked per challenge contract and plan line 29 says ready for readiness round 4 report commit; step 1 line 46 requires git status --short clean with no source/test/runtime changes, and step 2 line 47 only says Confirm readiness evidence committed then captures BRANCH_HEAD with no git add or commit command. Consequence if accepted: literal preflight fails on the expected untracked report and stop point line 59 stops before push/merge, or operator commits ad hoc without exact command or post-commit clean/delta verification. Fix direction: either allow exactly the expected untracked docs/reports/challenge-artifact-release-ticket-364-round-4.report.json in step 1, or add explicit git add docs/reports/challenge-artifact-release-ticket-364-round-4.report.json and git -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -m \"docs: record #364 readiness round 4\" at step 2 before BRANCH_HEAD, and defer clean-tree check until after that commit with delta b90b4d4..HEAD only docs/reports/*.report.json.",
+      "evidence": "Plan lines 29, 33, 44-47; current worktree clean at HEAD 0779ed4 with delta b90b4d4..HEAD docs/reports/implement-ticket-364-main-merge-v1-5-34.report.json, docs/reports/review-change-364-playwright-parity-round-4.report.json, docs/reports/verify-change-364-playwright-parity-main-merge-v1-5-34.report.json; destination round-4 report absent before this challenge; prior round 1 F1 identified same dirty-preflight issue and round 2 evidence recorded fix allowing expected untracked readiness reports and committing in step 2; current rewrite dropped that allowance and command.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:44-47"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: parked release plan lines 46, 51, and 60 (preflight, step 6, stop points). Trigger: ticket #359 pushed annotated tag v1.5.33 on main 4709e68 and Version Tag run 53251081230 is in_progress at Deploy Production (Migrate Production success, Deploy Production pulumi up running), live production /changelog still serves v1.5.32, and GitHub Release v1.5.33 is absent; plan line 46 explicitly allows v1.5.33 present or pending #359 and step 6 tags v1.5.34 after dev verification without requiring #359 production release completion or success. Consequence if accepted: #364 can tag and deploy production concurrently with #359 production Pulumi deployment, risking state lock or deploy race, or proceed after a #359 deploy failure and mask it while production /changelog v1.5.33 only becomes true after #364 deploy; production readback at preflight is not yet true. Fix direction: add preflight and step 6 check that #359 Version Tag run completed successfully and, where user-facing notes apply, GitHub Release v1.5.33 exists or explicit recorded decision exists, and no production release workflow is active before pushing v1.5.34 tag; wait or stop if #359 is still deploying or failed.",
+      "evidence": "gh run list --workflow version_tag.yml shows run 53251081230 created 2027-01-02T04:57:14Z headSha 4709e68 in_progress; gh run view jobs: Migrate Production success, Deploy Production in_progress pulumi/actions@v5.5.1 started 04:58:45Z. git cat-file -p v1.5.33 peels to 4709e68. Read-only curl production /changelog at 05:01Z returns 200 with v1.5.30-32 only, not v1.5.33; dev /changelog has v1.5.33. gh release view v1.5.33 returns release not found. Plan lines 46,51,60; plan line 35 expects production /changelog v1.5.33 after #364 deploy.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:46,51,60"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: parked release plan line 27 (Release notes gate). Trigger: line says Chris approved that spec plus release including the skipped-notes decision for v1.5.34, but durable tracker evidence records only spec approval at 2027-01-02T03:20:47Z and ticket comment #8299126856 recording CI layout fix addendum and v1.5.34 choice; sdlc status approvals.release is null and comment does not record skipped-notes approval. Consequence if accepted: evidence chain overstates that Chris already approved skipping release notes for v1.5.34 before the separate release approval required by step 6, weakening traceability of the no-changelog decision. Fix direction: reword line 27 to say spec records no release notes change and the v1.5.34 skipped-notes decision will be explicitly approved at step 6 release approval, or record durable ticket comment or sdlc note with Chris's skipped-notes approval before readiness.",
+      "evidence": "Ticket #364 body sdlc-state approvals only plan (2027-01-02T01:15:46.423Z) and spec (2027-01-02T03:20:47.212Z); approvals.release null; comment #8299126856 text records CI layout fix and v1.5.34 choice but not skipped-notes approval. Spec docs/specs/2027-01-02-playwright-parity-review-1.md:286 states no release notes change. Plan line 27 claims Chris approved that spec plus release including skipped-notes decision; plan line 51 says step 6 approval includes skipped-release-notes decision.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:27"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This fresh round 4 challenge was static and read-only apart from writing this report: it did not rerun pnpm test, typecheck, lint, build, or Playwright E2E, did not install packages, did not mutate git, docs, code, release plan, or tracker state, and used committed review/validation/implement evidence, existing .e2e files via scripts/check-e2e-results.mjs, source and workflow diffs, git/gh/sdlc state, and read-only curl and gcloud reads.",
+      "impact": "medium",
+      "validation": "After plan fixes, rerun fresh readiness round and execute release steps; CI and live dev/production readbacks rerun checks after merge and deploy."
+    },
+    {
+      "text": "Round 3 F1 main drift and #359 conflict are fixed in local branch: origin/main 4709e68 is ancestor of HEAD 0779ed4 via merge b90b4d4 (parents 41c521e and 4709e68); README conflict resolution keeps main current-debt wording without #359 plus #364 unverifiedEditor note; merged baselines have 279 unique records, zero #359 refs, three unverifiedEditor records; branch diff origin/main..HEAD has no CHANGELOG; delta b90b4d4..HEAD is only docs/reports evidence files. PR #376 head is still stale 54f549e and CONFLICTING/DIRTY until step 3 pushes local branch, which is expected by plan step 3.",
+      "impact": "medium",
+      "validation": "Push branch at step 3, verify PR #376 head matches BRANCH_HEAD and mergeable, wait PR checks, and confirm Main CI green after squash merge."
+    },
+    {
+      "text": "Round 3 F2 v1.5.33 collision is fixed for #364: Chris chose v1.5.34 recorded in ticket comment #8299126856; plan uses v1.5.34 consistently for target tag, approval note, skipped release notes, /changelog v1.5.33 readbacks, GitHub Release v1.5.34 absent, and rollback next patch v1.5.35; v1.5.34 tag absent locally/remotely; main contains #359 v1.5.33 changelog and tag.",
+      "impact": "medium",
+      "validation": "Resolve new F3 prior #359 production release gate before tagging v1.5.34; verify v1.5.34 absent again at step 6 and skipped release notes summary."
+    },
+    {
+      "text": "Round 3 F3 CI layout fix addendum approval is durably recorded in ticket comment #8299126856 with two layout failures/file scope and v1.5.34 choice; plan line 15 references the comment; plan/spec remain approved historical baseline with normalized hashes matching ticket record. New F4 low concerns only the separate skipped-notes approval wording on line 27.",
+      "impact": "low",
+      "validation": "Reword line 27 or durably record skipped-notes approval; keep step 6 release approval note explicit."
+    },
+    {
+      "text": "Squash merge means branch head will not be ancestor of main; sdlc worktree --remove matches worktree branch head to --merged-head and release-completion validates cleanup head as docs/reports-only descendant of validated b90b4d4. Step 7 captures BRANCH_HEAD after readiness report commit and preserves untracked release report to main checkout before removal.",
+      "impact": "low",
+      "validation": "Capture BRANCH_HEAD after report commit, pass exact value to worktree --remove, verify heads.cleanup equals BRANCH_HEAD and status shows removed/cleanup removed."
+    },
+    {
+      "text": "Step 6 records release approval with a future --follow-up-due placeholder before Deploy Production while step 7 schedules 24h automation at Deploy Production completion +23h (due +24h); recorded followUpDueAt may differ from actual deploy completion +24h, release-readiness only requires due later than approval time, and automation schedule governs follow-up window.",
+      "impact": "low",
+      "validation": "Optionally update followUpDueAt after production deploy with sdlc record at stage release using deploy completion +24h before recording release completion; confirm followUp.dueAt in status readback."
+    },
+    {
+      "text": "Cloud Run physical service names and current #359 production deploy status were verified read-only via gcloud and gh/curl; F1 and F3 therefore rest on observed cloud state, not only repo text, while validations and E2E counts rely on committed reports and existing .e2e files.",
+      "impact": "medium",
+      "validation": "Restore exact service names and prior-release gate in plan, then recheck fresh readiness round."
+    }
+  ],
+  "openQuestions": [
+    "Should ticket #364 wait for ticket #359 Version Tag workflow 53251081230 (v1.5.33 production deploy) and GitHub Release v1.5.33 to complete successfully before pushing the v1.5.34 production tag?",
+    "Can Chris's skipped-notes approval for v1.5.34 be durably recorded in ticket comment or release approval note, or should plan line 27 be reworded to defer that approval to step 6?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: parked release plan lines 1-62 in full raw sha256 ce560c5ee9b4de08ace53ff5d63189c0ce211fe82ed3e83b93be95ab48694a95; docs/agents/release.md sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1; docs/agents/issue-tracker.md; ticket #364 body/state and comment #8299126856; sdlc status #364 stage release gates pass heads b90b4d4 release approval null; active plan raw/normalized hashes 2b6a/410c and spec 2d93/d686 matching record; plan challenge round 3 86 and spec challenge round 4 88; review round 4 90 sha 0b5c; validation 93 sha d331; implement main-merge sha b6ca; branch HEAD 0779ed4, origin/main 4709e68 ancestor via merge b90b4d4, delta b90b4d4..HEAD only three docs/reports reports, branch diff origin/main..HEAD no CHANGELOG and no prisma/infrastructure/.github/nuxt config; baseline 279 unique records zero 359 three unverifiedEditor; README conflict resolution; CHANGELOG main/HEAD top v1.5.33; workflows main/pull_request/version_tag hashes and job behavior; existing .e2e 221/0 and UX 60/474/0/0 via scripts/check-e2e-results.mjs; tags v1.5.32/v1.5.33 present and v1.5.34 absent local/remote; GitHub Release v1.5.34 absent and v1.5.33 absent while run 53251081230 in_progress; production /changelog v1.5.32, dev /changelog v1.5.33; gcloud service list/describe showing actual names bos-web-service-180a962 dev and bos-web-service-a1b0a08 production and generic bos-web-service not found; PR #376 open title/body matching but stale conflicting head pending push; temp dirs and docs/reports containment; CLI source for release-readiness, release-completion, evidenceOnlyDelta, worktree remove. Supported findings: F1-F3 medium, F4 low. No audits missing. Risks left open: PR/Main CI on pushed merged head; docs-only release plan PR sequence; #359 v1.5.33 production deploy completion and GitHub Release; dev/prod deploy readbacks/logs with correct service names; separate production approval/tag/Version Tag jobs/skipped release notes; post-release report worktree cleanup and 24h follow-up; #234-#255 closure/readbacks; static check did not rerun tests/build. What would raise confidence: fix F1-F4 in plan, record skipped-notes approval, gate on #359 production success, then recheck in fresh readiness round and execute steps with observed green CI, correct Cloud Run readbacks, skipped release warning, and follow-up.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome partial/revise with three medium findings (F1 generic Cloud Run service name cannot resolve actual dev/production services; F2 preflight clean-tree conflicts with untracked round-4 readiness report and no commit command; F3 #359 v1.5.33 production deploy in progress and not gated before v1.5.34 tag) and one low finding (F4 skipped-notes approval wording not durably recorded).",
+      "Confidence 78 is below default repo threshold of 80; round 4 is the second consecutive revise after round 3 partial and round 2 pass, so round cap is not reached.",
+      "Separate explicit Chris production approval remains required at step 6 and is not authorized by this check; release plan revision, readiness recheck, and #359 release completion decision remain before release approval."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #364, review round 1 report docs/reports/review-change-364-playwright-parity-round-1.report.json, active revised plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871), and active review-fix spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba) in worktree feat/364-playwright-parity. Human approved option A scope change; plan challenge round 3 passed confidence 86; spec challenge round 4 passed confidence 88 after authorized round beyond cap."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge docs/reports/challenge-artifact-spec-2027-01-02-playwright-parity-review-1-round-4.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Review round 1 identified weak/duplicated test support: local visibility refresh helpers fetched and wrote Nuxt auth state, local session/verification/data/console helpers were copied across specs, auth-recovery had a local route-mock helper, and the failed-add retry test only counted requests and checked an absent error. Before changes, static grep found local copies of all listed helpers and what-to-watch used a mocked success body without proving refresh. Applied the approved review-fix spec changes to support modules and existing tests; no new counted tests were added, preserving 221 Playwright tests and 46 Vitest files / 332 tests."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed. Targeted E2E: 151 passed for public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, auth-recovery, admin-users. Full pnpm test:e2e: 221 passed, 0 skipped in 3.5m; check-e2e-results ok; UX report 60 entries / 474 checks / 0 failed / 0 stale baselines. What to Watch failed-add retry test now proves real-server fallback POST 200, DB editor/Matrix row, cleared error, one card, add button gone, and editor tooltip visible."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (46 files/332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX 60/474/0 failed/0 stale); prettier check passed on changed files; static grep confirms no local copies of triggerVisibilityRefresh, waitForSessionResponse, waitForSessionRefresh, refreshSession, verifyUserEmail, verifyUnverifiedViewer, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, getConsoleMessages, assertNoHydrationOrConsoleErrors, or shared session payload constants outside support (HOME_EDITOR_SESSION intentionally local), no local mockJsonRoute in auth-recovery, no direct fetch('/api/auth/session') in specs, and no payload auth-state writes; inspection confirms waitForMailjetMessage catches poll timeout and throws No Mailjet message for <to> with optional status."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Review-fix code and test head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a. This report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implemented active review-fix spec only: added test/e2e/support/session.ts and data.ts shared helpers; hardened support/email.ts timeout error; removed local session/console/verification/router-push/data helpers and payloads from public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email; converted auth-recovery to shared mockJsonRoute; strengthened what-to-watch failed-add retry with real-server fallback and refreshed UI/DB assertions; updated test/e2e/README.md helper documentation. Events page hydration fix was already in code head 999444f and remains unchanged. No counts, UX baselines, production handlers, or other product behavior changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The real nuxt-auth visibility refresh path and route mocks support all synthetic session transitions without direct auth state writes; verified by targeted and full Playwright suites.",
+      "impact": "low",
+      "validation": "public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email tests and full pnpm test:e2e pass with zero browser diagnostics."
+    },
+    {
+      "text": "What to Watch real fallback POST succeeds and refreshes contributor data with provider lookup side effects not blocking the add.",
+      "impact": "low",
+      "validation": "what-to-watch failed-add retry test passes asserting 200, DB row, hidden add button, editor tooltip, and cleared error."
+    },
+    {
+      "text": "Mailjet wait timeout diagnostic is verified by code inspection rather than a new counted timeout test.",
+      "impact": "low",
+      "validation": "support/email.ts try/catch around expect.poll throws the specified missing-message error with optional status."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All review-fix spec touchpoints implemented and committed at code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a. Local repo checks and full Playwright suite pass: 46 files/332 Vitest tests, 221 Playwright tests/0 skipped in 3.5m, UX 60 entries/474 checks/0 failed/0 stale, typecheck, lint, build, prettier, static helper checks. No missing audits. Residual risk: CI has not run on these commits and issue readbacks remain later-stage work. What would raise confidence: fresh review round 2 pass and CI E2E run.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 332,
+    "implement.files_changed": 15,
+    "implement.fix_round": 1,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

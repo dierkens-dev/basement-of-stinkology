@@ -24,7 +24,7 @@ export default createConfigForNuxt({
     },
   })
   .append({
-    files: ["cypress/**/*.ts", "test/**/*.ts"],
+    files: ["test/**/*.ts"],
     rules: {
       "@typescript-eslint/no-unused-expressions": "off",
     },

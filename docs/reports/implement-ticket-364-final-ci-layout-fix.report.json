@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871) and active spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba) remain approved historical baseline. Chris approved CI layout fix addendum and v1.5.34 in ticket comment #8299126856; final Linux-only failure fixes preserve historical test intent and public/drawer shell behavior."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge docs/reports/challenge-artifact-spec-2027-01-02-playwright-parity-review-1-round-4.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "GitHub PR #376 E2E run 53252420487 exposed two remaining Linux classic-scrollbar failures after the previous fix: header scrollWidth 305 > 304 at container width 304 with @max-[20rem]:px-2, and drawer rect/panel width 237 while root clientWidth reported 252 (body/fixed layout width 237). A subsequent local/CI iteration also showed the drawer brand wrapped to two lines at 14px under Linux font metrics at 252px viewport. Fixes: header container padding below 320px tightened to px-1, drawer side width checked with an independent fixed full-width probe instead of root.clientWidth, and drawer brand uses text-xs below the 17rem container threshold while spec expects 12px. Final PR #376 run 53254736747 passed Test, Preview Development, and E2E on Linux."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed. Full pnpm test:e2e: 221 passed, 0 skipped in 3.1m; E2E results ok; UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines. GitHub PR #376 E2E also passed 6m5s on head 96c8fec."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (46 files/332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX 60/474/0 failed/0 stale); PR #376 Test/E2E/Preview Development all pass on 96c8fec."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Final code and test head 96c8fec4177c0dfd1ea1b574fc254e9c6a56c6a8. This report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only public shell/drawer narrow-width cross-platform fixes after b90b4d4: src/components/PublicHeader.vue @max-[20rem]:px-1 below 320px container; src/layouts/default.vue drawer brand @max-[17rem]:text-xs; test/e2e/public-shell.spec.ts fixed-width probe for independent drawer viewport-span assertion and expected brand 12px below 272px content width. No API, schema, handler, config, test count, or UX baseline change."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Linux headless classic scrollbar and fallback font metrics are the source of the remaining narrow layout failures; CI E2E passing confirms the fixes.",
+      "impact": "medium",
+      "validation": "PR #376 run 53254736747 passed all 221 tests on Linux at head 96c8fec; local suite also passes."
+    },
+    {
+      "text": "Tightening header padding below 320px and drawer brand font below 17rem container width is an acceptable narrow-viewport presentation fix.",
+      "impact": "low",
+      "validation": "Existing narrow/boundary/drawer assertions and UX 60/474 audit pass with zero failed or stale baselines; header/drawer content fits and remains reachable."
+    },
+    {
+      "text": "Drawer viewport-span assertion uses an independent fixed full-width probe so it catches narrowed .drawer-side layout without assuming root clientWidth equals fixed layout width.",
+      "impact": "low",
+      "validation": "CI trace shows root clientWidth 252, fixed probe/side 237, width assertion passes and panel width matches side.clientWidth."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Final code/test head 96c8fec passes local Vitest 46/332, Playwright 221/0 skipped, UX 60/474/0 stale, typecheck/lint/build, and GitHub Linux PR checks Test, E2E, Preview Development all green. Residual work: fresh review round 5, validation report, readiness round 6, final evidence push/check, and release. What would raise confidence: evidence-only push checks remain green and readiness round 6 passes.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 2,
+    "implement.tests_passed": 221,
+    "implement.files_changed": 3,
+    "implement.fix_round": 6,
+    "implement.confidence": 95,
+    "implement.audits_missing": 0
+  }
+}

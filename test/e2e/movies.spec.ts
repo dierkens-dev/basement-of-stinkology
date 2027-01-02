@@ -6,7 +6,7 @@ import { getWiremockRequests } from "./support/wiremock";
 test("movie search and add uses stubbed TMDB and persists", async ({
   harness,
 }) => {
-  const { page } = await harness.asUser("editor");
+  const { context, page } = await harness.asUser("editor");
   await page.goto("/users/me/watch-list/add-movie");
   await waitForHydration(page);
   await page.locator('input[name="search"]').fill("matrix");
@@ -76,4 +76,28 @@ test("movie search and add uses stubbed TMDB and persists", async ({
   expect(
     paths.some((url) => url.includes("/3/movie/103/watch/providers")),
   ).toBe(true);
+
+  await page.goto("/movies/what-to-watch");
+  await waitForHydration(page);
+  const whatToWatchCard = page.locator('[data-cy="what-to-watch-card"]', {
+    hasText: "Fake Search Movie",
+  });
+  await expect(whatToWatchCard).toHaveCount(1);
+  await expect(whatToWatchCard).toContainText("Fake Search Movie");
+
+  const duplicateResponse = await context.request.post(
+    "/api/users/me/watch-list",
+    { data: { moviedbId: 103 } },
+  );
+  expect(duplicateResponse.status()).toBe(200);
+  const watchListAfterDuplicate = await db.query(
+    'select id from "UserWatchListMovie" where "userId" = $1 and "movieId" = $2',
+    [TEST_USERS.editor.id, movie.id],
+  );
+  expect(watchListAfterDuplicate.rows).toHaveLength(1);
+
+  await page.reload();
+  await waitForHydration(page);
+  await expect(whatToWatchCard).toHaveCount(1);
+  await expect(whatToWatchCard).toContainText("Fake Search Movie");
 });

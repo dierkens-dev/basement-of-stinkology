@@ -17,7 +17,7 @@ watch(() => route.fullPath, closeMenu);
     class="@container border-b border-base-300 bg-base-100"
     data-cy="public-header"
   >
-    <div class="navbar container mx-auto px-4">
+    <div class="navbar container mx-auto px-4 @max-[20rem]:px-1">
       <div class="navbar-start gap-1">
         <details
           ref="menu"

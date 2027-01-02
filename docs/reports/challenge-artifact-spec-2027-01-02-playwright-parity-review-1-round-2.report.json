@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-02-playwright-parity-review-1.md in full, active plan docs/plans/2027-01-02-playwright-parity-review-1.md, review report docs/reports/review-change-364-playwright-parity-round-1.report.json, ticket #364 via read-only gh (OPEN, stage:spec, plan approval note for option A), original spec docs/specs/2027-01-01-playwright-parity.md, and prior spec challenge round 1 report. Spec traces plan Slices 1-6, human-approved src/pages/events/[slug].vue hydration fix, accepted F1-F6 review fixes, F7 advisory as follow-up, and duplicate-log concurrency as out-of-scope follow-up. No required plan scope is dropped. Two remaining verification/static-check completeness defects are recorded under spec-verification."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or behavior decision is made in the spec. Events page hash-highlight hydration matches plan line 122 human option A approval; duplicate invite 400 copy is existing invite-user.vue fallback; duplicate log 409 and UI copy are already planned; shared session/data helper extraction, F3 retry proof, F4 timeout hardening, and F5 shared mockJsonRoute match plan Slice 6 lines 277-286; #239 obsolete and #240 duplicate stay settled; F7 server-helper extraction and duplicate-log concurrency hardening remain outside scope. The added getConsoleMessages export is a mechanical part of preserving the install baseline comparison."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints resolve against worktree HEAD cc25e8b (code head 999444f): src/pages/events/[slug].vue:4-17,247 already matches the specified onMounted ref, route.hash watcher, and :is-new binding; src/server/api/admin/users/index.post.ts matches the P2002 catch and 400 body; src/server/api/movies/log.post.ts matches findFirst before ensureMovieWatchProviders; fixture, harness, baselines, wiremock, email, and routes files match their specified current states; session.ts and data.ts are absent as planned new modules. Current local helper copies in public-shell/changelog/faq/install/home/events/what-to-watch/profile-access/role-access/auth-recovery match the removal targets, with install.spec.ts:131 still defining local getConsoleMessages."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: fixture identity, duplicate invite 400, failed invite 502, duplicate log 409, Mailjet status journal, route helper signatures, session payloads, verifyUserEmail input, pushClientRoute/router behavior, data helper inputs, route media URL guard rules, persistence rules, and expected counts (221 Playwright, 46 files / 332 Vitest tests, 281 baseline records, 60 UX entries / 474 checks) match repo constants and static file counts. Static authjs inspection confirms visibility refresh reaches /api/auth/session through src/plugins/auth-visibility-refresh.client.ts and @sidebase/nuxt-auth DefaultRefreshHandler, and useActiveEvent sessionKey includes id and emailVerified. waitForMailjetMessage timeout contract includes optional expected status."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round 1 F1 is resolved: spec lines 67,71,230 explicitly require the install test to capture the /sign-in baseline through shared captureConsole and getConsoleMessages, assert every /install and installed-mode message is in that baseline, and also call shared assertNoHydrationOrConsoleErrors, preserving title and baseline/hydration assertions. Round 1 F2 session helper removal is covered in tests 27-28 and line 231 (local waitForSessionResponse, waitForSessionRefresh, refreshSession, triggerVisibilityRefresh, session payload copies, and other duplicates deleted; shared refresh waits real response). F3 test 29 specifies real-server fallback, 200 response assertion, DB poll, cleared error, hidden add button, and editor tooltip proof; test 30 specifies timeout path inspection preserving 221/46 file counts. Static check test 31 is complete enough for implementation intent but its verification gaps are recorded under spec-verification."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F1: spec line 279 Slice 6 targeted Playwright command lists public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, and auth-recovery but omits test/e2e/admin-users.spec.ts, while plan line 283 requires admin-users in the Slice 6 targeted list and admin-users.spec.ts:94-124 directly covers the changed waitForMailjetMessage(email, { status: 502 }) status-option path. Finding F2: spec line 234 test 31 static grep lists captureConsole and assertNoHydrationOrConsoleErrors but omits getConsoleMessages despite spec lines 64/67/127 exporting it, line 71 and test 27 requiring shared getConsoleMessages, and install.spec.ts:131-135 currently defining a local copy; line 234 also checks no direct /api/auth/session fetch plus payload auth-state write as one conjunctive condition while lines 129 and 230 forbid either independently. Other commands are repo-grounded: pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, E2E_SKIP_BUILD=1, targeted pnpm exec playwright filters, check-e2e-results constants 221/60/474, static Cypress scan, and issue readbacks."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs touchpoints match current files: README.md, docs/agents/release.md, and .agents/skills/primitive-first-ui/SKILL.md are already Cypress-clean; test/e2e/README.md already has unverifiedEditor credential/key/count/UX/email/routes/status journal notes but still lacks support/session.ts, support/data.ts, and explicit no-direct-auth-state-mutation visibility refresh text required by spec lines 113 and 234. Historical docs remain unchanged; ADR 0003 remains accepted; no Prisma schema, migration, generated client, release notes, new glossary term, or new ADR is required."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec stays within approved plan scope: two server fixes, human-approved events hydration fix, unverifiedEditor fixture and three additive #371 baselines, accepted review F2/F6 shared session/data support modules, F5 shared mockJsonRoute cleanup, F4 Mailjet timeout diagnostic, earlier slice ports, and Cypress retirement. getConsoleMessages is a mechanical export within the shared console helper consolidation. No new production touchpoint beyond plan, no schema/migration, no dependency beyond Cypress removal, no UX manifest/count rework, no parallel workers, no hidden product change. F7 and duplicate-log concurrency stay outside the ticket."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps section records None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. No hidden product or scope decision remains. The two remaining findings are textual verification/static-check completeness defects fixable mechanically inside Slice 6; duplicate-log concurrency follow-up is explicitly recorded in Source and outside scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is correct before spec approval, date 2027-01-02 matches filename stem and active plan date, and Supersedes points to docs/specs/2027-01-01-playwright-parity.md, which remains active and unchanged while this revision is draft. New spec and prior round 1 report are untracked at HEAD cc25e8b; no historical dated record was rewritten. Round 2 was resolved from prior round 1 report; docs/reports realpath resolves inside the worktree with no symlink redirect and the destination was absent before writing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: spec Verification commands line 279. Missing evidence/trigger: the Slice 6 targeted Playwright command omits test/e2e/admin-users.spec.ts even though approved plan line 283 requires admin-users in the Slice 6 targeted list and admin-users.spec.ts:94-124 directly exercises the changed waitForMailjetMessage(email, { status: 502 }) status-option path from F4. Consequence: an implementer following the spec's targeted verification can skip the only direct status-option consumer until the full suite, weakening targeted evidence and delaying detection of a timeout/status regression. Fix direction: add test/e2e/admin-users.spec.ts to the Slice 6 targeted pnpm exec playwright test command so it mirrors plan line 283.",
+      "evidence": "docs/specs/2027-01-02-playwright-parity-review-1.md:279 targeted command omits admin-users; docs/plans/2027-01-02-playwright-parity-review-1.md:283 lists admin-users; test/e2e/admin-users.spec.ts:94-124 configures 502 stub and calls waitForMailjetMessage(email, { status: 502 }); test/e2e/support/email.ts:4-22 is the helper changed by spec line 51 and review F4.",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md Verification commands line 279"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: spec Test cases line 234 (test 31) and Code touchpoints line 71. Missing evidence/trigger: the static duplicate grep list names captureConsole and assertNoHydrationOrConsoleErrors but omits getConsoleMessages even though spec lines 64/67/127 define it in support/data.ts, line 71 requires the install test to use shared getConsoleMessages, test 27 requires it, and install.spec.ts:131-135 currently defines a local copy; the same static check requires no direct /api/auth/session fetch plus payload auth-state write as one conjunctive condition while lines 129 and 230 forbid either independently. Consequence: a leftover local getConsoleMessages or a direct-fetch-only or payload-write-only helper can pass the spec-specified static verification while violating the shared-helper and no-direct-auth-mutation contracts. Fix direction: add getConsoleMessages to the test 31 duplicate grep list, and split the direct-session check into two independent assertions: no direct /api/auth/session fetch, and no $nuxt.payload.state auth-data write.",
+      "evidence": "docs/specs/2027-01-02-playwright-parity-review-1.md:64,67,71,127,129,230,234; test/e2e/install.spec.ts:131-135 defines local getConsoleMessages; test/e2e/support/data.ts is absent as the planned shared module; test/e2e/public-shell.spec.ts:98-150 and changelog/faq/install local triggerVisibilityRefresh copies currently perform both direct fetch and payload state write.",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md Test cases line 234; Code touchpoints line 71"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a static read-only challenge; no Playwright, Vitest, lint, typecheck, build, package install, or CI runs were executed, and no spec, plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "medium",
+      "validation": "After revising the spec, implement Slice 6 and run targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build."
+    },
+    {
+      "text": "Repo state evaluated is worktree .worktrees/feat/364-playwright-parity at HEAD cc25e8b with code head 999444f; Slices 1-5 are implemented, Slice 6 helper/test cleanup is pending, and the reviewed spec is an untracked draft.",
+      "impact": "low",
+      "validation": "Fresh spec challenge after revision and normal human spec approval before implementation."
+    },
+    {
+      "text": "Session refresh reachability was verified statically against src/plugins/auth-visibility-refresh.client.ts, @sidebase/nuxt-auth DefaultRefreshHandler, and useActiveEvent sessionKey including id and emailVerified; no browser timing run was performed.",
+      "impact": "medium",
+      "validation": "Run targeted public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, admin-users, and auth-recovery specs during Slice 6 validation."
+    },
+    {
+      "text": "The install baseline fix assumes shared captureConsole and getConsoleMessages preserve the per-navigation init-script array and /sign-in baseline comparison; current install.spec.ts and Cypress source were inspected statically, not executed.",
+      "impact": "medium",
+      "validation": "Run the install Playwright spec and confirm the baseline plus assertNoHydrationOrConsoleErrors checks pass with zero diagnostics."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 2 evaluated spec docs/specs/2027-01-02-playwright-parity-review-1.md in full against active plan docs/plans/2027-01-02-playwright-parity-review-1.md (plan challenge round 3 pass confidence 86), review report F1-F7, ticket #364 via read-only gh, and cited repo code, tests, scripts, configs, and docs at HEAD cc25e8b with code head 999444f. Round 1 findings F1 and F2 are resolved in the spec. Remaining risks: low finding F1 omits admin-users from targeted Slice 6 verification despite it directly exercising changed waitForMailjetMessage status option; low finding F2 leaves getConsoleMessages out of static duplicate check and combines the direct-fetch and payload-write prohibition; Slice 6 helper/session refresh flows remain unexecuted; test/UX/Vitest counts come from repo constants and implement report rather than a run in this check; CI and issue closure readbacks remain later-stage work. Missing audits: none required for the spec stage. What would raise confidence: fix F1 and F2 in the spec, then run a fresh spec challenge; implementation later should execute targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e (221 tests, UX 60/474/0 failed/0 stale), typecheck, lint, build, and CI. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 2 returns revise/partial with low verification-completeness findings F1 and F2; revise the spec and run a fresh challenge before human spec approval.",
+      "This check was static read-only; no Playwright, Vitest, typecheck, lint, build, or CI execution was performed, and Slice 6 runtime behavior remains unverified."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

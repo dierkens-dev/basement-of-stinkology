@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-02-playwright-parity-review-1.md in full, active plan docs/plans/2027-01-02-playwright-parity-review-1.md (status active, challenge round 3 pass confidence 86), review report docs/reports/review-change-364-playwright-parity-round-1.report.json, ticket #364 via gh (OPEN, stage:spec, plan approval note for option A scope including events page hydration fix and F2-F6 fixes), and prior spec/plan docs. Spec traces all plan slices, the human-approved src/pages/events/[slug].vue hydration fix, F2-F6 accepted review fixes, F7 advisory as follow-up, and duplicate-log concurrency as an out-of-scope follow-up. No required plan scope is dropped. Two mechanical test/verification defects are recorded under spec-tests and spec-verification rather than as missing plan scope."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or behavior decision is made in the spec. Events page hash-highlight hydration matches the 2027-01-02 human option A approval recorded in plan line 122 and ticket sdlc-state; duplicate invite 400 copy is existing invite-user.vue fallback; duplicate log 409 and UI copy are already implemented as planned; shared session/data helper extraction and F3 retry proof match plan Slice 6; #239 obsolete and #240 duplicate stay settled; F7 server-helper extraction remains outside scope; duplicate-log concurrency stays the approved sequential findFirst tradeoff. The spec stops at mechanical details rather than inventing new behavior."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints resolve against current worktree at code head 999444f and docs head cc25e8b. src/pages/events/[slug].vue:4-17,247 already matches the exact onMounted ref and route.hash watcher plus :is-new binding in spec line 30. src/server/api/admin/users/index.post.ts matches the P2002 catch and 400 body; src/server/api/movies/log.post.ts matches the findFirst guard before ensureMovieWatchProviders; invite-user.vue fallback copy and log-movie.vue catch copy match. fixtures-data.ts:32,55 has unverifiedEditor and CREDENTIAL_USER_KEYS order; test.ts:36 includes unverifiedEditor; ux/baselines.ts has 281 records with the three exact #371 records at lines 3928-3992; wiremock.ts:112 records status; support/email.ts and support/routes.ts exist; support/session.ts and support/data.ts are absent as new planned modules. Spec test-file list matches existing specs and counts. Duplicate local wait helper removal omissions are tracked in F2 under spec-verification."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and type-compatible with current repo. Session payloads match existing local public-shell payloads and unverifiedEditor fixture identity; verifyUserEmail object input matches plan line 280; harness type accepts the actual Harness fixture; waitForMailjetMessage status option matches WireMock journal status; support/data exports cover existing cleanup/insertion/console helpers plus getConsoleMessages needed for install baseline capture. Window alert/error shapes, duplicate invite 400, failed invite 502, duplicate log 409, route helper signatures, media URL guard rules, persistence rules, and expected counts (221 Playwright, 46 files/332 Vitest, 281 baseline records, 60 UX entries/474 checks) match current code and script constants. Static authjs review confirms visibility refresh reaches /api/auth/session: plugin calls getSession when data is absent and DefaultRefreshHandler calls auth.refresh when data exists; useActiveEvent.sessionKey includes user id and emailVerified, so synthetic payload swaps trigger expected refetch behavior."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Finding F1: spec line 71 directs the install test \"has no hydration warnings or new console errors\" to use shared captureConsole and assertNoHydrationOrConsoleErrors after each page load/install-mode stub while line 230 test 27 requires existing 19 install test titles and assertions to remain unchanged. Current test/e2e/install.spec.ts:892-913 and original cypress/e2e/install.cy.ts:755-796 capture a baseline on /sign-in, then assert every message on /install and installed-mode load is in baseline and contains no hydration text, which catches new non-hydration warnings too. Spec line 67 assertNoHydrationOrConsoleErrors only checks hydration match and error-prefixed messages, so literal replacement drops the baseline/new-warning assertion and contradicts assertion parity. Rest of tests: Slice 6 cases 27-31 fail before implementation as stated; what-to-watch real-server retry fallback resolves to a 200 row creation and editor tooltip because watch-list.post continues after provider refresh failure; auth-recovery 8 call sites resolve; diagnostic allowance patterns match current tests."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Finding F2: plan Slice 6 line 280 and acceptance line 282 require removing duplicate local session helpers and forbid local copies of shared session helpers, but spec lines 71-73 and test 31 only name triggerVisibilityRefresh, verifyUserEmail, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, assertNoHydrationOrConsoleErrors, and session payload constants. Current local waitForSessionResponse copies exist at public-shell.spec.ts:91, changelog.spec.ts:41, faq.spec.ts:72, install.spec.ts:191; local waitForSessionRefresh wrappers exist at home.spec.ts:373, events.spec.ts:100, what-to-watch.spec.ts:89; profile-access.spec.ts:45 has local refreshSession. Keeping any of those would pass spec test 31 static grep while violating plan acceptance and leaving duplicated session contracts. Other commands are repo-grounded: pnpm test/typecheck/lint/build/test:e2e, E2E_SKIP_BUILD in global-setup.ts, check-e2e-results constants 221/60/474, targeted Playwright filters, git grep scan currently clean outside historical docs, and cypress absence."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs touchpoints match current files. test/e2e/README.md already has credential bullet with unverified-editor, asUser key list with unverifiedEditor, 221 count, UX note, email/routes/status journal docs, but still lacks support/session.ts, support/data.ts, and explicit no-direct-auth-state-mutation visibility refresh text, which spec lines 113 and 234 require. README.md, docs/agents/release.md, and .agents/skills/primitive-first-ui/SKILL.md already have Cypress removal updates and match spec instructions. Historical docs remain unchanged; ADR 0003 remains accepted; no schema, migration, generated client, release notes, new glossary term, or new ADR is required. Docs are consistent with approved plan Slice 6."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec stays within approved plan scope: two server fixes, events hydration fix authorized by human option A, unverifiedEditor fixture and three additive #371 baselines, shared session/data support modules from accepted review F2/F6, auth-recovery shared mockJsonRoute from F5, Mailjet timeout hardening from F4, earlier slice test ports and Cypress retirement. Added getConsoleMessages export is a mechanical part of console helper consolidation and preserves install baseline behavior. No new production touchpoints beyond plan, no schema/migration, no dependency beyond Cypress removal, no UX manifest/count rework, no parallel workers, no hidden product change. F7 advisory and concurrency hardening stay outside ticket."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps section records None because approved plan settled product scope, mappings, fixture/session behavior, baseline allowance, and verification boundaries. No hidden product decision remains. F1 and F2 are textual assertion/verification cleanup defects fixable mechanically inside the approved Slice 6 spec; they do not require a new product decision or plan revision. Duplicate-log concurrency follow-up is explicitly recorded in Source and outside scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate before the spec approval gate, date 2027-01-02 matches filename stem and active plan date, and Supersedes points to docs/specs/2027-01-01-playwright-parity.md, which remains active until a revised spec is approved while the superseded plan is already marked superseded. Spec file is new and untracked at docs head cc25e8b; no dated historical record was rewritten by this spec. No prior challenge report exists for key 2027-01-02-playwright-parity-review-1 so this is round 1. docs/reports resolves inside the worktree with no symlink redirect and the destination was absent before writing."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: spec Code touchpoints line 71 and test 27 line 230. Trigger: implementing the install test \"has no hydration warnings or new console errors\" by replacing its baseline loop with shared captureConsole plus assertNoHydrationOrConsoleErrors as line 71 directs. Consequence: the original and current test capture console messages on /sign-in as baseline and require every message on /install and installed-mode /install to be in that baseline and not match hydration; that catches new non-hydration console warnings. Spec line 67 defines assertNoHydrationOrConsoleErrors to check only /hydration/i and error-prefixed messages, so the literal instruction drops the baseline comparison and weakens assertion parity while test 27 claims existing 19 install assertions remain unchanged. Fix direction: state explicitly that the install test keeps the /sign-in baseline capture and per-load comparison using shared captureConsole and getConsoleMessages (assert every message on /install and installed-mode load is in baseline and not hydration), in addition to calling assertNoHydrationOrConsoleErrors, or explicitly reconcile test 27 and the acceptance parity rule if narrowing is intended; line 64/127 already export getConsoleMessages for this baseline use.",
+      "evidence": "docs/specs/2027-01-02-playwright-parity-review-1.md:67,71,230; current test/e2e/install.spec.ts:892-913 captures baseline after /sign-in and loops `expect(message).not.toMatch(/hydration/i); expect(baseline).toContain(message)` for /install and installed-mode loads; original cypress/e2e/install.cy.ts:755-796 at aafd5ca has the same baseline assertion; public-shell/changelog/faq shared helper at public-shell.spec.ts:44-51 only checks hydration and startsWith(\"error:\").",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md Code touchpoints line 71; test cases line 230; Data and interface shapes lines 64,67,127"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: spec Code touchpoints lines 71-73 and test 31 line 234. Trigger: implementing Slice 6 shared session helper cleanup and running the spec-specified static duplicate check. Consequence: plan Slice 6 scope line 280 and acceptance line 282 require removing duplicate local session helpers and no local copies of shared session helpers, but spec lines 71-73 and test 31 omit waitForSessionResponse and waitForSessionRefresh from the removal list and grep names. Local waitForSessionResponse copies in public-shell/changelog/faq/install, local waitForSessionRefresh wrappers in home/events/what-to-watch, and local refreshSession in profile-access could remain while the spec check passes, leaving conflicting session wait contracts and failing plan acceptance. Fix direction: explicitly require importing shared waitForSessionResponse/refreshSessionOnVisibility, replace local waitForSessionRefresh/refreshSession wrappers with refreshSessionOnVisibility, delete local waitForSessionResponse copies, add waitForSessionResponse/waitForSessionRefresh/refreshSession to test 31 static checks, and state line 129 always waits for the session response when using triggerVisibilityRefresh.",
+      "evidence": "docs/specs/2027-01-02-playwright-parity-review-1.md:60,61,71,72,73,129,234; plan docs/plans/2027-01-02-playwright-parity-review-1.md:280,282; current local waitForSessionResponse at test/e2e/public-shell.spec.ts:91, changelog.spec.ts:41, faq.spec.ts:72, install.spec.ts:191; local waitForSessionRefresh at home.spec.ts:373, events.spec.ts:100, what-to-watch.spec.ts:89; local refreshSession at profile-access.spec.ts:45.",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md lines 71-73,129,234"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a static read-only challenge; no Playwright, Vitest, lint, typecheck, build, package install, or CI runs were executed, and no spec, plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "medium",
+      "validation": "After revising the spec, implement Slice 6 and run the targeted Playwright specs, pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build."
+    },
+    {
+      "text": "Repo state evaluated is worktree .worktrees/feat/364-playwright-parity at docs head cc25e8b with code head 999444f; Slices 1-5 are implemented, Slice 6 helper/test cleanup is pending, and the reviewed spec is an untracked draft.",
+      "impact": "low",
+      "validation": "Fresh spec challenge after revision and normal human spec approval before implementation."
+    },
+    {
+      "text": "Session refresh reachability was verified statically against authjs useAuth getSession, src/plugins/auth-visibility-refresh.client.ts:4-7, @sidebase/nuxt-auth DefaultRefreshHandler visibilityHandler, and useActiveEvent sessionKey including id and emailVerified; no browser timing run was performed.",
+      "impact": "medium",
+      "validation": "Run targeted public-shell, home, events, what-to-watch, profile-access, role-access, install, faq, changelog, and auth-recovery specs during Slice 6 validation."
+    },
+    {
+      "text": "The install baseline/assertion defect assumes line 71 is implemented literally with shared assertNoHydrationOrConsoleErrors replacing the current baseline loop; the spec exports getConsoleMessages and states intent to preserve assertions, so an implementer may retain the baseline, but the spec text currently conflicts with test 27.",
+      "impact": "medium",
+      "validation": "Revise line 71 and test 27 to require the shared helper baseline comparison explicitly, then re-check in a fresh spec challenge."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 1 evaluated spec docs/specs/2027-01-02-playwright-parity-review-1.md in full against active plan docs/plans/2027-01-02-playwright-parity-review-1.md (round 3 pass confidence 86), review report F1-F7, ticket #364 via read-only gh, and cited repo code, tests, scripts, configs, and docs at docs head cc25e8b with code head 999444f. Verified all 10 spec checklist ids: F1 medium install assertion parity/contradiction and F2 low session wait helper cleanup/static-check omission remain. Risks open: install console baseline assertion could be dropped if line 71 followed literally; duplicate waitForSessionResponse/waitForSessionRefresh wrappers may survive spec static checks; Slice 6 shared helper/session refresh flows are unexecuted; test/UX/Vitest counts come from repo constants and implement report rather than a run in this check; CI and issue closure readbacks remain later-stage work. Missing audits: none required for the spec stage. What would raise confidence: fix F1 and F2 in the spec, explicitly preserve install baseline assertions and name wait helper removals/checks, then run a fresh spec challenge; implementation later should execute targeted Playwright specs plus pnpm test, pnpm test:e2e (221 tests, UX 60/474/0 failed/0 stale), typecheck, lint, build, and CI. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 1 returns revise/partial with medium finding F1 (install console assertion parity contradiction) and low finding F2 (session wait helper removal and static verification omission); revise spec and re-check before human spec approval.",
+      "Confidence 78 is below the default 80 automatic-progression threshold; spec remains draft and the old spec remains active until a revised spec passes challenge and human approval.",
+      "This check was static read-only; no Playwright, Vitest, typecheck, lint, build, or CI execution was performed, and implementation-time runtime risks remain."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

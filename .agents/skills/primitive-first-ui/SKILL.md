@@ -15,7 +15,7 @@ Before editing UI, read `docs/agents/ui-guidelines.md` and inspect the primitive
 4. Include pending, empty, and error states on pages and feature components.
 5. If a raw element or control class is unavoidable, use an inline ESLint disable with a clear `-- reason` and add the exception to `docs/agents/ui-guidelines.md`. Never use a bare disable.
 6. Update the inventory table and `src/pages/dev/ui.vue` when adding or changing a primitive.
-7. Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build`; run relevant Cypress or Playwright specs when the change touches shared flows or routes.
+7. Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, and `pnpm build`; run relevant Playwright specs when the change touches shared flows or routes.
 
 ## Constraints
 

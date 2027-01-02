@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-01-playwright-parity.md sha256 3bdf42a81aacd0ab9ce8c3b413700e5f8ccc9d715b5b4ccd602b1a8957567f54 in full, active plan docs/plans/2027-01-01-playwright-parity.md (raw sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619; status-line-removed sha256 af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f matching ticket #364's approved plan gate), ticket #364 (OPEN, stage:spec) and related #229 via read-only gh, and cited code/tests/configs/docs at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. The spec carries all five plan slices, all 19 Cypress specs (including runtime-expanded movie-dto-ui 19 cases folded to 19 movie-search tests), the #234-#255 flow mapping, two server fixes, unverifiedEditor fixture, three additive #371 baseline records, expected counts (44 baseline to 98/133/187/221 Playwright; 46 files/332 Vitest tests), and Cypress retirement. Feasibility and boundary defects are recorded under spec-tests F1-F5/F7, spec-scope F6, and spec-gaps F1."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or user-visible behavior decision beyond the approved plan and grilling round 1. Duplicate invite 400 form error, duplicate log 409 rejection, #239 obsolete and #240 duplicate dispositions, Vitest move for three pure specs, fixture UUID/email/role, baseline record ids/targets/viewports, helper signatures, and slice test counts are mechanical applications of the plan. The unverifiedEditor session contradiction is a hidden feasibility gap recorded as F1 under spec-tests/spec-gaps rather than an intentional new product decision."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "All cited touchpoints resolve at HEAD 55d1f12. src/server/api/admin/users/index.post.ts:13-20 creates then calls sendEmailInvitation and deletes the Prisma row at :20; src/server/utils/movie-catalog.server.ts:77-84 has the recursive P2002 code/cause check; invite-user.vue:43-45 has the exact fallback copy. src/server/api/movies/log.post.ts:17-45 checks event/lock, calls ensureMovie at :32, ensureMovieWatchProviders at :33, creates viewing at :35. fixtures-data.ts:3-48 holds current users and CREDENTIAL_USER_KEYS; db.ts:29 loops TEST_USERS; auth-emulator.ts:41-58 and auth.setup.ts:9-27 loop CREDENTIAL_USER_KEYS; test.ts:36-48 has the asUser key union. test/e2e/ux/baselines.ts has 278 records; admin/users.vue:76,100,116,131 exposes edit/delete/send-verification data-cy markers for the new UUID. wiremock.ts:3-18,76-106,108-116 exposes types, journal helper, and extractActionLink; account-email.spec.ts:16-27 has the local wait helper. Cleanup references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; test/e2e/README.md:3,104; docs/agents/release.md:11-12; .agents/skills/primitive-first-ui/SKILL.md:18. Current UX report confirms 60 entries/474 checks and three new unverifiedEditor controls create 24 touch-target baseline matches at eight viewports, matching the 278-to-281 arithmetic."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: unverifiedEditor id 44444444-4444-4444-8444-444444444445 is unique and valid UUID; duplicate-invite 400 body matches createError plus invite-user.vue readFetchError fallback; failed-invite 502 path matches current single Mailjet POST and rollback; duplicate-log 409 check matches log.post.ts ordering and existing log-movie.vue catch copy; WiremockRequest.response.status matches WireMock journal shape and MailjetMessage status default 0 is explicit; createGate/trackRequests/mockJsonRoute/fulfillJson/waitForMailjetMessage signatures are concrete; no Prisma schema/migration change; counts match current 43 Vitest files/321 tests, 44 Playwright tests, 278 baseline records becoming 281. Null-poster route-vs-seed setup choice is recorded under spec-scope F6, not a data shape defect."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F5 and F7. Round 1 items were partly addressed: an explicit allowance table exists, movie-search cases 11 and 16 now clear from failed-search state, #248 wording is fixed, scenarios.ts is gone, and the static Cypress scan excludes docs/adr and docs/audits. Remaining supported defects: F1 high - spec :134-136 expects unverified-editor read-only success states using real seeded unverifiedEditor and DB rows, but authorization.server.ts:78-84 GET requires isVerifiedRole(user, VIEWER), prisma.client.ts:20-26 requires emailVerified, HomeHub.vue:67-70 renders home-error, and test/unit/ux-manifest.spec.ts:79-89 plus ux/manifest.ts:201-209 explicitly define home-unverified as home-error without home-hub; source what-to-watch.cy.ts:255-281 expects a card with mocked success, and events-states.cy.ts:529-583 expects archive/event detail success before verification while allowance rows only cover some 400s. F2 medium - allowance regex :194 cannot match /api/events because test.ts:55-61 appends ' (url)' so the formatted string ends with ')' and events/index.vue:8 fetches /api/events without query. F3 medium - role-access.spec.ts editor /admin/users page fetch at spec :160 returns 400 from admin/users.vue:6-8 but allowance row :210 only names the viewer denial. F4 medium - spec :122 and :135 permit the narrow /api/auth/session route exception without the plan :50/:119/:265 requirement that real verification first update Prisma/emulator and be asserted. F5 low - spec :168 'event page shows saved state' is not exact (events/[slug].vue displays weekday/hour/minute only). F7 low - spec :146 omits the source add-movie two-result assertion 'The Matrix Reloaded' and post-results absent-state assertions from cypress/e2e/add-movie.cy.ts:150-176."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo scripts and seams: package.json test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD=1 support at test/e2e/global-setup.ts:165-176; scripts/check-e2e-results.mjs exact counts; targeted Vitest/Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress; git grep -n -i cypress with ':!docs/plans' ':!docs/releases' ':!docs/specs' ':!docs/reports' ':!docs/discoveries' ':!docs/adr' ':!docs/audits' excludes the remaining historical ADR/audit matches (previously F1) and targets only surfaces Slice 5 cleans; pnpm exec cypress absent check; gh issue readbacks. Current historical/current matches verified statically; no commands were executed in this read-only challenge."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Current-state docs and generated/config updates are complete for scope: test/e2e/README.md (Playwright-only intro, five credential fixtures including unverified-editor@example.test, email.ts/routes.ts helpers, narrow session exception, status-aware Mailjet journal, unverifiedEditor baseline note, spec catalog, 44-to-221 UX count), README.md:54 removal, docs/agents/release.md:11-12 cleanup, .agents/skills/primitive-first-ui/SKILL.md:18 step 7, package.json/pnpm-lock.yaml/pnpm-workspace.yaml/.dockerignore/eslint.config.mjs/.gitignore Slice 5 cleanup; no Prisma/migration/generated client/release-note/new ADR/glossary change required; historical records remain unchanged."
+    },
+    {
+      "id": "spec-scope",
+      "status": "fail",
+      "evidence": "Finding F6. Overall scope matches the approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and additive baselines, ported/extended specs, Cypress retirement, docs/config cleanup. However spec :154-155 offers 'route or seed' and 'seed/route' for null-poster/backdrop cases, allowing a route-mocked success response although plan :50/:100 limits route mocks to loading/error/malformed-response/install/user-agent/expected-failure states and plan :68/:232 requires real DB/API state for data states; Movie.posterPath and backdropPath are nullable at prisma/schema.prisma:83-84, so seeded DB/WireMock rows are possible and the mechanical test setup should not be left open."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "fail",
+      "evidence": "Finding F1. Open gaps claims None at spec :236-238 and says the plan settled fixture/session behavior, but the approved plan's real seeded unverifiedEditor session cannot render the source unverified-editor read-only success states because GET reads are denied with 400 while unverified (authorization.server.ts:78-84, prisma.client.ts:20-26); the existing UX manifest and unit test already codify home-unverified as home-error. This unresolved plan/implementation contradiction is hidden rather than routed back to planning or settled with a plan-approved synthetic session/mock mechanism."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches the dated stem and active plan, and Source links the active plan. Spec is newly created/untracked at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; only the round-1 report and draft spec are untracked, no dated record was rewritten. docs and docs/reports resolve inside /Users/chris/Code/Personal/basement-of-stinkology/.worktrees/feat/364-playwright-parity with no symlink redirect; destination was absent and no round-2 report existed, so this is round 2 (round 1 outcome partial/revise, streak 2, cap 3 not reached). Report written through a newly created exclusive no-follow temp file in the verified docs/reports directory and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:134-136,192-202,238. Trigger: implement home.spec.ts unverified-editor read-only test, what-to-watch.spec.ts unverified-editor read-only test, and events.spec.ts unverified-editor Add Event/editor-control recovery tests using the real seeded unverifiedEditor session and DB rows as specified. GET /api/events/active, /api/events, /api/events/stinkfest-25*, and /api/watch-lists/movies all require a verified VIEWER by authorization.server.ts:78-84 and return 400 for emailVerified=false; HomeHub renders home-error (already asserted for home-unverified in test/unit/ux-manifest.spec.ts:79-89 and ux/manifest.ts:201-209), What to Watch renders its error state instead of the source card, and the allowance table omits the 400 /api/events and event-detail paths. Consequence: the listed tests cannot preserve the original Cypress assertions or pass diagnostics with a real seeded unverifiedEditor session unless implementers invent a synthetic session or success-response mock, contradicting the plan's route-mock boundary. Fix direction: return the unverified-editor session/success-state gap to planning or explicitly specify one approved mechanism in the spec (for example the narrow /api/auth/session override on a verified server session matching the source session-override tests, or explicit route-mocked 200 API responses for these synthetic UI-gating tests), then add exact allowBrowserMessage rows for every browser-observed 400 path that remains, including home active-event, events archive/event detail/movies/watch-list, and watch-lists/movies.",
+      "evidence": "Spec :134 home 'viewer and unverified-editor read-only controls' with seeded unverifiedEditor and DB success data; :135 events 'Use seeded unverifiedEditor'; :136 what-to-watch 'real seeded viewer/editor/unverifiedEditor with DB mutations'. src/server/utils/authorization.server.ts:78-84 denies GET except /api/users/me unless isVerifiedRole(user, VIEWER); src/services/prisma.client.ts:20-26 requires emailVerified; src/components/HomeHub.vue:67-70 renders home-error on activeEventError; test/unit/ux-manifest.spec.ts:79-89 asserts home-unverified requires home-error and not home-hub; test/e2e/ux/manifest.ts:201-209 same. Source assertions requiring success UI: cypress/e2e/home.cy.ts:381-398 expects home-hub and home-readonly-note; cypress/e2e/what-to-watch.cy.ts:255-281 expects readonly note and what-to-watch-card; cypress/e2e/events-states.cy.ts:529-583 expects archive/event detail loaded before verification. Allowance table :192-202 has no home 400 entry and only active-event 400 for events; :202 only watch-lists 400 for the recovery test.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:134-136,192-202,238"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:194. Trigger: run the two events.spec.ts archive error tests with the exact allowBrowserMessage pattern given for a 500 /api/events response. test/e2e/support/test.ts:55-61 formats console issues as 'console.error: <text> (<url>)', so the formatted string ends with ')' after the URL; events/index.vue:8 requests /api/events with no query string, so the regex suffix /api/events(?:$|\\?) never matches because the next character is ')'. Consequence: diagnostics teardown fails both ported archive error tests despite the allowance row. Fix direction: remove the end-of-string/question-mark anchor (for example /\\/api\\/events(?:\\?|\\b)/i or keep the pattern matching only the status and /api/events path without a trailing end assertion), and verify against the formatted suffix shape.",
+      "evidence": "Spec :194 pattern `/Failed to load resource: the server responded with a status of 500.*\\/api\\/events(?:$|\\?)/i`. test/e2e/support/test.ts:54-61 sets formatted to `console.error: ${text}${suffix}` with suffix ` (${url})`. src/pages/events/index.vue:8 calls useFetch(`/api/events`) without query. Other endpoint patterns in the table are not end-anchored in this way.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:194"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:160,210. Trigger: implement role-access.spec.ts editor test and verify '/admin/users table absent' by navigating the editor browser to /admin/users as the test describes. The page calls useFetch('/api/admin/users') at admin/users.vue:6-8, which returns 400 for a verified non-admin editor, emitting a console error; the allowance table row :210 is scoped only to the viewer admin-route denial test and the table preface :179 forbids annotations outside the table. Consequence: the editor test fails diagnostics or requires an unlisted allowance, contrary to the explicit rule. Fix direction: broaden row :210 to cover both viewer and editor role-access admin-route denials (same status 400 and /api/admin/users pattern), and state that direct context.request/page.request assertions still require no allowance.",
+      "evidence": "Spec :160 editor '`/admin/users` table absent and `/api/admin/users` GET/POST return 400'. Spec :210 row names only '`role-access.spec.ts` viewer admin-route denial if the browser fetches the denied endpoint'. src/pages/admin/users.vue:6-8 useFetch('/api/admin/users'); src/server/utils/authorization.server.ts:55-63 requires verified ADMIN for /api/admin paths, so the editor receives 400 Unauthorized. Spec :179 limits allowBrowserMessage to rows in the table.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:160,210"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:122,135. Trigger: implement profile-access.spec.ts verification-in-place tests or events.spec.ts unverified-to-verified recovery tests by choosing the spec's 'or' branch that uses only the narrow /api/auth/session route exception. The approved plan (:50, :119, :265) permits that mock only for synthetic in-place swaps after the real verification action link updates Prisma/emulator and the test asserts the real server state changed; spec :122 says 'real admin/verification action flow or the recorded narrow ... exception' and :135 says 'real action-link state with reload/navigation or the narrow session exception' without restating the required real-state-change precondition. Consequence: an implementer could keep a fake session-only verification assertion that never exercises the real verify-email action route or emulator update, weakening #236/#235 coverage and contradicting the plan's recorded exception. Fix direction: rewrite :122 and :135 to require the real verification action link to update Prisma and the Auth emulator and assert that persisted change, then use reload/navigation or the narrow /api/auth/session route mock only for the remaining in-place final assertions.",
+      "evidence": "Plan :50 'Existing assertions that must exercise a synthetic in-place `/api/auth/session` swap may use a narrow per-test route mock, after asserting the real server state changed; this exception is recorded in the spec and `test/e2e/README.md`'; plan :119 'real verification tests update DB/emulator and reload or navigate'; plan :265 same requirement. Spec :122 and :135 use 'or' without the real-state-change precondition. src/server/routes/users/profile/action.get.ts:28-53 is the real verifyEmail path that applies the code and updates Prisma emailVerified; src/server/api/auth/[...].ts session callback rereads Prisma on each request.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:122,135"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:168. Trigger: implement the #245 edit-viewing test assertion 'event page shows saved state'. The event page movie card only renders viewingTime as new Date(viewingTime).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: 'numeric' }) (events/[slug].vue:215-224), so it does not show the full date and locale/timezone-dependent text; 'shows saved state' is not an exact assertion an implementer can write mechanically. Consequence: implementers may assert nothing on the page beyond the DB row, or write a brittle timezone text expectation. Fix direction: specify an exact check, for example assert the card timestamp equals the same toLocaleString format computed in the browser context for 2026-02-03T04:05:00Z (or reopen the edit modal and assert input[name=viewingTime] equals the browser-local equivalent) in addition to the DB instant assertion.",
+      "evidence": "Spec :168 'fills input[name=\"viewingTime\"] with the browser-local equivalent of 2026-02-03T04:05:00Z, clicks Save, and DB viewingTime matches that instant; event page shows saved state.' src/pages/events/[slug].vue:215-224 formats viewingTime only as weekday/hour/minute; edit-movie.vue navigates to /events/stinkfest-25#<movieId> after PATCH.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:168"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:154-155. Trigger: implement movie-search cases 18 and 19 by choosing the 'route' option to fulfill a 200 null-poster/backdrop What to Watch or watch-list response. The approved plan limits page.route/local stubs to deterministic loading, error, malformed-response, install, user-agent, or expected-failure states and requires real DB/API state for data states; Movie.posterPath and backdropPath are nullable, and a fake TMDB movie mapping with null poster/backdrop or direct DB seeding can create the real row. Consequence: the spec leaves mechanical scope open and allows a success-response mock outside the plan boundary. Fix direction: replace 'route or seed'/'seed/route' with an exact seeded setup (for example a DB-inserted Movie with null posterPath/backdropPath plus watch-list viewings, or an added WireMock TMDB fixture then real API creation), and keep route mocks only for loading/error responses.",
+      "evidence": "Spec :154 'route or seed a null-poster/backdrop What to Watch response'; :155 'seed/route null-poster watch-list row'. Plan :50 route mocks allowed only for deterministic loading, error, malformed-response, install prompt, user-agent, or expected-failure states; plan :100 route mocks cover only UI state branches; plan :68/:232 real DB/API state for data states. prisma/schema.prisma:83-84 has posterPath String? and backdropPath String?; src/pages/movies/what-to-watch.vue:178-183 renders cards from API results.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:154-155"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:142,146. Trigger: implement movie-search case 10 from the case text and check assertion parity with add-movie.cy.ts. The source test 'shows loading then results when typing' returns [matrixMovie, The Matrix Reloaded] and asserts results contain both titles plus add-movie-idle/error/no-results absent; spec case 10 only names 'assert results contains The Matrix' before clearing, with no second-result assertion or post-results absence assertions. Consequence: a port that follows the case summary can drop a source assertion despite the parity claim. Fix direction: add the The Matrix Reloaded result assertion and the idle/error/no-results absence assertions to case 10 (or state exactly how they are covered in the same consolidated 19 tests).",
+      "evidence": "Spec :146 case 10 'gate matrix response, assert loading, release and assert results contains The Matrix, clear to idle...'. cypress/e2e/add-movie.cy.ts:150-176 'shows loading then results when typing' body results include matrixMovie and { tmdbId: 3, title: 'The Matrix Reloaded' }, then asserts results contain The Matrix and The Matrix Reloaded and idle/error/no-results not exist. Spec :142 claims all assertions from add-movie (11), log-movie (7), and movie-dto-ui runtime tests (19) are folded.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:142,146"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context challenge of draft spec sha256 3bdf42a8 at HEAD 55d1f12; no tests, builds, Playwright, Cypress, package installs, or tracker mutations were run.",
+      "impact": "medium",
+      "validation": "Revise the spec findings, re-check in a fresh context, then run the Slice 1-5 implementation and repo verification commands."
+    },
+    {
+      "text": "Chromium emits console 'Failed to load resource' errors for the expected browser-fetched 4xx/5xx responses, and the formatted diagnostic string includes the ' (url)' suffix shape from test/e2e/support/test.ts:54-61; the existing account-email 401 allowance and ux diagnostics use the same message shape.",
+      "impact": "medium",
+      "validation": "Run the targeted ported error-state specs after implementation and confirm every allowed message matches without widening patterns; add only exact narrow allowances if a browser response does not emit the expected message."
+    },
+    {
+      "text": "WireMock's request journal exposes response.status for /v3.1/send entries, the priority-1 502 stub overrides the default mailjet-send.json mapping, and Firebase Admin generateSignInWithEmailLink does not create an emulator user for failed-invite@example.test; the three new UX baseline records and 281-record count were verified statically.",
+      "impact": "medium",
+      "validation": "Run Slice 2 and Slice 4 targeted Playwright tests and the full pnpm test:e2e; confirm 60 entries/474 checks/0 failed/0 stale and one Mailjet 502 journal entry with no Prisma/emulator user."
+    }
+  ],
+  "openQuestions": [
+    "For unverifiedEditor role-gating tests whose source assertions require home hub, What to Watch cards, or loaded events pages, which mechanism should the plan approve: the narrow /api/auth/session override on a verified server session, explicit route-mocked success API responses for those synthetic UI-gating tests, or a planning decision to limit coverage to the real 400 error state?",
+    "For movie-search null-poster cases 18-19, should the spec require DB/WireMock-seeded null poster/backdrop rows and remove the route-mock option to stay inside the plan's route-state boundary?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 2 evaluated spec sha256 3bdf42a81aacd0ab9ce8c3b413700e5f8ccc9d715b5b4ccd602b1a8957567f54 against active plan raw sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 (status-line-removed af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f matching ticket #364 plan gate), ticket #364, related #229, and cited code/tests/fixtures/configs/docs at HEAD 55d1f12. Supported findings: F1 high unverifiedEditor real-session success UI is denied by authorization and contradicts existing home-unverified UX expectations; F2 medium archive allowance regex cannot match formatted URL suffix; F3 medium editor /admin/users 400 allowance missing; F4 medium synthetic session exception omits real verification precondition; F5 low #245 event-page saved-state assertion not exact; F6 low null-poster route-or-seed leaves success-mock scope open; F7 low movie-search omits source Matrix Reloaded assertion. Risks left open: unverifiedEditor session strategy and possible plan return; diagnostics allowlist gaps and regex matching; assertion parity/runtime of consolidated 19-test movie-search and 221-test single-worker suite; unexecuted 281-baseline UX audit and unverifiedEditor fixture; failed-invite WireMock status helper and duplicate invite/log runtime behavior. Missing audits: none required for the spec stage. What would raise confidence: resolve F1-F7 (or route the unverifiedEditor session gap to planning), specify exact allowances and seeded setups, then run a fresh-context challenge and during implementation run targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e to confirm 46 files/332 tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, and only the three new #371 baselines matched. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness."
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec challenge round 2 returns revise/partial with one high finding (real seeded unverifiedEditor cannot pass source read-only success-state tests and allowance rows omit those 400 paths), three medium findings (broken archive allowance regex, missing editor admin-page allowance, missing real-verification precondition), and three low findings (inexact #245 page assertion, null-poster route-or-seed scope, dropped source result assertion).",
+      "This is round 2 for artifact key 2027-01-01-playwright-parity and the prior round was partial/revise (streak 2); the three-round revise cap has not triggered, but the spec remains draft with a pending human spec gate.",
+      "F1 exposes an unresolved plan/implementation contradiction for unverifiedEditor session behavior that may need a planning decision before the spec can be approved.",
+      "No tests, builds, or tracker operations were run in this read-only challenge; runtime verification of fixture/baseline and helper behavior remains for implementation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 68,
+    "challenge.findings_total": 7,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-playwright-parity.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #364 (OPEN, stage:plan), related issue #229, and issues #234-#255 via read-only gh. Plan covers the ticket problem, intended outcome, all five done criteria, assertion parity, #234-#255 mapping and dispositions, Cypress retirement, and Playwright-only current docs. Ticket says 20 specs; plan records 19 tracked .cy.ts specs plus one shared helper. Manual QA real-device PWA install checks remain documented in test/e2e/README.md:149 and docs/agents/release.md:19, which Slice 5 updates. No dropped, contradictory, or broadened requirement remains."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach extends the existing deterministic Playwright harness rather than a second runtime, keeps real seeded sessions/DB/WireMock/GCS for flows, limits route mocks to synthetic state branches with the recorded /api/auth/session exception, adds only two agreed server fixes, moves three pure specs to Vitest, and retires Cypress last. Tradeoffs and rejected alternatives are explicit and grounded in ticket constraints. The round-2 fifth-fixture UX effect is now explicitly allowed as three additive #371 baseline records with manifest/check counts unchanged."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All cited paths and line ranges resolve at worktree HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e. Verified 19 .cy.ts specs with 182 it blocks and matching per-spec counts; package.json:8-9,21,42; cypress.config.ts:5-15; cypress/support/commands.ts:14-43; skip sites member-page-fixtures.ts:248-252, public-shell.cy.ts:941, faq.cy.ts:422; test/e2e/support/fixtures-data.ts:1-115 covers users, events, movies, watch-list row, and viewing row; db.ts:29 loops TEST_USERS; manifest.ts:379-385 and baselines.ts confirm 3 new per-UUID controls for edit, delete, and send-verification at 8 viewports; wiremock.ts:76-106 reads request journal without response status; handler, UI, schema, auth, script, workflow, doc, and config references match. Prior round-2 findings F2 and F3 are fixed."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decisions from grilling round 1 are recorded with reasons: duplicate-log and duplicate-invite fixes, #235/#236 mapping, #239 obsolete and #240 duplicate dispositions, Vitest move, assertion parity with consolidation, real seeded sessions, one worker, expected-count updates. Agent decisions cover branch/stem, slice checkpoints, spec mapping, shared email/route/journal helpers, unverifiedEditor fixture with session exception, three additive #371 records, no new glossary/ADR, and post-green closure. Rejected alternatives are explicit and no decision contradicts ADR 0003 or another accepted doc."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Product and scope choices are attributed to human decisions: duplicate invite and log behavior changes, #239/#240 dispositions, #235/#236 verification mapping, Vitest for pure logic, and assertion-parity/consolidation approach. Open questions is None. The additive #371 baseline allowance and unified session-transition exception are recorded explicitly in scope and decisions rather than silently assumed. No unrecorded product behavior branch remains."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior and failure paths cover sign-in redirect, unverified read-only state and direct-route guards, real verification update, invite completion retaining non-default EDITOR role, duplicate invite validation, failed Mailjet invite rollback with status-aware journal assertion and zero created Prisma/emulator users, invite-only sign-up, user deletion and self-delete rejection, locked-event visibility, role matrices, watch-list add/duplicate/remove, movie search states, duplicate log rejection, backdrop hero, edit/delete viewing, log highlight, admin refresh states, loading/error/retry/malformed paths, and Cypress retirement. Round-1 F1-F4 and F7 and round-2 F1 behavior gaps are resolved with explicit fixture, session exception, and baseline rules."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Five vertical, ordered slices (public/pure, account/admin, member states, mutations/role flows, Cypress retirement) have observable value, explicit scope, acceptance, docs, dependency, and rollback per slice. Each deletes Cypress specs only after replacements pass and updates expected counts. Slice 2 now includes unverifiedEditor seeding, user-list assertion adjustment, and the three additive #371 baseline records needed for the UX audit to pass; Slice 4 consolidated count is correctly 31 (11 + 7 + 13)."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "Each slice names tests or verification commands, targeted specs, DB/emulator/WireMock assertions, expected-count updates, scripts/check-e2e-results.mjs, UX report validation, typecheck, lint, build, and final frozen-lockfile plus Cypress grep check. Edge and failure cases include duplicate invite, failed Mailjet attempt with non-2xx status, zero Prisma/emulator users, self-delete rejection, duplicate log 409-style error without insert, locked event controls, and role denials. Slice 2 and 5 explicitly include the 60/474 UX report with three additive records and zero stale/unbaselined entries."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover runtime growth, route-mock drift, UX baseline debt from the new fixture, diagnostic allowlist pressure, failed-invite journal observability, duplicate-log product intent, sparse issue interpretation, and Cypress removal timing, with per-slice rollback and stop conditions. The round-2 risk gap and non-goal contradiction are resolved: the plan now allows only the three additive #371 records, names the baseline verification, and stops on broad suppression or unverified mappings."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Current Cypress references resolve at README.md:54, test/e2e/README.md:3, docs/agents/release.md:11-19, and .agents/skills/primitive-first-ui/SKILL.md:18; Slice 5 names all four plus pnpm-workspace.yaml:5, .dockerignore:8-10, eslint.config.mjs:27, and .gitignore:28-42. Slice 1-4 docs updates cover README spec catalog, helpers, session exception, five fixtures, UX baseline note, and issue evidence. ADR 0003 remains historical and consistent; no new glossary term or ADR is needed. Manual PWA install boundary remains documented."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI, API, and data lenses, trigger paths, and reasons. Reused Playwright specs, support files, handlers, unit tests, fixtures, and UX suite resolve in the repo. New shared helpers email.ts, routes.ts, status-aware Mailjet journal helper, unverifiedEditor fixture, and three additive #371 baseline records are justified and mapped to Slices 2/3 with README docs; no new UI primitive or API schema is proposed. Round-2 F1 is resolved: the required unverifiedEditor fixture and its UX baseline effect are now explicit missing-shared-piece entries."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches filename slug, status draft matches pre-approval state, date 2027-01-01 matches dated stem, and plan sha256 is 2cac7e46dfbcbb78192d9944321bea6e2256451fdc266714dd16159d5980900f. Worktree branch feat/364-playwright-parity and HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e match plan baseline; plan and prior challenge reports are untracked, and no earlier dated plan or report was rewritten. docs, docs/reports, and the round-3 destination resolve inside the worktree without symlink redirect; the destination was new and written through an exclusive no-follow temporary file into the verified directory without overwriting an existing path."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Grilling round 1 human decisions in the plan reflect the 2027-01-01 planning answers; issue #364 remains OPEN with stage:plan and no recorded approval, so the normal human plan gate remains after this check.",
+      "impact": "medium",
+      "validation": "Human plan review and approval before write-spec."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, ticket #364 and related issues #229/#234-#255 via read-only gh, cited repo files, source, tests, fixtures, UX manifest/baselines, workflows, docs, config, and git metadata. No app tests, builds, Playwright, Cypress, or package commands were run, and no plan, code, docs, or tracker state was edited; only this round-3 report was written.",
+      "impact": "low",
+      "validation": "Run the plan verification commands during implementation and validation."
+    },
+    {
+      "text": "The three additive #371 baseline records are expected to suffice because admin-users-admin renders one row per TEST_USERS entry and the new unverified editor row adds exactly edit, delete, and send-verification controls at all eight viewports, matching the existing per-UUID baseline pattern; the actual UX audit run was not executed.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e after adding unverifiedEditor and confirm 60 entries, 474 checks, zero failed, zero unbaselined, and zero stale baselines."
+    },
+    {
+      "text": "Failed Mailjet send and status-aware journal helper behavior rely on WireMock 3.13.3 request journal response fields and mapping reset behavior, inspected statically and not executed.",
+      "impact": "medium",
+      "validation": "Run the Slice 2 failed-invite Playwright test and inspect the recorded attempt response status."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All twelve plan checklist ids were evaluated in fresh context against plan sha256 2cac7e46dfbcbb78192d9944321bea6e2256451fdc266714dd16159d5980900f, ticket #364, related issue #229 and issues #234-#255, and cited repo files at aafd5caaec231b81bd5375c49ca09755f2bdbf3e. Round-1 findings F1-F7 and round-2 findings F1-F3 are resolved in the current plan: unverifiedEditor fixture and recorded /api/auth/session exception, failed-invite journal semantics with status-aware helper, invite creates no identity user, viewer avatar upload wording, 31 consolidated tests, ESLint/.gitignore cleanup, non-default EDITOR invite role, three additive #371 touch-target baseline records with explicit non-goal allowance, fixtures-data.ts:1-115 citation, and config inventory. Missing audits: none required for the plan stage. Risks open: consolidated single-worker runtime growth, route-state timing/flakiness, diagnostics allowlist pressure, failed-Mailjet stub/journal helper semantics, duplicate-log product intent, and the unexecuted UX baseline behavior after adding unverifiedEditor. What would raise confidence: run pnpm test:e2e with the new fixture and confirm 60/474 with only the three additive baselines matched and zero stale, and execute the Slice 2/4 targeted flows. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

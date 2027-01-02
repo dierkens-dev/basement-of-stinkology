@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "fail",
+      "evidence": "Read spec sha256 33f4b28e442346e2f9635d7dfa58ef45a4c4f4c3c4b8f5a9496bb4e9eeadb566 in full, active plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364 via prior readback context, related #229 intent, and cited repo files at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. The spec carries all five slices, 19 Cypress specs and counts, #234-#255 mappings, two server fixes, unverifiedEditor fixture, three additive #371 baselines (278 to 281), expected counts 98/133/187/221 and 46/332, and Cypress retirement. Findings F5 and F6 drop specific approved-plan acceptance/behavior clauses: plan Slice 2 acceptance line 223 requires two browser contexts for deletion visibility while spec :128 has only the admin context, and plan behavior line 58 requires the unverified banner to disappear after #236 verification while spec :131/:123 do not assert it."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or user-visible behavior beyond approved plan grilling decisions: duplicate invite 400 form error, duplicate log 409, #239 obsolete, #240 duplicate of #241, three pure specs moved to Vitest, unverifiedEditor fixture id/email/role, baseline ids/targets/viewports, helper signatures, and slice counts are mechanical applications. The unverified-editor session mechanism is a plan-recorded narrow /api/auth/session exception, not a new product decision; its sequencing defect is recorded under spec-tests F1."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Cited touchpoints resolve at HEAD 55d1f12. src/server/api/admin/users/index.post.ts:13-20 creates then calls sendEmailInvitation and rollback deleteMany; movie-catalog.server.ts:77-84 has recursive P2002 code/cause check; invite-user.vue:43-45 has fallback copy. movies/log.post.ts:32-45 runs ensureMovie then ensureMovieWatchProviders then create. fixtures-data.ts:3-48 users + CREDENTIAL_USER_KEYS; db.ts:29 loops TEST_USERS; auth-emulator.ts:43-57 and test/e2e/auth.setup.ts:12-27 loop CREDENTIAL_USER_KEYS; test.ts:36-48 asUser union. ux/baselines.ts has 278 records and admin/users.vue:76,100,116,131 exposes the three data-cy markers for UUID ...445; manifest admin-users-admin runs all eight viewports (manifest.ts:379-384). wiremock.ts:3-18,76-106,108-116 exposes journal helper and extractActionLink; account-email.spec.ts:16-27 has local wait helper. Cleanup references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; test/e2e/README.md:3,104; docs/agents/release.md:10-12; primitive-first-ui/SKILL.md:18. New route/email helper files are absent as intended."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible: unverifiedEditor UUID ...445 is unique and valid; duplicate-invite body matches createError plus invite-user.vue readFetchError fallback; failed-invite 502 matches current rollback, and Firebase Auth emulator operations.js sendOobCode for EMAIL_SIGNIN creates no user (user creation occurs only in signInWithEmailLink), so no-emulator-user assertion is supported; duplicate-log 409 fields match log.post.ts order and log-movie.vue catch copy; WiremockRequest.response.status matches WireMock journal and MailjetMessage status default 0 is explicit; createGate/trackRequests/mockJsonRoute/fulfillJson/waitForMailjetMessage signatures are concrete; no schema/migration change; counts match 43 Vitest files/321 tests, 44 Playwright tests, 278 baseline records becoming 281."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F4 and F6. Round 2 findings F2 (archive regex), F3 (editor admin allowance), F4 (real verification precondition), F5 (#245 exact timestamp), F6 (null-poster DB seed), F7 (Matrix Reloaded) are addressed in text. Remaining supported defects: F1 high/unverified-editor read-only tests register /api/auth/session before navigation, but @sidebase/nuxt-auth SSR plugin calls getSession server-side (plugin.js import.meta.server), so browser page.route is not consulted on full load while verified fixture cookie already yields verified auth data; readonly note/hub assertions fail unless route mock is paired with a client getSession trigger (visibilitychange as source tests do). F2 medium: real verification flows for in-place tests use reload/navigate, which for what-to-watch recovery clears the failed watch-list error/retry button because real API now succeeds, losing source assertions; events in-place active-event refetch assertion is likewise lost on reload. F3 medium: allowance row :185 names only auth-recovery test 3, but test 21 also loads /sign-in-with-email with invalid oobCode and email, causing the same 401 /api/auth/callback/email browser diagnostic, so it fails without an unlisted annotation. F4 medium: allowance row :196 omits events test \"shows not found for a null event response\", which source events-states.cy.ts:245-257 mocks with watch-list status 404 and would emit the same 404 diagnostic. F6 low: plan #236 banner disappearance is not asserted."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo seams: package.json test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD support in global-setup.ts:171-176; scripts/check-e2e-results.mjs exact count and UX report checks; targeted Vitest/Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress/config; git grep -n -i cypress pathspec excludes docs/plans, releases, specs, reports, discoveries, adr, audits, covering all remaining current matches (README.md:54, test/e2e/README.md:3, docs/agents/release.md:12, primitive-first-ui/SKILL.md:18, package.json, pnpm-workspace.yaml, .dockerignore, eslint.config.mjs, .gitignore, pnpm-lock.yaml, cypress.config.ts); pnpm exec cypress absence; gh issue readbacks. No commands were executed except static read-only inspection."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs and config updates are complete for scope: test/e2e/README.md Playwright-only intro, five credential fixtures including unverified-editor@example.test, email.ts/routes.ts helpers, narrow session exception, status-aware Mailjet journal, unverifiedEditor baseline note, spec catalog, 44-to-221 UX count; README.md:54 removal; release.md local commands and Cypress sentence; primitive skill step 7; package.json/pnpm-lock.yaml/pnpm-workspace.yaml/.dockerignore/eslint.config.mjs/.gitignore cleanup; no Prisma/migration/generated client/release-note/new ADR/glossary change; historical docs unchanged. README harness.asUser key list at line 47 should also include unverifiedEditor during docs update."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches the approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and additive baselines, ported/extended specs, Cypress retirement, docs/config cleanup. The prior route-or-seed null-poster ambiguity is fixed at :155-156 by requiring DB seeding and no success route mock. No new beyond-plan product behavior is smuggled; session route exception matches the plan-recorded narrow exception."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None because approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. The remaining session-mock sequencing issue is mechanical (client session refresh trigger), not an unresolved product decision requiring planning; no hidden product behavior is decided in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft appropriate pre-approval, date 2027-01-01 matches stem and active plan, Source links active plan. Spec remains newly created/untracked at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no dated record rewritten. docs and docs/reports resolve inside the worktree with no symlink redirect; destination round-3 report was absent and no earlier round overwritten. Prior reports round 1 and round 2 both outcome partial/revise, so this third consecutive revise triggers the round cap mapped to outcome fail, recommendation escalate, humanReview reason challenge-round-cap. Report written via exclusive no-follow temp file in verified docs/reports and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:103,135,137. Trigger: implement home.spec.ts unverified-editor read-only test and what-to-watch.spec.ts unverified-editor read-only test by performing real verification, then registering the narrow /api/auth/session unverified payload route before navigation as specified. @sidebase/nuxt-auth SSR plugin calls getSession server-side (plugin.js import.meta.server), which fetches /session from Node and hydrates useState auth:data with the verified Prisma session from the verified fixture cookie; browser page.route never sees that request, so the client renders verified editor controls and hides home-readonly-note / what-to-watch-readonly-note, failing the ported readonly assertions. Consequence: the central round-2 high issue remains infeasible as written unless implementers invent a different sequencing or lose the assertions. Fix direction: specify that the narrow /api/auth/session route mock is registered after the verified page has loaded (or before a fresh page load) and that the test triggers a client session refresh via visibilitychange (sidebase refreshHandler refreshes when data exists) or an equivalent client getSession call before client navigation/assertions, matching the source triggerVisibilityRefresh pattern; also state the mocked payload must use the sidebase { user: {...}, expires } shape with the fixture unverified-editor user fields.",
+      "evidence": "Spec :103 \"registered before navigation so the client renders unverified read-only UI\"; :135 \"a /api/auth/session route response returning the fixture unverified-editor payload ... registered before navigation\"; :137 \"with /api/auth/session returning the fixture unverified-editor payload before navigation\". node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:24-31 calls await getSession() when import.meta.server; useAuth.getSession (composables/authjs/useAuth.js:124-164) fetches /session server-side via _fetch and sets data.value. src/plugins/auth-visibility-refresh.client.ts:4-7 calls getSession only on visibilitychange when !data.value; sidebase refreshHandler visibilityHandler calls refresh when data.value exists. Source Cypress tests home.cy.ts:80-100, what-to-watch.cy.ts:255-281 and :336-380 all visit a page, intercept /api/auth/session, and call triggerVisibilityRefresh() rather than relying on a pre-navigation browser intercept for SSR session replacement. HomeHub.vue:67-70 renders home-error for unverified real API reads and :69 uses isEditor for controls; what-to-watch.vue:81-88 conditionally renders readonly note from useAuth currentUser."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:136,137. Trigger: implement the real unverified-to-verified recovery tests using \"reload/navigate\" after verification as the spec states. For what-to-watch \"refreshes unverified session on visibility and recovers What to Watch on retry\", reloading after real verification uses the verified server cookie, so /api/watch-lists/movies returns 200 and what-to-watch-error plus the retry button are absent; there is no retry loading to exercise and the source assertions that the banner disappears while the error remains and retry recovers cannot be preserved. For events \"refreshes layout active event after an unverified editor verifies in place\", reloading loses the in-place session refresh and second active-event request assertion. Consequence: tests either drop source assertions or must invent an unstated client refresh flow; the spec contradicts its assertion-parity claim. Fix direction: specify a client visibility refresh after asserting persisted Prisma/emulator state (the real /api/auth/session now returns verified from Prisma, or a narrow verified mock after the assertion) without reloading for in-place tests; for what-to-watch keep the failed watch-list response state (or re-establish a failing route mock) until the retry click, then let retry hit a successful response and assert error absent/cards visible/add control visible. Keep reload/navigate only for tests that do not assert in-place refresh state.",
+      "evidence": "Spec :136 \"reload/navigate, and assert the verified UI\"; :137 \"reload, then retry watch-list loading and assert recovery\". Source what-to-watch.cy.ts:336-395 asserts after verified session swap: banner gone, [data-cy=\"what-to-watch-error\"] visible, add-movie link visible, then failRequest=false, click what-to-watch-retry, card visible, add visible, error absent. Reload after verification causes real API GET /api/watch-lists/movies with verified cookie to return 200 because authorization.server.ts:78-84 allows verified VIEWER/EDITOR and watch-list route succeeds; what-to-watch.vue:104-120 only renders error/retry when error. Source events-states.cy.ts:491-527 asserts in-place active-event refetch count 2 and Watch Lists dropdown after visibility refresh."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:121,185. Trigger: implement auth-recovery.spec.ts test 21 \"preserves safe callbackUrl on email-link entry and retry links\" and add only the allowances named in the table. That test visits /sign-in-with-email?mode=signIn&oobCode=invalid&email=friend%40example.com&callbackUrl=%2Fmovies, which mounts the same completeSignIn flow and causes the same rejected POST /api/auth/callback/email 401 browser console error as test 3. Allowance row :185 names only the invalid-link-message test, and the table preface forbids annotations outside listed rows, so test 21 fails diagnostics unless it invents an unlisted allowance. Consequence: diagnostics teardown fails a ported test. Fix direction: broaden row :185 description/title coverage to both invalid-code auth-recovery tests (or state any test loading /sign-in-with-email with mode=signIn, oobCode, and email) while keeping the exact same narrow pattern and justification.",
+      "evidence": "Spec :185 row names only `auth-recovery.spec.ts` \"shows an invalid-link message for an invalid email-link code\". Source auth-recovery.cy.ts:400-426 third visit loads invalid oobCode with email friend%40example.com and callbackUrl; sign-in-with-email.vue:64-100 completeSignIn runs on mount for linkMode + linkCode and calls signIn(\"email\"); invalid code rejection causes the 401 /api/auth/callback/email covered by the same allowance pattern. Spec :121 test 21 ports this test."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:136,196. Trigger: implement events.spec.ts port of source test \"shows not found for a null event response\" with its source route mocks. Source mocks GET /api/events/missing-event/watch-list with statusCode 404; Playwright route fulfillment of 404 emits a browser console error matching the row :196 regex, but row :196 names only \"shows not found for a 404 event response\" and \"renders child modal when parent event detail is not found\". Per the preface only listed tests may annotate, so diagnostics fails this test unless the implementer changes the mock or adds an unlisted allowance. Consequence: a ported event test fails teardown or deviates from source setup. Fix direction: add \"shows not found for a null event response\" to the row :196 test list (the existing pattern already matches /api/events/missing-event/watch-list) or explicitly specify a non-error watch-list response for that test.",
+      "evidence": "Spec :196 pattern covers `/api/events/(missing-event|stinkfest-25)(/movies|/watch-list)?`, but listed tests omit the null-response test. cypress/e2e/events-states.cy.ts:245-271 \"shows not found for a null event response\" sets /api/events/missing-event body { data: null }, movies body { data: null }, watch-list statusCode 404. Spec :136 claims all 21 tests ported and :180 limits allowBrowserMessage to table rows."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:128. Trigger: implement admin-users delete-user test only in the admin context. Approved plan Slice 2 acceptance criteria require two browser contexts to be used for admin invite plus guest completion and deletion visibility. The spec has no second context around deletion visibility (only account-email invite uses admin plus guest contexts), so that acceptance evidence is dropped. Consequence: plan traceability/acceptance gap and slightly weaker multi-role verification. Fix direction: add a second-context observation to the delete-user test (for example a second admin or viewer context reloads /admin/users or checks the deleted user row/state after deletion) or explicitly route the wording back to the plan if single-context UI refresh is the intended acceptance.",
+      "evidence": "Plan :223 \"two browser contexts are used for admin invite plus guest completion and deletion visibility\". Spec :128 delete test describes only admin context actions and assertions; spec :131 invite test (existing account-email scenario) uses admin plus guest contexts but no deletion context. Test case table and admin-users bullets :124-129 contain no multi-context deletion assertion."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:123,131. Trigger: implement #236 verification completion tests. Approved plan behavior for #236 says following the verification link marks Prisma and emulator verified, keeps VIEWER role, and the banner disappears. Spec test 13 adds the VIEWER role assertion but never asserts the layout unverified warning banner or resend control disappears; profile-access verification outcomes assert profile controls/icons and verify notes, not the layout banner. Consequence: one approved behavior clause for #236 is not verified even though issue #236 is mapped to close. Fix direction: add an assertion after real verification/reload that the layout warning banner and resend-verification control are gone (or that the signed-in page no longer shows the verify-email warning) in account-email #236 or profile-access verification coverage.",
+      "evidence": "Plan :58 \"#236 verification completion: Following the captured verification action link marks Prisma and emulator users verified; the account remains VIEWER, and the banner disappears.\" Spec :131 asserts Prisma role VIEWER after verification but not banner removal; spec :123 profile-access port lists controls/card icon and guards; src/layouts/default.vue:217-244 conditionally renders alert-warning and data-cy=\"resend-verification\" only when user && !user.emailVerified; source account-email.spec.ts:145-189 and profile-access.cy.ts:111-176 do not assert the layout banner disappears."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context round-3 challenge of draft spec sha256 33f4b28e at HEAD 55d1f12; no tests, builds, Playwright/Cypress runs, package installs, or tracker mutations were executed.",
+      "impact": "medium",
+      "validation": "Revise the spec findings, re-check in a fresh context, then run Slice 1-5 implementation and repo verification commands."
+    },
+    {
+      "text": "Playwright page.route fulfills 4xx/5xx UI responses the same way Cypress intercepts do and Chromium emits a console error for them; source invalid-code auth tests produce 401 from /api/auth/callback/email and events null-response test 404 from /api/events/missing-event/watch-list.",
+      "impact": "medium",
+      "validation": "After implementation run the targeted ported auth-recovery and events specs and confirm each expected diagnostic matches only the allowance table; add exact narrow rows where missing."
+    },
+    {
+      "text": "Firebase Auth emulator sendOobCode EMAIL_SIGNIN generates the OOB link without creating an emulator user (operations.js sendOobCode creates OOB record only; signInWithEmailLink creates user on completion), and WireMock journal exposes response.status for Mailjet 502 assertions.",
+      "impact": "medium",
+      "validation": "Run Slice 2 and Slice 4 targeted Playwright tests and full pnpm test:e2e; confirm failed invite leaves no Prisma/emulator user and one Mailjet 502 journal message, and UX report stays 60 entries/474 checks/0 failed/0 stale with 281 baseline records."
+    }
+  ],
+  "openQuestions": [
+    "Should the events null-event-response test keep its source 404 watch-list mock with an added allowance row, or is a non-error watch-list response acceptable for that test?",
+    "Which second browser context should demonstrate deletion visibility for plan Slice 2 acceptance: a second admin context confirming the row is gone, or the deleted/viewer role context?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Fresh-context round 3 evaluated spec sha256 33f4b28e442346e2f9635d7dfa58ef45a4c4f4c3c4b8f5a9496bb4e9eeadb566 against approved plan raw sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364, related #229, and cited code/tests/fixtures/configs/docs at HEAD 55d1f12. Supported findings: F1 high unverified-editor read-only /api/auth/session mock is ignored on SSR navigation unless a client refresh is triggered; F2 medium real verification flows say reload/navigate and lose in-place error/retry and active-event refetch assertions; F3 medium auth-recovery test 21 lacks the invalid callback 401 allowance; F4 medium events null-response test lacks the watch-list 404 allowance; F5 low plan Slice 2 two-context deletion visibility omitted; F6 low plan #236 banner disappearance unasserted. Risks left open: unverified session sequencing, assertion parity for source tests whose success states become real DB/API states, allowance table completeness, runtime of the 221-test single-worker suite, unexecuted 281-baseline UX audit and unverifiedEditor fixture, and failed-invite WireMock status/duplicate-log runtime behavior. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: resolve F1-F6 with exact client refresh sequencing and allowance rows, then a fresh-context challenge and implementation runs for targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e confirming 46 files/332 Vitest tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, only three new #371 baselines matched, and zero skipped. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Third consecutive revise round: round 1 partial/revise, round 2 partial/revise, and round 3 still returns revise/partial with one high finding and three medium findings, so the three-round revise cap maps this result to fail/escalate.",
+      "F1 high: unverified-editor read-only session mock timing conflicts with SSR auth hydration and will fail the two read-only tests as written.",
+      "F2-F4 medium: real verification reload sequence drops source in-place assertions, and two ported tests miss exact allowance rows.",
+      "F5-F6 low: plan Slice 2 deletion-visibility two-context acceptance and plan #236 banner disappearance assertion are omitted.",
+      "Spec remains draft and no tests/builds were run in this read-only challenge."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 56,
+    "challenge.findings_total": 6,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}

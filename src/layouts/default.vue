@@ -291,7 +291,7 @@ async function refreshMovies() {
           <UiButtonLink
             to="/"
             variant="ghost"
-            class="normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-sm"
+            class="normal-case text-xl @max-[17rem]:px-2 @max-[17rem]:text-xs"
             >Basement of Stinkology</UiButtonLink
           >
         </li>

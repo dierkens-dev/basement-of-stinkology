@@ -18,6 +18,7 @@ const prisma = vi.hoisted(() => ({
   },
   movieViewing: {
     create: vi.fn(),
+    findFirst: vi.fn(),
     findFirstOrThrow: vi.fn(),
   },
 }));
@@ -282,6 +283,7 @@ describe("movie API routes", () => {
     });
     const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
     ensureMovie.mockResolvedValue(ensuredMovie);
+    prisma.movieViewing.findFirst.mockResolvedValue(null);
     ensureMovieWatchProviders.mockResolvedValue({
       status: "failed",
       reason: "unavailable",
@@ -308,6 +310,29 @@ describe("movie API routes", () => {
         },
       }),
     );
+  });
+
+  it("movie log rejects duplicate event/movie viewing with 409 before provider lookup or create", async () => {
+    const handler = await loadHandler("~/server/api/movies/log.post");
+    readBody.mockResolvedValue({ moviedbId: 42, eventSlug: "stinkfest" });
+    prisma.event.findFirst.mockResolvedValue({
+      id: "event-1",
+      isLocked: false,
+    });
+    const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
+    ensureMovie.mockResolvedValue(ensuredMovie);
+    prisma.movieViewing.findFirst.mockResolvedValue({ id: "viewing-1" });
+
+    await expect(handler()).rejects.toMatchObject({
+      statusCode: 409,
+      statusMessage: "Conflict",
+    });
+    expect(prisma.movieViewing.findFirst).toHaveBeenCalledWith({
+      where: { eventId: "event-1", movieId: "movie-1" },
+      select: { id: true },
+    });
+    expect(ensureMovieWatchProviders).not.toHaveBeenCalled();
+    expect(prisma.movieViewing.create).not.toHaveBeenCalled();
   });
 
   it("watch-list create waits for provider lookup and preserves success on provider failure", async () => {
@@ -349,6 +374,7 @@ describe("movie API routes", () => {
     });
     const ensuredMovie = { id: "movie-1", themoviedbId: 42 };
     ensureMovie.mockResolvedValue(ensuredMovie);
+    prisma.movieViewing.findFirst.mockResolvedValue(null);
     const viewingTime = new Date("2026-12-31T02:00:00.000Z");
     prisma.movieViewing.create.mockResolvedValue({
       viewingTime,

@@ -22,6 +22,7 @@ test("admin smoke", async ({ harness }) => {
     TEST_USERS.editor.email,
     TEST_USERS.viewer.email,
     TEST_USERS.unverified.email,
+    TEST_USERS.unverifiedEditor.email,
   ]) {
     expect(users.find((user) => user.email === email)?.isRegistered).toBe(true);
   }
@@ -68,6 +69,25 @@ test("viewer smoke", async ({ harness }) => {
   await expect(
     page.locator('a[href="/users/me/watch-list/add-movie"]'),
   ).toHaveCount(0);
+});
+
+test("protected URL redirects to sign-in and returns after login", async ({
+  harness,
+}) => {
+  const { page } = await harness.guest();
+  await page.goto("/events");
+  await page.waitForURL((url) => url.pathname === "/sign-in");
+  const callbackUrl = new URL(page.url()).searchParams.get("callbackUrl");
+  expect(callbackUrl).not.toBeNull();
+  expect(new URL(callbackUrl ?? "", page.url()).pathname).toBe("/events");
+  await waitForHydration(page);
+  await page.locator('input[name="email"]').fill(TEST_USERS.admin.email);
+  await page.locator('input[name="password"]').fill(E2E_PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  await page.waitForURL((url) => url.pathname === "/events");
+  await expect(
+    page.locator('[data-cy="signed-in-brand"]').first(),
+  ).toBeVisible();
 });
 
 test("fresh login and sign-out callback redirect", async ({ harness }) => {

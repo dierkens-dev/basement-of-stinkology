@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/364-playwright-parity",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed code head 999444f77a2bf4cb9e04d6066774bcd853c6127b against base aafd5caaec231b81bd5375c49ca09755f2bdbf3e on branch feat/364-playwright-parity at .worktrees/feat/364-playwright-parity. Ticket #364 state records stage review, implemented head 999444f77a2bf4cb9e04d6066774bcd853c6127b, and plan/spec approvals. Worktree clean at review time; current HEAD 216e897522f0d35ad0d8b1908a67edf110677830 is the implement report docs commit after the reviewed code head."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report: pass/proceed, confidence 86, findings 0, audits_missing 0. Spec challenge round 10 report: pass/proceed, confidence 85, findings 0, audits_missing 0. Plan and spec are active with recorded human approvals; implement report records pnpm test 46 files/332 tests, pnpm test:e2e 221 passed/0 skipped in 3.0m, UX 60 entries/474 checks/0 failed/0 stale, typecheck/lint/build/frozen install pass."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four required lenses evaluated: behavior and plan conformance (2 findings), architecture and maintainability (3 findings), tests and edge cases (3 findings), security and data safety (1 concurrency finding adjudicated). 9 raw findings; behavior F2 and tests F1 were duplicates (1 merge) leaving 8 distinct findings: 7 accepted, 1 rejected. No risk-specific lens was required beyond the default four for this test-port and small-handler change."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Separate judge read ticket #364, active plan docs/plans/2027-01-01-playwright-parity.md, active spec docs/specs/2027-01-01-playwright-parity.md, plan/spec challenge reports, implement report docs/reports/implement-ticket-364-playwright-parity.report.json, and diff aafd5ca..999444f, then directly inspected src/pages/events/[slug].vue, src/server/api/admin/users/index.post.ts, src/server/api/movies/log.post.ts, src/server/utils/movie-catalog.server.ts, test/e2e/public-shell.spec.ts, changelog.spec.ts, faq.spec.ts, install.spec.ts, what-to-watch.spec.ts, home.spec.ts, events.spec.ts, auth-recovery.spec.ts, support/email.ts, support/routes.ts, nuxt-auth refreshHandler, and the auth visibility plugin. Judge accepted 7 findings (2 medium fix, 4 low fix, 1 low advisory) and rejected 1 approved-tradeoff concurrency finding; confidence 87; verdict partial/revise."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "One finding rejected: security/data-safety concurrency race in duplicate-log guard. Location: src/server/api/movies/log.post.ts:34-47. Reason: plan and spec explicitly chose the sequential prisma.movieViewing.findFirst guard with no schema change or migration (plan lines 35, 130; spec line 24), so a simultaneous-request race is a known residual tradeoff inside approved behavior, not an implementation deviation for this ticket; if strict uniqueness is needed it is a follow-up/new design decision (partial unique index or transaction/lock). Evidence: log.post.ts:34-47 checks findFirst then creates at :51-61; plan line 35 says no migration; plan line 130 rejects a database unique constraint; spec line 24 prescribes findFirst then create; no concurrency defect is introduced beyond the approved design. Merged duplicates: behavior F2 and tests F1 both describe the same public-shell direct auth state mutation helper and are merged into finding F2."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "fail",
+      "evidence": "Accepted F1: src/pages/events/[slug].vue:4-17,247 changes production hash-highlight behavior from render-time hash comparison to onMounted plus watcher outside the approved spec touchpoints, against plan Slice 4 stop condition line 249; implement report line 42 admits it is outside listed touchpoints. Accepted merged F2 (behavior F2 plus tests F1): public-shell triggerVisibilityRefresh at test/e2e/public-shell.spec.ts:98-150 directly fetches /api/auth/session and writes Nuxt payload auth state, masked by duplicate route mocks, beyond the recorded narrow route-mock exception. Checked clean: #234-#255 flow mappings, #239 obsolete and #240 duplicate dispositions, duplicate-invite 400 and duplicate-log 409 handler behavior with unit coverage, Cypress removal, expected count 221, and UX 60/474 baseline handling from the implement report."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Accepted F5: test/e2e/auth-recovery.spec.ts:48-57 defines local mockJsonRoute(page, matcher, status, body) with a different contract from shared test/e2e/support/routes.ts:39-53 options object, while importing fulfillJson from the shared module. Accepted F6: session refresh, email verification, active-event DB cleanup, client router push, session payloads, and console capture are duplicated 3 to 7 times across specs with drift, and the drift already manifested in F2. Accepted F7 as low advisory follow-up: isUniqueConstraintError is duplicated at src/server/api/admin/users/index.post.ts:7-14 and src/server/utils/movie-catalog.server.ts:75-84; spec line 23 explicitly directed following the existing pattern, so extraction can wait for a follow-up. Other boundaries, shared helpers, and server handler layering match existing patterns."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Accepted merged F2: direct auth state mutation at public-shell.spec.ts:98-150 and copies in changelog.spec.ts:48-100, faq.spec.ts:79-132, install.spec.ts:198-250 can pass session switch/sign-out assertions even if the app visibility refresh path fails, and duplicate the session request. Accepted F3: what-to-watch.spec.ts:547-551 failed-add retry only polls POST count to 2 and checks actionError absent and one card, while src/pages/movies/what-to-watch.vue:44-61 clears actionError before awaiting fetch, so a failed or unrefreshed retry can still pass. Accepted F4: test/e2e/support/email.ts:9-20 throw No Mailjet message is dead because expect.poll timeout throws first, deviating from spec line 45. Other mapped assertions, expected browser diagnostics allowances, and source parity checks were inspected and found consistent with the spec."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security/data-safety surfaces checked: duplicate invite catches P2002 on top-level or nested cause and returns 400 without deleteMany or sendEmailInvitation; non-duplicate errors rethrow; duplicate log returns 409 before provider refresh or create; authorization middleware and role denials are unchanged; no Prisma schema, migration, secrets, production data mutation, or external service call was added. The only security/data-safety concern is the non-atomic findFirst-then-create race at src/server/api/movies/log.post.ts:34-47, rejected as a ticket-scope defect because plan/spec explicitly chose sequential findFirst with no migration; recorded as a follow-up/new design decision rather than a block or escalate."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 90,
+      "summary": "Disposition: fix (routes to write-plan and human because it changes production behavior/scope). Unapproved production behavior change in src/pages/events/[slug].vue. Trigger: load or client-navigate any event page with a hash (for example #245/#254). The page now initializes new-movie highlight onMounted and adds a route.hash watcher instead of comparing route hash during render. Consequence: production highlight timing and hash-sync behavior changed outside the approved two-server-fix scope, and the implementation proceeded despite the plan Slice 4 stop condition to route new production defects. Fix direction: either update plan and spec to list src/pages/events/[slug].vue as an approved touchpoint and explicitly authorize the behavior change, or revert the change and record a separate ticket; keep zero-hydration-diagnostics acceptance intact.",
+      "evidence": "Spec Code touchpoints lists only src/server/api/admin/users/index.post.ts and src/server/api/movies/log.post.ts plus harness/test/docs files. Plan line 249 says stop if role flows expose production defects beyond the two agreed fixes and record a new ticket or escalate instead of silently expanding scope. Implement report line 42 records this file as outside the listed touchpoints and explains it removes a Nuxt hydration mismatch on #245/#254 hash-return flows. Diff changes src/pages/events/[slug].vue:4-17 and :247 from hash.replace('#', '') === movie.id to onMounted plus watch on route.hash; it mirrors src/pages/users/me/watch-list.vue:9-24.",
+      "location": "src/pages/events/[slug].vue:4-17,247; docs/plans/2027-01-01-playwright-parity.md:249; docs/specs/2027-01-01-playwright-parity.md:19-50"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "disposition": "fix",
+      "confidence": 91,
+      "summary": "Disposition: fix. Merged finding from behavior F2 and tests F1. Public-shell test helper directly refreshes and mutates Nuxt auth state, duplicating /api/auth/session requests and allowing session transition tests to pass even if the app visibility-refresh path fails. Trigger: any triggerVisibilityRefresh call when a session already exists, including same-id refresh, sign-out, session switch, and signed-in home reuse. The helper reads payload auth state, dispatches visibilitychange, then fetches /api/auth/session itself and assigns the result into $nuxt.payload.state auth:data. Consequence: tests can pass through direct reactive state assignment rather than the real refresh handler, and a duplicate session request introduces races. Fix direction: remove the manual fetch and payload state write; dispatch visibilitychange only, wait for the real /api/auth/session response through the existing route mock, assert the UI/active-event effect, and move the shared helper into support next to email.ts/routes.ts; if a direct state write is genuinely required, document and approve it explicitly in plan/spec rather than hiding it in a helper.",
+      "evidence": "Direct helper at test/e2e/public-shell.spec.ts:98-150 reads and writes payload.state auth:data and fetches /api/auth/session at :139-149; identical copies at test/e2e/changelog.spec.ts:48-100, test/e2e/faq.spec.ts:79-132, test/e2e/install.spec.ts:198-250. Spec line 103 and test recipes authorize only triggering visibilitychange after hydration and using a narrow /api/auth/session route mock for synthetic transitions; they do not authorize direct auth state mutation. @sidebase/nuxt-auth/dist/runtime/utils/refreshHandler.js visibilityHandler refreshes when data.value exists and document.visibilityState is visible; src/plugins/auth-visibility-refresh.client.ts:4-7 calls getSession when data is absent. home.spec.ts:135-143 uses simple visibilitychange dispatch successfully, proving the real path exists.",
+      "location": "test/e2e/public-shell.spec.ts:98-150; test/e2e/changelog.spec.ts:48-100; test/e2e/faq.spec.ts:79-132; test/e2e/install.spec.ts:198-250; src/plugins/auth-visibility-refresh.client.ts:4-7"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 84,
+      "summary": "Disposition: fix. Failed-add retry test in What to Watch can pass without proving retry success. Trigger: the second POST /api/users/me/watch-list fails, returns without refresh, or the app ignores the success response. The test only polls addRequests.count() to 2 and asserts actionError absent and still one card, while handleAddMovieClick clears actionError before awaiting fetch and the seeded Matrix card remains present. Consequence: a broken retry/refresh path still passes. Fix direction: await the second POST response and assert HTTP 200, wait for the follow-up refresh or the added movie rendering/state update, and mock a response whose movie matches a rendered card; keep the failure assertion before retry.",
+      "evidence": "test/e2e/what-to-watch.spec.ts:547-551 polls POST count to 2, asserts actionError count 0 and card count 1. src/pages/movies/what-to-watch.vue:44-61 sets actionError.value = null synchronously at :47 before awaiting $fetch and refresh(); the seeded single Matrix card remains visible through retry. The Cypress source had the same weak assertion shape, but this new port still fails to prove the retry behavior it claims.",
+      "location": "test/e2e/what-to-watch.spec.ts:547-551; src/pages/movies/what-to-watch.vue:44-61"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 94,
+      "summary": "Disposition: fix. Shared Mailjet wait helper never reaches its specified diagnostic error. Trigger: expected message never appears. expect.poll(...).toBe(true) throws a generic timeout assertion before the following if (!match) check, so the required No Mailjet message for <to> error is dead code. Consequence: failed-delivery and invite tests lose the contract diagnostic and deviate from the spec. Fix direction: make the poll failure produce the specified error including recipient and optional status (custom failure message or catch the poll timeout and rethrow), or replace the poll with explicit polling that throws the specified error; keep the matched message return.",
+      "evidence": "test/e2e/support/email.ts:9-20 awaits expect.poll(...).toBe(true) then has if (!match) throw at line 20; Playwright expect.poll throws on timeout before line 20 executes. Spec line 45 requires throwing No Mailjet message for <to> if the message does not appear.",
+      "location": "test/e2e/support/email.ts:9-20; docs/specs/2027-01-01-playwright-parity.md:45"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 94,
+      "summary": "Disposition: fix. Duplicate local mockJsonRoute with an incompatible contract shadows the shared helper. Trigger: future edits or imports in auth-recovery.spec.ts assume the shared options-object signature while the local positional signature wins. The spec file imports fulfillJson from support/routes and defines its own mockJsonRoute(page, matcher: RegExp, status, body). Consequence: contract drift and maintainability cost. Fix direction: delete the local helper and update the eight call sites to the shared mockJsonRoute(page, matcher, { status, body }) or use fulfillJson directly for dynamic handlers.",
+      "evidence": "Local helper at test/e2e/auth-recovery.spec.ts:48-57 takes (page, matcher: RegExp, status: number, body: unknown); shared helper at test/e2e/support/routes.ts:39-53 takes (page, matcher: string | RegExp, options: { status?, body?, gate? }). Call sites are test/e2e/auth-recovery.spec.ts:218,243,301,326,471,544,549,637; fulfillJson is already imported at line 4.",
+      "location": "test/e2e/auth-recovery.spec.ts:48-57,218,243,301,326,471,544,549,637; test/e2e/support/routes.ts:39-53"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "disposition": "fix",
+      "confidence": 86,
+      "summary": "Disposition: fix for shared session/visibility and verification/DB setup flows; remaining low-risk cleanup may follow up. New specs re-implement core harness flows multiple times with drift: triggerVisibilityRefresh appears in 7 specs with two behaviors, verifyUserEmail in 5, clearActiveEventRows and insertMovie duplicated, pushClientRoute has 3 variants, session payloads are duplicated, and captureConsole copies duplicate support diagnostics with differing formatting. Consequence: fragile session transition contract spread across copies, and drift already caused F2. Fix direction: move triggerVisibilityRefresh, session payload builders, verifyUserEmail, clearActiveEventRows/insertMovie, and pushClientRoute into support next to email.ts and routes.ts, keeping spec-specific assertions local and avoiding a page-object framework; consolidate captureConsole with shared diagnostics where straightforward.",
+      "evidence": "triggerVisibilityRefresh definitions at test/e2e/public-shell.spec.ts:98, changelog.spec.ts:48, faq.spec.ts:79, install.spec.ts:198, home.spec.ts:135, events.spec.ts:90, what-to-watch.spec.ts:79; public-shell/changelog/faq/install variants fetch and write auth state while home/events/what-to-watch variants only dispatch visibilitychange. verifyUserEmail duplicated at home.spec.ts:162, events.spec.ts:108, what-to-watch.spec.ts:97, profile-access/account-email variants. clearActiveEventRows at home.spec.ts:236, events.spec.ts:228, what-to-watch.spec.ts:144; insertMovie at events.spec.ts:238, what-to-watch.spec.ts:168; pushClientRoute at events.spec.ts:155, profile-access.spec.ts:15, role-access.spec.ts:17; captureConsole at public-shell.spec.ts:23, faq.spec.ts:10, changelog.spec.ts:10, install.spec.ts:112.",
+      "location": "test/e2e/public-shell.spec.ts:23,98; test/e2e/changelog.spec.ts:10,48; test/e2e/faq.spec.ts:10,79; test/e2e/install.spec.ts:112,198; test/e2e/home.spec.ts:135,162,236; test/e2e/events.spec.ts:90,108,155,228,238; test/e2e/what-to-watch.spec.ts:79,97,144,168; test/e2e/profile-access.spec.ts:15; test/e2e/role-access.spec.ts:17"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "disposition": "advisory",
+      "confidence": 92,
+      "summary": "Disposition: advisory (follow-up cleanup; does not block this ticket). isUniqueConstraintError is copied verbatim between the new duplicate-invite handler and movie-catalog.server.ts. Consequence: duplicate logic can drift if P2002 handling changes. Fix direction: extract a shared server utility under src/server/utils and import it from both handlers during a later cleanup, or keep the approved local pattern as the spec directs; do not expand production touchpoints in this ticket solely for extraction.",
+      "evidence": "src/server/api/admin/users/index.post.ts:7-14 duplicates src/server/utils/movie-catalog.server.ts:75-84 verbatim. Spec line 23 says to follow the check pattern in movie-catalog.server.ts:77-84, so copying the pattern was the approved touchpoint instruction.",
+      "location": "src/server/api/admin/users/index.post.ts:7-14; src/server/utils/movie-catalog.server.ts:75-84; docs/specs/2027-01-01-playwright-parity.md:23"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review was read-only: no code, git state, or tracker state was changed; no test suite or build was rerun by the judge. Test and UX counts come from the implement report and the repository contents inspected statically.",
+      "impact": "medium",
+      "validation": "After fixes, rerun pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build, then run fresh review round 2."
+    },
+    {
+      "text": "The events page hydration fix is small and mirrors the existing watch-list page pattern, and it is needed to satisfy zero hydration diagnostics without adding an unapproved browser-message allowance, but the approved plan/spec process still requires either a plan/spec touchpoint update or revert plus separate ticket.",
+      "impact": "medium",
+      "validation": "Human/write-plan decision on F1, then updated plan/spec or reverted production file with #245/#254 acceptance still passing."
+    },
+    {
+      "text": "The sequential findFirst duplicate-log guard is the approved design and its concurrent-request race is a residual tradeoff rather than a defect for this ticket; strict uniqueness would require a new design decision such as a partial unique index or transaction/lock.",
+      "impact": "low",
+      "validation": "Track as a follow-up design question if product requires strict concurrent duplicate prevention."
+    }
+  ],
+  "openQuestions": [
+    "Should the src/pages/events/[slug].vue hash-highlight hydration fix be approved by updating plan and spec touchpoints and behavior text, or reverted and tracked in a separate ticket?",
+    "Should duplicate movie log uniqueness be hardened for concurrent requests in a follow-up with a database constraint/migration or transaction/lock, or is the approved sequential findFirst guard the accepted product tradeoff?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Judge directly verified F1 in the diff and plan/spec touchpoints and stop condition, F2 in the public-shell helper and nuxt-auth visibility handler, F3 in the What to Watch page and test, F4 in email.ts, F5 in auth-recovery.spec.ts and support/routes.ts, F6 across the spec files, and F7 in both handlers. The concurrency race was evaluated against the explicit plan/spec findFirst/no-migration decision and rejected as a ticket defect but retained as a follow-up design question. Residual risks: no test or browser run was executed during review; test and UX counts rely on the implement report; CI has not run; the direct auth-state helper and concurrency follow-up remain until fixes land; first review round. No required audit is missing for the four default lenses; the reviewer received no separate security-lens narrative beyond the concurrency finding noted for adjudication, which the judge evaluated directly against the diff and approved plan. What would raise confidence: apply F1-F6 fixes, rerun targeted and full suites in CI, and run fresh review round 2.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "F1 is an unapproved production behavior/scope change in src/pages/events/[slug].vue outside approved plan and spec touchpoints; skill routing sends behavior or scope changes to write-plan and the human for approval or revert.",
+      "Open question on whether the events hydration fix should be authorized in the plan/spec or moved to a separate ticket, and whether concurrency hardening for duplicate log is a follow-up design decision."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 9,
+    "review.findings_accepted": 7,
+    "review.findings_rejected": 1,
+    "review.confidence": 87,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

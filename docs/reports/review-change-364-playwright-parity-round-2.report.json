@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/364-playwright-parity",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a against base aafd5caaec231b81bd5375c49ca09755f2bdbf3e on branch feat/364-playwright-parity at .worktrees/feat/364-playwright-parity. Current HEAD 7d978acb3880c20a5b3709cfaac3f469775e1dec adds only docs/reports/implement-ticket-364-playwright-parity-review-1.report.json after the reviewed code head. Worktree clean at review time (only review reports ignored)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report: pass/proceed, confidence 86, findings 0, audits_missing 0. Spec challenge round 4 report: pass/proceed, confidence 88, findings 0, audits_missing 0. Both are active with recorded human approvals for option A scope change and Slice 6 review-fix work. Implement report records pnpm test 46 files/332 tests, targeted E2E 151 passed, full pnpm test:e2e 221 passed/0 skipped in 3.5m, UX 60 entries/474 checks/0 failed/0 stale, typecheck/lint/build pass."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four required lenses ran in fresh context: behavior and plan conformance (0 findings), architecture and maintainability (3 findings), tests and edge cases (0 findings), security and data safety (0 findings). No risk-specific lens was required beyond the default four for this test-port and small-handler change."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge read skill contract, ticket #364 context, active plan docs/plans/2027-01-02-playwright-parity-review-1.md, active spec docs/specs/2027-01-02-playwright-parity-review-1.md, plan challenge round 3, spec challenge round 4, review round 1 report, implement report, and directly inspected test/e2e/support/data.ts, support/email.ts, home.spec.ts:145-205, movie-search.spec.ts:755-840, public-shell.spec.ts:1-75, install.spec.ts:1-125, faq.spec.ts:1-30, and full diff inventory aafd5ca..64dd867. No duplicates among the three architecture findings. Accepted 3 findings, all low advisory outside required ticket fixes; rejected 0; confidence 91."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings rejected. No duplicate findings required merging: ARCH-1 (data SQL helper reuse), ARCH-2 (install stub duplication), and ARCH-3 (email poll error translation) cover distinct files and failure modes."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens reported no findings, and judge accepted that evaluation. Verified review round 1 findings F1-F6 addressed within approved plan/spec: events page hydration fix authorized by plan line 122 and spec touchpoints; public-shell/changelog/faq/install use shared session helpers with visibility-only refresh and no direct session fetch or payload auth-state writes; What to Watch failed-add retry test at what-to-watch.spec.ts uses route fallback and proves 200, DB row, cleared error, hidden add button, editor tooltip; support/email.ts translates poll timeout to No Mailjet message; auth-recovery uses shared mockJsonRoute at 8 sites; shared support/session.ts and support/data.ts hold removed helper copies with HOME_EDITOR_SESSION intentionally local; F7 advisory unchanged. Mappings #234-#255, expected test count 221, 46 Vitest files, 281 UX baselines including three #371 entries, UX 60/474, Cypress removal and current doc updates were spot-checked statically and are consistent with plan and spec."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Accepted ARCH-1 and ARCH-2 as low advisory component-reuse gaps outside required Slice 6 helper scope. Slice 6 explicitly named helper removals for session/verification/router-push/data cleanup in specific specs and the static check list; home.spec.ts seedMovie and movie-search.spec.ts raw Movie SQL are not named copies of the shared insertMovie/clearActiveEventRows exports, and addStandaloneStub/waitForInstallPageMounted duplication predates the review-fix slice and sits outside approved touchpoints. Accepted ARCH-3 as low advisory diagnostic quality in support/email.ts. None indicates a boundary break or contract drift inside the reviewed fixes; shared helpers introduced in Slice 6 match existing support module patterns."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens reported no findings and judge accepted. Direct inspection confirms support/email.ts catch wraps expect.poll and throws recipient/status-specific missing-message error, including after a non-matching poll result; session.ts refresh helpers wait for real /api/auth/session responses under mocks; data.ts console helpers preserve install baseline. Implement report and existing .e2e/results.json support 221 Playwright passed/0 skipped and UX 60/474/0 failed/0 stale with expected counts unchanged from prior approved head. ARCH-3 notes a masked non-timeout helper failure affects only diagnostic clarity, not pass/fail correctness. No suite was rerun during this review."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens reported no findings and judge accepted. Reviewed changes are test support and test-only SQL against the disposable E2E database; no production handlers, schema, migrations, secrets, authorization middleware, or live external service calls changed since review round 1 fixes. Duplicate-log sequential findFirst guard remains the approved tradeoff with concurrency hardening explicitly a follow-up outside this ticket. Session mocks stay narrow with real verification and real-server checks retained; no direct fetch or state writes remain."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ARCH-1",
+      "severity": "low",
+      "summary": "Disposition: advisory (optional follow-up helper reuse; do not expand this ticket). home.spec.ts reimplements movie insertion with a different column shape and movie-search.spec.ts duplicates active-event cleanup and inserts Movie rows from scratch with now() instead of the shared fixed timestamp, bypassing clearActiveEventRows and insertMovie from support/data.ts. Consequence is four copies of the Movie column list and inconsistent fixture timestamps/cleanup. Fix direction: move those spec setup paths onto shared insertMovie/clearActiveEventRows helpers in a later cleanup while preserving each spec's fixed UUID and watch-list needs, or extend the helpers with optional id/timestamp overrides.",
+      "evidence": "Shared helpers at test/e2e/support/data.ts:11-52. home.spec.ts:155-198 defines local seedMovie with raw Movie insert and seeder loops. movie-search.spec.ts:768-833 repeats active-event deletes and raw Movie inserts with now() at :786-795 and :818-827. Slice 6 spec lines 230-234 named specific local helper removals and static grep targets rather than these inline SQL setups, so this is outside required review-fix scope.",
+      "location": "test/e2e/home.spec.ts:155-198; test/e2e/movie-search.spec.ts:768-833; test/e2e/support/data.ts:11-52"
+    },
+    {
+      "id": "ARCH-2",
+      "severity": "low",
+      "summary": "Disposition: advisory (optional follow-up helper reuse; do not expand this ticket). addStandaloneStub is defined in public-shell.spec.ts, install.spec.ts, and faq.spec.ts with two implementations (faq copies the standalone-only stub directly, install wraps addDisplayModeStub), and waitForInstallPageMounted is copied between public-shell.spec.ts and install.spec.ts. Consequence is duplicated install-mode simulation that can drift if matchMedia stubbing changes. Fix direction: extract the install-mode stub and mounted-wait into a small shared support helper used by the three specs in a later cleanup.",
+      "evidence": "Definitions at test/e2e/public-shell.spec.ts:28-62, test/e2e/install.spec.ts:35-115 (addDisplayModeStub at :35-64, addStandaloneStub at :66-68, waitForInstallPageMounted at :111-115), test/e2e/faq.spec.ts:13-24. Spec Slice 6 lists shared session/data modules and specific helper removals but does not require consolidating install simulation helpers; both implementations were introduced before the review-fix slice.",
+      "location": "test/e2e/public-shell.spec.ts:28-62; test/e2e/install.spec.ts:35-115; test/e2e/faq.spec.ts:13-24"
+    },
+    {
+      "id": "ARCH-3",
+      "severity": "low",
+      "summary": "Disposition: advisory (diagnostic-quality follow-up in a test helper; does not require a fix for this ticket). waitForMailjetMessage catches every thrown error around expect.poll and rewrites it as No Mailjet message for <to>, so a WireMock request failure or runtime bug inside getMailjetMessages is reported as a missing message instead of surfacing the underlying error. The failure still fails the test as intended, and the approved spec only required translating the poll timeout into the missing-message diagnostic. Fix direction: narrow the catch to timeout errors or use an explicit deadline loop that rethrows helper/transport errors unchanged while preserving the recipient and optional status message on timeout.",
+      "evidence": "test/e2e/support/email.ts:12-32 wraps expect.poll(getMailjetMessages...).toBe(true) in try/catch and throws missingMessage on any caught error. Spec test 30 line 233 asks to confirm timeout throws No Mailjet message with optional status; plan line 102 states a poll timeout is converted. Behavior lens verified the timeout path, so this is optional hardening rather than a spec deviation.",
+      "location": "test/e2e/support/email.ts:12-32; docs/specs/2027-01-02-playwright-parity-review-1.md:233"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review was read-only: no code, git state, or tracker state was changed; no test suite or build was rerun by the judge. Test and UX counts come from the implement report and existing .e2e/results.json inspected statically.",
+      "impact": "medium",
+      "validation": "CI should run pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build on this head before merge."
+    },
+    {
+      "text": "The three accepted findings are optional advisory cleanups outside the approved Slice 6 review-fix scope; none is required to satisfy approved plan/spec acceptance criteria for ticket #364.",
+      "impact": "low",
+      "validation": "If desired, capture ARCH-1, ARCH-2, and ARCH-3 as follow-up ideas after this review; do not route them back through write-spec for this ticket."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Round 2 judge evaluated all four default lenses against plan and spec revision 1, previous review round 1 findings F1-F7, and code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a. Directly inspected reviewed helper code, affected specs, plan/spec Slice 6 requirements, and diff scope. Behavior, tests, and security lenses reported no findings; the three architecture findings were checked against source lines and are low-impact optional reuse or diagnostic cleanups outside required ticket fixes. Residual risks: no test or browser run was executed during this review; counts rely on the implement report and .e2e/results.json; CI has not run on these commits; advisory duplication remains until optionally cleaned up. Missing audits: none required for this stage. What would raise confidence: CI E2E pass on this head and later issue readbacks.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 3,
+    "review.findings_accepted": 3,
+    "review.findings_rejected": 0,
+    "review.confidence": 91,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

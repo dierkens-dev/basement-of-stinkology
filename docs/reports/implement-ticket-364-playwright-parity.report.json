@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #364 via gh (OPEN, stage:implement, direct ticket with Source artifact None), active plan docs/plans/2027-01-01-playwright-parity.md (recorded sha256 af747de60d0b708c9e425c3e77a92b2db957312813a1d635dfedc834824c3f4f), active spec docs/specs/2027-01-01-playwright-parity.md (recorded sha256 6e78db2835038229ee4d0e53cc05f721a54d41b2fa14f867aac2211c9aa2c30d), AGENTS.md, and docs/agents/issue-tracker.md. Checkout matches recorded worktree branch feat/364-playwright-parity at .worktrees/feat/364-playwright-parity. Plan was approved by Chris at 2027-01-01T21:02:23.879Z and spec at 2027-01-02T00:15:22.618Z."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2027-01-01-playwright-parity-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge report docs/reports/challenge-artifact-spec-2027-01-01-playwright-parity-round-10.report.json: pass/proceed, confidence 85, findings 0, missing audits 0. Both artifacts are status active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Wrote the new duplicate-invite and duplicate-log unit tests first; test/unit/admin-users.spec.ts and test/unit/movie-routes.spec.ts failed 2 tests before the server changes because the invite handler rethrew P2002 and the log handler created a viewing instead of returning 409. Wrote all new Playwright/Vitest specs from the approved spec before running the suite. The first full Playwright run passed 208 of 221 tests; 13 adaptation failures were fixed in test code (real watch-list context, duplicate sr-only selector matching ancestor span, Postgres timestamp without time zone read via to_char, drawer transition polling, modal backdrop pointer hit-testing, public sign-in existence matching multiple shell links, install guest session active-event mocking) plus a production events page hash-badge hydration mismatch surfaced by #245/#254."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed (baseline 43 files / 321 tests). pnpm test:e2e: 221 passed, 0 skipped in 3.0m; scripts/check-e2e-results.mjs returned ok for 221 passed / 0 skipped; UX report 60 entries, 474 checks, 0 failed, 0 stale baselines, with matched baselines including the three additive #371 unverified-editor records. Targeted runs of the five initially failing spec files passed 86/86 before the final full run."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0; pnpm test exit 0 (46 files / 332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX report 60/474/0 failed/0 stale); prettier check passed on changed files; test ! -e cypress && test ! -e cypress.config.ts passed; git grep -n -i cypress excluding historical docs returned no matches; pnpm exec cypress --version reports command not found; git diff --check clean."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code and test head 999444f77a2bf4cb9e04d6066774bcd853c6127b. This implement report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Implemented the approved spec: duplicate invite 400 form error in src/server/api/admin/users/index.post.ts with unit coverage; duplicate log 409 guard in src/server/api/movies/log.post.ts with unit coverage; moved active-event-response, home-preview, and watch-list-response specs to Vitest; ported all 19 Cypress specs into Playwright specs and consolidated add-movie/log-movie/movie-dto-ui into 19 movie-search tests; added unverifiedEditor fixture and three additive #371 UX baselines; added support/email.ts and support/routes.ts, status-aware WireMock Mailjet journal, exact route-mock/session/allowance recipes, and issue-mapped flows #234-#255 with #239 obsolete and #240 duplicate of #241; deleted all Cypress specs/config/support/dependency/scripts/workspace/dockerignore/eslint/gitignore entries and updated current docs and lockfile. One small supporting production fix was required outside the listed touchpoints: src/pages/events/[slug].vue now initializes the hash highlight id on mount like users/me/watch-list.vue, eliminating a Nuxt hydration mismatch on the #245/#254 hash-return flows so the approved tests pass browser diagnostics without adding an unapproved console allowance."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The events page hash-highlight hydration fix in src/pages/events/[slug].vue mirrors the existing watch-list page pattern and changes only when the new badge is applied (after mount), not product behavior.",
+      "impact": "low",
+      "validation": "events.spec.ts #245 and #254 pass with zero browser diagnostics; full pnpm test:e2e and UX report pass."
+    },
+    {
+      "text": "Issue #234-#255 comment/closure readbacks and CI E2E confirmation remain for the later release/validation workflow; local full-suite checks are green but the branch has not been pushed or run in CI.",
+      "impact": "medium",
+      "validation": "Run CI E2E after push and perform gh issue readbacks confirming #234-#255 closed with spec links or duplicate/obsolete notes after the full suite passes in CI."
+    },
+    {
+      "text": "The single-worker 221-test Playwright suite ran in 3.0 minutes locally including build and UX audit, with zero skipped and stable deterministic results.",
+      "impact": "low",
+      "validation": "CI E2E job timeout and runtime should be observed after push."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All spec test cases and local verification commands pass: pnpm test 46 files/332 tests, pnpm test:e2e 221 passed/0 skipped in 3.0m, UX report 60 entries/474 checks/0 failed/0 stale, typecheck, lint, build, frozen-lockfile install, Cypress removal scan, and formatting. No missing audits. Residual risks: CI run not yet observed; #234-#255 issue readbacks/closures await CI as specified; new Playwright helper and route-mock recipes are validated locally but not yet in CI. What would raise confidence: CI E2E pass and issue mapping readbacks during later gate work.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 2,
+    "implement.tests_passed": 332,
+    "implement.files_changed": 66,
+    "implement.fix_round": 2,
+    "implement.confidence": 92,
+    "implement.audits_missing": 0
+  }
+}

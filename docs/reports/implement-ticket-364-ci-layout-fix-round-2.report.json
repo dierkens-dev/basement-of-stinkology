@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Reopened implementation for the Chris-approved Linux CI layout fix and rerun. Active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871) and active spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba) remain approved; the fixes preserve the approved public shell behavior and test assertions."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge docs/reports/challenge-artifact-spec-2027-01-02-playwright-parity-review-1-round-4.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "GitHub PR E2E run 53244904401 job 164888517046 failed 2 of 221 on Linux: test/e2e/public-shell.spec.ts:1329 header expected <= 304, received 313 at 304px viewport; test/e2e/public-shell.spec.ts:1595 drawer panel expected 252, received 237 under classic scrollbars. Pre-report review lenses then identified two refinements before final review: header padding must use the header container query rather than a viewport media query, and the drawer assertion must keep an independent viewport-span check. Both were applied before recording implementation."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed. Full pnpm test:e2e: 221 passed, 0 skipped in 4.1m; E2E results ok; UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines. Targeted public-shell header and drawer tests passed before the full run. The 303/304 font boundary, narrow viewport assertions, drawer reachability, and scrollbar-aware width checks all pass."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (46 files/332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX 60/474/0 failed/0 stale); git diff --check clean."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Final CI layout fix code and test head 21e83cc4fdb7bd561335b24da921355743379765. This report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only the narrow public shell CI fixes changed: src/components/PublicHeader.vue adds @max-[20rem]:px-2 to the public navbar container so padding tracks the @container header width below 320px while the 303/304 brand container query stays intact; test/e2e/public-shell.spec.ts compares drawer panel width with Math.min(320, side.clientWidth) for classic scrollbars and adds an independent sideWidth === root clientWidth check so the drawer container still must span the viewport. No product behavior, test count, UX baseline, handler, or config changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The two Linux CI failures came from font metrics and scrollbar width rather than stale expectations or a product regression.",
+      "impact": "medium",
+      "validation": "CI failure context and trace show 313px header at 304px viewport and 237px drawer panel against root clientWidth 252; rerun PR E2E on Linux confirms the fix."
+    },
+    {
+      "text": "Header padding and brand sizing both use the header container width, avoiding a viewport/container mismatch when a classic root scrollbar reduces header width.",
+      "impact": "low",
+      "validation": "Component uses @container with @max-[20rem]:px-2 and @max-[19rem]:px-1 @max-[19rem]:text-xs; all Playwright narrow viewport and boundary checks pass with UX report zero failed checks or stale baselines."
+    },
+    {
+      "text": "The drawer container fills the viewport root width while its own vertical scrollbar narrows only its content box, which is why panel width uses side.clientWidth and sideWidth still equals root clientWidth.",
+      "impact": "low",
+      "validation": "The drawer test passed across all configured narrow and short viewports locally; Linux CI rerun verifies classic scrollbar behavior."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Final failing CI assertions are addressed at code head 21e83cc4fdb7bd561335b24da921355743379765, including the container-query header padding and independent drawer viewport-span check raised before final review. Full local checks pass: Vitest 46/332, Playwright 221/0 skipped, UX 60/474/0 failed/0 stale, typecheck, lint, build, and diff check. Residual risk is GitHub Linux E2E confirming the fix on rerun, followed by fresh review, validation, and release readiness evidence. What would raise confidence: green PR E2E on Linux.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 2,
+    "implement.tests_passed": 221,
+    "implement.files_changed": 2,
+    "implement.fix_round": 3,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}

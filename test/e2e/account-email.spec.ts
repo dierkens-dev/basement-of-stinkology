@@ -1,30 +1,14 @@
-import { getEmulatorUser } from "./support/auth-emulator";
 import { getDb } from "./support/db";
+import { waitForMailjetMessage } from "./support/email";
 import { E2E_PASSWORD, TEST_USERS } from "./support/fixtures-data";
+import { verifyUserEmail } from "./support/session";
 import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-import {
-  extractActionLink,
-  getMailjetMessages,
-  type MailjetMessage,
-} from "./support/wiremock";
-
-async function waitForMailjetMessage(to: string): Promise<MailjetMessage> {
-  let match: MailjetMessage | undefined;
-  await expect
-    .poll(async () => {
-      const messages = await getMailjetMessages();
-      match = messages.find((message) => message.to === to);
-      return Boolean(match);
-    })
-    .toBe(true);
-  if (!match) throw new Error(`No Mailjet message for ${to}`);
-  return match;
-}
+import { extractActionLink } from "./support/wiremock";
 
 test("admin invite email-link sign-in", async ({ harness }) => {
   const { context, page } = await harness.asUser("admin");
@@ -32,25 +16,27 @@ test("admin invite email-link sign-in", async ({ harness }) => {
   await page.goto("/admin/users/invite-user");
   await waitForHydration(page);
   await page.locator('input[name="email"]').fill(inviteEmail);
-  await page.locator('select[name="role"]').selectOption("VIEWER");
+  await page.locator('select[name="role"]').selectOption("EDITOR");
   await page.getByRole("button", { name: "Invite" }).click();
   await page.waitForURL((url) => url.pathname === "/admin/users");
 
   const db = getDb();
   const invited = await db.query(
-    'select "emailVerified" from "User" where email = $1',
+    'select "emailVerified", role from "User" where email = $1',
     [inviteEmail],
   );
   expect(invited.rows[0]?.emailVerified).toBe(false);
+  expect(invited.rows[0]?.role).toBe("EDITOR");
 
   const adminUsersResponse = await context.request.get("/api/admin/users");
   const adminUsers = (await adminUsersResponse.json()) as Array<{
     email: string;
     isRegistered: boolean;
+    role: string;
   }>;
-  expect(
-    adminUsers.find((user) => user.email === inviteEmail)?.isRegistered,
-  ).toBe(false);
+  const invitedUser = adminUsers.find((user) => user.email === inviteEmail);
+  expect(invitedUser?.isRegistered).toBe(false);
+  expect(invitedUser?.role).toBe("EDITOR");
 
   const message = await waitForMailjetMessage(inviteEmail);
   expect(message.subject).toBe(
@@ -70,17 +56,23 @@ test("admin invite email-link sign-in", async ({ harness }) => {
   ).toBeVisible();
 
   const verified = await db.query(
-    'select "emailVerified" from "User" where email = $1',
+    'select "emailVerified", role from "User" where email = $1',
     [inviteEmail],
   );
   expect(verified.rows[0]?.emailVerified).toBe(true);
+  expect(verified.rows[0]?.role).toBe("EDITOR");
   const refreshedAdminUsers = (await (
     await context.request.get("/api/admin/users")
-  ).json()) as Array<{ email: string; isRegistered: boolean }>;
-  expect(
-    refreshedAdminUsers.find((user) => user.email === inviteEmail)
-      ?.isRegistered,
-  ).toBe(true);
+  ).json()) as Array<{
+    email: string;
+    isRegistered: boolean;
+    role: string;
+  }>;
+  const refreshedInvitedUser = refreshedAdminUsers.find(
+    (user) => user.email === inviteEmail,
+  );
+  expect(refreshedInvitedUser?.isRegistered).toBe(true);
+  expect(refreshedInvitedUser?.role).toBe("EDITOR");
 });
 
 test("password reset and new-password sign-in", async ({
@@ -142,50 +134,36 @@ test("password reset and new-password sign-in", async ({
 });
 
 test("email verification action link", async ({ harness }) => {
-  const { context, page } = await harness.asUser("admin");
-  await page.goto("/admin/users");
-  await waitForHydration(page);
-  await page
-    .locator(
-      `a[href^="/admin/users/send-verification-email"][href*="${TEST_USERS.unverified.id}"]`,
-    )
-    .click();
-  await page.waitForURL((url) =>
-    url.pathname.startsWith("/admin/users/send-verification-email"),
-  );
-  await page.getByRole("button", { name: "Confirm" }).click();
-  await page.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(TEST_USERS.unverified.email);
-  expect(message.subject).toBe(
-    "Verify your email for the Basement of Stinkology",
-  );
-  const link = extractActionLink(message.text);
-  expect(link).toMatch(/\/users\/profile\/action\?/);
-  expect(link).toContain("mode=verifyEmail");
-
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-  expect(new URL(guestPage.url()).searchParams.get("email")).toBe(
-    TEST_USERS.unverified.email,
-  );
+  const { context } = await harness.asUser("admin");
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverified.email,
+    userId: TEST_USERS.unverified.id,
+  });
 
   const db = getDb();
   const verified = await db.query(
-    'select "emailVerified" from "User" where id = $1',
+    'select "emailVerified", role from "User" where id = $1',
     [TEST_USERS.unverified.id],
   );
   expect(verified.rows[0]?.emailVerified).toBe(true);
-  expect(
-    (await getEmulatorUser(TEST_USERS.unverified.email)).emailVerified,
-  ).toBe(true);
+  expect(verified.rows[0]?.role).toBe("VIEWER");
   const adminUsers = (await (
     await context.request.get("/api/admin/users")
-  ).json()) as Array<{ email: string; isRegistered: boolean }>;
-  expect(
-    adminUsers.find((user) => user.email === TEST_USERS.unverified.email)
-      ?.isRegistered,
-  ).toBe(true);
+  ).json()) as Array<{ email: string; isRegistered: boolean; role: string }>;
+  const verifiedUser = adminUsers.find(
+    (user) => user.email === TEST_USERS.unverified.email,
+  );
+  expect(verifiedUser?.isRegistered).toBe(true);
+  expect(verifiedUser?.role).toBe("VIEWER");
+
+  const { page: viewerPage } = await harness.asUser("unverified");
+  await viewerPage.goto("/");
+  await waitForHydration(viewerPage);
+  await expect(viewerPage.locator('[data-cy="home-hub"]')).toBeVisible();
+  await expect(
+    viewerPage.locator(".alert-warning", { hasText: "Verify your email" }),
+  ).toHaveCount(0);
+  await expect(
+    viewerPage.locator('[data-cy="resend-verification"]'),
+  ).toHaveCount(0);
 });

@@ -29,6 +29,13 @@ export const TEST_USERS = {
     emailVerified: false,
     hasFirebaseAccount: true,
   },
+  unverifiedEditor: {
+    id: "44444444-4444-4444-8444-444444444445",
+    email: "unverified-editor@example.test",
+    role: "EDITOR",
+    emailVerified: false,
+    hasFirebaseAccount: true,
+  },
   invited: {
     id: "55555555-5555-4555-8555-555555555555",
     email: "invited@example.test",
@@ -45,6 +52,7 @@ export const CREDENTIAL_USER_KEYS = [
   "editor",
   "viewer",
   "unverified",
+  "unverifiedEditor",
 ] as const satisfies readonly CredentialUserKey[];
 
 export const TEST_EVENTS = {
