@@ -1546,6 +1546,12 @@ test("keeps signed-in drawer reachable on short viewports", async ({
       const panel = side.querySelector(":scope > ul") as HTMLElement;
       const panelRect = panel.getBoundingClientRect();
       const panelStyle = getComputedStyle(panel);
+      const probe = document.createElement("div");
+      probe.style.cssText =
+        "position:fixed;top:0;left:0;width:100%;height:0;visibility:hidden;pointer-events:none";
+      document.body.append(probe);
+      const viewportWidth = Math.round(probe.getBoundingClientRect().width);
+      probe.remove();
       const contentWidth =
         panel.clientWidth -
         parseFloat(panelStyle.paddingLeft) -
@@ -1573,6 +1579,7 @@ test("keeps signed-in drawer reachable on short viewports", async ({
         right: rect.right,
         sideWidth: Math.round(rect.width),
         clientWidth: root.clientWidth,
+        viewportWidth,
         panelLeft: panelRect.left,
         panelRight: panelRect.right,
         panelWidth: Math.round(panelRect.width),
@@ -1603,7 +1610,7 @@ test("keeps signed-in drawer reachable on short viewports", async ({
     expect(metrics.bottom).toBe(metrics.innerHeight);
     expect(metrics.left).toBeGreaterThanOrEqual(0);
     expect(metrics.right).toBeLessThanOrEqual(metrics.clientWidth);
-    expect(metrics.sideWidth).toBe(metrics.clientWidth);
+    expect(metrics.sideWidth).toBe(metrics.viewportWidth);
     expect(metrics.panelLeft).toBeGreaterThanOrEqual(0);
     expect(metrics.panelRight).toBeLessThanOrEqual(metrics.clientWidth);
     expect(metrics.panelWidth).toBe(metrics.minWidth);
