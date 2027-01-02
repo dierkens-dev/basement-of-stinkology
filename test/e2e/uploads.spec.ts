@@ -69,6 +69,10 @@ test("backdrop upload stores object and updates URL", async ({ harness }) => {
   expect(event.backdropUrl).toBe(
     `https://storage.googleapis.com/bos-e2e-assets/${expectedPath}`,
   );
+  await waitForHydration(page);
+  await expect
+    .poll(async () => page.locator("div.hero").getAttribute("style"))
+    .toContain(event.backdropUrl ?? "");
   const object = await getObject(expectedPath);
   expect(object.status).toBe(200);
   expect(object.contentType).toContain("image/png");

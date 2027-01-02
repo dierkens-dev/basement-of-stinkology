@@ -1,7 +1,20 @@
 <script lang="ts" setup>
 import { isAdmin, isEditor } from "~/services/prisma.client";
 
-const { params, hash } = useRoute();
+const route = useRoute();
+const { params } = route;
+const isNewId = ref<string | null>(null);
+
+onMounted(() => {
+  isNewId.value = route.hash.replace("#", "");
+});
+
+watch(
+  () => route.hash,
+  (hash) => {
+    isNewId.value = hash.replace("#", "");
+  },
+);
 
 const slug = params.slug;
 
@@ -231,7 +244,7 @@ const user = computed(() => authData.value?.user);
               :key="movie.id"
               tabindex="0"
               :movie="movie"
-              :is-new="hash.replace('#', '') === movie.id"
+              :is-new="isNewId === movie.id"
               class="group"
             >
               <div

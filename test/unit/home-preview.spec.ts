@@ -1,5 +1,4 @@
-/// <reference types="cypress" />
-
+import { describe, expect, it } from "vitest";
 import { buildHomePreview } from "../../src/features/movies/home-preview";
 
 const previewFixture = {
@@ -69,7 +68,7 @@ describe("Home preview transform", () => {
   it("strips full member records and limits to 3 unwatched movies", () => {
     const result = buildHomePreview(previewFixture);
 
-    expect(result).to.deep.equal([
+    expect(result).toEqual([
       {
         movieId: "m1",
         title: "Movie One",
@@ -93,12 +92,12 @@ describe("Home preview transform", () => {
       },
     ]);
     const serialized = JSON.stringify(result);
-    expect(serialized).not.to.contain("hidden");
-    expect(serialized).not.to.contain("email");
-    expect(serialized).not.to.contain("role");
-    expect(serialized).not.to.contain("users");
-    expect(serialized).not.to.contain("Movie Four");
-    expect(serialized).not.to.contain("Watched Movie");
+    expect(serialized).not.toContain("hidden");
+    expect(serialized).not.toContain("email");
+    expect(serialized).not.toContain("role");
+    expect(serialized).not.toContain("users");
+    expect(serialized).not.toContain("Movie Four");
+    expect(serialized).not.toContain("Watched Movie");
   });
 
   it("filters watched movies before slicing to 3", () => {
@@ -112,15 +111,11 @@ describe("Home preview transform", () => {
       },
     });
 
-    expect(result.map((item) => item.movieId)).to.deep.equal([
-      "m1",
-      "m2",
-      "m3",
-    ]);
+    expect(result.map((item) => item.movieId)).toEqual(["m1", "m2", "m3"]);
   });
 
   it("returns an empty list for empty results", () => {
-    expect(buildHomePreview({ results: {} })).to.deep.equal([]);
+    expect(buildHomePreview({ results: {} })).toEqual([]);
   });
 
   it("normalizes missing poster and releaseDate to null", () => {
@@ -138,7 +133,7 @@ describe("Home preview transform", () => {
           },
         },
       }),
-    ).to.deep.equal([
+    ).toEqual([
       {
         movieId: "bare",
         title: "Bare Movie",

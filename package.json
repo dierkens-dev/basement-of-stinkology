@@ -5,8 +5,6 @@
   "scripts": {
     "pulumi": "pulumi --cwd infrastructure/app",
     "build": "nuxt build",
-    "e2e": "cypress run",
-    "cypress": "cypress open",
     "test": "vitest run",
     "test:watch": "vitest",
     "dev": "nuxt dev",
@@ -39,7 +37,6 @@
     "@vue/test-utils": "^2.6.0",
     "@vueuse/core": "15.1.0",
     "@vueuse/nuxt": "15.1.0",
-    "cypress": "^16.7.0",
     "daisyui": "^5.8.3",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",

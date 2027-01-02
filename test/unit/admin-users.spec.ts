@@ -100,6 +100,35 @@ describe("admin user handlers", () => {
     );
   });
 
+  it("returns 400 form error for duplicate invite emails without sending or rollback", async () => {
+    const handler = await loadHandler("~/server/api/admin/users/index.post");
+    readBody.mockResolvedValue({
+      email: "existing@example.com",
+      role: "VIEWER",
+    });
+
+    for (const duplicateError of [
+      { code: "P2002" },
+      { cause: { code: "P2002" } },
+    ]) {
+      prisma.user.create.mockRejectedValueOnce(duplicateError);
+
+      await expect(
+        handler({ context: { user: { id: "admin-1" } } }),
+      ).rejects.toMatchObject({
+        statusCode: 400,
+        statusMessage: "Bad Request",
+        data: {
+          fieldErrors: {},
+          formErrors: ["Couldn't invite this user. Try again."],
+        },
+      });
+    }
+
+    expect(sendEmailInvitation).not.toHaveBeenCalled();
+    expect(prisma.user.deleteMany).not.toHaveBeenCalled();
+  });
+
   it("rolls back and returns 502 on generic invitation failure", async () => {
     const handler = await loadHandler("~/server/api/admin/users/index.post");
     const created = { id: "user-1", email: "person@example.com" };

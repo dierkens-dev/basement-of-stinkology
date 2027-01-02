@@ -3925,6 +3925,71 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
     reason:
       "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
   },
+  {
+    id: "ux-371-admin-users-admin-touch-target-unverified-editor-edit",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target: '[data-cy="admin-user-edit-44444444-4444-4444-8444-444444444445"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-unverified-editor-delete",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      '[data-cy="admin-user-delete-44444444-4444-4444-8444-444444444445"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
+  {
+    id: "ux-371-admin-users-admin-touch-target-unverified-editor-send-verification",
+    entry: "admin-users-admin",
+    viewports: [
+      "320x568",
+      "360x640",
+      "375x812",
+      "375x667",
+      "768x1024",
+      "1024x768",
+      "1099x800",
+      "1280x800",
+    ],
+    invariant: "touch-target",
+    target:
+      '[data-cy="admin-user-send-verification-44444444-4444-4444-8444-444444444445"]',
+    issue: 371,
+    issueUrl:
+      "https://github.com/dierkens-dev/basement-of-stinkology/issues/371",
+    reason:
+      "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
+  },
 ];
 
 const VALID_INVARIANTS: ReadonlySet<string> = new Set(UX_INVARIANTS);

@@ -1,10 +1,9 @@
-/// <reference types="cypress" />
-
+import { describe, expect, it } from "vitest";
 import { buildActiveEventResponse } from "../../src/features/events/active-event-response";
 
 describe("Active event response builder", () => {
   it("returns null for a missing active event row", () => {
-    expect(buildActiveEventResponse(null)).to.deep.equal({ data: null });
+    expect(buildActiveEventResponse(null)).toEqual({ data: null });
   });
 
   it("aggregates runtime safely and preserves summary fields", () => {
@@ -24,7 +23,7 @@ describe("Active event response builder", () => {
       },
     });
 
-    expect(result.data).to.deep.equal({
+    expect(result.data).toEqual({
       name: "Stinkfest 26",
       slug: "stinkfest-26",
       year: 2026,

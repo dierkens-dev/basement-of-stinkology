@@ -9,12 +9,16 @@ export type WiremockRequest = {
     bodyAsBase64?: string;
     headers?: Record<string, unknown>;
   };
+  response?: {
+    status?: number;
+  };
 };
 
 export type MailjetMessage = {
   to: string;
   subject: string;
   text: string;
+  status: number;
 };
 
 export async function resetWiremockJournal() {
@@ -97,6 +101,7 @@ export async function getMailjetMessages(): Promise<MailjetMessage[]> {
           to: message.To?.[0]?.Email ?? "",
           subject: message.Subject ?? "",
           text: message.TextPart ?? "",
+          status: entry.response?.status ?? 0,
         },
       ];
     } catch {

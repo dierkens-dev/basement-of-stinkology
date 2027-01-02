@@ -30,6 +30,22 @@ export default defineValidatedEventHandler(
     }
 
     const movie = await ensureMovie(moviedbId);
+
+    const existingViewing = await prisma.movieViewing.findFirst({
+      where: {
+        eventId: bosEvent.id,
+        movieId: movie.id,
+      },
+      select: { id: true },
+    });
+
+    if (existingViewing) {
+      throw createError({
+        statusCode: 409,
+        statusMessage: "Conflict",
+      });
+    }
+
     await ensureMovieWatchProviders(movie);
 
     const movieViewing = await prisma.movieViewing.create({
