@@ -1563,7 +1563,7 @@ test("keeps signed-in drawer reachable on short viewports", async ({
         panelLeft: panelRect.left,
         panelRight: panelRect.right,
         panelWidth: Math.round(panelRect.width),
-        minWidth: Math.min(320, root.clientWidth),
+        minWidth: Math.min(320, side.clientWidth),
         contentWidth,
         brandFontSize: Number.parseFloat(
           getComputedStyle(drawerBrand).fontSize,
