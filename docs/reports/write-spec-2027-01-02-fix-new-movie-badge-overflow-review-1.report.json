@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "docs/specs/2027-01-02-fix-new-movie-badge-overflow-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md is active review-fix revision 1, supersedes plan review-1, approved by Chris via Option A on 2027-01-02; plan challenge round 1 pass confidence 93 zero findings. Stage record at spec in ticket worktree feat/359-new-movie-badge-overflow."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-02-fix-new-movie-badge-overflow-review-2-round-1.report.json outcome pass/proceed confidence 93 with zero findings and zero missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current branch state: Card.vue line 18 root without indicator, line 23 badge class `badge badge-primary badge-lg absolute top-2 right-2 z-10`; layouts/default.vue:83-88 fixed navbar z-10 before main content, dropdowns z-[1] at :123/:185, PublicHeader.vue:38 z-[1]; fixed actions watch-list.vue:42 and events/[slug].vue:113,:157 at z-10; DaisyUI indicator.css prior indicator-item z-index 1; baselines.ts 276 records no issue 359; README.md:141 updated; .e2e/ux-report.json 60/474/0/0 276 matched no badge violations; review round 1 report records F1-F4; built CSS in .output contains .z-\\[1\\]{z-index:1} and .pointer-events-none{pointer-events:none}."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names only Card.vue line 23 badge class change from `badge badge-primary badge-lg absolute top-2 right-2 z-10` to `badge badge-primary badge-lg absolute top-2 right-2 z-[1] pointer-events-none`; verifies no edit expected for baselines.ts or README.md; explicitly excludes manifest, fixtures, invariants, component tests, Vitest config, package, lockfile, and F2-F4 coverage changes."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec defines 5 test cases with exact assertions and before/after failure paths: class/built CSS contract, scrolled F1 layering and pointer check via one-off Playwright elementFromPoint with z-10 control proving failure, existing UX audit 60/474/0/0 276 matched no badge violations, unit 43/321 and invariant tests, and deferred F2-F4 scope check."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec lists exact commands and expected outcomes: pnpm test 43 files/321 tests, pnpm typecheck exit 0, pnpm lint exit 0, pnpm build exit 0, pnpm test:e2e or E2E_SKIP_BUILD=1 pnpm test:e2e 44 passed/0 skipped with UX report 60 entries/474 checks/0 failed/0 stale baselines, report inspection checks, grep built CSS for z-[1] and pointer-events-none rules, one-off scrolled Playwright check, optional ux-invariants 11 passed."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec translation follows approved plan review-fix revision 1 and adds no new product/scope/behavior decisions; F2-F4 explicitly deferred per Chris Option A; challenge round 1 passed all 10 spec checklist ids with confidence 93 and no findings."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Tailwind z-[1] and pointer-events-none keep badge below fixed z-10 chrome and click-through while painting above the non-positioned poster.",
+      "impact": "medium",
+      "validation": "Run built CSS grep and scrolled Playwright elementFromPoint check during implementation."
+    },
+    {
+      "text": "The one-off Playwright scrolled check is verification evidence and is not committed as a test file per approved scope.",
+      "impact": "low",
+      "validation": "Record command/result in implementation report and keep test suite files unchanged."
+    },
+    {
+      "text": "Existing e2e harness remains available for rerun after class change.",
+      "impact": "low",
+      "validation": "Run E2E_SKIP_BUILD=1 pnpm test:e2e after pnpm build and inspect .e2e/ux-report.json."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context spec challenge round 1 passed all 10 checklist ids with confidence 93 and zero findings. Evidence tested includes active plan review-2 and its pass report, original spec, review round 1 and implementation reports, Card.vue, fixed chrome layers, DaisyUI indicator CSS, 276 baseline records no #359, README line 141, .e2e/ux-report.json counts, check-e2e-results script, and built CSS snippets. No missing audits. Risks left open: layering/click-through and geometry checked statically not re-rendered after class change; F2-F4 deferred by approval; deterministic e2e and scrolled browser check not rerun. What would raise confidence: implement Card.vue class change and rerun verification stack plus one-off scrolled check. Calibration uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 5,
+    "spec.touchpoints": 3,
+    "spec.confidence": 93,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

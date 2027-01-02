@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #359 via authenticated gh. Ticket has Problem, Intended outcome, Evidence, Constraints, Done criteria, Source artifact `None`, Manual QA, and Follow-up. Scope revision 1 is a gap route from stage spec after Chris chose `Drop component test (Recommended)` on 2027-01-02. Read the prior active plan, plan reports, AGENTS.md, docs/agents/issue-tracker.md, docs/agents/ui-guidelines.md, .agents/skills/primitive-first-ui/SKILL.md, GLOSSARY.md, docs/adr, and cited repo files. Stage record returned to plan with a gap reason and re-approved after revision."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified src/components/movie/Card.vue:16-35, three card callers (watch-list.vue:63-68, default-watch-list.vue:28-33, events/[slug].vue:228-234 and :337-344), DaisyUI 5.8.3 indicator.css translate rule, test/e2e/ux/manifest.ts:313-322, viewports, invariants.ts:206 and :440-511, baselines.ts:3394-3426, ux-invariants.spec.ts:61-92, unit/ux-baselines.spec.ts, test/e2e/README.md:141, scripts/check-e2e-results.mjs:93-94, docs/agents/ui-guidelines.md:68-78, verify-change-363 counts, CHANGELOG.md:5, tag v1.5.32, vitest.config.ts (only vueJsx plugin), package.json (no direct @vitejs/plugin-vue), pnpm-lock.yaml (transitive only), test/component/ and nuxt-stubs.ts (no .vue imports), and worktree HEAD ab54319 one docs commit above main aafd5ca. Ran pnpm test in the worktree: 43 files / 321 tests passed."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "The spec-stage gap was resolved by Chris on 2027-01-02 choosing `Drop component test (Recommended)`. No other human product, scope, behavior, or hard-to-reverse decisions remain. All routine choices are recorded in Decisions: absolute top-2 right-2 z-10 badge inside the relative card, drop indicator/indicator-item, remove both #359 baselines and update README current-debt sentence, no component test or Vitest config/dependency change, no new primitive, and no glossary or ADR edits. No additional grilling round was needed."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Revised plan at docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md has frontmatter date 2027-01-02, status active after human approval, Supersedes pointing at docs/plans/2027-01-01-fix-new-movie-badge-overflow.md, and sections Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices (1 vertical slice), Risks and stop points, and Open questions. Original plan status was updated to superseded without rewriting its body."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 2 for the revised plan passed all 12 checklist ids with confidence 94 and no findings after fixing round 1 F1 (worktree HEAD citation). The plan compares removing indicator classes with translate overrides, overflow clipping, page padding, badge relocation, a duplicate Cypress spec, adding Vitest Vue SFC support, and a static source test, and covers one template edit, baseline and README updates, and no component test."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written. The new badge is ordinary UI copy and the class fix is routine and reversible; GLOSSARY.md was unchanged and docs/adr was unchanged. No unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Removing DaisyUI indicator from the card root drops display:inline-flex and width:max-content, and card geometry should stay unchanged because the card is a flex item sized by its basis-* classes.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e across the eight UX viewports and inspect watch-list and event card geometry during implementation; stop if widths or poster bounds change."
+    },
+    {
+      "text": "The Playwright UX audit entry watch-list-viewer-hash is the only class/geometry regression guard for the badge because no component test is added.",
+      "impact": "low",
+      "validation": "Remove both #359 baselines and confirm .e2e/ux-report.json shows zero failed, unbaselined, and stale checks across all eight viewports."
+    },
+    {
+      "text": "pnpm test:e2e needs the deterministic Playwright/Postgres/Chromium harness (Docker/testcontainers and installed Chromium).",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e and inspect .e2e/ux-report.json during implementation; stop and report the blocker if the harness cannot run."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 2 on revised plan 2027-01-02-fix-new-movie-badge-overflow-review-1 passed with confidence 94 and no findings after fixing round 1 F1 (worktree HEAD citation). Evidence tested includes issue #359, Card.vue, DaisyUI indicator CSS, all card callers, UX manifest/invariants/baselines, README baseline guidance, stale-baseline post-check, verify-change-363 counts, CHANGELOG/tag v1.5.32, vitest config/package/lockfile facts, component test directory, and worktree HEAD. No audits are missing. Risks left open: dropping .indicator's inline-flex/width:max-content layout effect was not browser-rendered during planning; Playwright UX audit is the only regression guard without a component test; e2e needs the Docker/Postgres/Chromium harness; add-movie flow and manual QA were not rerun. What would raise confidence: run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e across the eight viewports during implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval was required before write-spec; Chris chose to drop the component test on 2027-01-02 and replied `Approve` to scope revision 1 on 2027-01-02.",
+      "Runtime geometry and e2e verification remain implementation-stage checks."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 0,
+    "plan.rounds": 0,
+    "plan.confidence": 94,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

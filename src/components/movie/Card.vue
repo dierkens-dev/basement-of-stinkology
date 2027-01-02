@@ -15,12 +15,12 @@ defineProps({
 
 <template>
   <div
-    class="shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 indicator"
+    class="shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4"
     data-ux-card
   >
     <span
       v-if="isNew"
-      class="indicator-item badge badge-primary badge-lg transform-none"
+      class="badge badge-primary badge-lg absolute top-2 right-2 z-[1] pointer-events-none"
       data-cy="movie-new-badge"
       >new</span
     >

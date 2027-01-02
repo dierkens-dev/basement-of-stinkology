@@ -2,6 +2,10 @@
 
 Notable changes for members and visitors of Basement of Stinkology. Internal-only changes are not listed. Newest releases are first.
 
+## v1.5.33 - 2027-01-02
+
+- The new movie badge on movie cards now sits cleanly inside the card on small screens, so adding a movie no longer causes horizontal page scrolling.
+
 ## v1.5.32 - 2027-01-01
 
 - Dialogs now keep keyboard focus inside and close with Escape.

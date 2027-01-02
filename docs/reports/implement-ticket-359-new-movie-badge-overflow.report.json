@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "ticket #359",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Recorded ticket #359 stage implement from stage spec. Status shows active plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md at sha256 0dc5e61fcb1c1f414dcb4da146c8a456ec58234375ff7b6c5ba551639d3fc6af and active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow.md at sha256 31d768db814721e9e1f21c13a63a13fd889d0f8f41ae1e9c9d4e936c37f5eecc; worktree branch feat/359-new-movie-badge-overflow at .worktrees/feat/359-new-movie-badge-overflow; no unrelated changes before edits."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge report docs/reports/challenge-artifact-plan-2027-01-02-fix-new-movie-badge-overflow-review-1-round-2.report.json is pass/proceed with confidence 94, zero findings, zero missing audits. Latest spec challenge report docs/reports/challenge-artifact-spec-2027-01-02-fix-new-movie-badge-overflow-round-2.report.json is pass/proceed with confidence 93, zero findings, zero missing audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Removed the two issue 359 baseline records from test/e2e/ux/baselines.ts before changing Card.vue and ran pnpm exec playwright test test/e2e/ux-audit.spec.ts --reporter=list. Result: 8 failed, 1 passed (auth setup). Each viewport test failed with unbaselined watch-list-viewer-hash container-bounds violations targeting [data-cy=\"movie-new-badge\"] at 320x568, 360x640, 375x812, 375x667, 768x1024, 1024x768, 1099x800, and 1280x800, plus page-overflow violations targeting the same element at 320x568, 360x640, 375x812, and 375x667. Failure was the expected pre-fix badge overflow behavior."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After the Card.vue, baselines.ts, and README changes, E2E_SKIP_BUILD=1 pnpm test:e2e exited 0 with 44 passed / 0 skipped and printed `E2E results ok: 44 passed, 0 skipped` and `UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines`. .e2e/ux-report.json showed schemaVersion 1, suite ux-audit, manifestEntries 60, checksRun 474, summary {passed: 258, baselined: 216, failed: 0}, stale [], matched baselines 276 with no ux-359 ids, violation baseline issues only [370, 371, 372, 373], and zero violations targeting movie-new-badge. The existing simulated #359 overflow test and hash navigation visibility test passed."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test passed 43 files / 321 tests; pnpm typecheck exited 0; pnpm lint exited 0; pnpm build exited 0 (Build complete); E2E_SKIP_BUILD=1 pnpm test:e2e passed 44 tests with UX report 60 entries / 474 checks / 0 failed / 0 stale baselines."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code head commit is 2ef0a4b691d0cc5d5f756b4c18979b20fdbd8e21 (Fix new movie badge overflow on movie cards) on branch feat/359-new-movie-badge-overflow, matching the branch ref after the code commit. The implement report will be committed as an evidence-only docs/reports/ commit after this code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Exactly 3 files changed with 3 insertions and 36 deletions: src/components/movie/Card.vue removed trailing ` indicator` from root and changed badge class to `badge badge-primary badge-lg absolute top-2 right-2 z-10`; test/e2e/ux/baselines.ts deleted the two issue 359 records only; test/e2e/README.md:141 removed #359 from current debt. No component test, vitest.config.ts, package.json, pnpm-lock.yaml, API, server, page, or other baseline changes."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The Playwright UX audit suite is the only class/geometry regression guard for the badge because the component test is excluded by approved scope revision 1.",
+      "impact": "low",
+      "validation": "Post-implementation review and ticket Manual QA at 320, 375, 768, and 1280px after release; UX audit runs in CI."
+    },
+    {
+      "text": "The matched baseline count of 276 assumes no other branch geometry or baseline changes at verification time.",
+      "impact": "low",
+      "validation": "Observed 276 matched baselines and 0 stale baselines in .e2e/ux-report.json on this branch."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All spec tests and repo checks ran and passed on code head 2ef0a4b691d0cc5d5f756b4c18979b20fdbd8e21: pnpm test 43 files/321 tests, typecheck, lint, build, and E2E_SKIP_BUILD=1 pnpm test:e2e 44 passed/0 skipped with UX report 60 entries/474 checks/0 failed/0 stale baselines and 276 matched baselines. The failing-before test run produced 8 failed/1 passed with the expected container-bounds and page-overflow violations. No audits are missing. Remaining risk is post-release real-device Manual QA, which is outside implementation scope, and a concurrent #364 branch that appends #371 baselines to test/e2e/ux/baselines.ts and will need a clean rebase check when it lands. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 8,
+    "implement.tests_passed": 321,
+    "implement.files_changed": 3,
+    "implement.fix_round": 0,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}
