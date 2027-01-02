@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "write-plan-2026-12-31",
+  "subject": "docs/plans/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #364 via gh (OPEN), review round 1 report docs/reports/review-change-364-playwright-parity-round-1.report.json, and original active plan docs/plans/2027-01-01-playwright-parity.md in ticket worktree feat/364-playwright-parity. Human authorization on 2027-01-02 selected option A to add the src/pages/events/[slug].vue hash-highlight hydration fix to #364 scope and incorporate accepted review findings F2-F6. Stage was routed review->plan with reason recorded in sdlc."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified current worktree at code head 999444f, implementation report commit 216e897, and review report commit 4e524c1: Cypress and config removed, package scripts/dependency removed, check-e2e-results expects 221 tests, Vitest 46 files/332 tests, unverifiedEditor and three #371 baselines exist, support/email.ts and support/routes.ts exist, wiremock.ts records response status, and src/pages/events/[slug].vue already carries the on-mount hash watcher matching src/pages/users/me/watch-list.vue. Baseline facts remain labeled as branch base aafd5ca."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Review round 1 decisions resolved: option A approves the events page hydration fix within #364 scope; F2-F6 are mechanical test/helper corrections with no product behavior change; duplicate-log concurrency hardening from the rejected security finding remains an explicit out-of-scope follow-up design decision. No blocking open questions remain."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Revision plan has frontmatter with status active and Supersedes, Ticket, Scope and non-goals, Behavior and systems model including review-fix round 1 behavior, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts with baseline/current-worktree note, Planning lenses, Cypress spec mapping, Issue mapping, Slices 1-6 including new Slice 6 for F2-F6, Risks and stop points, and Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Plan reconciles F1-F6: events page hydration fix in Slice 4 with zero-diagnostic #245/#254 proof and updated stop rule covering all approved fixes; Slice 6 moves shared session/refresh/verification/router-push helpers to support/session.ts and active-event cleanup/insertion plus console capture to support/data.ts, removes local mockJsonRoute in auth-recovery, strengthens the What to Watch failed-add retry to real-server fallback with 200/refresh/tooltip proof, and hardens waitForMailjetMessage timeout diagnostic with explicit inspection check."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No new glossary term or ADR. ADR 0003 remains accepted; review-fix scope changes are routine test support consolidation plus the approved small events-page hydration fix and require no new durable ADR."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris's 2027-01-02 direction to follow option A is the explicit human approval for adding the events page hydration fix to #364 plan scope.",
+      "impact": "medium",
+      "validation": "Plan challenge round 3 passed at confidence 86 with 0 findings and 0 missing audits; scope change is captured in plan decisions and Slice 4."
+    },
+    {
+      "text": "The real visibility refresh path can drive synthetic route-mocked session transitions without direct Nuxt auth state writes; this is unexecuted until Slice 6 implementation verification.",
+      "impact": "medium",
+      "validation": "Slice 6 targeted public-shell/changelog/faq/install and full pnpm test:e2e must pass with no direct auth-state writes."
+    },
+    {
+      "text": "The Mailjet wait timeout diagnostic is proven by explicit code inspection rather than a new counted test, preserving 221 Playwright tests and 46 Vitest files/332 tests.",
+      "impact": "low",
+      "validation": "Inspect waitForMailjetMessage try/catch around expect.poll and confirm timeout rethrows No Mailjet message for <to> with optional expected status."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Plan challenge round 3 passed with confidence 86, 0 findings, and 0 missing audits after fixing round 1 and round 2 findings. History: round 1 revise confidence 74 (stale baseline facts, Slice 4 scope/stop rule, missing Slice 6 mapping); round 2 revise confidence 77 (retry contract contradiction, wiremock baseline wording, account-email scope clarification, timeout diagnostic proof). Residual risks are execution of Slice 6 helper extraction and visibility-refresh timing, Mailjet timeout verified by inspection only, and CI/issue readbacks after push. No missing audits. What would raise confidence: implement Slice 6 and run targeted plus full suites with zero diagnostics and UX 60/474/0 stale.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval for the review-fix scope change is required; Chris explicitly approved option A before the revision check and this report records that approval."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 6,
+    "plan.questions": 0,
+    "plan.rounds": 3,
+    "plan.confidence": 86,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}

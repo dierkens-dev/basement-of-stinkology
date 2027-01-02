@@ -1,6 +1,6 @@
 ---
 title: Playwright parity and multi-role member flows
-status: active
+status: superseded
 date: 2027-01-01
 ---
 
@@ -153,54 +153,54 @@ Tradeoffs:
 
 ## Cypress spec mapping
 
-| Cypress spec | Target | Slice | Notes |
-| --- | --- | --- | --- |
-| `active-event-response.cy.ts` | `test/unit/active-event-response.spec.ts` | 1 | 2 pure module tests move to Vitest |
-| `home-preview.cy.ts` | `test/unit/home-preview.spec.ts` | 1 | 4 pure module tests move to Vitest |
-| `watch-list-response.cy.ts` | `test/unit/watch-list-response.spec.ts` | 1 | 3 pure module tests move to Vitest |
-| `public-shell.cy.ts` | `test/e2e/public-shell.spec.ts` | 1 | 21 browser tests; install-mode and 404 shell assertions preserved |
-| `faq.cy.ts` | `test/e2e/faq.spec.ts` | 1 | 11 browser tests |
-| `changelog.cy.ts` | `test/e2e/changelog.spec.ts` | 1 | 3 browser tests |
-| `install.cy.ts` | `test/e2e/install.spec.ts` | 1 | 19 browser tests including manifest, icons, user agents, prompt lifecycle |
-| `auth-recovery.cy.ts` | `test/e2e/auth-recovery.spec.ts` | 2 | 22 browser/API tests; add #234/#239 coverage |
-| `auth.cy.ts` | `test/e2e/smoke.spec.ts` extension | 2 | Existing sign-out/sign-in callback test plus original URL coverage |
-| `profile-access.cy.ts` | `test/e2e/profile-access.spec.ts` | 2 | 6 tests using seeded unverified/verified roles |
-| `home.cy.ts` | `test/e2e/home.spec.ts` | 3 | 15 tests with real role sessions and synthetic state mocks |
-| `events.cy.ts` | `test/e2e/events.spec.ts` | 3 | 2 tests consolidated with events-states |
-| `events-states.cy.ts` | `test/e2e/events.spec.ts` | 3 | 19 tests consolidated; add #242 locked event check |
-| `what-to-watch.cy.ts` | `test/e2e/what-to-watch.spec.ts` | 3 | 13 tests; real add/duplicate/remove flows extend this file or explicit flow tests |
-| `remove-movie-modal.cy.ts` | `test/e2e/remove-movie-modal.spec.ts` | 3 | 4 modal close-link tests preserved |
-| `add-movie.cy.ts` | `test/e2e/movie-search.spec.ts` | 4 | 11 search-state tests consolidated |
-| `log-movie.cy.ts` | `test/e2e/movie-search.spec.ts` | 4 | 7 states consolidated; duplicate submit covered in #243 flow |
-| `movie-dto-ui.cy.ts` | `test/e2e/movie-search.spec.ts` | 4 | 13 viewport/DTO/state tests consolidated |
-| `movie-refresh.cy.ts` | `test/e2e/movie-refresh.spec.ts` | 4 | 6 admin refresh state tests |
+| Cypress spec                  | Target                                    | Slice | Notes                                                                             |
+| ----------------------------- | ----------------------------------------- | ----- | --------------------------------------------------------------------------------- |
+| `active-event-response.cy.ts` | `test/unit/active-event-response.spec.ts` | 1     | 2 pure module tests move to Vitest                                                |
+| `home-preview.cy.ts`          | `test/unit/home-preview.spec.ts`          | 1     | 4 pure module tests move to Vitest                                                |
+| `watch-list-response.cy.ts`   | `test/unit/watch-list-response.spec.ts`   | 1     | 3 pure module tests move to Vitest                                                |
+| `public-shell.cy.ts`          | `test/e2e/public-shell.spec.ts`           | 1     | 21 browser tests; install-mode and 404 shell assertions preserved                 |
+| `faq.cy.ts`                   | `test/e2e/faq.spec.ts`                    | 1     | 11 browser tests                                                                  |
+| `changelog.cy.ts`             | `test/e2e/changelog.spec.ts`              | 1     | 3 browser tests                                                                   |
+| `install.cy.ts`               | `test/e2e/install.spec.ts`                | 1     | 19 browser tests including manifest, icons, user agents, prompt lifecycle         |
+| `auth-recovery.cy.ts`         | `test/e2e/auth-recovery.spec.ts`          | 2     | 22 browser/API tests; add #234/#239 coverage                                      |
+| `auth.cy.ts`                  | `test/e2e/smoke.spec.ts` extension        | 2     | Existing sign-out/sign-in callback test plus original URL coverage                |
+| `profile-access.cy.ts`        | `test/e2e/profile-access.spec.ts`         | 2     | 6 tests using seeded unverified/verified roles                                    |
+| `home.cy.ts`                  | `test/e2e/home.spec.ts`                   | 3     | 15 tests with real role sessions and synthetic state mocks                        |
+| `events.cy.ts`                | `test/e2e/events.spec.ts`                 | 3     | 2 tests consolidated with events-states                                           |
+| `events-states.cy.ts`         | `test/e2e/events.spec.ts`                 | 3     | 19 tests consolidated; add #242 locked event check                                |
+| `what-to-watch.cy.ts`         | `test/e2e/what-to-watch.spec.ts`          | 3     | 13 tests; real add/duplicate/remove flows extend this file or explicit flow tests |
+| `remove-movie-modal.cy.ts`    | `test/e2e/remove-movie-modal.spec.ts`     | 3     | 4 modal close-link tests preserved                                                |
+| `add-movie.cy.ts`             | `test/e2e/movie-search.spec.ts`           | 4     | 11 search-state tests consolidated                                                |
+| `log-movie.cy.ts`             | `test/e2e/movie-search.spec.ts`           | 4     | 7 states consolidated; duplicate submit covered in #243 flow                      |
+| `movie-dto-ui.cy.ts`          | `test/e2e/movie-search.spec.ts`           | 4     | 13 viewport/DTO/state tests consolidated                                          |
+| `movie-refresh.cy.ts`         | `test/e2e/movie-refresh.spec.ts`          | 4     | 6 admin refresh state tests                                                       |
 
 ## Issue mapping
 
-| Issue | Covering spec/flow | Disposition |
-| --- | --- | --- |
-| #234 | `smoke.spec.ts` / `auth-recovery.spec.ts` | Covered; close |
-| #235 | `profile-access.spec.ts` | Covered as unverified read-only banner; close |
-| #236 | `account-email.spec.ts` | Covered as verification to verified VIEWER; close |
-| #237 | `account-email.spec.ts` | Covered as invite completion with assigned EDITOR role (not default VIEWER); close |
-| #238 | `admin-users.spec.ts` | Covered by duplicate-invite fix and error assertion; close |
-| #239 | `auth-recovery.spec.ts` | Obsolete under #340 invite-only; sign-up 403 and invite-only page asserted; close |
-| #240 | `what-to-watch.spec.ts` / `movies.spec.ts` | Duplicate of #241; idempotent add asserted; close duplicate |
-| #241 | `what-to-watch.spec.ts` | Covered add-to-watch-list visible in What to Watch; close |
-| #242 | `events.spec.ts` | Covered locked event hides modify controls; close |
-| #243 | `events.spec.ts` / `movie-search.spec.ts` | Covered duplicate-log rejection and inline error; close |
-| #244 | `uploads.spec.ts` | Covered backdrop upload visible in hero; close |
-| #245 | `events.spec.ts` | Covered edit viewing time persists; close |
-| #246 | `events.spec.ts` | Covered delete viewing removes from event; close |
-| #247 | `events.spec.ts` | Covered two-context lock and editor controls; close |
-| #248 | `what-to-watch.spec.ts` / watch-list flow | Covered remove movie from watch list; close |
-| #249 | `admin-users.spec.ts`, `role-access.spec.ts`, `events.spec.ts` | Covered admin modify events and manage users; close |
-| #250 | `role-access.spec.ts`, `events.spec.ts` | Covered editor modify events and denied admin management; close |
-| #251 | `role-access.spec.ts`, `profile-access.spec.ts` | Covered viewer profile-only mutation policy; close |
-| #252 | `admin-users.spec.ts` | Covered failed invite leaves no DB or emulator user and records one failed Mailjet attempt; close |
-| #253 | `admin-users.spec.ts` | Covered delete user removes DB/identity and updates UI; close |
-| #254 | `events.spec.ts` | Covered log movie returns to highlighted event movie; close |
-| #255 | `admin-users.spec.ts` | Covered self-delete disabled and rejected; close |
+| Issue | Covering spec/flow                                             | Disposition                                                                                       |
+| ----- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| #234  | `smoke.spec.ts` / `auth-recovery.spec.ts`                      | Covered; close                                                                                    |
+| #235  | `profile-access.spec.ts`                                       | Covered as unverified read-only banner; close                                                     |
+| #236  | `account-email.spec.ts`                                        | Covered as verification to verified VIEWER; close                                                 |
+| #237  | `account-email.spec.ts`                                        | Covered as invite completion with assigned EDITOR role (not default VIEWER); close                |
+| #238  | `admin-users.spec.ts`                                          | Covered by duplicate-invite fix and error assertion; close                                        |
+| #239  | `auth-recovery.spec.ts`                                        | Obsolete under #340 invite-only; sign-up 403 and invite-only page asserted; close                 |
+| #240  | `what-to-watch.spec.ts` / `movies.spec.ts`                     | Duplicate of #241; idempotent add asserted; close duplicate                                       |
+| #241  | `what-to-watch.spec.ts`                                        | Covered add-to-watch-list visible in What to Watch; close                                         |
+| #242  | `events.spec.ts`                                               | Covered locked event hides modify controls; close                                                 |
+| #243  | `events.spec.ts` / `movie-search.spec.ts`                      | Covered duplicate-log rejection and inline error; close                                           |
+| #244  | `uploads.spec.ts`                                              | Covered backdrop upload visible in hero; close                                                    |
+| #245  | `events.spec.ts`                                               | Covered edit viewing time persists; close                                                         |
+| #246  | `events.spec.ts`                                               | Covered delete viewing removes from event; close                                                  |
+| #247  | `events.spec.ts`                                               | Covered two-context lock and editor controls; close                                               |
+| #248  | `what-to-watch.spec.ts` / watch-list flow                      | Covered remove movie from watch list; close                                                       |
+| #249  | `admin-users.spec.ts`, `role-access.spec.ts`, `events.spec.ts` | Covered admin modify events and manage users; close                                               |
+| #250  | `role-access.spec.ts`, `events.spec.ts`                        | Covered editor modify events and denied admin management; close                                   |
+| #251  | `role-access.spec.ts`, `profile-access.spec.ts`                | Covered viewer profile-only mutation policy; close                                                |
+| #252  | `admin-users.spec.ts`                                          | Covered failed invite leaves no DB or emulator user and records one failed Mailjet attempt; close |
+| #253  | `admin-users.spec.ts`                                          | Covered delete user removes DB/identity and updates UI; close                                     |
+| #254  | `events.spec.ts`                                               | Covered log movie returns to highlighted event movie; close                                       |
+| #255  | `admin-users.spec.ts`                                          | Covered self-delete disabled and rejected; close                                                  |
 
 ## Slices
 

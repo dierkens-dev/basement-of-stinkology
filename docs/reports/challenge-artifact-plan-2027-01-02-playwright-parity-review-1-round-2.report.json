@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #364 via read-only gh (OPEN, stage plan, title/body, lastTransitionReason records option A review-fix scope; approvals empty). Plan lines 10-20, 22-45, and 121-122 cover the ticket problem, intended outcome, all done criteria, the 19 tracked Cypress specs versus the ticket's 20 with evidence, accepted review findings F1-F6, and the approved events page hydration scope. No unapproved scope broadening found."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach and tradeoffs lines 105-115 extend the existing deterministic Playwright harness, keep real seeded DB/emulator/WireMock/GCS for flows, keep route mocks for synthetic states plus the recorded session exception, include the approved hydration fix, and keep one worker with slice checkpoints. Rejected alternatives lines 136-144 remain grounded. Residual wording contradiction in the F3 retry behavior is recorded under plan-behavior-paths."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Finding F2: plan line 66 still states test/e2e/support/wiremock.ts:76-106 \"currently ignores response status\", but current HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6 records status at test/e2e/support/wiremock.ts:104, and the baseline note at line 148 scopes only the Repo facts bullets, not the Behavior and systems model. Finding F3: Slice 6 line 280 lists account-email.spec.ts among files with duplicate local helpers and payload constants to remove, but that file defines none of the named session, verification, route-push, active-event data, console helpers, or session payload constants; it has only an inline verification action-link flow. Other current-state facts at line 148 resolve: HEAD 999444f code with docs 216e897/4e524c1, 221 expected tests, 46 Vitest spec files, unverifiedEditor and three #371 baselines, support/email.ts and routes.ts, wiremock status, and events/[slug].vue on-mount watcher."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Human decision line 122 approves the third production change for src/pages/events/[slug].vue; tradeoff line 113 says two runtime fixes plus one hydration fix; Slice 4 scope, behavior, acceptance, verification, and rollback/stop lines 258-264 include the hydration fix, the #245/#254 zero-diagnostic proof, and a stop rule listing all three approved fixes while still stopping on new unapproved production defects. Prior findings on Slice 4 authorization and stop wording are resolved."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Human decisions lines 119-124 record grilling round 1 product choices with reasons and the 2027-01-02 option A approval for the events page hydration fix. F2-F6 are accepted review corrections to test/support code and are incorporated in Slice 6 lines 277-286. Open questions line 301 keeps duplicate-log concurrency hardening outside the ticket. No hidden product branch found."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "fail",
+      "evidence": "Finding F1: plan line 101 says the What to Watch retry proof renders refreshed card state \"from the mocked success response\", while Slice 6 scope line 280 specifies the second POST uses route.fallback() to the real server and asserts the real follow-up watch-list refresh and seeded editor tooltip. The two accepted F3 behavior contracts contradict each other; review report F3 required either a successful mocked response matching rendered state or a proved refresh, and Slice 6 chose real server persistence. F1/F2/F4/F5 behavior paths otherwise match the accepted review findings and current code."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "Slices 1-5 retain vertical outcomes with scope, behavior, acceptance, verification, docs, dependencies, and rollback; the baseline note line 148 marks them implemented at 999444f. New Slice 6 lines 277-286 is a review-fix slice with observable value, explicit shared helper files, removal targets, test hardening, acceptance, targeted verification, docs, dependency on Slices 1-5, and rollback/stop conditions. Ordering is valid for review-fix work after the implemented slices. Account-email scope accuracy is recorded under plan-evidence F3."
+    },
+    {
+      "id": "plan-verification",
+      "status": "fail",
+      "evidence": "Finding F4: Slice 6 acceptance line 282 and verification line 283 require the shared helper extraction, retry proof, timeout diagnostic, full suite, and static grep, but no test or verification step exercises the waitForMailjetMessage timeout error path. Current test/e2e/support/email.ts:9-20 still has dead throw code because expect.poll throws first, and existing specs only call the helper on successful message delivery, so a regression back to a generic poll timeout would still pass the stated verification. Other prior verification gaps are addressed: Slice 4 lines 260-261 prove #245/#254 hash-return diagnostics and no added allowance, Slice 6 lines 282-283 check direct auth-state writes, local helper copies, auth-recovery local mockJsonRoute, and retry behavior."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points lines 290-297 cover runtime growth, route-mock drift and the recorded session exception, UX baseline debt, diagnostic pressure, failed-invite observability with baseline wording updated at line 294, duplicate-log intent, issue interpretation, and Cypress removal timing. Slice 6 rollback/stop lines 285-286 reverts helper extraction or stops to planning/spec if the real visibility refresh path cannot drive synthetic transitions without direct state writes."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Slice docs updates cover test/e2e/README.md spec catalog, helper notes, session-transition exception, unverifiedEditor baseline note, and Slice 6 flow helpers session.ts/data.ts with real visibility-refresh behavior at lines 229, 240, 251, 262, 273, 284. Planning lenses line 167 says these helpers are documented in test/e2e/README.md. ADR 0003 remains accepted; no glossary, schema, migration, or generated-file update is required."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses exists at lines 163-167 with UI/API/data triggers, cited reused paths, and reasons; cited pieces resolve in the repo. New shared pieces test/e2e/support/session.ts and data.ts are mapped to Slice 6 and justified as review-fix extraction of existing duplicate helpers for review report F2/F6; because Slices 1-5 are already implemented at HEAD and Slice 6 is the earliest review-fix slice, treating it as the mapping target is reasonable. No new UI primitive or API schema is proposed."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft matches pre-approval state, date 2027-01-02 matches the dated stem, and Supersedes points to docs/plans/2027-01-01-playwright-parity.md, which remains active and unchanged at HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6 (active plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619). New plan untracked at sha256 94a60b25c91e89ad1d31f564b7aec37d26cf0520462ab3e0eef886250d618431. Previous report exists for key 2027-01-02-playwright-parity-review-1 round 1; this is round 2. docs/reports resolves to the real worktree directory with no symlink redirect and destination was absent."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md line 101 versus line 280. Trigger: write-spec or implementation follows the F3 behavior summary while writing the What to Watch failed-add retry test. Line 101 says refreshed card state renders from the mocked success response, but Slice 6 scope line 280 requires the second POST to use route.fallback() to the real server, await HTTP 200, wait for the real follow-up watch-list refresh, and assert the add button disappears and seeded editor tooltip appears. Consequence: implementer can either keep a mocked POST success response (not proving real persistence/refresh) or follow Slice 6, creating ambiguity and likely rework in the accepted review F3 fix. Fix direction: reconcile line 101 with Slice 6 by stating the retry falls back to the real server and the refreshed card/contributor state renders from the refreshed API/DB state, or choose the mocked response contract consistently in both places with matching movie and rendered card assertions.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:101,280-282",
+      "evidence": "Plan line 101 says \"refreshed card state renders from the mocked success response\"; Slice 6 line 280 says \"second POST uses `route.fallback()` to the real server, awaits HTTP 200, waits for the follow-up watch-list refresh, asserts the add button disappears and the seeded editor tooltip appears with no action error\"; review report F3 fix direction at review-change report lines 79-80 required either successful mocked response matching rendered card or proved refresh. Current what-to-watch.spec.ts:524-550 mocks POST 200 with movie id movie-1 and weakly checks request count; src/pages/movies/what-to-watch.vue:41-61 awaits POST then refresh()."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md line 66 (and baseline/current wording around Repo facts line 148). Trigger: write-spec or implementation reads the Behavior and systems model as current worktree behavior. Line 66 says test/e2e/support/wiremock.ts:76-106 \"currently ignores response status\", but current HEAD records status at line 104 and the baseline note only labels the Repo facts bullets as baseline aafd5ca. Consequence: documented behavior contradicts the file it cites and can mislead the spec about the WireMock helper touchpoint. Fix direction: mark line 66 as baseline behavior or rewrite it to say the baseline helper ignored response status while current code records status and Slice 2 added the status-aware helper.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:66,148,156,294",
+      "evidence": "Plan line 66 states wiremock.ts:76-106 currently ignores response status; HEAD test/e2e/support/wiremock.ts:104 returns status: entry.response?.status ?? 0; plan line 148 baseline note says Repo facts bullets record baseline aafd5ca and current worktree records wiremock status; plan line 294 was updated to say baseline ignored status."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md lines 280 and 282. Trigger: implementer follows Slice 6 removal list and acceptance criteria for helper cleanup. Slice 6 names account-email.spec.ts among specs from which to remove duplicate local helpers and payload constants, but account-email.spec.ts defines no local session payload constants or named session/verification/route-push/active-event/console helper functions. Consequence: inaccurate scope target causes unnecessary churn or ambiguity about whether the inline verification action-link test must adopt verifyUserEmail while keeping its extra role/admin-list/viewer assertions. Fix direction: drop account-email.spec.ts from the duplicate-local-helper removal list, or state explicitly that its inline verification flow should call the shared verifyUserEmail helper while retaining its role, admin-list, and unverified-viewer assertions.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:167,280-282",
+      "evidence": "Plan line 280 lists account-email.spec.ts among remove-duplicate-local-helper/payload targets; grep of test/e2e/account-email.spec.ts shows no local triggerVisibilityRefresh, verifyUserEmail, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, assertNoHydrationOrConsoleErrors, or session payload constants; it has one inline verification flow at lines 130-220. Current duplicate helper definitions exist in public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, and role-access specs."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/plans/2027-01-02-playwright-parity-review-1.md lines 282-283. Trigger: implementation applies F4 to test/e2e/support/email.ts and claims Slice 6 verification complete. Slice 6 acceptance says the waitForMailjetMessage timeout uses the specified error, but verification only names targeted Playwright specs, full pnpm test/e2e, repo checks, and static greps for helpers/auth-state writes; no test or command exercises the timeout diagnostic, and existing specs only call the helper on delivered messages. Consequence: the accepted F4 fix can regress to the current dead-code condition while all listed checks stay green. Fix direction: add a focused verification step or test that forces the Mailjet wait to time out (with a short configurable timeout or unit-level helper coverage) and asserts the error includes recipient and optional expected status, or record a specific inspection check in verification.",
+      "location": "docs/plans/2027-01-02-playwright-parity-review-1.md:282-283; test/e2e/support/email.ts:9-20",
+      "evidence": "Current test/e2e/support/email.ts:9-20 awaits expect.poll(...).toBe(true) before if (!match) throw, so the timeout error is dead code; plan line 282 requires the specified error; plan line 283 verification lists targeted Playwright specs, pnpm test, pnpm test:e2e, check-e2e-results, typecheck, lint, build, and static grep only; no unit or e2e test targets the timeout path."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a static read-only check. No tests, builds, package commands, or browser runs were executed, and no plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "low",
+      "validation": "Run the plan verification commands after applying the Slice 6 fixes."
+    },
+    {
+      "text": "Ticket #364 records the 2027-01-02 human option A approval only through the caller statement and the sdlc-state lastTransitionReason field; the approvals object remained empty in the read-only ticket body.",
+      "impact": "medium",
+      "validation": "Record the normal plan approval at the human gate after this revise round."
+    },
+    {
+      "text": "Current-state comparisons use worktree HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6 with code head 999444f and docs commits 216e897/4e524c1; the revised plan is untracked at sha256 94a60b25c91e89ad1d31f564b7aec37d26cf0520462ab3e0eef886250d618431. Vitest 46-file count was verified statically and test counts come from the implement report.",
+      "impact": "medium",
+      "validation": "Keep baseline/current labels consistent in the revised plan and re-check in fresh context."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Evaluated all twelve plan checklist ids against plan sha256 94a60b25c91e89ad1d31f564b7aec37d26cf0520462ab3e0eef886250d618431, review report sha256 ed15cf25044457b5af5f069c701199e3940229431cdbff8012490303dd505b28, active plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364 via read-only gh, and cited repo files at HEAD 4e524c1a4f42e3cd1fbd4555ce5a79298c222ab6. Missing audits: none required for the plan stage. Risks left open: the line 101 versus line 280 mocked-vs-real retry contradiction can produce the wrong F3 test, line 66 still misstates current WireMock behavior, Slice 6 scope wrongly lists account-email duplicate helpers, and F4 timeout diagnostic has no automated proof. What would raise confidence: reconcile the retry contract, label or correct line 66, clarify account-email scope, add a timeout verification step, then re-check in a new context; after implementation run targeted specs and the full pnpm test:e2e with zero diagnostics and UX 60 entries / 474 checks. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome is revise with a medium finding in the accepted F3 retry behavior contract plus three low evidence and verification findings; the plan is not yet clear for its human gate.",
+      "Confidence 77 is below the 80 automatic-progression threshold; the F3 behavior line and Slice 6 contract must be reconciled, baseline wording corrected at line 66, account-email scope clarified, and F4 timeout verification made provable.",
+      "This is round 2 of revise for artifact key 2027-01-02-playwright-parity-review-1; the three-round cap is not reached, and a fresh context check is required after the producer revision."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 77,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
