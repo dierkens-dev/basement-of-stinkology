@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871) and active spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba) remain approved historical baseline. Chris approved the CI layout fix addendum and chose v1.5.34 after #359 claimed v1.5.33; recorded in ticket comment #8299126856 and state transition reason."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge docs/reports/challenge-artifact-spec-2027-01-02-playwright-parity-review-1-round-4.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Release readiness round 3 found main moved after #359 merged: origin/main 4709e68 added Card.vue badge overflow fix, CHANGELOG v1.5.33 release notes, release plan, and removed #359 baselines; PR #376 conflicted in test/e2e/README.md and baseline expectations. Resolved README by keeping main's current-debt list without #359 and preserving the #364 unverifiedEditor note; confirmed merged baselines contain 279 records (main's 276 plus three #371 unverifiedEditor records) and zero #359 records. Full local checks then ran green at merge head."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed. Full pnpm test:e2e: 221 passed, 0 skipped in 3.1m; E2E results ok; UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines. Merged Card.vue fix from #359 and #364 public shell/drawer checks both pass together."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm install --frozen-lockfile exit 0; pnpm test exit 0 (46 files/332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX 60/474/0 failed/0 stale); git diff --check clean; git status clean before report commit."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Final merged code and test head b90b4d42c8e18e6d8d50120c89955856ad95cb16 (merge of origin/main 4709e68 into feat/364-playwright-parity). This report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Merged current main #359 v1.5.33 changes into #364 at b90b4d4 and resolved only test/e2e/README.md conflict (kept main's current-debt wording and #364 unverifiedEditor note) and baseline merge state (279 records). Existing #364 source/test changes remain the Playwright port, multi-role flows, duplicate invite 400, duplicate log 409, events hydration fix, and approved CI layout fix. No CHANGELOG.md change was authored by #364; CHANGELOG v1.5.33 from main is retained. Version for #364 is v1.5.34 per Chris."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Current main #359 v1.5.33 changes are a legitimate concurrent merge and do not alter #364 behavior beyond adding the badge overflow fix and removing resolved #359 baselines.",
+      "impact": "medium",
+      "validation": "Full local Vitest, Playwright, UX audit, typecheck, lint, and build all pass at merge head b90b4d4; fresh review round 4 and validation report will confirm."
+    },
+    {
+      "text": "v1.5.34 is the correct next patch tag because #359's merged release plan and CHANGELOG already claim v1.5.33.",
+      "impact": "medium",
+      "validation": "Chris explicitly chose v1.5.34 in the release version question on 2027-01-02; release plan and ticket record updated accordingly."
+    },
+    {
+      "text": "The merged baseline count is 279 records rather than the historical spec's 281 because main removed two #359 baseline records before this branch merged.",
+      "impact": "low",
+      "validation": "Baseline file count script reports 279 ids, zero 359 refs, three unverified-editor records; UX report reports 0 stale baselines and 474 checks passing."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Merge head b90b4d42c8e18e6d8d50120c89955856ad95cb16 is clean with full local checks green: frozen install, Vitest 46/332, typecheck, lint, build, Playwright 221/0 skipped, UX 60/474/0 failed/0 stale. Residual risk is GitHub Linux CI rerun with new base and fresh review/validation/readiness at this head. What would raise confidence: green PR E2E and refreshed readiness pass.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 0,
+    "implement.tests_passed": 221,
+    "implement.files_changed": 2,
+    "implement.fix_round": 5,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}
