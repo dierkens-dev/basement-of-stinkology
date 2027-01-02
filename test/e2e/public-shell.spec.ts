@@ -1284,11 +1284,21 @@ test("keeps public header brand inside narrow viewports and switches container b
     }
   }
 
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.goto("/privacy");
+  await waitForHydration(page);
+  const scrollbarGutter = await page.evaluate(
+    () => window.innerWidth - document.documentElement.clientWidth,
+  );
+
   for (const boundary of [
     { width: 303, expectedFontSize: 12 },
     { width: 304, expectedFontSize: 16 },
   ]) {
-    await page.setViewportSize({ width: boundary.width, height: 560 });
+    await page.setViewportSize({
+      width: boundary.width + scrollbarGutter,
+      height: 560,
+    });
     await page.goto("/privacy");
     await waitForHydration(page);
     const metrics = await page.evaluate(() => {
@@ -1320,6 +1330,8 @@ test("keeps public header brand inside narrow viewports and switches container b
         })),
       };
     });
+    expect(metrics.headerWidth).toBeGreaterThan(boundary.width - 1);
+    expect(metrics.headerWidth).toBeLessThan(boundary.width + 1);
     if (boundary.width === 303) {
       expect(metrics.headerWidth).toBeLessThan(304);
     } else {
