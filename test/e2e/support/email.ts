@@ -6,17 +6,24 @@ export async function waitForMailjetMessage(
   options: { status?: number } = {},
 ): Promise<MailjetMessage> {
   let match: MailjetMessage | undefined;
-  await expect
-    .poll(async () => {
-      const messages = await getMailjetMessages();
-      match = messages.find(
-        (message) =>
-          message.to === to &&
-          (options.status === undefined || message.status === options.status),
-      );
-      return Boolean(match);
-    })
-    .toBe(true);
-  if (!match) throw new Error(`No Mailjet message for ${to}`);
+  const missingMessage = `No Mailjet message for ${to}${
+    options.status === undefined ? "" : ` with status ${options.status}`
+  }`;
+  try {
+    await expect
+      .poll(async () => {
+        const messages = await getMailjetMessages();
+        match = messages.find(
+          (message) =>
+            message.to === to &&
+            (options.status === undefined || message.status === options.status),
+        );
+        return Boolean(match);
+      })
+      .toBe(true);
+  } catch {
+    throw new Error(missingMessage);
+  }
+  if (!match) throw new Error(missingMessage);
   return match;
 }

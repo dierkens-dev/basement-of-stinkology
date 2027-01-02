@@ -1,5 +1,14 @@
 import type { Page } from "@playwright/test";
+import {
+  assertNoHydrationOrConsoleErrors,
+  captureConsole,
+  getConsoleMessages,
+} from "./support/data";
 import { mockJsonRoute } from "./support/routes";
+import {
+  editorSessionPayload,
+  refreshSessionOnVisibility,
+} from "./support/session";
 import { expect, test, waitForHydration } from "./support/test";
 
 const expectedIcons = [
@@ -22,10 +31,6 @@ const expectedIcons = [
     purpose: "maskable",
   },
 ];
-
-type CapturedWindow = Window & {
-  __consoleMessages?: string[];
-};
 
 async function addDisplayModeStub(page: Page, matchedQuery: string) {
   await page.addInitScript((queryToMatch) => {
@@ -109,31 +114,6 @@ async function waitForInstallPageMounted(page: Page) {
   ).toHaveCount(1);
 }
 
-async function captureConsole(page: Page) {
-  await page.addInitScript(() => {
-    const messages: string[] = [];
-    const target = window as Window & { __consoleMessages?: string[] };
-    target.__consoleMessages = messages;
-    const winConsole = window.console;
-    const originalWarn = winConsole.warn.bind(winConsole);
-    const originalError = winConsole.error.bind(winConsole);
-    winConsole.warn = (...args: unknown[]) => {
-      messages.push(`warn:${args.map(String).join(" ")}`);
-      originalWarn(...args);
-    };
-    winConsole.error = (...args: unknown[]) => {
-      messages.push(`error:${args.map(String).join(" ")}`);
-      originalError(...args);
-    };
-  });
-}
-
-async function getConsoleMessages(page: Page) {
-  return page.evaluate(
-    () => (window as CapturedWindow).__consoleMessages ?? [],
-  );
-}
-
 async function dispatchInstallPrompt(
   page: Page,
   outcome: "accepted" | "dismissed" = "accepted",
@@ -186,68 +166,6 @@ async function getPromptCallCount(page: Page, alias = "promptStub") {
       ).__installPromptCalls?.[key] ?? 0,
     alias,
   );
-}
-
-function waitForSessionResponse(page: Page) {
-  return page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return url.pathname === "/api/auth/session";
-  });
-}
-
-async function triggerVisibilityRefresh(page: Page) {
-  const hadSession = await page.evaluate(() => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return false;
-    const key = Object.keys(state).find((candidate) =>
-      candidate.endsWith("auth:data"),
-    );
-    return Boolean(state[key ?? "$sauth:data"]);
-  });
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  if (!hadSession) return;
-  await page.evaluate(async () => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return;
-    const key =
-      Object.keys(state).find((candidate) => candidate.endsWith("auth:data")) ??
-      "$sauth:data";
-    const response = await fetch("/api/auth/session", {
-      headers: { accept: "application/json" },
-      credentials: "include",
-    });
-    const sessionData: unknown = await response.json().catch(() => null);
-    state[key] =
-      typeof sessionData === "object" &&
-      sessionData !== null &&
-      Object.keys(sessionData).length > 0
-        ? sessionData
-        : null;
-  });
 }
 
 async function inspectIcon(page: Page, url: string) {
@@ -347,18 +265,6 @@ async function inspectIcon(page: Page, url: string) {
 }
 
 const sessionRoute = /\/api\/auth\/session(?:\?.*)?$/;
-
-const editorSessionPayload = {
-  user: {
-    id: "test-editor",
-    email: "editor@example.com",
-    name: "Editor",
-    role: "EDITOR",
-    emailVerified: true,
-    avatar: null,
-  },
-  expires: "2099-01-01T00:00:00.000Z",
-};
 
 test("serves manifest and icons with expected status and content types", async ({
   harness,
@@ -745,9 +651,7 @@ test("shows desktop and mobile nav install links when signed in and hides them i
     body: { data: null },
   });
   await mockJsonRoute(page, sessionRoute, { body: editorSessionPayload });
-  let sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="sign-out"]')).toHaveCount(1);
   await expect(page.locator('[data-cy="nav-install-desktop"]')).toHaveAttribute(
     "href",
@@ -770,9 +674,7 @@ test("shows desktop and mobile nav install links when signed in and hides them i
   await mockJsonRoute(installedPage, sessionRoute, {
     body: editorSessionPayload,
   });
-  sessionResponse = waitForSessionResponse(installedPage);
-  await triggerVisibilityRefresh(installedPage);
-  await sessionResponse;
+  await refreshSessionOnVisibility(installedPage);
   await expect(installedPage.locator('[data-cy="sign-out"]')).toHaveCount(1);
   await expect(
     installedPage.locator('[data-cy="nav-install-desktop"]'),
@@ -902,6 +804,7 @@ test("has no hydration warnings or new console errors", async ({ harness }) => {
     expect(message).not.toMatch(/hydration/i);
     expect(baseline).toContain(message);
   }
+  await assertNoHydrationOrConsoleErrors(page);
 
   await addStandaloneStub(page);
   await page.goto("/install");
@@ -910,6 +813,7 @@ test("has no hydration warnings or new console errors", async ({ harness }) => {
     expect(message).not.toMatch(/hydration/i);
     expect(baseline).toContain(message);
   }
+  await assertNoHydrationOrConsoleErrors(page);
 });
 
 test("serves icons with exact dimensions, opaque backgrounds, centered ink, and maskable safe zone", async ({

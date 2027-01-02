@@ -1,5 +1,9 @@
 import type { Page, TestInfo } from "@playwright/test";
 import { getEmulatorUser } from "./support/auth-emulator";
+import {
+  assertNoHydrationOrConsoleErrors,
+  captureConsole,
+} from "./support/data";
 import { getDb } from "./support/db";
 import { TEST_USERS } from "./support/fixtures-data";
 import {
@@ -9,47 +13,17 @@ import {
   trackRequests,
 } from "./support/routes";
 import {
+  adminSessionPayload,
+  editorBSessionPayload,
+  editorSessionPayload,
+  refreshSessionOnVisibility,
+} from "./support/session";
+import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-
-type CapturedWindow = Window & {
-  console: Console;
-  __consoleMessages?: string[];
-};
-
-async function captureConsole(page: Page) {
-  await page.addInitScript(() => {
-    const target = window as CapturedWindow;
-    target.__consoleMessages = [];
-    const originalWarn = target.console.warn;
-    const originalError = target.console.error;
-    target.console.warn = (...args: unknown[]) => {
-      target.__consoleMessages?.push(
-        `warn: ${args.map((arg) => String(arg)).join(" ")}`,
-      );
-      originalWarn.apply(target.console, args);
-    };
-    target.console.error = (...args: unknown[]) => {
-      target.__consoleMessages?.push(
-        `error: ${args.map((arg) => String(arg)).join(" ")}`,
-      );
-      originalError.apply(target.console, args);
-    };
-  });
-}
-
-async function assertNoHydrationOrConsoleErrors(page: Page) {
-  const messages = await page.evaluate(
-    () => (window as CapturedWindow).__consoleMessages ?? [],
-  );
-  expect(messages.join("\n")).not.toMatch(/hydration/i);
-  expect(messages.filter((message) => message.startsWith("error:"))).toEqual(
-    [],
-  );
-}
 
 async function addStandaloneStub(page: Page) {
   await page.addInitScript(() => {
@@ -86,68 +60,6 @@ async function waitForInstallPageMounted(page: Page) {
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-}
-
-function waitForSessionResponse(page: Page) {
-  return page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return url.pathname === "/api/auth/session";
-  });
-}
-
-async function triggerVisibilityRefresh(page: Page) {
-  const hadSession = await page.evaluate(() => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return false;
-    const key = Object.keys(state).find((candidate) =>
-      candidate.endsWith("auth:data"),
-    );
-    return Boolean(state[key ?? "$sauth:data"]);
-  });
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  if (!hadSession) return;
-  await page.evaluate(async () => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return;
-    const key =
-      Object.keys(state).find((candidate) => candidate.endsWith("auth:data")) ??
-      "$sauth:data";
-    const response = await fetch("/api/auth/session", {
-      headers: { accept: "application/json" },
-      credentials: "include",
-    });
-    const sessionData: unknown = await response.json().catch(() => null);
-    state[key] =
-      typeof sessionData === "object" &&
-      sessionData !== null &&
-      Object.keys(sessionData).length > 0
-        ? sessionData
-        : null;
-  });
 }
 
 async function assertUniqueHrefs(
@@ -222,42 +134,6 @@ const publicActiveEventPayload = {
   },
 };
 
-const SESSION_EXPIRES = "2099-01-01T00:00:00.000Z";
-
-const editorSessionPayload = {
-  user: {
-    id: "test-editor",
-    email: "editor@example.com",
-    name: "Editor",
-    role: "EDITOR",
-    emailVerified: true,
-    avatar: null,
-  },
-  expires: SESSION_EXPIRES,
-};
-
-const editorBSessionPayload = {
-  user: {
-    ...editorSessionPayload.user,
-    id: "test-editor-b",
-    email: "editor-b@example.com",
-    name: "Editor B",
-  },
-  expires: SESSION_EXPIRES,
-};
-
-const adminSessionPayload = {
-  user: {
-    id: "test-admin",
-    email: "admin@example.com",
-    name: "Admin",
-    role: "ADMIN",
-    emailVerified: true,
-    avatar: null,
-  },
-  expires: SESSION_EXPIRES,
-};
-
 const activeRoute = /\/api\/events\/active(?:\?.*)?$/;
 const previewRoute = /\/api\/watch-lists\/movies(?:\?.*)?$/;
 const sessionRoute = /\/api\/auth\/session(?:\?.*)?$/;
@@ -287,9 +163,7 @@ async function visitSignedInHome(page: Page, session: Record<string, unknown>) {
   await page.goto("/");
   await waitForHydration(page);
   await mockJsonRoute(page, sessionRoute, { body: session });
-  const sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="home-hub"]')).toBeVisible();
   await expect.poll(() => activeRequests.count()).toBe(1);
 }
@@ -941,9 +815,7 @@ test("fetches the active event once on session acquisition, not on same-id refre
   await page.route(sessionRoute, (route) =>
     fulfillJson(route, 200, currentSession),
   );
-  let sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="public-header"]')).toHaveCount(0);
   await expect(page.locator('[data-cy="main-nav-drawer"]')).toHaveCount(1);
   await expect.poll(() => activeRequests.count()).toBe(1);
@@ -954,15 +826,11 @@ test("fetches the active event once on session acquisition, not on same-id refre
     page.locator(".dropdown-content").filter({ hasText: "Stinkfest 26" }),
   ).toBeVisible();
 
-  sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
 
   currentSession = {};
-  sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="public-header"]')).toBeVisible();
   await expect(page.locator('[data-cy="public-footer"]')).toBeVisible();
   await expect(page.locator('[data-cy="main-nav-drawer"]')).toHaveCount(0);
@@ -987,9 +855,7 @@ test("transitions the landing to the signed-in hub on session acquisition with o
   await waitForHydration(page);
 
   await mockJsonRoute(page, sessionRoute, { body: editorSessionPayload });
-  const sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="public-header"]')).toHaveCount(0);
   await expect(page.locator('[data-cy="main-nav-drawer"]')).toHaveCount(1);
   await expect.poll(() => activeRequests.count()).toBe(1);
@@ -1037,9 +903,7 @@ test("shares active-event error state and retries through the shared entry", asy
   await waitForHydration(page);
 
   await mockJsonRoute(page, sessionRoute, { body: editorSessionPayload });
-  const sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
   await expect(page.locator('[data-cy="home-error"]')).toHaveCount(1);
   expect(activeRequests.count()).toBe(1);
@@ -1081,15 +945,11 @@ test("refetches the active event after a session switch during an in-flight watc
   await page.route(sessionRoute, (route) =>
     fulfillJson(route, 200, currentSession),
   );
-  let sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
 
   currentSession = editorBSessionPayload;
-  sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   gate.release();
   await expect.poll(() => activeRequests.count()).toBe(2);
   await expect(page.locator('[data-cy="main-nav-drawer"]')).toHaveCount(1);
@@ -1125,9 +985,7 @@ test("refetches the active event when a session switch arrives during a direct i
   await page.route(sessionRoute, (route) =>
     fulfillJson(route, 200, currentSession),
   );
-  let sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect(page.locator('[data-cy="main-nav-drawer"]')).toHaveCount(1);
   await expect.poll(() => activeRequests.count()).toBe(1);
 
@@ -1135,9 +993,7 @@ test("refetches the active event when a session switch arrives during a direct i
   await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 
   currentSession = editorBSessionPayload;
-  sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   gate.release();
   await expect.poll(() => activeRequests.count()).toBe(2);
   await page.locator("summary", { hasText: "Watch Lists" }).click();
@@ -1174,9 +1030,7 @@ test("makes one active-event request after a settled session switch with multipl
   await page.route(sessionRoute, (route) =>
     fulfillJson(route, 200, currentSession),
   );
-  let sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   gate.release();
   await expect(page.locator('[data-cy="home-hub"]')).toHaveCount(1);
   await expect(page.locator('[data-cy="home-event-name"]')).toContainText(
@@ -1185,9 +1039,7 @@ test("makes one active-event request after a settled session switch with multipl
   await expect.poll(() => activeRequests.count()).toBe(1);
 
   currentSession = editorBSessionPayload;
-  sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(2);
   await page.locator("summary", { hasText: "Watch Lists" }).click();
   await expect(
@@ -1238,9 +1090,7 @@ test("renders signed-in home without public shell and reuses active-event state 
   expect(activeRequests.count()).toBe(0);
 
   await mockJsonRoute(page, sessionRoute, { body: editorSessionPayload });
-  const sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
   await expect(page.locator('[data-cy="home-event-name"]')).toContainText(
     "Shared Watch Event",

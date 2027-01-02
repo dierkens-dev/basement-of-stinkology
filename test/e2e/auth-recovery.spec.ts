@@ -1,7 +1,7 @@
-import type { Page, Request } from "@playwright/test";
+import type { Request } from "@playwright/test";
 import { getEmulatorUser } from "./support/auth-emulator";
 import { getDb } from "./support/db";
-import { fulfillJson } from "./support/routes";
+import { fulfillJson, mockJsonRoute } from "./support/routes";
 import {
   allowBrowserMessage,
   expect,
@@ -43,17 +43,6 @@ function bodyValue(body: unknown, key: string): string | null {
   }
 
   return null;
-}
-
-async function mockJsonRoute(
-  page: Page,
-  matcher: RegExp,
-  status: number,
-  body: unknown,
-) {
-  await page.route(matcher, async (route) => {
-    await fulfillJson(route, status, body);
-  });
 }
 
 test("shows the email-link entry on /sign-in", async ({ harness }) => {
@@ -215,9 +204,12 @@ test("hides the Google button when the provider is not configured", async ({
   harness,
 }) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/providers/, 200, {
-    credentials: { id: "credentials", type: "credentials" },
-    email: { id: "email", type: "credentials" },
+  await mockJsonRoute(page, /\/api\/auth\/providers/, {
+    status: 200,
+    body: {
+      credentials: { id: "credentials", type: "credentials" },
+      email: { id: "email", type: "credentials" },
+    },
   });
   const responsePromise = page.waitForResponse((response) =>
     response.url().includes("/api/auth/providers"),
@@ -240,10 +232,13 @@ test("shows the Google button when the provider is configured", async ({
   harness,
 }) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/providers/, 200, {
-    credentials: { id: "credentials", type: "credentials" },
-    email: { id: "email", type: "credentials" },
-    google: { id: "google", name: "Google", type: "oauth" },
+  await mockJsonRoute(page, /\/api\/auth\/providers/, {
+    status: 200,
+    body: {
+      credentials: { id: "credentials", type: "credentials" },
+      email: { id: "email", type: "credentials" },
+      google: { id: "google", name: "Google", type: "oauth" },
+    },
   });
   await page.goto("/sign-in");
   await waitForHydration(page);
@@ -298,8 +293,9 @@ test("renders formErrors from a 400 response", async ({
   harness,
 }, testInfo) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/sign-in-link/, 400, {
-    data: { formErrors: ["Bad email."], fieldErrors: {} },
+  await mockJsonRoute(page, /\/api\/auth\/sign-in-link/, {
+    status: 400,
+    body: { data: { formErrors: ["Bad email."], fieldErrors: {} } },
   });
   await page.goto("/sign-in-with-email");
   await waitForHydration(page);
@@ -323,10 +319,13 @@ test("renders fieldErrors from a 400 response", async ({
   harness,
 }, testInfo) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/sign-in-link/, 400, {
-    data: {
-      formErrors: [],
-      fieldErrors: { email: ["Email is invalid."] },
+  await mockJsonRoute(page, /\/api\/auth\/sign-in-link/, {
+    status: 400,
+    body: {
+      data: {
+        formErrors: [],
+        fieldErrors: { email: ["Email is invalid."] },
+      },
     },
   });
   await page.goto("/sign-in-with-email");
@@ -468,10 +467,13 @@ test("renders password-reset fieldErrors from a 400 response", async ({
   harness,
 }, testInfo) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/password-reset/, 400, {
-    data: {
-      formErrors: [],
-      fieldErrors: { email: ["Email is invalid."] },
+  await mockJsonRoute(page, /\/api\/auth\/password-reset/, {
+    status: 400,
+    body: {
+      data: {
+        formErrors: [],
+        fieldErrors: { email: ["Email is invalid."] },
+      },
     },
   });
   await page.goto("/password-reset");
@@ -541,13 +543,17 @@ test("forwards safe Google callbackUrl and normalizes unsafe values", async ({
   harness,
 }) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/providers/, 200, {
-    credentials: { id: "credentials", type: "credentials" },
-    email: { id: "email", type: "credentials" },
-    google: { id: "google", name: "Google", type: "oauth" },
+  await mockJsonRoute(page, /\/api\/auth\/providers/, {
+    status: 200,
+    body: {
+      credentials: { id: "credentials", type: "credentials" },
+      email: { id: "email", type: "credentials" },
+      google: { id: "google", name: "Google", type: "oauth" },
+    },
   });
-  await mockJsonRoute(page, /\/api\/auth\/signin\/google/, 200, {
-    url: "/sign-in?googleIntercepted=1",
+  await mockJsonRoute(page, /\/api\/auth\/signin\/google/, {
+    status: 200,
+    body: { url: "/sign-in?googleIntercepted=1" },
   });
 
   async function submitGoogle(callback: string) {
@@ -634,8 +640,9 @@ test("normalizes malformed credentials callbackUrl before submitting", async ({
   harness,
 }) => {
   const { page } = await harness.guest();
-  await mockJsonRoute(page, /\/api\/auth\/callback\/credentials/, 200, {
-    url: "/sign-in?error=CredentialsSignin",
+  await mockJsonRoute(page, /\/api\/auth\/callback\/credentials/, {
+    status: 200,
+    body: { url: "/sign-in?error=CredentialsSignin" },
   });
   await page.goto("/sign-in?callbackUrl=movies");
   await waitForHydration(page);

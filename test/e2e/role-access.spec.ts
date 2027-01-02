@@ -7,32 +7,13 @@ import {
   TEST_USERS,
   TEST_VIEWING_ROW,
 } from "./support/fixtures-data";
+import { pushClientRoute } from "./support/session";
 import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-
-async function pushClientRoute(page: Page, path: string) {
-  await page.evaluate((target) => {
-    const nuxt = document.querySelector("#__nuxt") as
-      | (HTMLElement & {
-          __vue_app__?: {
-            config: {
-              globalProperties: {
-                $router: { push: (path: string) => Promise<unknown> };
-              };
-            };
-          };
-        })
-      | null;
-    const router = nuxt?.__vue_app__?.config.globalProperties.$router;
-    if (!router) throw new Error("Vue router is not available");
-    return router.push(target);
-  }, path);
-  await page.waitForURL((url) => url.pathname === path);
-}
 
 async function verifyAdminRouteDenied(page: Page) {
   await page.goto("/");

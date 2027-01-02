@@ -1,8 +1,8 @@
 import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { getEmulatorUser } from "./support/auth-emulator";
+import { clearActiveEventRows } from "./support/data";
 import { getDb } from "./support/db";
-import { waitForMailjetMessage } from "./support/email";
 import {
   FIXED_DETAILS_FETCHED_AT,
   TEST_EVENTS,
@@ -15,24 +15,18 @@ import {
   trackRequests,
 } from "./support/routes";
 import {
+  refreshSessionOnVisibility,
+  unverifiedEditorSessionPayload,
+  verifyUserEmail,
+} from "./support/session";
+import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-import { extractActionLink } from "./support/wiremock";
 
 const VIEWPORT = { width: 1280, height: 800 };
-
-type VerifyHarness = {
-  asUser: (
-    key: "admin",
-    options?: {
-      contextOptions?: { viewport?: { width: number; height: number } };
-    },
-  ) => Promise<{ page: Page }>;
-  guest: () => Promise<{ page: Page }>;
-};
 
 const activeEventRouteFixture = {
   data: {
@@ -120,28 +114,6 @@ const HOME_EDITOR_SESSION = {
   expires: "2099-01-01T00:00:00.000Z",
 };
 
-const UNVERIFIED_EDITOR_SESSION = {
-  user: {
-    id: TEST_USERS.unverifiedEditor.id,
-    email: TEST_USERS.unverifiedEditor.email,
-    name: "unverified-editor",
-    role: "EDITOR",
-    emailVerified: false,
-    avatar: null,
-  },
-  expires: "2099-01-01T00:00:00.000Z",
-};
-
-async function triggerVisibilityRefresh(page: Page) {
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-}
-
 async function assertSeededEditor() {
   const db = getDb();
   const result = await db.query(
@@ -156,53 +128,6 @@ async function assertSeededEditor() {
   });
   const emulatorUser = await getEmulatorUser(TEST_USERS.editor.email);
   expect(emulatorUser.email).toBe(TEST_USERS.editor.email);
-  expect(emulatorUser.emailVerified).toBe(true);
-}
-
-async function verifyUserEmail(
-  harness: VerifyHarness,
-  email: string,
-  userId: string,
-) {
-  const { page: adminPage } = await harness.asUser("admin", {
-    contextOptions: { viewport: VIEWPORT },
-  });
-  await adminPage.goto("/admin/users");
-  await waitForHydration(adminPage);
-  await adminPage
-    .locator(
-      `a[href^="/admin/users/send-verification-email"][href*="${userId}"]`,
-    )
-    .click();
-  await adminPage.waitForURL((url) =>
-    url.pathname.startsWith("/admin/users/send-verification-email"),
-  );
-  await adminPage.getByRole("button", { name: "Confirm" }).click();
-  await adminPage.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(email);
-  expect(message.subject).toBe(
-    "Verify your email for the Basement of Stinkology",
-  );
-  const link = extractActionLink(message.text);
-  expect(link).toMatch(/\/users\/profile\/action\?/);
-  expect(link).toContain("mode=verifyEmail");
-
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-  expect(new URL(guestPage.url()).searchParams.get("email")).toBe(email);
-
-  const db = getDb();
-  const verified = await db.query(
-    'select "emailVerified" from "User" where id = $1',
-    [userId],
-  );
-  expect(
-    (verified.rows[0] as { emailVerified: boolean } | undefined)?.emailVerified,
-  ).toBe(true);
-  const emulatorUser = await getEmulatorUser(email);
   expect(emulatorUser.emailVerified).toBe(true);
 }
 
@@ -231,16 +156,6 @@ async function updateActiveEvent(
       TEST_EVENTS.active.id,
     ],
   );
-}
-
-async function clearActiveEventRows() {
-  const db = getDb();
-  await db.query('delete from "UserWatchListMovie" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
-  await db.query('delete from "MovieViewing" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
 }
 
 async function seedMovie(movie: SeededMovie) {
@@ -368,14 +283,6 @@ async function registerHomeSession(page: Page) {
   await mockJsonRoute(page, /\/api\/auth\/session(?:\?|$)/, {
     body: HOME_EDITOR_SESSION,
   });
-}
-
-async function waitForSessionRefresh(page: Page) {
-  const sessionResponse = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/api/auth/session",
-  );
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
 }
 
 test("shows the editor hub with preview and links", async ({ harness }) => {
@@ -556,7 +463,7 @@ test("shows the active-event loading state", async ({ harness }) => {
     body: previewRouteFixture,
   });
 
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");
@@ -586,7 +493,7 @@ test("shows the preview loading state", async ({ harness }) => {
     gate: gate.wait,
   });
 
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await activeResponse;
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");
@@ -621,11 +528,10 @@ test("gates actions for a viewer using the session override", async ({
 test("gates actions for an unverified editor using the session override", async ({
   harness,
 }) => {
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
   const { page } = await harness.asUser("unverifiedEditor", {
     contextOptions: { viewport: VIEWPORT },
   });
@@ -633,9 +539,9 @@ test("gates actions for an unverified editor using the session override", async 
   await waitForHydration(page);
 
   await mockJsonRoute(page, /\/api\/auth\/session(?:\?|$)/, {
-    body: UNVERIFIED_EDITOR_SESSION,
+    body: unverifiedEditorSessionPayload,
   });
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");
 
@@ -670,7 +576,7 @@ test("shows the no-active-event state without requesting the preview", async ({
     body: previewRouteFixture,
   });
 
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await activeResponse;
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");
@@ -714,7 +620,7 @@ test("shows an active-event error and retries", async ({
     (response) => new URL(response.url()).pathname === "/api/events/active",
   );
 
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await activeResponse;
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");
@@ -758,7 +664,7 @@ test("shows a preview error and retries", async ({ harness }, testInfo) => {
     (response) => new URL(response.url()).pathname === "/api/events/active",
   );
 
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await activeResponse;
   await page.locator('a[href="/"]:visible').first().click();
   await page.waitForURL((url) => url.pathname === "/");

@@ -1,39 +1,27 @@
 import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { getEmulatorUser } from "./support/auth-emulator";
+import { clearActiveEventRows, insertMovie } from "./support/data";
 import { getDb } from "./support/db";
-import { waitForMailjetMessage } from "./support/email";
 import {
   FIXED_DETAILS_FETCHED_AT,
   TEST_EVENTS,
   TEST_MOVIES,
   TEST_USERS,
 } from "./support/fixtures-data";
+import { createGate, fulfillJson, mockJsonRoute } from "./support/routes";
 import {
-  createGate,
-  fulfillJson,
-  mockJsonRoute,
-  trackRequests,
-} from "./support/routes";
+  refreshSessionOnVisibility,
+  unverifiedEditorSessionPayload,
+  verifyUserEmail,
+} from "./support/session";
 import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-import { extractActionLink } from "./support/wiremock";
 
 const VIEWPORT = { width: 1280, height: 800 };
-
-type VerifyHarness = {
-  asUser: (
-    key: "admin",
-    options?: {
-      contextOptions?: { viewport?: { width: number; height: number } };
-    },
-  ) => Promise<{ page: Page }>;
-  guest: () => Promise<{ page: Page }>;
-};
 
 const matrixMovieFixture = {
   id: TEST_MOVIES.matrix.id,
@@ -64,93 +52,6 @@ const whatToWatchSuccessFixture = {
   hasActiveEvent: true,
 };
 
-const UNVERIFIED_EDITOR_SESSION = {
-  user: {
-    id: TEST_USERS.unverifiedEditor.id,
-    email: TEST_USERS.unverifiedEditor.email,
-    name: "unverified-editor",
-    role: "EDITOR",
-    emailVerified: false,
-    avatar: null,
-  },
-  expires: "2099-01-01T00:00:00.000Z",
-};
-
-async function triggerVisibilityRefresh(page: Page) {
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-}
-
-async function waitForSessionRefresh(page: Page) {
-  const sessionResponse = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/api/auth/session",
-  );
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
-}
-
-async function verifyUserEmail(
-  harness: VerifyHarness,
-  email: string,
-  userId: string,
-) {
-  const { page: adminPage } = await harness.asUser("admin", {
-    contextOptions: { viewport: VIEWPORT },
-  });
-  await adminPage.goto("/admin/users");
-  await waitForHydration(adminPage);
-  await adminPage
-    .locator(
-      `a[href^="/admin/users/send-verification-email"][href*="${userId}"]`,
-    )
-    .click();
-  await adminPage.waitForURL((url) =>
-    url.pathname.startsWith("/admin/users/send-verification-email"),
-  );
-  await adminPage.getByRole("button", { name: "Confirm" }).click();
-  await adminPage.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(email);
-  expect(message.subject).toBe(
-    "Verify your email for the Basement of Stinkology",
-  );
-  const link = extractActionLink(message.text);
-  expect(link).toMatch(/\/users\/profile\/action\?/);
-  expect(link).toContain("mode=verifyEmail");
-
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-  expect(new URL(guestPage.url()).searchParams.get("email")).toBe(email);
-
-  const db = getDb();
-  const verified = await db.query(
-    'select "emailVerified" from "User" where id = $1',
-    [userId],
-  );
-  expect(
-    (verified.rows[0] as { emailVerified: boolean } | undefined)?.emailVerified,
-  ).toBe(true);
-  const emulatorUser = await getEmulatorUser(email);
-  expect(emulatorUser.emailVerified).toBe(true);
-}
-
-async function clearActiveEventRows() {
-  const db = getDb();
-  await db.query('delete from "UserWatchListMovie" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
-  await db.query('delete from "MovieViewing" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
-}
-
 async function seedSingleMatrix() {
   await clearActiveEventRows();
   const db = getDb();
@@ -163,39 +64,6 @@ async function seedSingleMatrix() {
       TEST_EVENTS.active.id,
     ],
   );
-}
-
-async function insertMovie(options: {
-  themoviedbId: number;
-  title: string;
-  posterPath: string | null;
-  backdropPath: string | null;
-  releaseDate: string | null;
-  runtime: number | null;
-  voteAverage: number | null;
-}) {
-  const db = getDb();
-  const movieId = randomUUID();
-  await db.query(
-    `insert into "Movie" (id, "createdAt", "updatedAt", "themoviedbId", title, overview, tagline, "releaseDate", runtime, "posterPath", "backdropPath", "voteAverage", genres, "detailsFetchedAt") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-    [
-      movieId,
-      FIXED_DETAILS_FETCHED_AT,
-      FIXED_DETAILS_FETCHED_AT,
-      options.themoviedbId,
-      options.title,
-      null,
-      null,
-      options.releaseDate,
-      options.runtime,
-      options.posterPath,
-      options.backdropPath,
-      options.voteAverage,
-      [],
-      FIXED_DETAILS_FETCHED_AT,
-    ],
-  );
-  return movieId;
 }
 
 async function startEditorOnInstall(harness: {
@@ -524,15 +392,8 @@ test("shows inline alert on failed add and allows retry", async ({
       });
       return;
     }
-    await fulfillJson(route, 200, {
-      result: { movie: { id: "movie-1" } },
-    });
+    await route.fallback();
   });
-  const addRequests = trackRequests(
-    page,
-    (url, method) =>
-      url.pathname === "/api/users/me/watch-list" && method === "POST",
-  );
 
   const addButton = page.locator('[data-cy="what-to-watch-add"]');
   await addButton.click();
@@ -545,10 +406,32 @@ test("shows inline alert on failed add and allows retry", async ({
   await expect(addButton).toBeEnabled();
 
   failAdd = false;
+  const retryResponse = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/users/me/watch-list" &&
+      response.request().method() === "POST",
+  );
   await addButton.click();
-  await expect.poll(() => addRequests.count()).toBe(2);
+  const response = await retryResponse;
+  expect(response.status()).toBe(200);
+  const db = getDb();
+  await expect
+    .poll(async () => {
+      const rows = await db.query(
+        `select uw.id
+         from "UserWatchListMovie" uw
+         where uw."userId" = $1 and uw."movieId" = $2 and uw."eventId" = $3`,
+        [TEST_USERS.editor.id, TEST_MOVIES.matrix.id, TEST_EVENTS.active.id],
+      );
+      return rows.rows.length;
+    })
+    .toBe(1);
   await expect(actionError).toHaveCount(0);
   await expect(page.locator('[data-cy="what-to-watch-card"]')).toHaveCount(1);
+  await expect(page.locator('[data-cy="what-to-watch-add"]')).toHaveCount(0);
+  await expect(
+    page.locator('[data-cy="what-to-watch-card"] [data-tip="editor"]'),
+  ).toBeVisible();
 });
 
 test("shows read-only note and no add button for a viewer", async ({
@@ -579,11 +462,10 @@ test("shows read-only note and no add button for an unverified editor", async ({
   harness,
 }) => {
   await seedSingleMatrix();
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
   const { page } = await harness.asUser("unverifiedEditor", {
     contextOptions: { viewport: VIEWPORT },
   });
@@ -594,9 +476,9 @@ test("shows read-only note and no add button for an unverified editor", async ({
   ).toHaveCount(1);
 
   await mockJsonRoute(page, /\/api\/auth\/session(?:\?|$)/, {
-    body: UNVERIFIED_EDITOR_SESSION,
+    body: unverifiedEditorSessionPayload,
   });
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await clickWhatToWatchNav(page);
 
   const note = page.locator('[data-cy="what-to-watch-readonly-note"]');
@@ -711,7 +593,7 @@ test("refreshes unverified session on visibility and recovers What to Watch on r
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await clickWhatToWatchNav(page);
 
   const banner = page.getByText(
@@ -724,12 +606,11 @@ test("refreshes unverified session on visibility and recovers What to Watch on r
   ).toHaveCount(0);
   await expect(page.locator('[data-cy="what-to-watch-add"]')).toHaveCount(0);
 
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
-  await waitForSessionRefresh(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
+  await refreshSessionOnVisibility(page);
 
   await expect(banner).toHaveCount(0);
   await expect(page.locator('[data-cy="what-to-watch-error"]')).toBeVisible();

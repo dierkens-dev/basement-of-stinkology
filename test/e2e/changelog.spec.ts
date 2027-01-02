@@ -1,119 +1,16 @@
-import type { Page } from "@playwright/test";
+import {
+  assertNoHydrationOrConsoleErrors,
+  captureConsole,
+} from "./support/data";
 import { mockJsonRoute, trackRequests } from "./support/routes";
+import {
+  editorSessionPayload,
+  refreshSessionOnVisibility,
+} from "./support/session";
 import { expect, test, waitForHydration } from "./support/test";
-
-type CapturedWindow = Window & {
-  console: Console;
-  __consoleMessages?: string[];
-};
-
-async function captureConsole(page: Page) {
-  await page.addInitScript(() => {
-    const target = window as CapturedWindow;
-    target.__consoleMessages = [];
-    const originalWarn = target.console.warn;
-    const originalError = target.console.error;
-    target.console.warn = (...args: unknown[]) => {
-      target.__consoleMessages?.push(
-        `warn: ${args.map((arg) => String(arg)).join(" ")}`,
-      );
-      originalWarn.apply(target.console, args);
-    };
-    target.console.error = (...args: unknown[]) => {
-      target.__consoleMessages?.push(
-        `error: ${args.map((arg) => String(arg)).join(" ")}`,
-      );
-      originalError.apply(target.console, args);
-    };
-  });
-}
-
-async function assertNoHydrationOrConsoleErrors(page: Page) {
-  const messages = await page.evaluate(
-    () => (window as CapturedWindow).__consoleMessages ?? [],
-  );
-  expect(messages.join("\n")).not.toMatch(/hydration/i);
-  expect(messages.filter((message) => message.startsWith("error:"))).toEqual(
-    [],
-  );
-}
-
-function waitForSessionResponse(page: Page) {
-  return page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return url.pathname === "/api/auth/session";
-  });
-}
-
-async function triggerVisibilityRefresh(page: Page) {
-  const hadSession = await page.evaluate(() => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return false;
-    const key = Object.keys(state).find((candidate) =>
-      candidate.endsWith("auth:data"),
-    );
-    return Boolean(state[key ?? "$sauth:data"]);
-  });
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  if (!hadSession) return;
-  await page.evaluate(async () => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          $nuxt?: {
-            payload?: { state?: Record<string, unknown> };
-          };
-        };
-      }
-    )?.__vue_app__;
-    const state = app?.$nuxt?.payload?.state;
-    if (!state) return;
-    const key =
-      Object.keys(state).find((candidate) => candidate.endsWith("auth:data")) ??
-      "$sauth:data";
-    const response = await fetch("/api/auth/session", {
-      headers: { accept: "application/json" },
-      credentials: "include",
-    });
-    const sessionData: unknown = await response.json().catch(() => null);
-    state[key] =
-      typeof sessionData === "object" &&
-      sessionData !== null &&
-      Object.keys(sessionData).length > 0
-        ? sessionData
-        : null;
-  });
-}
 
 const activeRoute = /\/api\/events\/active(?:\?.*)?$/;
 const sessionRoute = /\/api\/auth\/session(?:\?.*)?$/;
-
-const editorSessionPayload = {
-  user: {
-    id: "test-editor",
-    email: "editor@example.com",
-    name: "Editor",
-    role: "EDITOR",
-    emailVerified: true,
-    avatar: null,
-  },
-  expires: "2099-01-01T00:00:00.000Z",
-};
 
 test("renders /changelog signed out with public shell, entries, and no API or auth shell", async ({
   harness,
@@ -272,9 +169,7 @@ test("renders signed-in /changelog under the app shell with a footer link", asyn
   await waitForHydration(page);
 
   await mockJsonRoute(page, sessionRoute, { body: editorSessionPayload });
-  const sessionResponse = waitForSessionResponse(page);
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
+  await refreshSessionOnVisibility(page);
 
   await expect(page.locator('[data-cy="public-header"]')).toHaveCount(0);
   await expect(page.locator('[data-cy="public-footer"]')).toHaveCount(0);

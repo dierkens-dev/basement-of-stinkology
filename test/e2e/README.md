@@ -48,7 +48,7 @@ test("example", async ({ harness }) => {
 - `harness.guest()` creates a fresh context with `baseURL` and no session for sign-in/sign-out/action-link tests.
 - Open two sessions in one test for multi-user checks (for example an admin and an editor context).
 - `waitForHydration(page)` waits for the Nuxt Vue app to mount before filling fields.
-- Synthetic `/api/auth/session` route mocks are limited to the documented tests that need browser-only session responses. Verification-transition tests must complete the real verification action link and assert Prisma plus emulator `emailVerified: true` before refreshing or mocking a session. Synthetic mock identities (`home-e2e-editor`, `test-editor`, `test-editor-b`) are not database fixtures; use full `{ user, expires }` payloads and trigger `visibilitychange` only after initial hydration/load. Guest session-switch tests mock active-event/preview/watch-list routes explicitly.
+- Synthetic `/api/auth/session` route mocks are limited to the documented tests that need browser-only session responses. Verification-transition tests must complete the real verification action link and assert Prisma plus emulator `emailVerified: true` before refreshing or mocking a session. Synthetic mock identities (`home-e2e-editor`, `test-editor`, `test-editor-b`) are not database fixtures; use full `{ user, expires }` payloads via `support/session.ts` and trigger `visibilitychange` only after initial hydration/load through the shared helpers. Guest session-switch tests mock active-event/preview/watch-list routes explicitly.
 
 ## Browser diagnostics and network
 
@@ -73,8 +73,10 @@ The helper throws when the justification is blank. Add the smallest regex that m
 
 ## Flow helpers
 
-- `test/e2e/support/email.ts` exports `waitForMailjetMessage(to, { status? })`, which polls `getMailjetMessages()` for Mailjet requests matching recipient and optional response status. `getMailjetMessages()` now includes the WireMock response status so failed-invite tests can assert the 502 attempt without requiring an empty journal.
+- `test/e2e/support/email.ts` exports `waitForMailjetMessage(to, { status? })`, which polls `getMailjetMessages()` for Mailjet requests matching recipient and optional response status. The timeout error reads `No Mailjet message for <to>`, plus `with status <status>` when a status is provided. `getMailjetMessages()` now includes the WireMock response status so failed-invite tests can assert the 502 attempt without requiring an empty journal.
 - `test/e2e/support/routes.ts` exports `createGate()`, `trackRequests(page, predicate)`, `mockJsonRoute(page, matcher, options)`, and `fulfillJson(route, status, body)` for deterministic loading, error, malformed-response, and request-count assertions.
+- `test/e2e/support/session.ts` exports the synthetic session payloads (`editorSessionPayload`, `editorBSessionPayload`, `adminSessionPayload`, `unverifiedEditorSessionPayload`), `triggerVisibilityRefresh`, `waitForSessionResponse`, `refreshSessionOnVisibility`, `pushClientRoute`, and `verifyUserEmail`. Visibility refresh tests dispatch `visibilitychange` only and wait for the app's real `/api/auth/session` response under route mocks; no test fetches the session itself or writes Nuxt payload auth state.
+- `test/e2e/support/data.ts` exports `clearActiveEventRows`, `insertMovie`, `captureConsole`, `getConsoleMessages`, and `assertNoHydrationOrConsoleErrors` for active-event row cleanup, deterministic movie seeds, and console capture.
 - Route-mock bodies with media must use absolute guard-allowed URLs (`https://image.tmdb.org/t/p/...` or `https://storage.googleapis.com/...`) or derive from seeded DTO rows; relative `/m.jpg` or `/p.jpg` paths 404 locally.
 
 ## Spec catalog

@@ -1,37 +1,12 @@
 import type { Page } from "@playwright/test";
-import { getEmulatorUser } from "./support/auth-emulator";
-import { getDb } from "./support/db";
-import { waitForMailjetMessage } from "./support/email";
 import { TEST_USERS } from "./support/fixtures-data";
 import { mockJsonRoute } from "./support/routes";
+import {
+  pushClientRoute,
+  refreshSessionOnVisibility,
+  verifyUserEmail,
+} from "./support/session";
 import { expect, test, waitForHydration } from "./support/test";
-import { extractActionLink } from "./support/wiremock";
-
-type SessionHarness = {
-  asUser: (key: "admin" | "unverified") => Promise<{ page: Page }>;
-  guest: () => Promise<{ page: Page }>;
-};
-
-async function pushClientRoute(page: Page, path: string) {
-  await page.evaluate(async (target) => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          config: {
-            globalProperties: {
-              $router: { push: (path: string) => Promise<unknown> };
-            };
-          };
-        };
-      }
-    )?.__vue_app__;
-    if (!app) {
-      throw new Error("Nuxt app is not mounted");
-    }
-    await app.config.globalProperties.$router.push(target);
-  }, path);
-  await expect.poll(() => new URL(page.url()).pathname).toBe(path);
-}
 
 async function visitInstall(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -40,54 +15,6 @@ async function visitInstall(page: Page) {
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-}
-
-async function refreshSession(page: Page) {
-  const responsePromise = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/api/auth/session",
-  );
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-  const response = await responsePromise;
-  expect(response.ok()).toBe(true);
-}
-
-async function verifyUnverifiedViewer(harness: SessionHarness) {
-  const { page: adminPage } = await harness.asUser("admin");
-  await adminPage.goto("/admin/users");
-  await waitForHydration(adminPage);
-  await adminPage
-    .locator(
-      `[data-cy="admin-user-send-verification-${TEST_USERS.unverified.id}"]`,
-    )
-    .click();
-  await adminPage.waitForURL(
-    (url) => url.pathname === "/admin/users/send-verification-email",
-  );
-  await adminPage.getByRole("button", { name: "Confirm" }).click();
-  await adminPage.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(TEST_USERS.unverified.email);
-  const link = extractActionLink(message.text);
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-
-  const db = getDb();
-  const verified = await db.query(
-    'select "emailVerified" from "User" where id = $1',
-    [TEST_USERS.unverified.id],
-  );
-  expect(verified.rows[0]?.emailVerified).toBe(true);
-  expect(
-    (await getEmulatorUser(TEST_USERS.unverified.email)).emailVerified,
-  ).toBe(true);
 }
 
 async function expectUnverifiedBannerBelowNavbar(page: Page) {
@@ -179,8 +106,11 @@ test("updates profile controls and card icon when an unverified viewer verifies 
     page.locator('[data-cy="profile-upload-avatar-link"]'),
   ).toHaveCount(0);
 
-  await verifyUnverifiedViewer(harness);
-  await refreshSession(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverified.email,
+    userId: TEST_USERS.unverified.id,
+  });
+  await refreshSessionOnVisibility(page);
 
   await expect(page.locator('[data-cy="profile-edit-link"]')).toBeVisible();
   await expect(
@@ -206,8 +136,11 @@ test("updates a mounted guarded profile route when an unverified viewer verifies
   ).toBeVisible();
   await expect(page.locator('input[name="name"]')).toHaveCount(0);
 
-  await verifyUnverifiedViewer(harness);
-  await refreshSession(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverified.email,
+    userId: TEST_USERS.unverified.id,
+  });
+  await refreshSessionOnVisibility(page);
 
   await expect(page.locator('input[name="name"]')).toHaveCount(1);
   await expect(
@@ -226,8 +159,11 @@ test("updates a mounted upload-avatar route when an unverified viewer verifies i
   ).toBeVisible();
   await expect(page.locator('input[type="file"]')).toHaveCount(0);
 
-  await verifyUnverifiedViewer(harness);
-  await refreshSession(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverified.email,
+    userId: TEST_USERS.unverified.id,
+  });
+  await refreshSessionOnVisibility(page);
 
   await expect(page.locator('input[type="file"]')).toHaveCount(1);
   await expect(

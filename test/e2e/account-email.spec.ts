@@ -1,7 +1,7 @@
-import { getEmulatorUser } from "./support/auth-emulator";
 import { getDb } from "./support/db";
 import { waitForMailjetMessage } from "./support/email";
 import { E2E_PASSWORD, TEST_USERS } from "./support/fixtures-data";
+import { verifyUserEmail } from "./support/session";
 import {
   allowBrowserMessage,
   expect,
@@ -134,35 +134,11 @@ test("password reset and new-password sign-in", async ({
 });
 
 test("email verification action link", async ({ harness }) => {
-  const { context, page } = await harness.asUser("admin");
-  await page.goto("/admin/users");
-  await waitForHydration(page);
-  await page
-    .locator(
-      `a[href^="/admin/users/send-verification-email"][href*="${TEST_USERS.unverified.id}"]`,
-    )
-    .click();
-  await page.waitForURL((url) =>
-    url.pathname.startsWith("/admin/users/send-verification-email"),
-  );
-  await page.getByRole("button", { name: "Confirm" }).click();
-  await page.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(TEST_USERS.unverified.email);
-  expect(message.subject).toBe(
-    "Verify your email for the Basement of Stinkology",
-  );
-  const link = extractActionLink(message.text);
-  expect(link).toMatch(/\/users\/profile\/action\?/);
-  expect(link).toContain("mode=verifyEmail");
-
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-  expect(new URL(guestPage.url()).searchParams.get("email")).toBe(
-    TEST_USERS.unverified.email,
-  );
+  const { context } = await harness.asUser("admin");
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverified.email,
+    userId: TEST_USERS.unverified.id,
+  });
 
   const db = getDb();
   const verified = await db.query(
@@ -171,9 +147,6 @@ test("email verification action link", async ({ harness }) => {
   );
   expect(verified.rows[0]?.emailVerified).toBe(true);
   expect(verified.rows[0]?.role).toBe("VIEWER");
-  expect(
-    (await getEmulatorUser(TEST_USERS.unverified.email)).emailVerified,
-  ).toBe(true);
   const adminUsers = (await (
     await context.request.get("/api/admin/users")
   ).json()) as Array<{ email: string; isRegistered: boolean; role: string }>;

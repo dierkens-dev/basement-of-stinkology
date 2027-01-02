@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { getEmulatorUser } from "./support/auth-emulator";
+import { clearActiveEventRows, insertMovie } from "./support/data";
 import { getDb } from "./support/db";
-import { waitForMailjetMessage } from "./support/email";
 import {
   FIXED_DETAILS_FETCHED_AT,
   TEST_EVENTS,
@@ -17,27 +16,21 @@ import {
   trackRequests,
 } from "./support/routes";
 import {
+  pushClientRoute,
+  refreshSessionOnVisibility,
+  verifyUserEmail,
+} from "./support/session";
+import {
   allowBrowserMessage,
   expect,
   test,
   waitForHydration,
 } from "./support/test";
-import { extractActionLink } from "./support/wiremock";
 
 const VIEWPORT = { width: 1280, height: 800 };
 const playlistUrl =
   "https://embed.music.apple.com/us/playlist/stinkfest-25/pl.u-kv9lKEVC7e33Dr";
 const missingEventId = "99999999-9999-4999-8999-999999999994";
-
-type VerifyHarness = {
-  asUser: (
-    key: "admin",
-    options?: {
-      contextOptions?: { viewport?: { width: number; height: number } };
-    },
-  ) => Promise<{ page: Page }>;
-  guest: () => Promise<{ page: Page }>;
-};
 
 const archiveEventsFixture = {
   data: [
@@ -86,91 +79,6 @@ const notFoundBody = {
   statusCode: 404,
   statusMessage: "Not Found",
 };
-
-async function triggerVisibilityRefresh(page: Page) {
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", {
-      value: "visible",
-      configurable: true,
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-  });
-}
-
-async function waitForSessionRefresh(page: Page) {
-  const sessionResponse = page.waitForResponse(
-    (response) => new URL(response.url()).pathname === "/api/auth/session",
-  );
-  await triggerVisibilityRefresh(page);
-  await sessionResponse;
-}
-
-async function verifyUserEmail(
-  harness: VerifyHarness,
-  email: string,
-  userId: string,
-) {
-  const { page: adminPage } = await harness.asUser("admin", {
-    contextOptions: { viewport: VIEWPORT },
-  });
-  await adminPage.goto("/admin/users");
-  await waitForHydration(adminPage);
-  await adminPage
-    .locator(
-      `a[href^="/admin/users/send-verification-email"][href*="${userId}"]`,
-    )
-    .click();
-  await adminPage.waitForURL((url) =>
-    url.pathname.startsWith("/admin/users/send-verification-email"),
-  );
-  await adminPage.getByRole("button", { name: "Confirm" }).click();
-  await adminPage.waitForURL((url) => url.pathname === "/admin/users");
-
-  const message = await waitForMailjetMessage(email);
-  expect(message.subject).toBe(
-    "Verify your email for the Basement of Stinkology",
-  );
-  const link = extractActionLink(message.text);
-  expect(link).toMatch(/\/users\/profile\/action\?/);
-  expect(link).toContain("mode=verifyEmail");
-
-  const { page: guestPage } = await harness.guest();
-  await guestPage.goto(link);
-  await waitForHydration(guestPage);
-  await guestPage.waitForURL((url) => url.pathname === "/email-verified");
-  expect(new URL(guestPage.url()).searchParams.get("email")).toBe(email);
-
-  const db = getDb();
-  const verified = await db.query(
-    'select "emailVerified" from "User" where id = $1',
-    [userId],
-  );
-  expect(
-    (verified.rows[0] as { emailVerified: boolean } | undefined)?.emailVerified,
-  ).toBe(true);
-  const emulatorUser = await getEmulatorUser(email);
-  expect(emulatorUser.emailVerified).toBe(true);
-}
-
-async function pushClientRoute(page: Page, path: string) {
-  const expectedPathname = new URL(path, "http://localhost").pathname;
-  await page.evaluate(async (target) => {
-    const app = (
-      document.querySelector("#__nuxt") as unknown as {
-        __vue_app__?: {
-          config: {
-            globalProperties: {
-              $router: { push: (path: string) => Promise<unknown> };
-            };
-          };
-        };
-      }
-    )?.__vue_app__;
-    if (!app) throw new Error("Nuxt app not ready");
-    await app.config.globalProperties.$router.push(target);
-  }, path);
-  await page.waitForURL((url) => url.pathname === expectedPathname);
-}
 
 async function clickEventLink(page: Page, slug: string) {
   const link = page.locator(`a[href="/events/${slug}"]`).first();
@@ -223,49 +131,6 @@ async function truncateEventsTables() {
   await db.query(
     `truncate table "MovieViewing", "UserWatchListMovie", "ActiveEvent", "Event" cascade`,
   );
-}
-
-async function clearActiveEventRows() {
-  const db = getDb();
-  await db.query('delete from "UserWatchListMovie" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
-  await db.query('delete from "MovieViewing" where "eventId" = $1', [
-    TEST_EVENTS.active.id,
-  ]);
-}
-
-async function insertMovie(options: {
-  themoviedbId: number;
-  title: string;
-  posterPath: string | null;
-  backdropPath: string | null;
-  releaseDate: string | null;
-  runtime: number | null;
-  voteAverage: number | null;
-}) {
-  const db = getDb();
-  const movieId = randomUUID();
-  await db.query(
-    `insert into "Movie" (id, "createdAt", "updatedAt", "themoviedbId", title, overview, tagline, "releaseDate", runtime, "posterPath", "backdropPath", "voteAverage", genres, "detailsFetchedAt") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-    [
-      movieId,
-      FIXED_DETAILS_FETCHED_AT,
-      FIXED_DETAILS_FETCHED_AT,
-      options.themoviedbId,
-      options.title,
-      null,
-      null,
-      options.releaseDate,
-      options.runtime,
-      options.posterPath,
-      options.backdropPath,
-      options.voteAverage,
-      [],
-      FIXED_DETAILS_FETCHED_AT,
-    ],
-  );
-  return movieId;
 }
 
 test("keeps playlist and Add Event link during archive loading and opens Add Event dialog", async ({
@@ -843,18 +708,17 @@ test("refreshes layout active event after an unverified editor verifies in place
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   expect(activeRequests.count()).toBe(0);
   await expect(page.locator("summary", { hasText: "Watch Lists" })).toHaveCount(
     0,
   );
 
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
-  await waitForSessionRefresh(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
+  await refreshSessionOnVisibility(page);
   await expect.poll(() => activeRequests.count()).toBe(1);
 
   await page.locator("summary", { hasText: "Watch Lists" }).click();
@@ -884,7 +748,7 @@ test("reveals Add Event after an unverified editor refreshes to verified", async
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await pushClientRoute(page, "/events");
 
   await expect(page.locator('[data-cy="events-error"]')).toBeVisible();
@@ -892,12 +756,11 @@ test("reveals Add Event after an unverified editor refreshes to verified", async
     0,
   );
 
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
-  await waitForSessionRefresh(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
+  await refreshSessionOnVisibility(page);
   await expect(
     page.locator('a[href="/events/add-event"]:visible'),
   ).toBeVisible();
@@ -919,7 +782,7 @@ test("reveals event editor controls after an unverified editor refreshes to veri
   await expect(
     page.locator('[data-cy="install-device-desktop"][data-matched="true"]'),
   ).toHaveCount(1);
-  await waitForSessionRefresh(page);
+  await refreshSessionOnVisibility(page);
   await pushClientRoute(page, "/events/stinkfest-25");
 
   await expect(page.locator('[data-cy="event-error"]')).toBeVisible();
@@ -927,12 +790,11 @@ test("reveals event editor controls after an unverified editor refreshes to veri
     page.locator('a[href="/events/stinkfest-25/log-movie"]:visible'),
   ).toHaveCount(0);
 
-  await verifyUserEmail(
-    harness,
-    TEST_USERS.unverifiedEditor.email,
-    TEST_USERS.unverifiedEditor.id,
-  );
-  await waitForSessionRefresh(page);
+  await verifyUserEmail(harness, {
+    email: TEST_USERS.unverifiedEditor.email,
+    userId: TEST_USERS.unverifiedEditor.id,
+  });
+  await refreshSessionOnVisibility(page);
   await page.locator('[data-cy="event-error-retry"]').click();
   await expect(page.locator("h1")).toContainText("Stinkfest 25");
   await expect(
