@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-01-fix-new-movie-badge-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #359 via read-only gh (OPEN, stage:plan, Source artifact None, with problem, intended outcome, constraints, done criteria, Manual QA, follow-up) and plan sha256 474c2cc1c2a4c3eb096ded39dccd493ea88cad86f16a0807b470bbd62420b638. Plan preserves the ticket problem (new badge overhangs card and viewport from DaisyUI indicator-item translate), outcome (top-right visible badge without overhang or horizontal page scroll at 320/375/768/1280px via the 8-viewport UX audit plus manual QA), hash badge behavior, card actions, and null-poster behavior. Added baseline removal and component test serve the ticket done criterion that layout assertions cover the badge and page overflow; no ticket constraint is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Approach is explicit and grounded: change Card.vue root classes by dropping indicator while keeping relative, replace badge classes with badge badge-primary badge-lg absolute top-2 right-2 z-10, delete the two #359 baseline records, and add test/component/movie-card.spec.ts. Verified node_modules/daisyui/components/indicator.css (DaisyUI 5.8.3): .indicator sets width:max-content, display:inline-flex, position:relative, and .indicator-item sets position:absolute, top/right 0, translate:var(--indicator-x,50%) var(--indicator-y,-50%); badge.css sets no position rule, so absolute wins. Verified Tailwind v4 utilities and badge/indicator are not in the ui-guidelines banned control/modal list. Main tradeoffs (inset badge visual change, dropping display:inline-flex on the card root, class-name test vs Playwright geometry) and rejected alternatives are recorded with reasons and stop criteria."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most material citations resolve at worktree HEAD aafd5ca: Card.vue:16-35 classes and markers; indicator.css 5.8.3 rules; watch-list.vue:10-24,63-68; default-watch-list.vue:28-33; events/[slug].vue:228-234; manifest.ts:313-322 watch-list-viewer-hash with required badge and all 8 viewports; viewports.ts eight definitions; invariants.ts:206 card descendant collection and evaluateLayoutEvidence at :440 with page-overflow/container-bounds/viewport-bounds; ux-invariants.spec.ts simulated #359 test at :62; baselines.ts:3394-3426 exactly two issue 359 records; ui-guidelines.md:68-78 markers; test/component happy-dom setup and nuxt-stubs.ts; verify-change-363 report figures 43 files/321 tests, 44 e2e passed, 60 entries/474 checks/0 failed/0 stale. Supported evidence defects remain in F1, F2, F3."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-6 are recorded as routine reversible agent choices with reasons: inset badge utilities, dropping DaisyUI indicator instead of overriding translate, deleting both #359 baselines together, component class-contract test, no new primitive, no glossary/ADR. No settled human answer or accepted decision is contradicted. The baseline-removal requirement exists in test/e2e/README.md:141 though Decision 3 misattributes it to the ticket (F2)."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Issue #359 settles the product outcome (badge visible at top-right without overhang or page overflow), affected surfaces, and constraints. The 8px inset and z-10 layering are reversible styling choices inside that settled outcome and are recorded as agent decisions. Open questions is None; no product, scope, behavior, or hard-to-reverse branch is silently assumed."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior paths cover isNew true (badge renders with new text and marker), isNew false or no hash (no badge), null poster (NuxtImg absent, slot and card render), viewer without editor overlay vs editor hover/focus removal overlay, badge z-order above poster, no overlap with bottom action bar, geometry regression recovery (restore root layout and stop), and no migration/state/persistence path. The events:337 caller statement is wrong (F1) but that card has isNew default false and no slot, so no behavior path is missing from the fix."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice delivers the observable outcome (badge inside top-right corner with no horizontal page scroll on phones) and includes Card template change, #359 baseline removal to turn the debt into a failing assertion, and component regression test. Value, scope, behavior/failure paths, acceptance criteria, verification, docs updates, depends on None, and rollback/stop are explicit; it is independently verifiable and ordered validly."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "package.json confirms pnpm test = vitest run (vitest.config.ts includes test/unit and test/component), typecheck = nuxi typecheck, lint = eslint ., build = nuxt build, test:e2e = playwright test && node scripts/check-e2e-results.mjs. scripts/check-e2e-results.mjs enforces 44 passed/0 skipped, 60 manifest entries, 474 checks, 0 failed, 0 stale baselines, and no unbaselined violations, so removing the two #359 records makes any remaining badge container-bounds/page-overflow violation fail at the 8 viewports. Plan inspects .e2e/ux-report.json, keeps ux-baselines.spec.ts and the simulated #359 invariant test, runs the new component test, and records Manual QA for the add-movie flow at 320/375/768/1280. Static check did not rerun suites."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover card layout regression from dropping .indicator display:inline-flex and width:max-content (verification at all viewports, restore root class or keep indicator with inside badge if geometry shifts), inset visual choice, same-slice baseline deletion and stale check, deterministic Playwright/Postgres environment blocker, class-name test brittleness with NuxtImg stub adaptation, and scope exclusion of what-to-watch.vue indicator usage. Rollback/stop lists revert of Card classes, baseline restoration, test removal, and stop conditions."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "No new glossary term, ADR, marker, schema, or generated-file update is required: data-ux-card and data-cy=movie-new-badge stay unchanged and docs/agents/ui-guidelines.md:68-78 already documents them. Plan updates docs through the normal stage flow and preserves historical audit docs and test/component/unit docs. Slice docs updates explicitly note no ui-guidelines or audit report edit."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI lens and trigger paths (Card.vue template/class change and UX layout assertions). Reused pieces resolve: src/components/movie/Card.vue (documented feature component at ui-guidelines line 66), Tailwind utilities relative/absolute/top-2/right-2/z-10 and badge badge-primary badge-lg, manifest.ts watch-list-viewer-hash, invariants.ts and baselines.ts, test/component happy-dom setup and nuxt-stubs.ts. Missing shared pieces is None; no new primitive or shared component is proposed; component test is a new test file, not a shared UI piece."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Plan frontmatter title matches the filename, status draft is correct before explicit human approval, and date 2027-01-01 matches the dated stem. Worktree branch feat/359-new-movie-badge-overflow at HEAD aafd5caaec231b81bd5375c49ca09755f2bdbf3e; only untracked file is the plan itself; docs/plans and docs/reports contain no earlier #359 plan or challenge report. docs/reports realpath equals worktree docs/reports with no symlink redirect, destination did not exist and is not a symlink, and this round-1 report was written through a newly created exclusive no-follow temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-fix-new-movie-badge-overflow.md section Behavior and systems model, line 38",
+      "summary": "The caller summary says every MovieCard caller passes :is-new as hash.replace('#', '') === movie.id and passes a bottom overlay in its default slot, but src/pages/events/[slug].vue:337-344 renders MovieCard with neither :is-new nor slot content. Trigger: comparing the behavior model against the cited events page. Consequence: the model overstates badge/overlay coverage on event watch-list cards, though the fix is unaffected because isNew defaults false and that card has no overlay. Fix direction: rewrite line 38 to distinguish events/[slug].vue:228-234 (passes :is-new and overlay) from :337-344 (passes neither), or state only callers that actually pass :is-new.",
+      "evidence": "Plan line 38 cites src/pages/events/[slug].vue:228 and :337. Read src/pages/events/[slug].vue:325-350: the second MovieCard (lines 337-344) has props id, key, movie, tabindex, class only and is self-closing. The first card at lines 228-235 has :is-new=\"hash.replace('#', '') === movie.id\" and slot content; plan line 96 itself cites only :228-234 for the hash expression. File sha256 3f847cf93f790e1b2146be1ef2fef60232dd35cfec0da90138f9ed7719866dc8."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-fix-new-movie-badge-overflow.md section Decisions, item 3, line 78",
+      "summary": "Decision 3 justifies deleting both #359 baseline records by saying the ticket requires the linked baseline removed when fixed, but issue #359 contains no baseline requirement. Trigger: checking the decision reason against the ticket body. Consequence: a reader tracing obligations to the ticket finds no such rule; the real mandatory rule is in the UX audit README, so the reason is misattributed though the deletion itself is correct. Fix direction: cite test/e2e/README.md:141 (remove baseline records when a linked fix lands so the post-check passes) and the stale-baseline check in scripts/check-e2e-results.mjs instead of the ticket.",
+      "evidence": "gh issue view 359 body has no mention of baselines, UX report, or baseline removal; it only asks for Cypress or layout assertions. test/e2e/README.md:141 states: 'When a linked fix lands, remove its baseline records so the post-check passes.' scripts/check-e2e-results.mjs:93-94 fails on stale baselines. README sha256 7705bd7b44388b713acedaeb91469652ed0dc37f34bd16b3b6bfcb45c3446508."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "location": "docs/plans/2027-01-01-fix-new-movie-badge-overflow.md section Repo facts, line 104",
+      "summary": "Repo facts calls the 43 files/321 tests and 44 e2e passed/60 entries/474 checks/0 failed/0 stale baseline figures 'The #363 release record ... at v1.5.32', but no #363 release-change report exists under docs/reports; those figures are from docs/reports/verify-change-363-ux-audit-suite.report.json. Trigger: resolving the cited source. Consequence: baseline provenance is mislabeled, and a reader checking for a release record finds the validation report and CHANGELOG/tag instead. Fix direction: cite docs/reports/verify-change-363-ux-audit-suite.report.json for the check counts and, if release status is asserted, cite CHANGELOG.md v1.5.32 and tag v1.5.32.",
+      "evidence": "docs/reports listing contains verify-change-363-ux-audit-suite.report.json, challenge-artifact-release-ticket-363-round-1/2, review-change-363-*, implement-ticket-363-*, but no release-change-363 file. verify-change-363 report lines 22 and 42 record pnpm test 43 files/321 tests and E2E 44 passed with UX report 60 entries/474 checks/0 failed/0 stale baselines. CHANGELOG.md has '## v1.5.32 - 2027-01-01'; git tag --list shows v1.5.32. verify report sha256 0c81f2bec5539ca223455cee8499107ad9b58792b4adb3386dacfca8d19632e4."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #359 intended outcome 'badge stays visibly at the top-right ... without overhanging the card or viewport edge' authorizes moving the badge to an 8px inset inside the corner; the constraint to keep 'badge styling, placement' is read as keeping top-right badge identity and visual styling, not keeping corner-centered overhang.",
+      "impact": "medium",
+      "validation": "Human plan approval covers this interpretation; manual QA at 320/375/768/1280px confirms appearance."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, ticket #359 via gh, cited source files, tests, DaisyUI CSS, configs, and existing reports; no package commands, test suites, builds, code, plan, or ticket state were changed; only this round-1 report was written.",
+      "impact": "low",
+      "validation": "Run the slice verification commands (pnpm test, typecheck, lint, build, test:e2e) during implementation and validation."
+    },
+    {
+      "text": "Removing .indicator from Card.vue root does not shift card width or poster geometry because the card remains a flex item sized by its basis classes and Tailwind preflight makes the image block-level; this was not rendered in a browser during this static check.",
+      "impact": "medium",
+      "validation": "Playwright UX audit at all eight viewports and the plan stop point if card or poster geometry shifts."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "All twelve plan checklist ids were evaluated in a fresh context against plan sha256 474c2cc1c2a4c3eb096ded39dccd493ea88cad86f16a0807b470bbd62420b638, issue #359, and cited repo files at worktree HEAD aafd5ca. Three low-severity evidence citation defects remain (F1 caller/overlay claim for events/[slug].vue:337-344, F2 baseline-removal rule attributed to ticket rather than test/e2e/README.md:141, F3 verify-change report mislabeled as #363 release record); the fix approach, scope, slices, verification, rollback, and reuse are sound and grounded. Risks left open: layout/geometry effect of dropping .indicator display:inline-flex not browser-tested in this static check; component test mounting NuxtImg may need the planned stub; real e2e run depends on Docker/Postgres/Chromium harness; add-movie flow and null-poster Cypress specs are verified manually/existing suites rather than rerun here. Missing audits: none identified for plan stage. What would raise confidence: correct F1-F3 citations, rerun a fresh challenge, and execute pnpm test/test:e2e with all eight viewports during implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
