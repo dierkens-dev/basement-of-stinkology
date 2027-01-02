@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-02-fix-new-movie-badge-overflow.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Spec (sha256 d8a51dc393d34d4115200714519ac2ff3ec07596abd24fd2aeb2b6a78d8dc4dd) reads active approved plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md (status active, scope revision 1, supersedes original) and traces its change summary, touchpoints, test cases, verification, docs, rollback, and open gaps to plan Slice 1: Card.vue root/badge class change, deletion of the two #359 baseline records, README:141 current-debt sentence update, and no component test or Vitest config/dependency change. Issue #359 viewed read-only via gh: OPEN, stage:spec, approved plan gate points at review-1 plan hash 0dc5e61f..., plan challenge round 2 pass confidence 94. The spec matches scope revision 1's dropped component test: plan lines 19, 33, 74, 83, 96, 125, 132, 145 and spec lines 17, 35, 64-69, 97, 101; no retained component-test requirement or Vitest config/dependency change."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "Every choice in the spec follows an approved plan decision or routine reversible choice: Card.vue root drops indicator and badge uses badge badge-primary badge-lg absolute top-2 right-2 z-10 (plan Decision 1, line 65); baseline removal and README:141 sync (plan Decision 3, line 66); no component test and no Vitest config/dependency change (plan Decision 4, scope revision 1, lines 19, 83, 96); no new primitive or glossary/ADR (plan Decisions 5-6). Spec line 96 routes geometry, remaining badge containment, non-#359 baseline shift, and harness failure back to planning via stop points matching plan lines 137 and 144; no new product, scope, behavior, or hard-to-reverse decision is made."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Verified against worktree files: src/components/movie/Card.vue:17-20 root class ends with 'indicator' and has data-ux-card; Card.vue:21-26 badge has v-if=isNew, class 'indicator-item badge badge-primary badge-lg transform-none', data-cy movie-new-badge, text new; Card.vue:1-14 script has isNew Boolean default false and movie prop; Card.vue:27-34 NuxtImg and slot unchanged. test/e2e/ux/baselines.ts:3393-3413 and 3414-3425 are exactly the two issue:359 records with ids ux-359-watch-list-viewer-hash-container-bounds-c346847d (8 viewports) and ux-359-watch-list-viewer-hash-page-overflow-0677d229 (320x568, 360x640, 375x812, 375x667), target [data-cy=movie-new-badge]; file has 278 records and no other 359 references; next #371 watch-list-viewer-hash records start at line 3427. test/e2e/README.md:141 contains the exact current-debt sentence quoted in spec line 33. Excluded files exist and need no change (test/e2e/ux/types.ts, manifest.ts, invariants.ts, scripts/check-e2e-results.mjs, vitest.config.ts, package.json). No cited file or line is stale except the round/commit phrasing recorded in F1, which is an expected-assertion wording defect rather than a wrong touchpoint."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Spec DOM contract matches current Card.vue markup and planned class targets: root class 'shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4' with data-ux-card; badge class 'badge badge-primary badge-lg absolute top-2 right-2 z-10' with data-cy movie-new-badge and text new; v-if=isNew and isNew Boolean default false unchanged. test/e2e/ux/types.ts UxBaselineRecord fields unchanged; UX_BASELINES currently 278 records with exactly two issue:359 records, so removal gives 276. Report shape (schemaVersion 1, suite ux-audit, manifestEntries 60, checksRun 474, violations with baselineId/baselineIssue, baselines.matched/stale, summary passed/baselined/failed) matches types.ts and scripts/check-e2e-results.mjs:70-102. No API, DB, schema, Prisma, auth, or storage change."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Test cases 1-4, 6-7 and 5's remaining assertions match current code and would fail before implementation: test/e2e/ux-audit.spec.ts:265-274 classifies violations and asserts classification.unbaselined toEqual([]), with line 270 inside the assertion; test/e2e/ux/invariants.ts:206 collects card descendants, :454-478 reports page-overflow when documentScrollWidth > viewportWidth + 1, :497-511 reports card container-bounds; test/e2e/ux-invariants.spec.ts:62-90 is the simulated #359 test with right:-200px badge asserting invariant in container-bounds/page-overflow/viewport-bounds and target containing movie-new-badge; :387-398 is the hash full-load test asserting status 200 and badge visible; test/unit/ux-baselines.spec.ts covers matching, stale, validation, report building; scripts/check-e2e-results.mjs:93-94 prints 'UX report failed: stale baselines: ...'; ux-roles.spec.ts:199-212 viewer watch-list checks and :306-319 editor focus checks exist; cypress null-poster specs at events-states.cy.ts:613 and movie-dto-ui.cy.ts:628 exist. However test case 5 (spec line 66) expects 'the matched baseline count is 276 when run at aafd5ca with no other branch changes', which is inaccurate as written: running at commit aafd5ca produces 278 matched baselines per docs/reports/verify-change-363-ux-audit-suite.report.json (summary 251 passed / 223 baselined, 278 matched baselines, stale []), and current worktree HEAD is fcde4da (two docs-only commits above aafd5ca), not aafd5ca. Recorded as F1."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "package.json confirms test=vitest run, typecheck=nuxi typecheck, lint=eslint ., build=nuxt build, test:e2e=playwright test && node scripts/check-e2e-results.mjs. Expected outcomes trace to repo sources: scripts/check-e2e-results.mjs constants EXPECTED_TESTS=44, EXPECTED_UX_ENTRIES=60, EXPECTED_UX_CHECKS=474 and printed strings 'E2E results ok: 44 passed, 0 skipped' and 'UX report ok: 60 entries, 474 checks, 0 failed, 0 stale baselines'; verify-change-363 report records pnpm test 43 files / 321 tests, typecheck/lint/build exit 0, E2E_SKIP_BUILD=1 pnpm test:e2e 44 passed / 0 skipped, 60 entries / 474 checks / 0 failed / 0 stale, and targeted ux-invariants run auth setup + 10 invariant tests = 11 passed; ux-invariants.spec.ts has 10 test() cases. Report inspection fields match types.ts UxReport and check-e2e-results expectations. Static check did not rerun commands."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Spec docs updates trace to plan Slice 1 docs updates (plan lines 135, 126, 53): update test/e2e/README.md:141 current-debt sentence removing '#359 (watch-list new badge)' while keeping the four linked audit tickets; no generated files, migrations, Prisma, or API docs; no changes to docs/agents/ui-guidelines.md (markers stay additive and documented at lines 68-78), docs/reports/responsive-design-audit-2026-12-27.md (exists), or historical release docs; stage reports flow normally; CHANGELOG.md and release notes only in release stage as usual (CHANGELOG.md exists with v1.5.32 at line 5); ticket Manual QA remains 320/375/768/1280px. Rollback and stop points in spec lines 95-97 restore Card.vue classes, two baselines, and README sentence and stop on geometry/containment/non-#359 baseline/harness failures, matching plan lines 137 and 141-145."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec scope matches approved plan Slice 1 exactly: four touchpoints (Card.vue root and badge classes, two baseline deletions, README:141 sentence) and explicit no-change list at spec line 35 and docs line 90. It excludes what-to-watch.vue indicator usage, new primitives, Vitest config/dependencies, test/component/, API/data/auth, and Cypress changes; optional Cypress run is a regression check only. No new test file is added, consistent with plan scope revision 1. Mechanical scope is clear with exact current/target strings and deletion ranges."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Spec Open gaps says None (line 101) and records why the originally planned component test was dropped (vitest.config.ts plugins only [vueJsx()], package.json lists @vitejs/plugin-vue-jsx but not @vitejs/plugin-vue, and scope revision 1 is approved). Static verification confirms those premises (vitest.config.ts:8-20; package.json:38 devDependencies; test/component specs import TSX components, no .vue SFC). No hidden gap or open design question remains; geometry, containment, baseline shift, and harness uncertainties are explicitly routed to stop points rather than silently decided."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title 'Fix new movie badge overflow on movie cards' matches content and file stem 2027-01-02-fix-new-movie-badge-overflow.md; date 2027-01-02 matches stem; status draft is appropriate for a spec pending human approval. File is a new untracked docs/specs file; no earlier dated #359 spec was rewritten (git status shows only untracked spec). Existing docs/reports has plan reports for keys 2027-01-01-fix-new-movie-badge-overflow and 2027-01-02-fix-new-movie-badge-overflow-review-1 only, no prior spec report for key 2027-01-02-fix-new-movie-badge-overflow, so this is round 1 and no round cap applies. docs/reports realpath equals the worktree docs/reports with no symlink redirect; destination did not exist and is not a symlink; report written via newly created exclusive no-follow temp file in verified output directory then renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "In Test cases item 5 (spec line 66), the expected assertion 'the matched baseline count is 276 when run at `aafd5ca` with no other branch changes' is inaccurate: literally running at commit aafd5ca yields 278 matched baselines (the two #359 records are still present), and the worktree HEAD is fcde4da, two docs-only commits above aafd5ca. Accepting it leaves a contradictory expected outcome in the verification contract that could mislead the implementer about the base commit or expected matched count. Fix direction: rewrite to state that the matched baseline count is 276 after this change, derived from the 278 matched baselines recorded at main aafd5ca in docs/reports/verify-change-363-ux-audit-suite.report.json minus the two deleted #359 records, assuming no other geometry or baseline changes; drop the 'when run at aafd5ca' qualifier or say 'on this branch after the change'.",
+      "evidence": "docs/specs/2027-01-02-fix-new-movie-badge-overflow.md:66; git rev-parse HEAD = fcde4da (parent ab54319, base aafd5ca ancestor); test/e2e/ux/baselines.ts has 278 records with two issue:359 records; docs/reports/verify-change-363-ux-audit-suite.report.json command-e2e records 278 matched baselines, stale [] at aafd5ca.",
+      "location": "docs/specs/2027-01-02-fix-new-movie-badge-overflow.md:66 (Test cases, item 5)"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Scope revision 1 (drop the component test and rely on Playwright watch-list-viewer-hash geometry with the two #359 baselines removed) is approved by Chris on 2027-01-02 as recorded in the plan and issue #359 plan gate metadata; static inspection confirmed the technical premise (vitest.config.ts registers only vueJsx(); @vitejs/plugin-vue is not a direct dependency; no test/component spec imports a .vue SFC).",
+      "impact": "low",
+      "validation": "Issue #359 sdlc-state plan approval artifactSha256 and plan scope revision note."
+    },
+    {
+      "text": "The intended 276 matched-baseline expectation is the 278 matched records at main aafd5ca minus the two deleted #359 records (assuming no other geometry/baseline changes); only the commit/run wording in spec line 66 is incorrect, recorded as F1.",
+      "impact": "low",
+      "validation": "Run pnpm test:e2e after the change and inspect .e2e/ux-report.json baselines.matched; stop if any non-#359 baseline changes or becomes stale."
+    },
+    {
+      "text": "Removing .indicator (display:inline-flex; width:max-content) from Card.vue does not shift card or poster geometry because the card remains a flex item sized by its basis classes; this was not browser-rendered in the static check.",
+      "impact": "medium",
+      "validation": "Playwright UX audit at eight viewports and plan stop point if card/poster geometry shifts."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the spec, approved plan, plan challenge report, issue #359 via read-only gh, cited repo files, configs, lockfile, DaisyUI CSS, and existing verify report; no tests, builds, installs, code, spec, or tracker state were changed; only this round-1 report was written. Issue text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e during implementation verification."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All ten spec checklist ids were evaluated in a fresh context against spec sha256 d8a51dc393d34d4115200714519ac2ff3ec07596abd24fd2aeb2b6a78d8dc4dd, issue #359, the approved review-1 plan and its round-2 pass report, and cited repo files at worktree HEAD fcde4da. One low finding remains (F1: stale/inaccurate aafd5ca wording in the 276 matched-baseline expected assertion at spec line 66); every other check passed with evidence. Risks left open: the spec's 276 matched-baseline expectation and Card.vue layout behavior are not browser-rendered or suite-verified here; no component-level class guard exists by approved scope revision 1, so regression relies on Playwright UX audit geometry; pnpm test:e2e depends on the deterministic Docker/Testcontainers Postgres, WireMock, fake-GCS, and Chromium harness; ticket Manual QA after release is not performed here. Missing audits: none identified for spec stage. What would raise confidence: correct spec line 66, then execute pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e across the eight viewports during implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
