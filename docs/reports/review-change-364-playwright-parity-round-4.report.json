@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/364-playwright-parity",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed merged code head b90b4d42c8e18e6d8d50120c89955856ad95cb16 (merge of origin/main 4709e68 into feat/364-playwright-parity). Current HEAD 370c3b2 adds only docs/reports/implement-ticket-364-main-merge-v1-5-34.report.json after the merged code head. Prior round 3 reviewed head 3856db51d23f92f13fd1b45108f83ed2e564aa94."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 pass/proceed confidence 86, findings 0, audits 0; spec challenge round 4 pass/proceed confidence 88, findings 0, audits 0. Active plan/spec remain the approved historical baseline. Chris approved the CI layout fix addendum and chose v1.5.34 after #359 claimed v1.5.33; recorded in ticket comment #8299126856 and parked release plan."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Round 4 rechecked the four default review concerns for the merge delta at b90b4d4: behavior and plan conformance, architecture and maintainability, tests and edge cases, security and data safety. Fresh lens subagent calls hit the provider Go balance limit; this round therefore combines the prior fresh round 3 lens results at 3856db5 with direct inspection of `git diff origin/main..b90b4d4`, merge parents, conflict resolution in test/e2e/README.md, merged baselines count 279 with zero #359 records, upstream Card.vue integration, and the full local rerun at b90b4d4 (Vitest 46/332, Playwright 221/0 skipped, UX 60/474/0 failed/0 stale)."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Merge-delta judgment: no new defects found. Upstream main changes are #359 Card.vue badge fix, CHANGELOG v1.5.33, #359 plan/spec/reports, and two removed #359 baseline records. Conflict resolution keeps main's current-debt README paragraph without #359 and appends the #364 unverifiedEditor baseline note; merged baselines add exactly three #371 unverifiedEditor records to main's 276 (279 total). Branch diff against origin/main has no CHANGELOG change. Prior round 3 low advisory ARCH-R3-1 remains non-blocking and unchanged. Confidence 90."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No new findings were raised or rejected in the round 4 merge-delta check; so no duplicate merge or rejection reasons were required."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Approved #364 source changes remain unchanged from round 3 review at 3856db5: public shell container-query padding and drawer/boundary fixes, events hydration fix, duplicate invite 400, duplicate log 409, Playwright port with 221 tests. Merge retains #359 badge fix from main at src/components/movie/Card.vue. Local E2E exercises both #359 card badge behavior and #364 public shell/member flows green at b90b4d4."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Conflict resolution preserves the baseline pattern and README documentation shape; Card.vue from main is merged cleanly with no branch conflict. Prior ARCH-R3-1 low advisory remains unchanged outside blocking scope; prior optional ARCH-1/2/3 also unchanged."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Merged baseline file has 279 ids, zero 359 refs, and three unverified-editor records. Full pnpm test:e2e at b90b4d4 passed 221/0 skipped with UX report 60 entries / 474 checks / 0 failed / 0 stale baselines; Vitest 46 files / 332 tests passed; typecheck, lint, build passed. Conflict resolution did not drop assertions or reintroduce #359 stale baselines."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Merged delta adds no runtime auth, secrets, schema, migration, or error-handling changes beyond the already-reviewed #359 Card.vue presentation fix from main and the already-reviewed #364 four source files. No new test routes or live service calls. No security or data-safety finding."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ARCH-R3-1",
+      "severity": "low",
+      "summary": "Disposition: advisory carried from round 3, non-blocking. Local non-CI tests do not explicitly exercise the 305-319px header container-width band where the new @max-[20rem]:px-2 padding rule matters under Linux classic scrollbars. Fix direction: optionally add a 312px compact viewport or padding assertion in the band. Product behavior and GitHub Linux CI verification are correct.",
+      "evidence": "PublicHeader.vue:20 uses @max-[20rem]:px-2; brand switches at @max-[19rem]. Local viewports cover 252, 303, 304, 320, 360, 375; Linux CI 320px viewport minus 15px scrollbar covers 305px.",
+      "location": "src/components/PublicHeader.vue:20; test/e2e/public-shell.spec.ts:1130-1134,1285-1339"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Round 4 was a merge-resolution and upstream-integration delta review; fresh subagent lens sessions were unavailable because the provider Go balance was exhausted.",
+      "impact": "medium",
+      "validation": "Prior round 3 fresh lenses passed at 3856db5; direct inspection of merge diff plus full local Vitest/Playwright/UX/typecheck/lint/build at b90b4d4 confirms the merge resolution. GitHub Linux CI rerun remains the external check."
+    },
+    {
+      "text": "v1.5.34 is the release version for #364 because #359 already merged v1.5.33 release notes and plan on main.",
+      "impact": "medium",
+      "validation": "Chris explicitly selected v1.5.34 on 2027-01-02; ticket comment and release plan record it."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Reviewed merged delta from origin/main 4709e68 to b90b4d4 and prior round 3 reviewed head 3856db5. Merge conflict resolution was limited to test/e2e/README.md and baseline merge state; full checks pass at b90b4d4. Residual risks: GitHub Linux PR E2E rerun on b90b4d4, fresh validation and readiness at this head, and optional ARCH-R3-1 local band coverage. Missing audits: none required. What would raise confidence: green PR E2E on Linux and passing readiness round 4.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 4,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 90,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
