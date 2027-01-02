@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #364",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "fail",
+      "evidence": "Read the revised parked release plan /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md lines 1-61 in full (raw sha256 825ba4d08b06efb0f5487bc17fea75c3d13936b68266c194171976b9f5bdb09b), docs/agents/release.md lines 1-24 (sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1), docs/agents/issue-tracker.md, ticket #364 via gh (OPEN, stage:release, no comments, state block approvals only plan/spec), workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b635635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4), and infrastructure/app/compute/web-cloud-run.ts. The plan matches the release contract skeleton (main merge runs Test/E2E/Deploy Development; tag v1.5.33 matches v[12].[0-9]+.[0-9]+ and runs Migrate Production, Deploy Production, Publish Release Notes; no flags/canary; rollback line 37 matches release.md:15; 24h follow-up line 39 matches release.md:24), but the release range in line 13 is stale: remote main is now e22c4d8d1b89b976c0fccfceb1b746932043fc1f (PR #377, ticket #359 merged), not aafd5caaec231b81bd5375c49ca09755f2bdbf3e, and the plan's v1.5.33 no-changelog/skip-release-notes expectations conflict with ticket #359's release plan and open PR #378 that claim v1.5.33 with a CHANGELOG section. See findings F1 and F2."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "fail",
+      "evidence": "Evidence chain at code head 3856db51d23f92f13fd1b45108f83ed2e564aa94 is internally truthful and visible on the branch: active plan docs/plans/2027-01-02-playwright-parity-review-1.md raw sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6 and spec docs/specs/2027-01-02-playwright-parity-review-1.md raw sha256 2d937e84930c7547970672524bc67133fa3290ec5a83e64649b73c38f321a40d; implement report docs/reports/implement-ticket-364-ci-layout-fix-round-3.report.json sha256 f821dc016569c12c583f8644387215b45bd94edf50d07574ffeb61b2f06ab22c, review round 3 docs/reports/review-change-364-playwright-parity-round-3.report.json sha256 b55fd996c4509af5b4226e500089fa75deca8748447fafc14cbf8fffaa3d7272, and validation docs/reports/verify-change-364-playwright-parity-ci-layout-fix.report.json sha256 8c4f11f62b289fd1d38cff2121befcf0a9d1f97bee9f488e27dbcae4d997f122 all match ticket #364 record hashes and sdlc status gates implement/review/validate pass with heads implemented/reviewed/validated 3856db5; delta 3856db5..HEAD fc21099 contains only the three docs/reports evidence files. node scripts/check-e2e-results.mjs exits 0 on existing .e2e files: 221 passed, 0 skipped; UX 60 entries, 474 checks, 0 failed, 0 stale. Blocking issues: review and validation at 3856db5 predate #359's merge to main at e22c4d8, and PR #376 is CONFLICTING/DIRTY against current main, so resolving conflicts produces a new code head requiring fresh review, validation, and readiness evidence (F1). Also the reports claim the CI layout fix human approval is recorded in the ticket record and sdlc status, but ticket #364 has no such record (F3)."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only aafd5caaec231b81bd5375c49ca09755f2bdbf3e..HEAD -- prisma infrastructure nuxt.config.ts .github is empty. Production source delta is limited to src/server/api/admin/users/index.post.ts (duplicate invite P2002 returns 400 before create/email), src/server/api/movies/log.post.ts (existing viewing returns 409 before provider fetch/create), src/pages/events/[slug].vue (route.hash hydration), and src/components/PublicHeader.vue (container-query narrow padding). No schema, migration, seed, auth-rule, or data change exists; plan lines 16, 35, 37, 60 state no migration and no migration rollback caveat. Current main e22c4d8 also changes only src/components/movie/Card.vue CSS classes, UX baselines, README, and docs, so no migration is introduced by merging main. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and is expected to report no pending migrations; stop point line 60 covers unexpected migration."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff modifies package.json only to remove e2e/cypress scripts and cypress devDependency, pnpm-workspace.yaml only to remove cypress from onlyBuiltDependencies, eslint.config.mjs/.dockerignore/.gitignore only to remove Cypress entries, scripts/check-e2e-results.mjs only EXPECTED_TESTS 221, and current docs to Playwright-only. No .github workflow, infrastructure/Pulumi, nuxt.config.ts, runtime env, secret, IAM, feature flag, or production test route change exists. src/pages/dev/ui.vue still throws 404 when not import.meta.dev and validation recorded built-server /dev/ui 404. src/server/api/auth/[...].ts configures credentials, email, and conditional Google provider consistent with planned google/credentials/email readback. Current main e22c4d8 has no config/flag/env/IAM changes. No secret values were read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 13-17, 30-39, 41-54 and 57-61 define a flagless staged rollout: commit readiness evidence on the branch, push via HTTPS to existing PR #376, wait checks, squash merge with --match-head-commit, watch Main Test/E2E/Deploy Development to dev, add the parked release plan through a docs-only PR and watch Main again, verify dev, stop for separate explicit Chris production approval, create/push annotated tag on verified main, watch Version Tag Migrate/Deploy/Publish Release Notes, verify production readbacks/logs, record release report/follow-up/cleanup. No traffic-splitting or canary configuration exists in repo; Cloud Run production traffic changes on successful deploy; disable path is contract rollback. The stale base, PR conflict, and tag version collision are release-actions/release-notes defects recorded in F1 and F2."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 37 matches docs/agents/release.md:15: dev rollback reverts the feature merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.34) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data changes exist, so rollback has no migration caveat and loses no data. Stop points lines 58-61 cover pre-push/merge dirty tree, base/tag mismatch, readiness failure, workflow/PR check failure, pre-tag dev/readback/log/docs-PR/main-workflow/approval failure, post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision, and keeping #364 open until 24h follow-up or explicit risk acceptance."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan lines 38, 49, 51 and 53 define workflow job conclusions (Pull Request Test/E2E/Preview Development; Main Test/E2E/Deploy Development; Version Tag Migrate/Deploy/Publish Release Notes), E2E ux-audit-report artifact, UX 60 entries/474 checks/0 failed/0 stale baselines, dev/prod readbacks for /, /faq, /privacy, /changelog, /sign-in, /install, missing path 404 public shell, /dev/ui 404, /api/auth/providers google/credentials/email; signed-out / markers data-cy=\"public-sign-in\" href=\"/sign-in\" and data-cy=\"public-footer-faq\" href=\"/faq\"; /faq data-cy=\"faq-page\" and FAQ content/links; optional signed-in / data-cy=\"home-hub\" and FAQ links data-cy=\"nav-faq-desktop\" and data-cy=\"signed-in-footer-faq\" or recorded residual; Cloud Run service names bos-web-service-180a962 (dev) and bos-web-service-a1b0a08 (production) revisions/traffic and ERROR/5xx logs; GitHub Release v1.5.33 status. Plan records deployed changed-flow residual (duplicate-log 409, duplicate-invite 400, events hydration, member flows verified by local Playwright/CI E2E rather than credentialed production mutations). Source markers verified in PublicHeader.vue, PublicFooter.vue, faq.vue, HomeHub.vue, layouts/default.vue. Note the expected /changelog v1.5.32 and v1.5.33-absent readback values are stale under F2, and UX baseline record counts (281) will change after reconciling #359 baseline removals under F1; signals themselves are complete."
+    },
+    {
+      "id": "release-notes",
+      "status": "fail",
+      "evidence": "Plan line 26 says no CHANGELOG section for v1.5.33, Publish Release Notes is expected to skip with its summary warning, and /changelog remains at v1.5.32; lines 34, 38, 44 and 51 repeat v1.5.33 tag/absent GitHub Release/v1.5.32 readbacks. Current main e22c4d8 already contains ticket #359's Card.vue badge fix, and ticket #359's release plan (open PR #378, branch docs/359-release-notes head 576271f, title 'Add v1.5.33 release notes (#359)') claims tag v1.5.33 and adds a CHANGELOG.md section '## v1.5.33 - 2027-01-02' for the badge fix plus docs/releases/2027-01-02-fix-new-movie-badge-overflow.md. Ticket #359 also records release approval at 2027-01-02T04:21:49Z for v1.5.33 dev path. Two release plans claiming v1.5.33 with opposite release-notes expectations cannot both execute as written; see F2. Also CHANGELOG.md is unchanged on ticket #364 branch (diff base..HEAD empty) and still tops at v1.5.32."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Static command audit verified many exact details: temp dirs bos-364-release-docs present, bos-364-release-plan and bos-364-post-release absent; docs/reports in worktree and main checkout are real directories, destination docs/reports/challenge-artifact-release-ticket-364-round-3.report.json absent before this report; main checkout /Users/chris/Code/Personal/basement-of-stinkology on local main aafd5ca with untracked docs/reports only; branch docs/364-release-plan absent; HTTPS push/fetch overrides, tag.gpgSign=false, commit.gpgsign/hooksPath overrides appropriate; full node /Users/chris/Code/Personal/skills/dist/cli.mjs paths; CLI source requires release-readiness report path round matching highest round, tracked report, release approval plus future followUpDue, evidenceOnlyDelta docs/reports-only after validated head, release-completion release-change report with subject ticket #364, confidence >=80, audits_missing 0, and release-result check; worktree --remove --merged-head matches branch head and preserves untracked reports; step 6 preserves separate explicit Chris production approval stop; step 7 includes report path, follow-up record, removal fallback cp/worktree remove/branch -D, cleanup-pending CLI, detached post-release worktree, and status verification. Blocking failures: step 1 line 45 requires confirming origin/main is aafd5ca, but remote and local origin/main are e22c4d8; step 3 line 47 squash merge of PR #376 will fail because PR #376 is CONFLICTING/DIRTY; resolving conflicts requires new review/validation/readiness evidence not in the plan (F1); step 6 tag v1.5.33 collides with #359 plan/PR #378 and the plan's readback expectations assume v1.5.33 unused and /changelog v1.5.32 (F2)."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 39 sets 24 hours after production Deploy Production completion, with immediate post-deploy check and +23h reminder, keep #364 open at stage follow-up until pass or explicit human risk acceptance, matching docs/agents/release.md:24. Step 6 records future --follow-up-due with release approval; step 7 line 53 schedules 24h production-follow-up automation at Deploy Production completion +23h (due +24h) to operate from clean post-release worktree; line 54 keeps clean post-release worktree through follow-up and copies follow-up report back; line 61 forbids closing #364 before follow-up or explicit risk acceptance. Recorded followUpDueAt entered at step 6 may drift from actual deploy completion +24h because automation is scheduled at completion; low-impact assumption recorded, and current ticket #364 followUp.dueAt is null expected before release approval."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "summary": "Location: parked release plan 2027-01-02-playwright-parity.md lines 13, 43-47, 49, 52 and scope/prerequisite counts. Trigger: remote main advanced to e22c4d8 (PR #377, ticket #359 merged) after the plan was written; plan line 13 and preflight step 1 require origin/main to equal aafd5ca, and PR #376 is CONFLICTING/DIRTY against current main because both branches edit test/e2e/ux/baselines.ts and test/e2e/README.md, so gh pr merge 376 --squash --match-head-commit will fail. Missing evidence: no rebase/merge plan, no conflict resolution steps, no refreshed review/validation/readiness at a new code head, and release/prerequisite counts assume pre-#359 baseline totals (281 records and pre-#359 README) and do not mention #359's Card.vue fix now on main. Consequence if accepted: preflight stops immediately, PR merge cannot complete, and resolving conflicts creates a new code/test state whose review, validation, E2E/UX counts, and release plan base/range are unverified. Fix direction: rebase or merge current origin/main into feat/364-playwright-parity, resolve baselines.ts and README.md conflicts keeping #359's badge fix and baseline removals plus #364's #371 baselines and Playwright-only docs, rerun pnpm test, typecheck, lint, build, full Playwright E2E with UX audit and check-e2e-results, refresh review and validation reports at the new head, update the release plan base/range/evidence counts and PR #376 description, then record new heads and rerun readiness.",
+      "evidence": "gh api repos/dierkens-dev/basement-of-stinkology/git/ref/heads/main -> e22c4d8d1b89b976c0fccfceb1b746932043fc1f; gh pr view 376 --json mergeable,mergeStateStatus,baseRefOid,headRefOid -> CONFLICTING/DIRTY, baseRefOid aafd5caaec231b81bd5375c49ca09755f2bdbf3e, head 54f549efdfbb928b1739f8751b168193adc9b512; git merge-tree $(git merge-base HEAD e22c4d8) HEAD e22c4d8 shows 'changed in both' for test/e2e/README.md and test/e2e/ux/baselines.ts with conflict markers; git show --stat e22c4d8 shows src/components/movie/Card.vue, test/e2e/ux/baselines.ts (removed #359 records), test/e2e/README.md, plus docs; plan lines 13/45 assert base and origin/main aafd5ca; validation report validates only 3856db5 on branch without #359; branch head fc21099 delta from 3856db5 is only docs/reports.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:13,43-47,49,52"
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "summary": "Location: parked release plan lines 13, 26, 34, 38, 43-53, 58. Trigger: ticket #359's merged code is on main and its release plan and open PR #378 (head 576271f) claim tag v1.5.33 and add a CHANGELOG v1.5.33 section, while this plan also claims tag v1.5.33, states no CHANGELOG section for v1.5.33, expects Publish Release Notes to skip, expects /changelog to remain v1.5.32, and expects GitHub Release v1.5.33 absent. Missing evidence: no version allocation or merge-order decision between #359 and #364, and no update to tag, CLI approval note, changelog/readbacks, or #359 plan/PR coordination. Consequence if accepted: either #364 tags v1.5.33 and publishes/mislabels the wrong release contents while #359's v1.5.33 notes are missing or conflict, or #378 merges first and #364's no-changelog rationale, Publish Release Notes skip expectation, /changelog v1.5.32 readbacks, and tag-absence preflight all fail (and #359's plan becomes stale once #364 removes Cypress). Fix direction: get an explicit version/order decision from Chris, for example let #359 land PR #378 and v1.5.33 first with #364 renumbered to v1.5.34 (no changelog section, skip warning, /changelog contains v1.5.33), or explicitly combine both tickets into one release with a combined CHANGELOG v1.5.33 section and reconciled plans; update every version/tag/readback/CLI note and release approval text consistently, and ensure only one plan owns the tag.",
+      "evidence": "gh pr list --state open shows PR #378 'Add v1.5.33 release notes (#359)' on docs/359-release-notes; gh pr view 378 files are CHANGELOG.md and docs/releases/2027-01-02-fix-new-movie-badge-overflow.md; git show docs/359-release-notes:CHANGELOG.md contains '## v1.5.33 - 2027-01-02' badge-fit section; #359 release plan (worktree branch) targets annotated tag v1.5.33 and says Publish Release Notes publishes from CHANGELOG; gh issue view 359 shows sdlc-state approvals.release approvedAt 2027-01-02T04:21:49.639Z for v1.5.33 dev path and followUpDueAt 2027-01-03T12:00:00Z; #364 release plan lines 26/34/38/43/44/50/51 require no changelog v1.5.33, skip warning, v1.5.33 absent locally/remotely/GitHub Release, and /changelog v1.5.32; CHANGELOG.md on #364 branch unchanged top v1.5.32.",
+      "location": "/private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md:13,26,34,38,43-53,58"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: release plan line 15 and docs/reports/implement-ticket-364-ci-layout-fix-round-3.report.json:17 and docs/reports/review-change-364-playwright-parity-round-3.report.json:27 against ticket #364 body/comments/state and sdlc status. Trigger: implement report says the human-approved CI layout fix scope is recorded in the ticket record, and review round 3 says the addendum is recorded in the parked release plan and sdlc status, but ticket #364 body has no addendum mention, issue comments are empty, sdlc status approvals contain only plan and spec entries, and sdlc state block contains no CI layout fix approval note; only the parked untracked release plan and reports mention the addendum. Consequence if accepted: the evidence chain overstates where the scope-expansion approval is recorded, so a release audit cannot verify Chris's approval from tracker state and the plan's claim that the ticket records the addendum is not truthful. Fix direction: record a durable ticket comment or sdlc note (or update ticket body/approval note) citing Chris's CI layout fix addendum approval, date, and two-file scope before release approval, and correct the report/plan language if not recorded; restate the addendum in the release approval overview and approval note.",
+      "evidence": "gh issue view 364 --json body,labels shows OPEN stage:release problem/intended/evidence/constraints/done criteria/manual QA/follow-up and sdlc-state with approvals.plan and approvals.spec only; no mentions of CI layout fix or addendum. gh api repos/dierkens-dev/basement-of-stinkology/issues/364/comments returns empty. node /Users/chris/Code/Personal/skills/dist/cli.mjs sdlc status --ticket 364 --json shows approvals plan/spec only, warnings [], blocked null, stage release. implement-ticket-364-ci-layout-fix-round-3.report.json spec-prerequisites evidence: 'The human-approved CI layout fix scope is recorded in the ticket record, implement reports, and release plan.' review-change-364-playwright-parity-round-3.report.json judge evidence: 'approved CI layout fix addendum recorded in the parked release plan and sdlc status'. Release plan line 15 states 'Chris approved fixing two layout failures and rerunning PR checks before merge'.",
+      "location": "docs/reports/implement-ticket-364-ci-layout-fix-round-3.report.json:17; docs/reports/review-change-364-playwright-parity-round-3.report.json:27; ticket #364 sdlc-state"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This fresh round 3 challenge was static and read-only: it did not rerun pnpm test, typecheck, lint, build, Playwright E2E, install packages, or live dev/production readbacks, and did not modify code, release plan, docs, git state, or tracker state except writing this report. It relied on committed review/validation/implement evidence, existing .e2e files checked by scripts/check-e2e-results.mjs, source diffs, workflows, and read-only git/gh/sdlc state.",
+      "impact": "medium",
+      "validation": "After rebase and plan revision, rerun local checks and record fresh validation, review, and readiness evidence at the new code head; CI and live readbacks rerun checks after merge/deploy."
+    },
+    {
+      "text": "Ticket #359's merged code and open v1.5.33 release plan/PR #378 are active concurrent release state, not incidental noise; deciding which ticket owns v1.5.33 or whether to combine releases belongs to Chris and must be reflected in both plans before either merge/tag proceeds.",
+      "impact": "high",
+      "validation": "Record the version/order decision in ticket #364 (and #359 if affected), update the release plan version/tag/readbacks/approval note, and rerun readiness round 4."
+    },
+    {
+      "text": "Resolving PR #376 conflicts by merging or rebasing current main will produce a new code head that includes #359's Card.vue badge fix and baseline removals plus #364's suite port, Playwright-only docs, and #371 baselines; existing review/validation at 3856db5 remain truthful only for that commit, not for the merged result.",
+      "impact": "high",
+      "validation": "Fresh review and validation reports must bind to the new code head and sdlc heads must be updated through implement/review/validate before release approval."
+    },
+    {
+      "text": "The ticket branch merges by squash, so branch HEAD will not be an ancestor of main; sdlc worktree --remove matches worktree head directly to --merged-head and release-completion validates cleanup head as a docs/reports-only descendant of validated head. Plan steps capture BRANCH_HEAD after readiness report commit and preserve the report through cleanup.",
+      "impact": "low",
+      "validation": "Keep BRANCH_HEAD captured after step 2 unchanged; pass it to worktree --remove; verify heads.cleanup equals BRANCH_HEAD and status reports worktree removed/cleanup removed."
+    },
+    {
+      "text": "For ticket #364 itself, the no-changelog rationale is reasonable if it is renumbered to a later patch release after #359 lands its v1.5.33 notes; the current defect is the version collision and stale /changelog/GitHub Release expectations, not whether #364 has user-facing changes.",
+      "impact": "medium",
+      "validation": "If #364 becomes v1.5.34 with no user-facing copy, keep no section and verify Publish Release Notes skips and /changelog still serves v1.5.33; if combined with #359, ensure the combined section omits internal test changes."
+    },
+    {
+      "text": "Step 6 records release approval with a future --follow-up-due placeholder before Deploy Production, while step 7 schedules 24h automation at Deploy Production completion +23h (due +24h). Recorded followUpDueAt may drift from actual deploy completion +24h; release-readiness only requires due later than approvedAt, and automation schedule governs actual follow-up window.",
+      "impact": "low",
+      "validation": "Optionally update followUpDueAt after production deploy with sdlc record at stage release using deploy completion +24h before recording release completion; confirm followUp.dueAt in status readback."
+    }
+  ],
+  "openQuestions": [
+    "Should ticket #359 keep v1.5.33 (including open PR #378 changelog/release plan) with ticket #364 renumbered to v1.5.34, or should both tickets be combined into one v1.5.33 release with a combined changelog section and reconciled plans?",
+    "Can Chris's CI layout fix addendum approval be recorded as a durable ticket comment or sdlc note before the next readiness round so the evidence chain matches the reports' claims?"
+  ],
+  "uncertainty": {
+    "level": "high",
+    "basis": "Tested evidence: read parked release plan lines 1-61 in full (raw sha256 825ba4d08b06efb0f5487bc17fea75c3d13936b68266c194171976b9f5bdb09b), docs/agents/release.md (sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1), docs/agents/issue-tracker.md, ticket #364 via gh and sdlc status (stage release, blocked null, gates implement/review/validate pass at 3856db5, release approval null expected), ticket #359 via gh and release plan, active plan/spec hashes matching ticket record, implement round 3/review round 3/validation report hashes matching ticket record, static scripts/check-e2e-results.mjs (221/0, UX 60/474/0/0), branch valid-head delta only docs/reports, branch scope diff including no prisma/infrastructure/.github/nuxt config and Cypress removal, CHANGELOG unchanged top v1.5.32, current remote main e22c4d8, PR #376 CONFLICTING/DIRTY with merge-tree conflicts in baselines.ts and README.md, open PR #378 claiming v1.5.33 notes, source markers, temp/worktree/branch state, docs/reports containment, and sdlc CLI source for release-readiness/release-completion/evidenceOnlyDelta/worktree remove. Supported findings: F1 and F2 high, F3 medium. No audits missing. Risks left open: PR #376 conflict resolution and revalidation on current main; v1.5.33 version/notes ownership with #359 and PR #378; CI addendum approval traceability; this static check did not rerun tests/build/live environments; PR/Main CI on any new head not yet observed; dev/prod readbacks/logs and 24h follow-up remain future. What would raise confidence: explicit Chris version/order decision, rebased branch with green local checks and fresh review/validation at new head, updated release plan base/range/tag/readback/counts, durable CI addendum approval record, and a fresh passing readiness round before release approval.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Outcome partial/revise with two high findings (F1 main drift/PR #376 conflict and stale validation base; F2 v1.5.33 version and release-notes collision with ticket #359 and open PR #378) and one medium finding (F3 CI layout fix approval not recorded where reports claim).",
+      "Confidence 64 is below the default repo threshold of 80 until findings are fixed and rechecked in a fresh round (round 3 was a pass at 88, so this is the first revise round after that pass; round cap not reached).",
+      "Human decision is required on v1.5.33 vs v1.5.34 version/order ownership and on recording the CI layout fix addendum approval; release approval and separate production approval remain separately required and are not authorized by this check."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 64,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}
