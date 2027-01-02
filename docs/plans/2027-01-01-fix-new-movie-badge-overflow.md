@@ -1,6 +1,6 @@
 ---
 title: Fix new movie badge overflow on movie cards
-status: active
+status: superseded
 date: 2027-01-01
 ---
 
