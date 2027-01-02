@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "implement-ticket-2026-12-31",
+  "subject": "ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Reopened implementation for Chris-approved Linux CI layout fix and rerun. Active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871) and active spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba) remain approved; this is a narrow cross-platform fix to assertions and spacing added by the approved test port."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Latest plan challenge docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json: pass/proceed, confidence 86, findings 0, missing audits 0. Latest spec challenge docs/reports/challenge-artifact-spec-2027-01-02-playwright-parity-review-1-round-4.report.json: pass/proceed, confidence 88, findings 0, missing audits 0. Both artifacts active with recorded approvals."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "GitHub PR E2E run 53244904401 job 164888517046 failed 2 of 221 on Linux despite 221/221 passing locally on macOS: test/e2e/public-shell.spec.ts:1329 header expected <= 304, received 313 from wider fallback font metrics at 304px viewport; test/e2e/public-shell.spec.ts:1595 drawer panel expected 252, received 237 because classic scrollbars reduce the scrolling drawer content width. These CI failures are the failing tests that drove the two-line fix."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "pnpm test: 46 files / 332 tests passed. Full pnpm test:e2e: 221 passed, 0 skipped in 3.4m; E2E results ok; UX report ok 60 entries / 474 checks / 0 failed / 0 stale baselines. The narrow viewport header test keeps the 303/304 font-size boundary and all assertions; the drawer test keeps reachability and scroll checks with scrollbar-aware panel width."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test exit 0 (46 files/332 tests); pnpm typecheck exit 0; pnpm lint exit 0; pnpm build exit 0; pnpm test:e2e exit 0 (221 passed, 0 skipped, UX 60/474/0 failed/0 stale); git diff --check clean."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "CI layout fix code and test head a9c6f5d47007462e0f247b6c65eb85a8f779e6ee. This report is committed as an evidence-only docs/reports delta after the code head."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Only two lines changed after the approved implementation: src/components/PublicHeader.vue adds max-[20rem]:px-2 to the public navbar container so content fits Linux font metrics below 320px without changing the 303/304 header-width font boundary; test/e2e/public-shell.spec.ts compares drawer panel width with Math.min(320, side.clientWidth) instead of root.clientWidth so the check accounts for the drawer's own classic scrollbar. No product behavior, test count, UX baseline, handler, or config changed."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The two Linux CI failures came from font metrics and scrollbar width rather than stale expectations or a product regression.",
+      "impact": "medium",
+      "validation": "CI failure context and trace show 313px header at 304px viewport and 237px drawer panel against root clientWidth 252; rerun PR E2E on Linux confirms the fix."
+    },
+    {
+      "text": "Reducing public navbar horizontal padding below 320px is an acceptable visible spacing adjustment confined to very narrow viewports.",
+      "impact": "low",
+      "validation": "All Playwright narrow viewport checks pass at 252, 303, 304, 320, 360, and 375 widths; UX report has zero failed checks or stale baselines."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Both failing CI assertions are directly addressed at code head a9c6f5d47007462e0f247b6c65eb85a8f779e6ee. Full local checks pass: Vitest 46/332, Playwright 221/0 skipped, UX 60/474/0 failed/0 stale, typecheck, lint, build, and diff check. Residual risk is GitHub Linux E2E confirming the fix on rerun, followed by fresh review, validation, and release readiness evidence. What would raise confidence: green PR E2E on Linux.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 2,
+    "implement.tests_passed": 221,
+    "implement.files_changed": 2,
+    "implement.fix_round": 2,
+    "implement.confidence": 94,
+    "implement.audits_missing": 0
+  }
+}
