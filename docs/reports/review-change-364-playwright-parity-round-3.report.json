@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "review-change-2026-12-31",
+  "subject": "feat/364-playwright-parity",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed code head 3856db51d23f92f13fd1b45108f83ed2e564aa94 against base aafd5caaec231b81bd5375c49ca09755f2bdbf3e on branch feat/364-playwright-parity at .worktrees/feat/364-playwright-parity. Current HEAD 9478e1840b5ecfdb84b35a299aed5825eaf173ef adds only docs/reports/implement-ticket-364-ci-layout-fix-round-3.report.json after the reviewed code head. sdlc status records stage review, implemented head 3856db51d23f92f13fd1b45108f83ed2e564aa94, plan and spec approved for the review-fix revision. Worktree clean at review time (git status --porcelain --untracked-files=all empty)."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge round 3 report: pass/proceed, confidence 86, findings 0, audits_missing 0. Spec challenge round 4 report: pass/proceed, confidence 88, findings 0, audits_missing 0. Both artifacts active per sdlc status with recorded human approvals for option A scope change and review-fix revision. Review round 2 passed at code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a with confidence 91 and advisory ARCH-1/2/3 outside blocking scope. Implement round 3 report records local checks: Vitest 46 files/332 tests, full Playwright 221 passed/0 skipped in 4.5m, UX 60 entries/474 checks/0 failed/0 stale, typecheck/lint/build pass."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "Four required lenses ran in fresh contexts against the delta 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a..3856db51d23f92f13fd1b45108f83ed2e564aa94 over src/components/PublicHeader.vue and test/e2e/public-shell.spec.ts plus docs/reports evidence: behavior and plan conformance (0 findings, confidence 94), architecture and maintainability (1 finding ARCH-R3-1, high confidence in coverage gap, low impact), tests and edge cases (0 findings), security and data safety (0 findings, high confidence). No risk-specific lens was required beyond the default four for this CSS/test-only delta."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Judge read ticket #364 via read-only gh and sdlc status, active plan docs/plans/2027-01-02-playwright-parity-review-1.md, active spec docs/specs/2027-01-02-playwright-parity-review-1.md, review round 1 and round 2 reports, implement-ticket-364-ci-layout-fix-round-3 report, the parked release plan with the Chris-approved CI layout fix addendum, and directly inspected the delta and full files around changed lines in src/components/PublicHeader.vue and test/e2e/public-shell.spec.ts. Diff since round 2 code head is the tracked code/test delta plus docs/reports evidence; delta after reviewed code head 3856db5 is the round 3 implement report only. One lens finding accepted as low advisory outside blocking scope; 0 duplicates, 0 rejected; overall confidence 93."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens findings rejected and no duplicate findings to merge. Only one finding (ARCH-R3-1) was reported, and it is supported by source lines: the narrow viewport loop uses 252, 320, 360, 375 and the boundary loop uses 303/304 header widths; local overlay scrollbars leave those header widths equal to viewport widths, so the 305-319px container band produced by a 320px Linux viewport minus a 15px classic scrollbar is not directly asserted locally."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Behavior lens reported no findings and judge accepted. Direct inspection confirms the approved CI layout fix addendum recorded in the parked release plan /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-364-release-docs/2027-01-02-playwright-parity.md and sdlc status: PublicHeader.vue:20 adds @max-[20rem]:px-2 on the header container so navbar padding tracks header width below 320px; the @max-[19rem]:px-1 @max-[19rem]:text-xs brand rules are unchanged, and the 303/304 boundary test now offsets viewport width by the root scrollbar gutter and asserts headerWidth within 1px of the boundary. Drawer test now asserts sideWidth equals root clientWidth and derives expected panel minWidth from Math.min(320, side.clientWidth), covering classic scrollbar behavior while retaining viewport-span assertion. Docs-only delta after code head 3856db5; local E2E 221/0 skipped per implement report."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Accepted ARCH-R3-1 as low advisory test-coverage polish outside blocking scope. The change stays within the existing component and spec patterns: a single Tailwind container-query utility on the existing @container header and local assertion additions in the existing public-shell spec. No new helper, boundary, contract, coupling, or duplication is introduced. Prior round 2 advisories ARCH-1/2/3 remain unchanged and are not re-reported."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Tests lens reported no findings and judge accepted. Direct inspection confirms the container-query padding rule is literal Tailwind on the @container header, the scrollbar-offset boundary test computes the root gutter at 320x560 on /privacy before setting 303+gutter and 304+gutter viewports, and both headerWidth bounds plus the existing font-size and one-line assertions remain. Drawer test keeps independent sideWidth === clientWidth span check and computes panel width expectation from side.clientWidth. Failure conditions are meaningful: regression of the narrow padding or panel width derivation fails the assertions. Evidence matches the delta and implement report."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Security lens reported no findings with high confidence and judge accepted. Delta since round 2 code head touches only header CSS class and two Playwright assertions in public-shell.spec.ts; earlier runtime changes remain header CSS, duplicate invite P2002 400 response, duplicate log 409 response, and events page hash hydration. No auth, permission, secret, schema, migration, external-service, or production data impact. Prior sequential duplicate-log race remains an explicitly approved plan non-goal."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ARCH-R3-1",
+      "severity": "low",
+      "summary": "Disposition: advisory (optional local coverage polish; does not block this ticket). The new @max-[20rem]:px-2 header padding band for 305-319px container width is only exercised on Linux CI, where a 320px viewport minus a 15px classic scrollbar yields a 305px header container. Local macOS overlay-scrollbar runs test viewports 252, 320, 360, 375 plus boundary header widths 303 and 304, so a future regression removing or altering the padding rule in the 305-319px band could pass locally and only surface in Linux CI. Product behavior and CI verification are correct, and required assertions for the boundary and narrow viewports remain intact. Fix direction: add a compact viewport case with width 312 (or assert computed horizontal padding in the 305-319px band) so the band is covered locally as well as in CI.",
+      "evidence": "src/components/PublicHeader.vue:20 sets @max-[20rem]:px-2 on the @container header navbar; test/e2e/public-shell.spec.ts:1130-1134 compactViewports are 252, 320, 360, 375; test/e2e/public-shell.spec.ts:1285-1339 boundary loop sets viewport width to 303+gutter and 304+gutter and asserts headerWidth within 1px. Locally scrollbarGutter is 0, so those viewports give header widths of 303 and 304 and never 305-319; on Linux a 320px viewport with 15px scrollbar gives header width 305, inside the new padding query. Lens rated confidence high in the coverage gap and impact low, and explicitly marked it advisory because product behavior and CI verification are correct.",
+      "location": "src/components/PublicHeader.vue:20; test/e2e/public-shell.spec.ts:1130-1134,1285-1339"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Review was read-only: no code, tests, docs, git state (other than writing this report), or tracker state were changed; no test suite or build was rerun by the judge. Test, UX, and local E2E counts come from the round 3 implement report and prior round 2 evidence inspected statically.",
+      "impact": "medium",
+      "validation": "Confirm green GitHub Linux PR E2E on reviewed code head 3856db51d23f92f13fd1b45108f83ed2e564aa94 or its merge commit before release, and run pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build if required by validation."
+    },
+    {
+      "text": "The CI layout fix is a Chris-approved addendum recorded in the parked release plan and the ticket record, with the approved plan and spec remaining the historical scope baseline.",
+      "impact": "low",
+      "validation": "Release readiness report should reference the approved addendum already recorded in the parked release plan."
+    },
+    {
+      "text": "ARCH-R3-1 is optional coverage polish outside blocking scope; product behavior, approved assertions, and CI coverage of the 305-319px band are correct.",
+      "impact": "low",
+      "validation": "Optionally capture ARCH-R3-1 as a follow-up idea or fold a 312px viewport case into a later test cleanup; do not route back through write-spec for this ticket."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Round 3 judge evaluated all four default lenses against the delta since round 2 code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a and directly inspected PublicHeader.vue, public-shell.spec.ts narrow header and drawer tests, sdlc status at stage review with implemented head 3856db51d23f92f13fd1b45108f83ed2e564aa94, the round 2 review report, round 3 implement report, and the parked release plan addendum. Evidence tested: reviewed code head matches implemented head, worktree is clean, delta after code head is docs-only, approved CI layout fix behavior is implemented as described, boundary and drawer assertions are meaningful, and no untracked code or docs changes exist. Residual risks: no suite or browser was rerun during this review; GitHub Linux PR E2E has not yet been observed green on this exact head; the 305-319px padding band is only locally uncovered until ARCH-R3-1 is optionally addressed. Missing audits: none required for this review stage. What would raise confidence: a green GitHub Linux PR E2E run on 3856db51d23f92f13fd1b45108f83ed2e564aa94 and merging or follow-up capture of the ARCH-R3-1 local viewport coverage suggestion.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 3,
+    "review.lenses": 4,
+    "review.findings_reported": 1,
+    "review.findings_accepted": 1,
+    "review.findings_rejected": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
