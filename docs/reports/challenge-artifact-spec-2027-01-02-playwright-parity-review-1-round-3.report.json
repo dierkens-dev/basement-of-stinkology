@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "fail",
+  "recommendation": "escalate",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-02-playwright-parity-review-1.md in full, active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6; plan challenge round 3 report pass/proceed confidence 86), review report docs/reports/review-change-364-playwright-parity-round-1.report.json, ticket #364 via read-only gh (OPEN, stage:spec, plan approved 2027-01-02 option A note covering events page hydration fix and F2-F6), original spec docs/specs/2027-01-01-playwright-parity.md, and prior spec challenge rounds 1-2. Spec traces plan Slices 1-6, approved src/pages/events/[slug].vue hydration fix, accepted F1-F6 review fixes, F7 advisory as follow-up, and duplicate-log concurrency as out-of-scope follow-up. Round 2 verification items are now present: spec line 279 targeted command includes test/e2e/admin-users.spec.ts matching plan line 283; line 234 test 31 grep includes getConsoleMessages and separately forbids direct /api/auth/session fetch and payload auth-state write. No required plan scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or behavior decision is made in the spec. Events page hash-highlight hydration matches human option A approval recorded in plan line 122 and ticket sdlc-state; duplicate invite 400 copy is existing invite-user.vue:43-45 fallback; duplicate log 409 and existing log-movie.vue:41-76 catch copy match approved plan; shared session/data helper extraction, F3 retry proof, F4 timeout hardening, and F5 shared mockJsonRoute match plan Slice 6 lines 277-286; #239 obsolete and #240 duplicate stay settled; F7 server-helper extraction and duplicate-log concurrency hardening remain outside scope. getConsoleMessages and verifyUserEmail input-object shapes are mechanical extractions of existing local helpers."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "fail",
+      "evidence": "Most touchpoints resolve against HEAD cc25e8b with code head 999444f: src/pages/events/[slug].vue:4-17,247 matches the specified onMounted ref, route.hash watcher, and :is-new binding; src/server/api/admin/users/index.post.ts:7-39 matches P2002 catch and 400 body following src/server/utils/movie-catalog.server.ts:77-84; src/server/api/movies/log.post.ts:32-49 matches findFirst guard before ensureMovieWatchProviders; fixtures-data.ts:32,55, test.ts:38, ux/baselines.ts:3928-3992 (281 records with three exact #371 records), wiremock.ts status parsing, support/email.ts (still missing timeout try/catch as expected for Slice 6), and support/routes.ts match; support/session.ts and support/data.ts are absent as new planned modules. Local helper copies across public-shell/changelog/faq/install/home/events/what-to-watch/profile-access/role-access/auth-recovery match removal targets. Finding F2: profile-access.spec.ts:60-91 defines local verifyUnverifiedViewer duplicating the shared verifyUserEmail verification flow (admin send-verification link, Mailjet message, guest action link, Prisma and emulator assertions) and called at lines 182,209,229, but spec line 73 names only local pushClientRoute and refreshSession for removal in profile-access.spec.ts, line 231 does not mention verifyUnverifiedViewer, and line 234 static grep omits it."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: fixture identity 44444444-4444-4444-8444-444444444445; duplicate invite 400 body, failed invite 502 rollback/journal, duplicate log 409 and inline UI error; WiremockRequest.response status and MailjetMessage.status default 0 match support/wiremock.ts; route helper signatures match support/routes.ts:4-53; session payload constants match existing public-shell/home/what-to-watch objects and unverifiedEditor fixture; triggerVisibilityRefresh visibility-only behavior, waitForSessionResponse pathname check, refreshSessionOnVisibility response.ok assertion, pushClientRoute pathname wait, verifyUserEmail input/side effects, and data helper signatures are concrete; persistence and media URL guard rules match harness; expected counts are internally consistent and match repo constants (221 Playwright, 46 files / 332 Vitest tests, 281 baseline records, 60 UX entries / 474 checks). Static check of src/plugins/auth-visibility-refresh.client.ts:4-7 and @sidebase/nuxt-auth DefaultRefreshHandler confirms visibility refresh reaches /api/auth/session through the app when session data exists or is absent. Corrupted allowance regex text is recorded under spec-tests F1."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Round 1 F1 install baseline fix remains resolved: spec lines 64,67,71,127,230 require shared captureConsole/getConsoleMessages baseline capture and per-load comparison plus assertNoHydrationOrConsoleErrors, preserving title and assertions. Round 2 F1 and F2 items are resolved in spec text (admin-users in line 279 command; getConsoleMessages in line 234 grep; split direct-fetch and payload-write checks). Tests 27-30 specify structural deletion, shared helper adoption, real-server fallback retry with 200/DB/tooltip proof, and waitForMailjetMessage timeout inspection with no new counted test. Finding F1: expected browser diagnostic allowance table lines 254 and 259 corrupt two exact regex patterns by inserting many spaces around alternation pipes inside code spans, splitting GFM table cells and changing regex meaning; original spec lines 231,236 and current events.spec.ts:491,537,805,911 have unspaced alternations."
+    },
+    {
+      "id": "spec-verification",
+      "status": "fail",
+      "evidence": "Most commands are repo-grounded: pnpm test, typecheck, lint, build, test:e2e, E2E_SKIP_BUILD in global-setup.ts, targeted pnpm exec playwright command at line 279 now matches plan line 283 including admin-users, scripts/check-e2e-results.mjs constants 221/60/474, static Cypress scan, and issue readbacks. Finding F2: test 31 static check at line 234 lists shared helper names but omits local verifyUnverifiedViewer, and test 28/line 73 prose does not explicitly require deleting that local profile-access verification helper or assert profile-access imports shared verifyUserEmail. An implementation that keeps the local verification duplicate can pass the named grep checks while violating plan acceptance line 282 ('No spec defines local copies of the shared session, verification, route-push, active-event data, or console helpers')."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs touchpoints match current files: README.md, docs/agents/release.md, and .agents/skills/primitive-first-ui/SKILL.md are already Cypress-clean; test/e2e/README.md already has unverifiedEditor credential/key/count/UX/email/routes/status journal notes but still lacks support/session.ts, support/data.ts, and explicit no-direct-auth-state-mutation real visibility refresh documentation required by spec lines 113, 234, 284. Historical docs remain unchanged; ADR 0003 remains accepted; no Prisma schema, migration, generated client, release notes, new glossary term, or new ADR is required."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec stays within approved plan scope: two server fixes, human-approved events hydration fix, unverifiedEditor fixture and three additive #371 baselines, accepted review F2/F6 shared session/data support modules, F5 shared mockJsonRoute cleanup, F4 Mailjet timeout diagnostic, earlier slice ports, and Cypress retirement. getConsoleMessages is mechanical within the shared console helper extraction. No new production touchpoint beyond plan, no schema/migration, no dependency beyond Cypress removal, no UX manifest/count rework, no parallel workers, no hidden product change. F7 and duplicate-log concurrency stay outside the ticket."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps section records None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. No hidden product or scope decision remains. The two findings are mechanical exactness/verification cleanup defects inside Slice 6/spec text; duplicate-log concurrency follow-up is explicitly recorded in Source and outside scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate before spec approval, date 2027-01-02 matches filename stem and active plan date, and Supersedes points to docs/specs/2027-01-01-playwright-parity.md, which remains active and unchanged while this revision is draft. New spec is untracked at HEAD cc25e8b; prior round 1 and round 2 reports are present and not overwritten. This is round 3 resolved from prior rounds 1-2; docs/reports realpath resolves inside the worktree with no symlink redirect and the destination was absent before writing through an exclusive no-follow temp file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-02-playwright-parity-review-1.md Expected browser diagnostic allowances table lines 254 and 259. Trigger: reading or copying the table's 'exact pattern' for the events 404 detail allowance or the unverified-editor 400 event-detail allowance. Consequence: table alignment inserted large whitespace runs around the alternation pipes inside the regex code spans, which splits the Markdown table cells and changes the regex to require literal spaces around 'missing-event'/'stinkfest-25' and between 'movies'/'watch-list'; copied patterns would not match the actual URLs or current events.spec.ts patterns. Fix direction: restore both regexes exactly to the original unspaced alternations (current events.spec.ts:491,537,805 and 911 / original spec lines 231,236) and escape the pipes as \\| in the table cell or otherwise keep them intact while re-aligning.",
+      "evidence": "spec lines 254 and 259 raw bytes contain '(?:missing-event [many spaces] | stinkfest-25)(?:\\/(?:movies [many spaces] | watch-list))?/i' and '(?:\\/(?:movies [many spaces] | watch-list))?' inside backticks; original spec docs/specs/2027-01-01-playwright-parity.md:231,236 has unspaced alternations; test/e2e/events.spec.ts:491,537,805,911 has exact unspaced regexes and is already implemented.",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md Expected browser diagnostic allowances lines 254,259"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: spec Code touchpoints line 73, Test cases lines 231 and 234; code test/e2e/profile-access.spec.ts:60-91. Trigger: implementing/verifying Slice 6 shared verification helper cleanup for profile-access.spec.ts. Consequence: profile-access.spec.ts defines local verifyUnverifiedViewer duplicating the shared verifyUserEmail flow (admin send-verification link, Mailjet wait, guest action link, Prisma and emulator emailVerified assertions), but the spec names only local pushClientRoute and refreshSession for deletion and the static grep list omits verifyUnverifiedViewer, so a leftover duplicate verification helper can pass the named checks while violating plan acceptance 'No spec defines local copies of the shared session, verification, route-push, active-event data, or console helpers'. Fix direction: explicitly require replacing verifyUnverifiedViewer calls with shared verifyUserEmail and deleting the local verifyUnverifiedViewer (and SessionHarness type if unused), and include verifyUnverifiedViewer or any local admin verification helper in test 31 static checks / targeted verification.",
+      "evidence": "docs/specs/2027-01-02-playwright-parity-review-1.md:73,231,234 omits verifyUnverifiedViewer; test/e2e/profile-access.spec.ts:60-91 defines it and lines 182,209,229 call it; docs/plans/2027-01-02-playwright-parity-review-1.md:280,282 requires removing duplicate local helpers and no local verification helper copies; test/e2e/support/session.ts is the planned shared verifyUserEmail home.",
+      "location": "docs/specs/2027-01-02-playwright-parity-review-1.md lines 73,231,234; test/e2e/profile-access.spec.ts:60-91,182,209,229"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This was a static read-only challenge; no Playwright, Vitest, lint, typecheck, build, package install, or CI runs were executed, and no spec, plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "medium",
+      "validation": "After revising the spec, implement Slice 6 and run targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build."
+    },
+    {
+      "text": "Repo state evaluated is worktree .worktrees/feat/364-playwright-parity at HEAD cc25e8b with code head 999444f; Slices 1-5 are implemented, Slice 6 helper/test cleanup is pending, and the reviewed spec is an untracked draft.",
+      "impact": "low",
+      "validation": "Fresh spec challenge after revision and normal human spec approval before implementation."
+    },
+    {
+      "text": "Session refresh reachability was verified statically against src/plugins/auth-visibility-refresh.client.ts:4-7, @sidebase/nuxt-auth DefaultRefreshHandler visibilityHandler (enableOnWindowFocus true), and useActiveEvent sessionKey including id and emailVerified; no browser timing run was performed.",
+      "impact": "medium",
+      "validation": "Run targeted public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, admin-users, and auth-recovery specs during Slice 6 validation."
+    },
+    {
+      "text": "The install baseline fix assumes shared captureConsole and getConsoleMessages preserve the per-navigation init-script array and /sign-in baseline comparison; current install.spec.ts:892-913 and Cypress source were inspected statically, not executed.",
+      "impact": "medium",
+      "validation": "Run the install Playwright spec and confirm the baseline plus assertNoHydrationOrConsoleErrors checks pass with zero diagnostics."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 3 evaluated spec docs/specs/2027-01-02-playwright-parity-review-1.md in full against active plan docs/plans/2027-01-02-playwright-parity-review-1.md (plan challenge round 3 pass confidence 86), review report F1-F7, ticket #364 via read-only gh, original spec, prior rounds 1-2, and cited repo code, tests, scripts, configs, and docs at HEAD cc25e8b with code head 999444f. Round 2 findings are resolved in spec text (admin-users targeted command and getConsoleMessages/split static checks), but two low findings remain: F1 corrupted exact diagnostic regex patterns in table lines 254/259 (whitespace around alternation pipes breaks table and matching) and F2 local profile-access verifyUnverifiedViewer duplicate not named for removal or caught by static grep. This is third consecutive revise/partial outcome (round 1 partial, round 2 partial), so round cap maps to outcome fail/recommendation escalate with reason challenge-round-cap. Risks open: corrupted allowance patterns; leftover local verification helper could survive static check; Slice 6 shared helper/session refresh flows remain unexecuted; targeted/full test counts and UX counts come from repo constants and implement report rather than a run in this check; CI and issue closure readbacks remain later-stage work. Missing audits: none required for the spec stage. What would raise confidence: fix F1 and F2 in the spec, escalate to human per round cap for decision, then implementation should execute targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e (221 tests, UX 60/474/0 failed/0 stale), typecheck, lint, build, and CI. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "challenge-round-cap",
+      "Spec challenge round 3 is the third consecutive revise/partial outcome (rounds 1 and 2 partial, round 3 revise) with low findings F1 (corrupted diagnostic regexes in allowance table) and F2 (profile-access local verifyUnverifiedViewer omitted from removal/static checks); escalate per round cap before spec approval.",
+      "This check was static read-only; no Playwright, Vitest, typecheck, lint, build, or CI execution was performed, and Slice 6 runtime behavior remains unverified."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 3,
+    "challenge.confidence": 84,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

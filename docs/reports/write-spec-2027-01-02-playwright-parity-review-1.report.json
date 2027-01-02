@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "write-spec-2026-12-31",
+  "subject": "docs/specs/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Read ticket #364, review round 1 report docs/reports/review-change-364-playwright-parity-round-1.report.json, approved active revised plan docs/plans/2027-01-02-playwright-parity-review-1.md (supersedes 2027-01-01 plan), and original active spec docs/specs/2027-01-01-playwright-parity.md in worktree feat/364-playwright-parity. Human option A approved adding events page hydration fix to #364 scope on 2027-01-02; plan challenge round 3 passed confidence 86; plan recorded approved by Chris."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge report docs/reports/challenge-artifact-plan-2027-01-02-playwright-parity-review-1-round-3.report.json passed confidence 86 with 0 findings and 0 missing audits after rounds 1-2 revisions. Spec review-fix revision 1 challenge reports round 1 revise (confidence 78), round 2 revise (86), round 3 cap fail/escalate (84) with two low findings, then human-authorized round 4 passed confidence 88 with 0 findings and 0 missing audits."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Spec grounded against current worktree at review head cc25e8b with code head 999444f: src/pages/events/[slug].vue on-mount hash watcher matching users/me/watch-list.vue, support email/routes/wiremock helpers, auth visibility plugin and nuxt-auth refresh handler, all new Playwright specs and local helper duplicates in public-shell/changelog/faq/install/home/events/what-to-watch/profile-access/role-access/account-email/auth-recovery, src/pages/movies/what-to-watch.vue add/refresh flow, src/server/api/users/me/watch-list.post.ts, admin-users UI data-cy markers, Commands, counts, and docs."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names events page hydration change in src/pages/events/[slug].vue; exact exports and behavior for new test/e2e/support/session.ts and data.ts; Mailjet helper timeout try/catch; test-file edits removing local triggerVisibilityRefresh, waitForSessionResponse, waitForSessionRefresh, refreshSession, verifyUserEmail, verifyUnverifiedViewer, pushClientRoute, clearActiveEventRows, insertMovie, console capture/getConsoleMessages/assert helpers, session payload copies, and auth-recovery local mockJsonRoute; exact shared mockJsonRoute call conversion; What to Watch failed-add real fallback retry; install baseline parity; README docs."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec preserves all 26 original test groups and adds Slice 6 review-fix checks 27-31 covering shared public-shell/changelog/faq/install session and console helpers with no direct auth state writes and retained install baseline comparison; home/events/what-to-watch shared helpers with HOME_EDITOR_SESSION kept local; profile/role/account-email shared helpers replacing local verifyUnverifiedViewer/refreshSession/pushClientRoute while retaining assertions; auth-recovery shared route mock at 8 sites; What to Watch failed-add retry proving 200 response, DB row, hidden add button, editor tooltip, cleared error; email timeout diagnostic inspection check; static duplication/fetch/write checks. Expected counts unchanged at 221 Playwright tests and 46 files / 332 Vitest tests."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec gives Slice 6 targeted Playwright command including admin-users plus public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, auth-recovery; pnpm test, typecheck, lint, build, pnpm test:e2e, check-e2e-results, static grep checks, and Mailjet timeout inspection. Final expectations remain UX 60 entries / 474 checks / 0 failed / 0 stale and zero skips."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "All review-fix changes trace to approved revised plan and review findings F1-F6. F1 events page hydration fix is human-approved option A. F2/F6 shared helper consolidation, F3 stronger real-server retry proof, F4 timeout diagnostic, F5 shared route mock, and install baseline parity are mechanical test/support corrections with no new product behavior. F7 advisory extraction and duplicate-log concurrency hardening remain outside this ticket."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "The real nuxt-auth visibility refresh path fetches /api/auth/session under the registered route mock and updates auth state when a session exists, so direct test fetch and payload state writes can be removed.",
+      "impact": "medium",
+      "validation": "Slice 6 targeted public-shell/changelog/faq/install/home/events/what-to-watch/profile-access tests and full pnpm test:e2e must pass with zero browser diagnostics."
+    },
+    {
+      "text": "What to Watch real-server fallback POST succeeds against the seeded Matrix movie and refreshed GET renders the editor tooltip; provider refresh failure does not block the add response.",
+      "impact": "medium",
+      "validation": "Run what-to-watch spec and assert POST response 200, DB row, add button count 0, tooltip editor present."
+    },
+    {
+      "text": "Mailjet wait timeout diagnostic is verified by explicit inspection of try/catch around expect.poll; no new counted test preserves 221 Playwright tests.",
+      "impact": "low",
+      "validation": "Inspect waitForMailjetMessage try/catch and error message with recipient and optional status."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Spec challenge round 4 passed all ten checks with confidence 88, 0 findings, and 0 missing audits against active revised plan, review findings F1-F6, ticket #364, and current code/tests/configs/docs. Round 3 cap escalation was resolved by human-authorized round 4 after fixing two low findings (escaped table pipes, explicit verifyUnverifiedViewer removal). Missing audits: none required for spec stage. Residual risks are implement-time validation of shared visibility refresh timing, real-server retry/DB/tooltip in What to Watch, install baseline parity through shared console helpers, and full suite counts/UX report. What would raise confidence: implement Slice 6 and run targeted specs plus pnpm test, pnpm test:e2e with 221 tests and UX 60/474/0 stale, typecheck, lint, build, and CI.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "spec.test_cases": 31,
+    "spec.touchpoints": 28,
+    "spec.confidence": 88,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-02-playwright-parity-review-1.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read docs/specs/2027-01-02-playwright-parity-review-1.md in full (300 lines, sha256 e61d067dd0d8a535b06342e7a4e1df7ac80d73cc9546972ee55ce523e8642f7a) against active plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6; plan challenge round 3 report pass/proceed confidence 86), review report docs/reports/review-change-364-playwright-parity-round-1.report.json (accepted F1-F6, F7 advisory, concurrency rejected as approved tradeoff), ticket #364 via read-only gh (OPEN, stage:spec, plan approval note for 2027-01-02 option A covering events page hydration fix and F2-F6), original spec docs/specs/2027-01-01-playwright-parity.md, and prior spec challenge rounds 1-3. Spec traces plan Slices 1-6, the human-approved src/pages/events/[slug].vue hydration fix, accepted F1-F6 fixes, F7 as follow-up outside scope, and duplicate-log concurrency as out-of-scope follow-up. No required plan scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or behavior decision is made in the spec. Events page hash-highlight hydration matches plan line 122 human option A approval; duplicate invite 400 copy is existing invite-user.vue:43-45 fallback; duplicate log 409 and log-movie.vue:41-76 catch copy match approved plan; shared session/data helper extraction, F3 retry proof, F4 timeout hardening, and F5 shared mockJsonRoute match plan Slice 6 lines 277-286; #239 obsolete and #240 duplicate stay settled; F7 server-helper extraction and duplicate-log concurrency hardening remain outside scope. Round 3 fixes are mechanical exactness/completeness corrections to existing planned behavior. getConsoleMessages export and verifyUnverifiedViewer removal are mechanical parts of accepted shared-helper consolidation."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Touchpoints resolve against worktree HEAD cc25e8b (code head 999444f). src/pages/events/[slug].vue:4-17,247 matches the specified onMounted ref, route.hash watcher, and :is-new binding; src/server/api/admin/users/index.post.ts:7-39 matches P2002 catch and 400 body following src/server/utils/movie-catalog.server.ts:75-84; src/server/api/movies/log.post.ts:32-49 matches findFirst guard before ensureMovieWatchProviders; fixtures-data.ts:31-56, test.ts:37-48, ux/baselines.ts:3928-3992 (281 records, three exact #371 targets/viewports/reason), wiremock.ts:3-18,87-107, support/email.ts (timeout catch pending as Slice 6 target), and support/routes.ts:1-53 match spec. support/session.ts and support/data.ts are absent as new planned modules. Local helper copies named for removal exist: public-shell/changelog/faq/install triggerVisibilityRefresh/waitForSessionResponse/captureConsole/assertNoHydrationOrConsoleErrors/session payloads; home/events/what-to-watch triggerVisibilityRefresh/waitForSessionRefresh/verifyUserEmail/clearActiveEventRows/insertMovie/payload copies; profile-access.spec.ts:15,45,60-91 local pushClientRoute, refreshSession, and verifyUnverifiedViewer called at lines 182,209,229; role-access.spec.ts:17 local pushClientRoute; auth-recovery.spec.ts:48 local mockJsonRoute with 8 call sites; what-to-watch.spec.ts:524-550 weak failed-add retry. Round 3 F2 is fixed: spec lines 73,231,234 explicitly require removing verifyUnverifiedViewer and include it in static checks."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: fixture identity 44444444-4444-4444-8444-444444444445; duplicate invite 400 body, failed invite 502 rollback/journal, duplicate log 409 and inline UI copy; WiremockRequest.response status and MailjetMessage.status default 0 match support/wiremock.ts; route helper signatures match support/routes.ts; session payloads match existing public-shell/home/what-to-watch objects and unverifiedEditor fixture; triggerVisibilityRefresh visibility-only behavior, waitForSessionResponse pathname check, refreshSessionOnVisibility response.ok assertion, pushClientRoute pathname wait, verifyUserEmail input/side effects with selector [data-cy=admin-user-send-verification-<id>] present at src/pages/admin/users.vue:76, and data helper signatures match existing helpers. F3 retry path resolves: src/pages/movies/what-to-watch.vue:44-61 awaits POST then refresh(), userLabel yields editor from seeded name, and add button hides once current editor is in users; real POST /api/users/me/watch-list creates the row. Media URL guard rules, persistence rules, and counts (221 Playwright, 46 files / 332 Vitest tests, 281 baselines, 60 UX entries / 474 checks) match repo constants and static file counts. waitForMailjetMessage timeout contract includes recipient and optional status."
+    },
+    {
+      "id": "spec-tests",
+      "status": "pass",
+      "evidence": "Round 3 F1 is resolved: allowance table lines 254 and 259 now hold unspaced alternations with GFM-escaped pipes inside table cells, rendering exact regexes matching current test/e2e/events.spec.ts:489,535,803,909. Independent cross-check parsed all 29 allowance rows into 3 cells and matched 27 distinct spec regex patterns exactly to 27 distinct allowBrowserMessage regexes across current test/e2e specs with no missing or extra patterns. Round 1 F1 install baseline fix remains resolved at lines 64,67,71,127,230 (shared captureConsole/getConsoleMessages baseline capture plus per-load comparison and assertNoHydrationOrConsoleErrors preserving test title and assertions). Tests 27-31 specify shared session/data helper adoption, deletion of local copies including waitForSessionResponse/waitForSessionRefresh/refreshSession/verifyUnverifiedViewer/mockJsonRoute, real app visibility refresh waiting for /api/auth/session, all 8 auth-recovery call sites, real-server fallback retry with 200/DB/tooltip proof, and waitForMailjetMessage timeout inspection with no new counted test. Test 31 static list now includes getConsoleMessages and verifyUnverifiedViewer and independently forbids direct session fetch and payload auth-state write."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Commands and outcomes are repo-grounded: pnpm test, pnpm typecheck, pnpm lint, pnpm build, pnpm test:e2e, E2E_SKIP_BUILD in global-setup.ts, targeted pnpm exec playwright command at line 279 matching plan line 283 and now including test/e2e/admin-users.spec.ts, scripts/check-e2e-results.mjs constants 221/60/474, frozen-lockfile install, static Cypress scan currently clean outside historical docs, cypress removal, and issue readbacks. Slice 6 test 31 static grep includes triggerVisibilityRefresh, waitForSessionResponse, waitForSessionRefresh, refreshSession, verifyUserEmail, verifyUnverifiedViewer, pushClientRoute, clearActiveEventRows, insertMovie, captureConsole, getConsoleMessages, assertNoHydrationOrConsoleErrors, and session payload constants outside shared support with HOME_EDITOR_SESSION exception; no local mockJsonRoute in auth-recovery; no direct /api/auth/session fetch; no payload auth-state write. No commands were executed in this static read-only check."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs touchpoints match current files: README.md, docs/agents/release.md, and .agents/skills/primitive-first-ui/SKILL.md are already Playwright-only; test/e2e/README.md already has unverifiedEditor credential/key/count/UX/email/routes/status-journal notes but still lacks support/session.ts, support/data.ts, and explicit no-direct-auth-state-mutation real visibility refresh documentation required by spec lines 113,234,284. Historical docs remain unchanged; ADR 0003 remains accepted; no Prisma schema, migration, generated client, release notes, new glossary term, or new ADR is required. Rollback and stop points exist for all slices including Slice 6 review fix."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Spec stays within approved plan scope: two server fixes, human-approved events hydration fix, unverifiedEditor fixture and three additive #371 baselines, accepted review F2/F6 shared session/data support modules, F5 shared mockJsonRoute cleanup, F4 Mailjet timeout diagnostic, F3 retry strengthening, earlier slice ports, and Cypress retirement. getConsoleMessages is mechanical within shared console helper extraction; verifyUnverifiedViewer removal and exact allowance regexes are mechanical corrections. No new production touchpoint beyond plan, no schema/migration, no dependency beyond Cypress removal, no UX manifest/count rework, no parallel workers, no hidden product change. F7 and duplicate-log concurrency stay outside the ticket."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps section records None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. No hidden product or scope decision remains. Round 3 findings were mechanical exactness/verification completeness defects inside Slice 6/spec text and are resolved. F7 advisory and duplicate-log concurrency follow-up are explicitly recorded in Source and outside scope."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate before spec approval, date 2027-01-02 matches filename stem and active plan date, and Supersedes points to docs/specs/2027-01-01-playwright-parity.md, which remains active and unchanged while this revision is draft. New spec is untracked at HEAD cc25e8b; prior round 1-3 reports are present and not overwritten. This fresh round 4 follows Chris's authorization after round 3 cap escalation. docs/reports realpath resolves inside the worktree with no symlink redirect and the destination was absent before writing through an exclusive no-follow temp file renamed into place."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This was a static read-only challenge; no Playwright, Vitest, lint, typecheck, build, package install, or CI runs were executed, and no spec, plan, code, docs, or tracker state was changed except writing this report.",
+      "impact": "medium",
+      "validation": "After spec approval and Slice 6 implementation, run targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e, scripts/check-e2e-results.mjs, typecheck, lint, and build."
+    },
+    {
+      "text": "Repo state evaluated is worktree .worktrees/feat/364-playwright-parity at HEAD cc25e8b with code head 999444f; Slices 1-5 are implemented, Slice 6 helper/test cleanup is pending, and the reviewed spec is an untracked draft at sha256 e61d067dd0d8a535b06342e7a4e1df7ac80d73cc9546972ee55ce523e8642f7a against the active approved plan sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6.",
+      "impact": "low",
+      "validation": "Fresh spec approval gate, then implement Slice 6 and run its targeted and full verification commands."
+    },
+    {
+      "text": "Session refresh reachability was verified statically against src/plugins/auth-visibility-refresh.client.ts:4-7, @sidebase/nuxt-auth DefaultRefreshHandler visibilityHandler (enableOnWindowFocus default true), and useActiveEvent sessionKey including id and emailVerified; shared triggerVisibilityRefresh dispatch-only behavior relies on these paths. No browser timing run was performed.",
+      "impact": "medium",
+      "validation": "Run targeted public-shell, changelog, faq, install, home, events, what-to-watch, profile-access, role-access, account-email, admin-users, and auth-recovery specs during Slice 6 validation."
+    },
+    {
+      "text": "All 27 expected diagnostic regexes, helper removal targets, and shared helper shapes were cross-checked statically against current tests and code; the install baseline comparison and profile-access verification-helper replacement preserve existing assertions. Removing the now-unused profile-access SessionHarness type is an implied mechanical cleanup left to typecheck/lint.",
+      "impact": "low",
+      "validation": "Run Slice 6 targeted specs plus pnpm typecheck, pnpm lint, and full pnpm test:e2e with zero unexpected diagnostics."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 4 evaluated spec docs/specs/2027-01-02-playwright-parity-review-1.md (sha256 e61d067dd0d8a535b06342e7a4e1df7ac80d73cc9546972ee55ce523e8642f7a) in full against active approved plan docs/plans/2027-01-02-playwright-parity-review-1.md (sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6; plan challenge round 3 pass confidence 86), review report F1-F7, ticket #364 via read-only gh, original spec, prior rounds 1-3, and cited repo code, tests, scripts, configs, and docs at HEAD cc25e8b with code head 999444f. Round 3 F1 and F2 are resolved: table lines 254/259 carry exact unspaced alternations with escaped pipes and all 27 spec patterns match 27 current code patterns; verifyUnverifiedViewer removal and static check are explicit at lines 73/231/234. All ten checklist ids pass with no supported findings. Risks open: Slice 6 shared helper/session-refresh/test changes remain unexecuted; targeted/full test counts and UX 60/474/0-stale come from repo constants and the implement report rather than a run in this check; browser timing and request-count behavior remain statically reasoned; CI and #234-#255 closure readbacks remain later-stage work. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: implement Slice 6 and execute targeted Playwright specs including admin-users plus pnpm test, pnpm test:e2e (221 tests, UX 60/474/0 failed/0 stale), typecheck, lint, build, and CI. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass at confidence 88 with no findings, no not_run checks, no missing audits, and no open questions; round 3 findings F1 and F2 are resolved and this fresh round 4 was authorized by Chris after the round 3 cap escalation. Spec approval remains the next human gate before implement-ticket.",
+      "This check was static read-only; no Playwright, Vitest, typecheck, lint, build, or CI execution was performed, and Slice 6 runtime behavior remains unverified."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}
