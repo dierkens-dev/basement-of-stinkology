@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read current spec sha256 8ea89ce2d76ad91f49735ab06867fa91614c29a6a9e154134a1295502f70f60f and approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. Spec traces all five plan slices, 19 Cypress specs, three Vitest moves, two server fixes, unverifiedEditor fixture, three additive #371 baselines (278 to 281), expected Playwright counts 44/98/133/187/221 and Vitest 43/321 to 46/332, #234-#255 coverage, Cypress retirement, and rollback/stop points. Prior round-3 dropped clauses are now present: admin delete test uses second editor context (:128), #236 asserts warning banner and resend button absent (:131), #245 has exact timestamp and input checks (:169), null-poster cases require DB seeding (:155-156), and #248 keeps seeded viewer Heat card (:172). No required plan scope is dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or user-visible behavior beyond the approved plan grilling decisions: duplicate invite returns 400 form error using existing invite-user fallback copy, duplicate movie log returns 409 without a schema constraint, #239 remains invite-only obsolete, #240 duplicate watch-list add remains idempotent, unverifiedEditor id/email/role shape, #371 baseline targets/viewports, helper signatures, and slice counts are mechanical applications. The narrow /api/auth/session route mock is used only for plan-recorded synthetic in-place session swaps after real verification or as public-shell session simulation. Findings below are implementation-test exactness and traceability defects, not new product behavior decided in the spec."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Cited touchpoints resolve at HEAD 55d1f12. src/server/api/admin/users/index.post.ts:12-47 creates then sends and rolls back; isUniqueConstraintError pattern at src/server/utils/movie-catalog.server.ts:75-84; invite-user.vue:40-46 fallback copy; src/server/api/movies/log.post.ts:36-49 runs ensureMovie then ensureMovieWatchProviders then create; log-movie.vue:41-76 catches and shows submitError. fixtures-data.ts:3-48 users and CREDENTIAL_USER_KEYS; db.ts:26-39 seeds all TEST_USERS; auth-emulator.ts:43-57 and auth.setup.ts:12-27 loop CREDENTIAL_USER_KEYS; test.ts:36-48 Harness.asUser union. ux/baselines.ts has 278 id records; admin/users.vue exposes admin-user-edit/delete/send-verification markers for the new UUID; manifest.ts:379-385 renders admin-users-admin. wiremock.ts:3-18,76-116 journal and extractActionLink; account-email.spec.ts:16-27 local wait helper. Cleanup references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; test/e2e/README.md:3,47,104; docs/agents/release.md:11-12; primitive-first-ui/SKILL.md:18. New email.ts and routes.ts are absent as intended."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: unverifiedEditor UUID ...445 is unique and valid; duplicate invite body matches createError plus invite-user.vue readFetchError fallback; failed invite 502 matches src/server/utils/email.util.ts:194-213 generating an OOB link without emulator user creation and mailjet.server.ts one POST attempt; duplicate log 409 matches log.post.ts order and log-movie.vue catch copy; WiremockRequest.response.status and MailjetMessage.status default 0 align with WireMock journal response metadata; waitForMailjetMessage/createGate/trackRequests/mockJsonRoute/fulfillJson signatures are concrete; no Prisma schema or migration change; expected counts are internally consistent with baseline 44 (43 chromium plus 1 setup test), 278 baseline records becoming 281."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F4. The spec fixes prior round-3 findings F1-F6 and prior round-2 findings, and most test cases are exact. Remaining supported defects: F1 medium, events layout active-event test asserts tracked /api/events/active browser request count grows from 1 to 2, but the seeded unverifiedEditor cookie means the initial active-event fetch happens during /install SSR (Plugin and useActiveEvent getCachedData) and the first visibility refresh keeps sessionKey id:false, so browser count is 0 before verification and 1 after verified refresh. F2 medium, what-to-watch source contributor test asserts exact external https://example.com/avatar.png image visible (cypress/e2e/what-to-watch.cy.ts:310-313), which the harness network guard/live in test.ts aborts as unexpected external request and fails diagnostics, so assertion parity and DB-mutation instruction conflict without an allowed fixture URL or explicit adaptation. F3 low, line 137 names a nonexistent what-to-watch-add-movie link/data-cy; actual link is a[href=/movies/what-to-watch/add-movie] and card control is data-cy what-to-watch-add. F4 low, movie-search cases 12, 15, 16, 17 omit exact error/no-results copy strings that source and components assert, so assertion parity is not mechanical."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands match repo seams: package.json test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD in test/e2e/global-setup.ts:171-176; scripts/check-e2e-results.mjs expected test count, zero skipped/flaky/unexpected, UX report 60 entries/474 checks/0 failed/0 stale; targeted Vitest and Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress and cypress.config.ts; git grep -n -i cypress with exclusions matches the complete current non-historical match list (README.md:54, test/e2e/README.md:3, docs/agents/release.md:12, primitive skill:18, package.json, pnpm-workspace.yaml, .dockerignore, eslint.config.mjs, .gitignore, pnpm-lock.yaml, cypress tree); pnpm exec cypress absence; gh issue readbacks for #234-#255. No commands were executed; static read-only inspection only."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Docs and generated-update scope is mostly complete for plan: test/e2e/README.md Playwright-only intro, five credential fixtures, email.ts/routes.ts, session exception, status-aware Mailjet journal, unverifiedEditor baseline note, spec catalog, 44-to-221 UX count; README.md:54 removal; release.md local commands and Cypress sentence; primitive skill step 7; package.json/pnpm-lock.yaml/pnpm-workspace.yaml/.dockerignore/eslint.config.mjs/.gitignore cleanup; no Prisma/migration/generated client/release-note/new ADR/glossary change; historical docs remain untouched. Finding F5 low: test/e2e/README.md:47 still lists harness.asUser keys admin | editor | viewer | unverified and spec :88 never names updating that line to add unverifiedEditor, so the documented API stays stale after Slice 2."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches the approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and three additive baselines, ported and extended specs, Cypress retirement, docs/config cleanup, single worker, no schema/migration or UX manifest/count rework. Prior route-or-seed null-poster ambiguity is fixed at :155-156; no beyond-plan product behavior is smuggled; session route exception matches plan narrow exception. Findings F1-F5 are exactness/traceability corrections inside approved scope, not scope expansion."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps section states None because approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. Remaining findings are mechanical test specification fixes (browser request count expectation, allowed avatar fixture URL, exact selectors/copy, README key list), not hidden product decisions that require write-plan. No new product behavior is decided in the spec."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches stem and active plan, Source links the active plan and #364. Spec is newly created/untracked at HEAD 55d1f12; no dated record was rewritten. docs and docs/reports resolve inside the worktree with no symlink redirect; destination round-4 report was absent; earlier rounds were not overwritten. This report was written via an exclusive no-follow temporary file in verified docs/reports and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:136. Trigger: implement the events.spec.ts unverified-editor layout active-event test as written with seeded unverifiedEditor: visit /install, wait hydration, trigger client visibility refresh, verify via real admin send-verification and guest action link, trigger client visibility refresh again, and assert tracked /api/events/active request count increases from 1 to 2. With the seeded cookie, the sidebase SSR plugin already loads the unverified session during /install; layouts/default.vue awaits useActiveEvent during SSR and its caught 400 produces payload data {data:null}, so hydration uses getCachedData and makes zero browser active-event requests. The first visibility refresh returns the same user id/emailVerified and sessionKey id:false is unchanged, so the watcher does not refetch. After verification the key changes to id:true and exactly one browser request fires, making the real tracked count 0 before and 1 after, not 1 to 2. Consequence: the assertion fails as specified or the implementer must invent an unstated pre-verification request; diagnostics row :200 is also likely unused. Fix direction: either assert the browser count increases 0 to 1 after the verified refresh, or explicitly specify how the test produces one real unverified browser active-event request (for example starting from another seeded/guest session and swapping to the seeded unverified session before counting, or documenting a client refresh while unverified), and align row :200 with that flow.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:136",
+      "evidence": "Spec :136 requires count increase from 1 to 2. node_modules/@sidebase/nuxt-auth/dist/runtime/plugin.js:24-31 calls getSession server-side when data is undefined; useAuth.js onResponse sets data; src/layouts/default.vue:50 awaits useActiveEvent; src/composables/useActiveEvent.ts:19-57 catches request failure, sets requestedSessionKey, and getCachedData returns payload data during SSR/hydration; src/plugins/auth-visibility-refresh.client.ts:4-7 only calls getSession when !data.value; sidebase refreshHandler visibilityHandler calls refresh only on window focus visibility when data exists; src/composables/useActiveEvent.ts watch only refetches when sessionKey `${id}:${emailVerified}` changes. test/e2e/support/test.ts:29-48 harness contexts use storageState from auth.setup and trackRequests would attach page-level request listener; SSR fetch is not a page request."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:137. Trigger: port the what-to-watch contributor names/initials/avatar test with assertion parity and DB mutations as required by the spec (:137). The source test asserts the exact external image https://example.com/avatar.png is visible (cypress/e2e/what-to-watch.cy.ts:283-334), and what-to-watch.vue renders user.avatar directly. The Playwright harness wireContext aborts any non-loopback request outside analytics.dierkens.dev, embed.music.apple.com, image.tmdb.org, and storage.googleapis.com, records an external-request issue, and fails diagnostics. Seeding the source URL from a DB mutation therefore fails the test; changing the URL without spec authorization breaks the stated assertion parity. Consequence: the ported contributor test cannot pass diagnostics as written unless implementers guess an unstated URL adaptation or add a forbidden external route mock. Fix direction: specify the exact guard-safe DB fixture avatar URL (for example an https://storage.googleapis.com/... fixture asset served with the harness PNG, or a local path) and state that the source example.com src assertion is adapted to it; also state source success fixtures used in route bodies must use guard-safe image URLs or null posters.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:137",
+      "evidence": "cypress/e2e/what-to-watch.cy.ts:283-334 asserts img[src=\"https://example.com/avatar.png\"] visible; test/e2e/support/test.ts:126-170 context.route allows only loopback, analytics.dierkens.dev, embed.music.apple.com, image.tmdb.org, and storage.googleapis.com and otherwise pushes unexpected external request and aborts; test/e2e/support/test.ts:55-64 records console errors and external-request issues; template src/pages/movies/what-to-watch.vue around avatar render uses raw user.avatar without mapper."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:137. Trigger: implement the what-to-watch unverified visibility recovery test step that asserts the 'what-to-watch-add-movie' link visible. No element with data-cy=\"what-to-watch-add-movie\" exists in the repo. The fixed add-link is a[href=\"/movies/what-to-watch/add-movie\"] with no data-cy (src/pages/movies/what-to-watch.vue:70-82), the per-card add control is [data-cy=\"what-to-watch-add\"] (:306), and the source Cypress test asserts a[href=\"/movies/what-to-watch/add-movie\"]:visible (cypress/e2e/what-to-watch.cy.ts:369-371). Consequence: an implementer looking for the named selector fails or writes a wrong locator, weakening the parity claim. Fix direction: replace the nonexistent name with the exact selector a[href=\"/movies/what-to-watch/add-movie\"] and distinguish it from [data-cy=\"what-to-watch-add\"].",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:137",
+      "evidence": "grep across src finds no data-cy what-to-watch-add-movie; src/pages/movies/what-to-watch.vue has data-cy=what-to-watch-add only on the per-card UiSubmitButton and fixed add link a[href=/movies/what-to-watch/add-movie] without data-cy; cypress/e2e/what-to-watch.cy.ts:369-371 asserts the href selector."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:149,152-154. Trigger: implement movie-search.spec.ts cases 12, 15, 16, and 17 by following the case text. Case 12 says only 'assert add-movie-submit-error text', case 15 says only 'shows no-results copy', case 16 says only 'assert error copy', and case 17 says only 'assert inline error text'. The exact component/source strings are 'Couldn't add this movie. Try again.' (AddMovie.vue:216-218), 'Couldn't log this movie. Try again.' (log-movie.vue:72,214-218), 'Couldn't search movies right now.' (AddMovie.vue:113, log-movie.vue:111), and 'No movies found for that title. Try another title.' (AddMovie.vue:127-130, log-movie.vue:125-128). Consequence: a port can satisfy the spec while asserting vague or incorrect text, dropping exact assertion parity from the three consolidated specs. Fix direction: quote the exact expected strings in each case summary.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:149-154",
+      "evidence": "Spec :149 'assert add-movie-submit-error text'; :152 'shows no-results copy'; :153 'assert error copy'; :154 'assert inline error text'. Source components and cypress/e2e/add-movie.cy.ts, log-movie.cy.ts, movie-dto-ui.cy.ts assert exact strings listed."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:88. Trigger: complete Slice 2 and Slice 5 docs updates from the spec list. test/e2e/README.md:47 documents harness.asUser(key) as 'admin | editor | viewer | unverified'; adding unverifiedEditor to the Harness union requires updating that line. Spec :88 lists README intro, five credential fixtures, helpers, session exception, status journal, baseline note, spec catalog, and 221 count, but never mentions updating the asUser key list at line 47 (or the credential-bearing user bullet at line 31), so that current API documentation remains stale. Consequence: Cypress-only/intro cleanup passes but harness API docs contradict the new five-key union; docs verification claim is incomplete. Fix direction: add the line 47 asUser key list (admin | editor | viewer | unverified | unverifiedEditor) and line 31 credential user list update to the README docs instruction.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:88",
+      "evidence": "test/e2e/README.md:31 lists four credential-bearing users; test/e2e/README.md:47 lists harness.asUser keys admin | editor | viewer | unverified; spec :88 names five credential fixtures but not the asUser key list; spec :39 extends Harness.asUser union."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context round-4 challenge of spec sha256 8ea89ce2d76ad91f49735ab06867fa91614c29a6a9e154134a1295502f70f60f against plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no tests, builds, package installs, app runs, or tracker mutations were executed.",
+      "impact": "medium",
+      "validation": "Revise the listed spec points, re-check in a fresh context, then run targeted Slice 1-4 specs and full pnpm test/typecheck/lint/build/test:e2e."
+    },
+    {
+      "text": "SSR behavior for the events active-event finding follows the installed @sidebase/nuxt-auth 1.5.0 plugin and useAuth code plus useActiveEvent getCachedData: seeded storageState cookie makes /install SSR fetch session and layout await useActiveEvent server-side, so no browser active-event request precedes verification.",
+      "impact": "medium",
+      "validation": "After implementation, run the targeted events.spec.ts unverified-editor layout test and inspect request tracking and diagnostics output to confirm whether count is 0 to 1 or an explicit extra unverified request is added."
+    },
+    {
+      "text": "Harness network guard behavior and Playwright diagnostics follow test/e2e/support/test.ts: external hosts outside the allowed list are aborted and fail diagnostics, and browser console failed-resource messages match the formatted diagnostics string used by allowances.",
+      "impact": "medium",
+      "validation": "Run the ported what-to-watch contributor test and movie-search cases after implementation and confirm no unlisted diagnostics or external requests appear."
+    },
+    {
+      "text": "Static counts derived from repo: 278 existing UX baseline id records become 281 with three records; Playwright baseline 44 includes 43 chromium plus 1 setup test; slice additions sum to 98, 133, 187, and 221; Vitest 43 files/321 tests become 46 files/332 tests.",
+      "impact": "low",
+      "validation": "Run pnpm test and pnpm test:e2e after each slice and confirm scripts/check-e2e-results.mjs and Vitest summaries match."
+    }
+  ],
+  "openQuestions": [
+    "For the events layout active-event test, should the spec preserve a two-request transition by documenting an explicit unverified client active-event request (for example via a seeded session swap before counting), or assert the single verified browser request from 0 to 1?",
+    "Which guard-safe fixture URL should replace the source https://example.com/avatar.png contributor avatar assertion: a storage.googleapis.com fixture asset or a local asset?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round 4 evaluated spec sha256 8ea89ce2d76ad91f49735ab06867fa91614c29a6a9e154134a1295502f70f60f against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364, #229 intent, and cited code, tests, scripts, configs, and docs at HEAD 55d1f12. Supported findings: F1 medium events layout active-event request count 1-to-2 conflicts with seeded-cookie SSR hydration sequence; F2 medium what-to-watch contributor assertion uses an external example.com avatar URL blocked by the harness network guard and diagnostics; F3 low nonexistent what-to-watch-add-movie selector; F4 low missing exact movie-search error/no-results copy; F5 low README harness.asUser key list update omitted. Prior round-3 findings F1-F6 and earlier findings are addressed in the current text. Risks left open: unverified-editor browser-request sequencing, source-fixture adaptations to the offline network guard, exact test copy/selectors, doc key list, unexecuted fixture/baseline/UX runtime behavior, single-worker 221-test runtime, and failed-invite WireMock status plus duplicate-log behavior not run. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: resolve F1-F5 with exact CSS/URL/copy and request-count sequencing, then a fresh-context challenge and implementation runs for targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e confirming 46 files/332 Vitest tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, only three new #371 baselines matched, and zero skipped. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Round 4 returns partial/revise with two medium findings and three low findings after the human-authorized post-cap fresh round: events layout active-event browser request count 1-to-2 is not achievable with the seeded unverifiedEditor flow, and what-to-watch contributor avatar assertion conflicts with the offline network guard.",
+      "Spec remains draft with two open questions about request-count sequencing and the guard-safe avatar fixture; it should not be approved until the producer revises and a fresh check passes.",
+      "No tests, builds, or runtime verification were executed in this read-only challenge; fixture, allowance, baseline, and suite-count behavior still needs implementation validation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 4,
+    "challenge.confidence": 74,
+    "challenge.findings_total": 5,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

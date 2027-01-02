@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read spec sha256 10be4e99c750c99c642de066ec2f1eb67fb1e87d4ceff95ca52ef236fa41c0ab in full and approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. Traces all five plan slices, 19 Cypress specs and counts (182 static it blocks; movie-dto-ui expands to 19 runtime tests as spec notes), three Vitest moves, two server fixes, unverifiedEditor fixture and three additive #371 baselines (278 to 281), counts 44/98/133/187/221 and 46 files/332 Vitest tests, #234-#255 coverage, Cypress retirement, and rollback/stop points. No required plan scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or visible behavior beyond approved plan grilling: duplicate invite 400 using existing invite-user fallback copy, duplicate movie log 409 without schema constraint, #239 obsolete invite-only, #240 duplicate of #241, pure specs to Vitest, unverifiedEditor UUID/email/role shape, three #371 baseline targets/viewports, helper signatures, and slice counts are mechanical. Findings F1-F3 are fixture/contract exactness and docs-reference repairs inside the approved plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Code touchpoints resolve at HEAD 55d1f12. admin/users/index.post.ts:13-20 create/send and :20 rollback, invite-user.vue:43-45 fallback, movie-catalog.server.ts:75-84 unique-error pattern, movies/log.post.ts:32-47 ensureMovie/providers/create order, log-movie.vue:41-76 and :212-218 error marker. fixtures-data.ts:3-48 users/CREDENTIAL_USER_KEYS, db.ts:26-39 seeding, auth-emulator.ts:43-57 and auth.setup.ts:12-27 key loops, test.ts:36-48 asUser union. ux/baselines.ts has 278 records; admin/users.vue:74-137 exposes edit/delete/send-verification markers for UUID ...445 at all viewports matching existing ...444 records; manifest.ts:379-384 admin-users-admin. wiremock.ts:3-18,76-116; account-email.spec.ts:16-27 local helper. Cleanup refs resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; docs/agents/release.md:11-12; primitive-first-ui/SKILL.md:18; cypress tree contents match deletion list. New email.ts and routes.ts absent as intended."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: unverifiedEditor UUID ...445 valid/unique; duplicate invite body matches createError plus invite-user readFetchError fallback; failed invite 502 matches mailjet.server.ts:74-81 throwing on non-ok and sendEmailInvitation using generateSignInWithEmailLink without creating an emulator user (email.util.ts:194-213); duplicate log 409 and log-movie catch copy match; WiremockRequest.response.status and MailjetMessage.status default 0 align with WireMock /__admin/requests; waitForMailjetMessage/createGate/trackRequests/mockJsonRoute/fulfillJson signatures concrete; no Prisma schema/migration change; counts internally consistent (43 existing Playwright tests plus auth.setup = 44 baseline; 278->281 baselines; 43->46 Vitest files, 321->332 tests)."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1 and F3. Prior round-5 F1-F3 are addressed in text: home active-event tests are included in the recorded session-swap exception with a visible-refresh trigger (:103,:143); public-shell tests have per-test start-page and active-event/preview/watch-list mock recipes (:113-121); contributor test deletes all active-event rows, includes null/null Member user, uses set-based labels/initials and guard-safe avatar URL (:137). Remaining supported defects: F1 medium, real-DB data-state test fixtures do not say to clear/replace the always-seeded viewer Heat watch-list row or lock ordering, and movie-search case 18 asserts global no figure img against an active event that still renders the seeded Heat card; F3 low, :103 requires asserting matching seeded fixtures exist for public-shell synthetic session mocks whose ids/emails do not match any seeded fixture."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands and expected outcomes match repo seams: package.json scripts test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD support in global-setup.ts:171-176; scripts/check-e2e-results.mjs exact EXPECTED_TESTS, zero skipped/flaky/unexpected, UX 60 entries/474 checks/0 failed/0 stale; targeted Vitest/Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress and cypress.config.ts; git grep -n -i cypress with historical doc exclusions matches the current non-historical match set exactly (skill step 7, .dockerignore, .gitignore, README.md:54, docs/agents/release.md:11-12, cypress tree/config, package.json, pnpm-workspace.yaml, eslint.config.mjs, pnpm-lock.yaml, test/e2e/README.md:3); pnpm exec cypress absence; gh issue readbacks for #234-#255. No commands were executed; static read-only inspection only."
+    },
+    {
+      "id": "spec-docs",
+      "status": "fail",
+      "evidence": "Docs scope covers plan updates to test/e2e/README.md, README.md, docs/agents/release.md, .agents/skills/primitive-first-ui/SKILL.md, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .dockerignore, eslint.config.mjs, .gitignore; no schema/migration/client/release notes/new ADR/glossary; historical docs unchanged. Finding F2 low: :88 says update test/e2e/README.md line 31 credential user bullet, but that bullet is at line 25 (line 47 asUser list is correct). All current non-historical Cypress references identified by the scan are in the listed cleanup set."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and three additive #371 baselines, ported/extended specs, Cypress retirement, docs/config cleanup, single worker, no schema/migration or UX manifest/count rework. The narrow /api/auth/session route mock stays inside the plan-recorded exception; F1 and F3 ask for fixture/contract exactness, not new product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. F1-F3 are mechanical spec-repair items within the plan's recorded exception and test conventions; no hidden product behavior requires write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches stem and active plan, Source links active plan and #364. Spec is new/untracked at HEAD 55d1f12 and no dated historical record was rewritten. docs and docs/reports resolve inside the worktree with no symlink redirect; round-6 destination is absent and round 1-5 reports remain untouched; report will be written via an exclusive no-follow temporary file in verified docs/reports and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:163 (also :143, :145). Trigger: implement movie-search case 18 ('renders What to Watch null poster/backdrop without broken images') or the what-to-watch null-poster/data-state tests against real seeded DB rows and real GET /api/watch-lists/movies. The harness always seeds viewer's Heat watch-list row on the active event, and the active-event API returns every row, so inserting the null-poster row yields two cards and a Heat figure img. The spec says to insert the null-poster row and assert the single what-to-watch-card contains No Poster Movie and no figure img exists globally, without saying to delete the seeded Heat row or scope assertions to the new card. Consequence: Playwright strict/count assertions fail or force ad hoc fixture cleanup; home preview contents/limit and other what-to-watch data states also preserve ordered/single-card source assertions while real-DB row order ties depend on voteAverage/DB order, so implementers must invent unstated fixture cleanup/ordering. Fix direction: specify the exact fixture mutations for each real-DB data-state test (delete existing active-event UserWatchListMovie rows or seed on a clean fixture user/movie, state expected card count, set distinct membership counts or voteAverage to lock ordering), or card-scope/set assertions like the contributor test at :137.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:163",
+      "evidence": "test/e2e/support/fixtures-data.ts:103-108 and test/e2e/support/db.ts:82-90 always seed TEST_WATCHLIST_ROW for viewer on Heat/active event; src/server/api/watch-lists/movies.get.ts:26-40 returns all active-event rows ordered only by movie watchListMovies count; src/features/watch-lists/watch-list-response.ts:76-101 sorts ties by users length then movie.voteAverage with no user order; src/pages/movies/what-to-watch.vue:175-315 renders one what-to-watch-card per result with a figure img when poster/backdrop exists; cypress/e2e/movie-dto-ui.cy.ts:612-626 and :612 fixture used a single mocked card and asserted what-to-watch-card figure img not exist; spec :163 inserts an extra row without deleting the seeded Heat row; spec :143 and :145 require DB rows and preserved source assertions without specifying the replacement rows/order."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:88. Trigger: implementer follows the docs touchpoint to update the test/e2e/README.md credential user bullet at line 31. That line is blank; the credential-bearing users bullet is at line 25 (line 47 asUser list is correct). Consequence: a wrong line edit location causes rework or missed fixture description during the docs update. Fix direction: change 'line 31' to 'line 25' (or name the bullet instead of a line number), keeping line 47 as the asUser list.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:88",
+      "evidence": "test/e2e/README.md line 25 is '- Credential-bearing users: ... unverified@example.test ...'; line 31 is blank; line 47 is '- harness.asUser(key) ... admin | editor | viewer | unverified'."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:103. Trigger: implementer applies the non-verification synthetic-session rule to public-shell session acquisition/switch/reuse tests and asserts 'the matching seeded fixtures exist in Prisma and the emulator'. The source public-shell mocks use synthetic identities (id test-editor/test-admin/test-editor-b, email editor@example.com/admin@example.com) that match no seeded fixture (seeded editor is editor@example.test with UUID 2222...). Consequence: the fixture assertion either fails or is dropped ad hoc, and the exact mock user fields (role/email/emailVerified) needed for public-shell tests 1-7 are left to guesswork. Fix direction: state that the seeded-fixture assertion applies to the real admin/editor role fixtures backing the mocks (or remove it for pure synthetic identities) and list the full mock session payload fields for the public-shell recipes.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:103",
+      "evidence": "cypress/e2e/public-shell.cy.ts:210-234 defines editorSession id test-editor email editor@example.com and adminSession id test-admin email admin@example.com; cypress/e2e/public-shell.cy.ts:940-996 reuses editorSession and switches to test-editor-b at :824-832; test/e2e/support/fixtures-data.ts:11-17 seeds editor with email editor@example.test and UUID 22222222-2222-4222-8222-222222222222; spec :103 requires asserting matching seeded fixtures for public-shell session tests."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context round-6 challenge of spec sha256 10be4e99c750c99c642de066ec2f1eb67fb1e87d4ceff95ca52ef236fa41c0ab against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no tests, builds, package installs, app runs, or tracker mutations were executed.",
+      "impact": "medium",
+      "validation": "Revise F1-F3, re-check in a fresh context, then run targeted Slice 1-4 specs and full pnpm test/typecheck/lint/build/test:e2e."
+    },
+    {
+      "text": "Visibility refresh does call GET /api/auth/session for both guest and signed-in contexts: src/plugins/auth-visibility-refresh.client.ts calls getSession when data.value is absent and sidebase refreshHandler (enableOnWindowFocus true per node_modules/@sidebase/nuxt-auth) calls auth.refresh when data.value is truthy; verified against source, node_modules, and compiled .output/public/_nuxt code. Thus the spec's session-switch/verification refresh sequences are mechanically reachable; remaining session risk is fixture payload/wording (F3), not refresh unreachability.",
+      "impact": "medium",
+      "validation": "After implementation run targeted public-shell/home/events/what-to-watch/profile-access specs and inspect session and active-event request counts."
+    },
+    {
+      "text": "Baseline counts verified statically: 43 existing Playwright tests plus auth.setup test = 44; slice additions 54/35/54/34 produce 98/133/187/221; Vitest includes 43 files/321 tests (36 unit + 7 component) growing to 46/332; cypress specs contain 182 static it blocks across 19 files and movie-dto-ui loops expand to 19 runtime tests; UX baselines 278 grow to 281 with the three #371 records matching existing admin-user ...444/555 records at all eight viewports.",
+      "impact": "low",
+      "validation": "Run each slice's pnpm test and pnpm test:e2e/check-e2e-results output and confirm exact counts, 0 skipped, 60 UX entries/474 checks/0 failed/0 stale."
+    }
+  ],
+  "openQuestions": [
+    "For movie-search case 18 and the what-to-watch data-state tests, should the spec delete the always-seeded viewer Heat watch-list row before seeding null-image/other fixture rows, or card-scope the assertions?",
+    "For the home preview contents/limit test, should the spec specify exact seeded movies, watch-list memberships, and distinct voteAverage/ordering so source ordered assertions are deterministic?",
+    "For public-shell synthetic session mocks, should the spec keep or drop the seeded-fixture-exists assertion and list the full mock user payloads (id, email, role, emailVerified)?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round-6 evaluated spec sha256 10be4e99c750c99c642de066ec2f1eb67fb1e87d4ceff95ca52ef236fa41c0ab against approved plan, ticket #364, #229 intent, and cited code/tests/scripts/configs/docs at HEAD 55d1f12. Prior round-5 findings F1-F3 are addressed in the spec text. Supported findings: F1 medium real-DB data-state fixtures omit deleting/replacing the always-seeded viewer Heat row or locking ordering, with case 18 asserting global no figure img against the seeded Heat card; F2 low docs line reference 31 should be 25; F3 low session-contract seeded-fixture assertion cannot match public-shell synthetic session identities. Risks left open: real-DB fixture cleanup/order interactions, unexecuted route-mock/visibility-refresh/session sequencing, public-shell diagnostics, single-worker 221-test runtime, and failed-invite WireMock status plus duplicate-log behavior not run. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: resolve F1-F3 with exact fixture rows/cleanup/order and mock payloads, then a fresh-context challenge and implementation runs for targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e confirming 46 files/332 Vitest tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, only three new #371 baselines matched, and zero skipped. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Round 6 returns partial/revise with one medium fixture-exactness finding and two low clarity/docs findings; spec should not be approved until revised and rechecked in a fresh context.",
+      "The human authorized continuing fixes and rechecks beyond the round cap; this report records the substantive result without treating it as an automatic release gate.",
+      "No tests, builds, or runtime verification were executed in this read-only challenge; real-DB fixture cleanup/order, route mocks, diagnostics, UX baselines, and suite counts still need implementation validation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 6,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 3,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

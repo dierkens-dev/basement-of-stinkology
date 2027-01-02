@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read spec sha256 1eef6b525642ccf5ba4d5bc5feabe10f90b0de56d61500813934fa33293861d4 in full and approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. Traces all five plan slices, 19 Cypress specs and 182 static it blocks, the three Vitest moves, two server fixes, unverifiedEditor fixture and three additive #371 baseline records (278 to 281), 44/98/133/187/221 Playwright and 43 files/321 tests to 46 files/332 Vitest counts, #234-#255 coverage, Cypress retirement, and rollback/stop points. No required plan scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or user-visible behavior beyond approved plan grilling decisions: duplicate invite returns 400 using existing invite-user fallback copy, duplicate movie log returns 409 without schema change, #239 obsolete invite-only, #240 duplicate idempotent add, pure specs to Vitest, unverifiedEditor shape, three #371 baseline targets/viewports, helper signatures, and slice counts are mechanical. Findings F1-F4 are test-recipe/diagnostic exactness repairs inside the approved plan."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Code touchpoints resolve at HEAD 55d1f12: src/server/api/admin/users/index.post.ts:13-20 create/send and rollback, invite-user.vue:43-45 fallback copy, movie-catalog.server.ts:75-84 unique-error pattern, movies/log.post.ts:32-47 ensureMovie/providers/create order, log-movie.vue:41-76 catch copy and :214 marker. fixtures-data.ts:3-48 users/CREDENTIAL_USER_KEYS, db.ts:26-39 seeding, auth-emulator.ts:43-57 and auth.setup.ts:12-27 loops, test.ts:36-48 asUser union and SessionOptions contextOptions. ux/baselines.ts has 278 records; admin/users.vue:76,100,116,131 exposes edit/delete/send-verification markers for UUID ...445 matching existing ...444 records; manifest.ts:379-384 admin-users-admin. wiremock.ts:3-18,76-116; account-email.spec.ts:16-27 local helper. Cleanup references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; docs/agents/release.md:11-12; primitive-first-ui/SKILL.md:18; cypress tree contents match deletion list. New email.ts and routes.ts absent as intended."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Core shapes are concrete and compatible with current code: unverifiedEditor UUID ...445 unique/valid and seeds Prisma plus emulator; duplicate invite 400 body matches createError and invite-user readFetchError fallback; failed invite 502 matches sendEmailVerification/Mailjet non-ok path and OOB link without emulator user; duplicate log 409 and log-movie catch copy match; WiremockRequest.response.status and MailjetMessage.status default 0 align with WireMock journal; waitForMailjetMessage/createGate/trackRequests/mockJsonRoute/fulfillJson signatures concrete; no Prisma schema/migration change; counts internally consistent (278 to 281 baselines, 43 to 46 Vitest files, 321 to 332 tests, 44 baseline Playwright tests to 221). Session contract matches Prisma-backed session callback; event mock-fixture gaps are recorded under F3."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F4. Prior round-6 findings are addressed in text: Persistence and per-test seeding now cover home/what-to-watch/movie-search real-DB tests; public-shell session payloads and start pages are explicit; test/e2e/README.md credential bullet line is corrected to 25. Remaining supported defects: F1 medium missing 404 diagnostic allowance for the ported public-shell brand-fit test that visits /missing-public-shell-test; F2 medium public-shell nav breakpoint test asserts source mock Stinkfest 26 while spec tells non-session tests to use seeded admin direct navigation where real active event is Stinkfest 25, with no fixture/session-swap recipe; F3 medium events.spec.ts source tests that assert fixture-only lists/cards/missing-event/no-poster data have no route-mock-versus-DB-seeding recipe, and source mock fixtures use relative poster paths that 404 against local assets under shared diagnostics; F4 low delayed public-shell recipes use gates with no release timing specified and routes.ts has no delay option."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands and expected outcomes match repo seams: package.json scripts test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD support in global-setup.ts:165-176; scripts/check-e2e-results.mjs exact EXPECTED_TESTS, zero skipped/flaky/unexpected, UX 60 entries/474 checks/0 failed/0 stale; targeted Vitest/Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress and cypress.config.ts; git grep -n -i cypress with historical doc exclusions matches the current non-historical match set exactly (skill step 7, .dockerignore, .gitignore, README.md:54, docs/agents/release.md:11-12, cypress tree/config, package.json, pnpm-workspace.yaml, eslint.config.mjs, pnpm-lock.yaml, test/e2e/README.md:3); pnpm exec cypress absence; gh issue readbacks for #234-#255. No commands were executed; static read-only inspection only."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs scope covers plan updates to test/e2e/README.md, README.md, docs/agents/release.md, .agents/skills/primitive-first-ui/SKILL.md, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .dockerignore, eslint.config.mjs, .gitignore; no schema/migration/client/release notes/new ADR/glossary; historical docs unchanged. Line references match current files: test/e2e/README.md:25 credential bullet, :47 asUser list, :104 44-test UX count; release.md:11-12; README.md:54; SKILL.md:18; package/config cleanup lines resolve. All current non-historical Cypress references identified by static scan are in the listed cleanup set."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and three additive #371 baselines, ported/extended specs, Cypress retirement, docs/config cleanup, single worker, no schema/migration or UX manifest/count rework. The narrow /api/auth/session route mock stays inside the plan-recorded exception; F1-F4 ask for test-recipe/diagnostic exactness and fixture shape clarification, not new product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. F1-F4 are mechanical spec-repair items within the plan's recorded exception and test conventions; no hidden product behavior requires write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches stem and active plan, Source links active plan and #364. Spec is new/untracked at HEAD 55d1f12 and no dated historical record was rewritten. docs and docs/reports resolve inside the worktree with no symlink redirect; round-7 destination was absent and round 1-6 reports remain untouched; report will be written via an exclusive no-follow temporary file in verified docs/reports and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:188 and :200 (with :113). Trigger: port public-shell source test 19 'keeps public header brand inside narrow viewports and switches container brand size' as required by the 21-test parity claim. Its compactRoutes array includes '/missing-public-shell-test', and the test visits that route with failOnStatusCode false at four compact viewports. Each 404 document navigation emits a Chromium console error 'Failed to load resource: the server responded with a status of 404 (Not Found)'. The shared diagnostics fixture fails any unlisted console error, and the diagnostics table only lists that 404 pattern for the other test 'wraps signed-out 404 responses in the public shell' while :188 says unlisted console errors fail and patterns must not be widened. Consequence: the ported brand-fit test fails teardown diagnostics or forces an unlisted allowBrowserMessage/dropped route. Fix direction: add the brand-fit test title to the 404 /missing-public-shell-test diagnostics row (same narrow pattern and justification), or give it an explicit own row; keep the route loop intact for assertion parity.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:188",
+      "evidence": "cypress/e2e/public-shell.cy.ts:998-1025 compactRoutes includes \"/missing-public-shell-test\" and visits it with failOnStatusCode:false; :481-499 test 7 is the only allowance listed at spec :200; test/e2e/support/test.ts:50-80,193-210 captures console errors and fails unexpected messages at teardown; spec :188 limits allowBrowserMessage to table entries and forbids widening; test/e2e/ux/manifest.ts:162-164 and test/unit/ux-diagnostics.spec.ts:11 confirm 404 document navigation produces a console-error diagnostic."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:113 and :121. Trigger: implement public-shell source test 20 'keeps signed-in nav mode and content clear across breakpoint widths' following the non-session instruction to use direct navigation with the admin fixture. Source test 20 starts via visitSignedInHome(adminSession), which intercepts GET /api/events/active with activeEventFixture name 'Stinkfest 26', and its final assertion clicks the Watch Lists summary and expects dropdown text 'Stinkfest 26'. With a seeded admin fixture and direct navigation to '/', SSR loads the real active event from Postgres, whose seeded name is 'Stinkfest 25', and browser route mocks cannot intercept the SSR fetch; no sessionKey change occurs to trigger a browser refetch. Consequence: the final assertion fails as written unless the implementer invents an unstated DB event-name update or an unrecorded session-swap/active-event route mock recipe. The same source fixture also supplies 'Stinkfest 26' for public-shell test 1's dropdown assertion, which the :114 'mock active event success' recipe does not spell out. Fix direction: state how public-shell tests 1, 20, and 21 obtain their active-event data (for test 20 either update the active event row to name/slug Stinkfest 26 like the home tests, or include test 20 in the recorded synthetic-session/active-event route-mock recipe with distinct id and visibility refresh; name the active-event fixture body for test 1).",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:113",
+      "evidence": "cypress/e2e/public-shell.cy.ts:199-208 activeEventFixture name Stinkfest 26 slug stinkfest-26; :241-258 visitSignedInHome intercepts active event and session; :1159-1251 test 20 calls visitSignedInHome(adminSession) and asserts dropdown Stinkfest 26 at :1250-1251; :673-713 test 1 asserts Stinkfest 26 at :697-698; spec :113 says non-session tests use direct navigation with guest/editor/admin fixtures and lists only seven session/state recipes; test/e2e/support/fixtures-data.ts:50-72 seeds active event name Stinkfest 25; src/server/api/events/active.get.ts reads Postgres; test/e2e/support/test.ts:264-277 contexts use seeded storageState; spec :103 lists home tests and public-shell session recipes for the narrow session-mock exception."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:144 (with :102). Trigger: port events source tests that assert route-mocked fixtures onto real seeded data or source mocks without further instructions. Source events-states test 6 expects 'No movies watched yet' and 'No movies in your watch list' after event detail loads, but baseline TEST_VIEWING_ROW seeds a Matrix viewing on active event stinkfest-25. Test 2 archive success expects an '/events/missing-event' link, but seeded events are only stinkfest-25, stinkfest-24, and stinkfest-23. Test 18 expects 'Edit The Matrix.', 'Remove The Matrix.', and image sources including '/p.jpg', but /api/events/[slug]/watch-list filters by current user and baseline has no editor watch-list row, and seeded Heat poster is /h.jpg not /p.jpg. Test 19 expects 'No Poster Movie' cards, which are not seeded. The spec gives no per-test decision to keep source page.route fixtures or seed rows (the Persistence bullet only says to clear rows and insert that test's rows), and source mock fixtures use relative image paths '/m.jpg' and '/p.jpg' while src/public has no such files, so a literal source-fixture port also risks unlisted 404 image console errors under the shared diagnostics fixture. Consequence: several of the 21 events tests fail or require unstated fixture/mock workarounds. Fix direction: add an explicit events.spec.ts setup table stating for each test whether it keeps source route mocks/fixtures or seeds real DB rows; specify the exact seeded rows for populated/null-poster/empty-detail tests (including an editor watch-list row with posterPath /p.jpg and null-poster viewing/watch-list rows, or mock fixtures using allowed absolute https://image.tmdb.org URLs) and the archive missing-event fixture; mention the diagnostics/network-guard implication for relative image paths.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:144",
+      "evidence": "cypress/e2e/events-states.cy.ts:109-130 archive success expects /events/missing-event; :197-243 event detail loading expects No movies watched yet / No movies in your watch list; :585-611 populated cards expects Edit The Matrix., Remove The Matrix., /m.jpg and /p.jpg; :613-631 null-poster test expects No Poster Movie; test/e2e/support/fixtures-data.ts:50-71 seeds only stinkfest-25/24/23 and :103-115 seeds viewer Heat watch-list row and Matrix viewing on active event; test/e2e/support/db.ts:82-102 seeds those rows each reset; src/server/api/events/[slug]/watch-list.get.ts:24-30 filters userId to current user; src/features/movies/movie-response.ts:118-137 maps posterPath to https://image.tmdb.org/t/p/w342 so DB-seeded /p.jpg becomes an allowed image URL while relative /p.jpg does not; src/public contains no m.jpg or p.jpg; cypress/e2e/member-page-fixtures.ts:84,100,110 uses relative posters; test/e2e/support/test.ts:50-80,193-210 fails unlisted console errors; spec :144 gives no fixture/mock recipe for these events tests beyond unverifiedEditor tests and #242, and spec :102 only states generic row cleanup."
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:117-119 (with :47). Trigger: implement the three delayed active-event public-shell recipes 4-6 using the spec's createGate helper, which is defined for delayed responses and has only wait/release, no timeout or delay. Source tests used Cypress intercept delay (500ms, 1000ms, 100ms) that auto-resolved; a page.route handler awaiting createGate never resolves unless the test releases it. The recipes say 'first delayed Stale Event A then Fresh Event B' and assert hub/count 1 or count 2 without saying when to release. In test 6 the hub cannot appear until the first response resolves, and in tests 4-5 the second active request starts only after the watcher passes the in-flight await. Consequence: literal implementation hangs until the 30s test timeout or asserts before the hub/count exists. Fix direction: specify gate release timing in each recipe (for example: assert count 1 while gated, trigger the session switch, release the gate, then assert count 2/Fresh Event B; for test 6 release before asserting hub) or add a delay option to mockJsonRoute/recipe.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:117",
+      "evidence": "spec :47 defines createGate() with only wait/release; spec :117-119 describes delayed responses for tests 4-6 with no release step; cypress/e2e/public-shell.cy.ts:799-808 (500ms delay), :845-854 (1000ms delay), :897-907 (100ms delay) rely on Cypress auto-resolving delays; src/composables/useActiveEvent.ts:57-73 watcher awaits inFlight before refreshing; playwright.config.ts:9 test timeout 30000; no delay option in spec routes.ts signature."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context round-7 challenge of spec sha256 1eef6b525642ccf5ba4d5bc5feabe10f90b0de56d61500813934fa33293861d4 against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no tests, builds, package installs, app runs, or tracker mutations were executed.",
+      "impact": "medium",
+      "validation": "Revise F1-F4, re-check in a fresh context, then run targeted Slice 1-4 specs and full pnpm test/typecheck/lint/build/test:e2e."
+    },
+    {
+      "text": "Session refresh and server verification behavior were verified statically: src/server/api/auth/[...].ts:107-115 session callback re-queries Prisma user by token.sub, so fixture cookies resolve to verified DB state; node_modules/@sidebase/nuxt-auth/dist/runtime/utils/refreshHandler.js:50-54 with default enableOnWindowFocus true calls auth.refresh() on visibilitychange when data exists, while src/plugins/auth-visibility-refresh.client.ts:4-7 calls getSession() when data is absent. The spec's session transition and visibility-refresh sequences are therefore reachable; remaining session risks are the public-shell fixture/mock recipes in F2.",
+      "impact": "medium",
+      "validation": "After implementation run targeted public-shell/home/events/what-to-watch/profile-access specs and inspect session and active-event request counts."
+    },
+    {
+      "text": "Baseline counts and asset facts verified statically: 278 UX baseline records become 281 with three additive #371 records; Playwright 43 existing tests plus auth.setup = 44 baseline yields 98/133/187/221; Vitest 43 files/321 tests yields 46/332; Cypress has 19 specs with 182 static it blocks; src/public has no m.jpg or p.jpg files; source mock fixtures use relative poster paths. No Playwright/chromium execution occurred.",
+      "impact": "low",
+      "validation": "Run each slice's pnpm test and pnpm test:e2e/check-e2e-results output and confirm exact counts, 0 skipped, 60 UX entries/474 checks/0 failed/0 stale, and diagnostics behavior for route-mocked image fixtures."
+    }
+  ],
+  "openQuestions": [
+    "For public-shell test 20, should the spec update the seeded active event row to Stinkfest 26 for that test or include it in the recorded synthetic-session/active-event route-mock recipe?",
+    "For events.spec.ts source tests 2, 6, 18, and 19, should the spec retain the source route-mock fixtures or seed real DB rows, and if route mocks remain, how should relative poster paths /m.jpg and /p.jpg be represented as allowed image URLs?",
+    "For public-shell brand-fit test 19, confirm adding the same narrow 404 /missing-public-shell-test allowance used by test 7 is acceptable for the four 404 visits.",
+    "For delayed public-shell tests 4-6, should the spec prescribe createGate release timing or add a delay option to the routes helper?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round-7 evaluated spec sha256 1eef6b525642ccf5ba4d5bc5feabe10f90b0de56d61500813934fa33293861d4 in full against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364, #229 intent, and cited code/tests/scripts/configs/docs at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. Prior round-6 findings F1-F3 are addressed in spec text (real-DB cleanup/ordering, README line 25, synthetic public-shell payloads and fixture-exists wording). Supported findings remain: F1 medium missing 404 diagnostic allowance for the ported public-shell brand-fit test's four visits to /missing-public-shell-test; F2 medium public-shell nav breakpoint test asserts source mock Stinkfest 26 while direct seeded admin navigation resolves seeded active event Stinkfest 25, with no fixture or session-swap recipe; F3 medium events.spec.ts ported source fixture assertions (missing-event archive, empty detail, populated /p.jpg cards, null-poster cards) lack route-mock versus real-DB fixture recipes, and source relative poster paths conflict with shared diagnostics; F4 low delayed-response recipes omit gate release timing with no delay option. Risks left open: unexecuted route-mock/session sequencing and gate timing, real-DB fixture cleanup/ordering and source-fixture image paths, public-shell/events diagnostics allowances, single-worker 221-test runtime, and failed-invite WireMock status plus duplicate-log behavior not run. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: resolve F1-F4 with exact events test setup, public-shell active-event fixture recipes, diagnostics allowance, and delayed-response sequencing, then a fresh-context challenge and implementation runs for targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e confirming 46 files/332 Vitest tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, only three new #371 baselines matched, and zero skipped. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Round 7 returns partial/revise with three medium findings and one low finding in public-shell and events test recipes/diagnostics; spec should not be approved until revised and rechecked in a fresh context.",
+      "The human authorized continuing fixes and rechecks beyond the round cap; this report records the substantive result without treating it as an automatic release gate.",
+      "No tests, builds, or runtime verification were executed in this read-only challenge; real-DB fixture setup, route-mock image assets, diagnostics allowances, session/gate timing, UX baselines, and suite counts still need implementation validation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 7,
+    "challenge.confidence": 75,
+    "challenge.findings_total": 4,
+    "challenge.risks_open": 5,
+    "challenge.audits_missing": 0
+  }
+}

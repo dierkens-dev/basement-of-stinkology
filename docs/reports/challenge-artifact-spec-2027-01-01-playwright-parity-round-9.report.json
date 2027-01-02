@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/specs/2027-01-01-playwright-parity.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "spec-plan-fit",
+      "status": "pass",
+      "evidence": "Read spec sha256 5e5512e6ae7e91b027d5b46614d5dea79f4eea4e3420d2ff35f524e82d8b22cb in full and approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47, with ticket #364 and #229 intent. Spec traces all five plan slices, 19 Cypress spec mappings and 182 static it blocks (movie-dto-ui runtime 19), the three Vitest module moves, both server fixes, unverifiedEditor fixture and three additive #371 baseline records (278 to 281), 44/98/133/187/221 Playwright and 43 files/321 tests to 46 files/332 Vitest counts, #234-#255 coverage, Cypress retirement, docs cleanup, and rollback/stop points. Round-8 fixes are present at lines 114 and 167-168; no required plan scope dropped."
+    },
+    {
+      "id": "spec-design-decisions",
+      "status": "pass",
+      "evidence": "No new product, auth, data, or user-visible behavior beyond approved grilling decisions: duplicate invite returns 400 with existing fallback copy, duplicate movie log returns 409 without schema change, #239 obsolete invite-only, #240 duplicate idempotent add, pure specs to Vitest, unverifiedEditor shape, three #371 baseline targets/viewports, helper signatures, and slice counts are mechanical. Findings F1-F2 are test-recipe/diagnostics precision repairs inside approved plan conventions."
+    },
+    {
+      "id": "spec-touchpoints",
+      "status": "pass",
+      "evidence": "Code touchpoints resolve at HEAD 55d1f12: src/server/api/admin/users/index.post.ts:9-43 create/send/rollback; invite-user.vue:42-46 fallback copy; movie-catalog.server.ts:75-84 unique-error pattern; movies/log.post.ts:32-47 ensureMovie/providers/create order; log-movie.vue:41-76 catch copy and hash redirect; fixtures-data.ts:3-48 users and CREDENTIAL_USER_KEYS with db.ts:26-102 seeding, auth-emulator.ts:43-57 and auth.setup.ts:12-27 loops; test.ts:29-48 asUser union; ux/baselines.ts has 278 records and admin-users-admin touch-target pattern; admin/users.vue:76,100,116,131 markers; manifest.ts:379-384; wiremock.ts:3-18,76-116; account-email.spec.ts:16-27 local helper. New email.ts and routes.ts are absent as intended. Cleanup references resolve: package.json:8-9,21,42; pnpm-workspace.yaml:5; .dockerignore:8-10; eslint.config.mjs:27; .gitignore:28-42; README.md:54; docs/agents/release.md:11-12; primitive-first-ui/SKILL.md:18; cypress tree matches deletion list. Route-mock media-path and role-access navigation details are recorded under F1-F2 in spec-tests."
+    },
+    {
+      "id": "spec-shapes",
+      "status": "pass",
+      "evidence": "Shapes are concrete and compatible with current code: unverifiedEditor UUID ...445 is unique and valid and seeds Prisma plus emulator; duplicate invite 400 body matches createError and invite-user readFetchError fallback; failed invite 502 matches mailjet.server.ts non-ok path and email.util OOB link without emulator user; duplicate log 409 and log-movie catch copy match; WiremockRequest.response.status and MailjetMessage.status default 0 align with WireMock journal; waitForMailjetMessage/createGate/trackRequests/mockJsonRoute/fulfillJson signatures are concrete; no Prisma schema or migration change; counts internally consistent (278 to 281 baselines, 43 to 46 Vitest files, 321 to 332 tests, 44 baseline Playwright tests to 221). Session transition contract matches Prisma-backed session callback and nuxt-auth visibility refresh (enableOnWindowFocus default true). Test recipe links for events rows 167-168 are now current-user editor rows as required."
+    },
+    {
+      "id": "spec-tests",
+      "status": "fail",
+      "evidence": "Findings F1-F2. Prior round-8 findings F1 (events rows 167-168 seeded viewer rows) and F2 (public-shell test 12 omitted Stinkfest 26 fixture body) are addressed in spec text at lines 114, 167, and 168. Remaining supported defects: F1 medium role-access allowance row matches /api/admin/users while the test text directs browser navigation to /admin/users, which denies at the document level with a console URL of /admin/users; F2 low home/what-to-watch route-mock fixtures inherit relative /m1.jpg, /m.jpg, /b.jpg paths from source fixtures while the absolute guard-allowed URL rule is scoped to the Events setup table."
+    },
+    {
+      "id": "spec-verification",
+      "status": "pass",
+      "evidence": "Verification commands and expected outcomes match repo seams: package.json test/typecheck/lint/build/test:e2e; E2E_SKIP_BUILD in global-setup; scripts/check-e2e-results.mjs exact EXPECTED_TESTS, zero skipped/flaky/unexpected, UX 60 entries/474 checks/0 failed/0 stale; targeted Vitest/Playwright filters; pnpm install --frozen-lockfile; test ! -e cypress and cypress.config.ts; git grep -n -i cypress with historical doc exclusions matches the current non-historical match set (skill step 7, .dockerignore, .gitignore, README.md:54, docs/agents/release.md:11-12, cypress tree/config, package.json, pnpm-workspace.yaml, eslint.config.mjs, pnpm-lock.yaml, test/e2e/README.md:3); pnpm exec cypress absence; gh issue readbacks for #234-#255. No commands were executed; static read-only inspection only."
+    },
+    {
+      "id": "spec-docs",
+      "status": "pass",
+      "evidence": "Docs scope covers plan updates to test/e2e/README.md, README.md, docs/agents/release.md, .agents/skills/primitive-first-ui/SKILL.md, package.json, pnpm-lock.yaml, pnpm-workspace.yaml, .dockerignore, eslint.config.mjs, .gitignore; no schema/migration/client/release notes/new ADR/glossary; historical docs unchanged. Line references match current files: test/e2e/README.md:3,25,47,104; release.md:11-12; README.md:54; SKILL.md:18; config cleanup lines resolve. All current non-historical Cypress references identified by static scan are in the listed cleanup set."
+    },
+    {
+      "id": "spec-scope",
+      "status": "pass",
+      "evidence": "Scope matches approved plan: two server fixes, three-spec Vitest move, harness helpers, fixture and three additive #371 baselines, ported/extended specs, Cypress retirement, docs/config cleanup, single worker, no schema/migration or UX manifest/count rework. The narrow /api/auth/session route mock stays inside the plan-recorded exception; F1-F2 ask for test-recipe and diagnostics exactness inside approved test conventions, not new product scope."
+    },
+    {
+      "id": "spec-gaps",
+      "status": "pass",
+      "evidence": "Open gaps states None because the approved plan settled product scope, mappings, fixture/session behavior, additive baseline allowance, and verification boundaries. F1-F2 are mechanical spec-repair items inside the plan recorded test conventions; no hidden product behavior requires write-plan."
+    },
+    {
+      "id": "spec-status",
+      "status": "pass",
+      "evidence": "Frontmatter title matches H1, status draft is appropriate pre-approval, date 2027-01-01 matches stem and active plan, Source links active plan and #364. Spec is new/untracked at HEAD 55d1f12 and no dated historical record was rewritten. docs and docs/reports resolve to real paths inside the worktree with no symlink redirect; round-9 destination was absent and rounds 1-8 remain untouched; report written through an exclusive no-follow temporary file in verified docs/reports and renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:247 (with :195-196). Trigger: implement the role-access viewer/editor tests by navigating the browser to `/admin/users` as the text \"`/admin/users` does not show the admin table\" and \"`/admin/users` table absent\" directs. The Nitro auth middleware rejects verified non-admin requests to `/admin/users` with status 400 before Nuxt renders the page (src/server/middleware/auth.ts:7-26 and authorization.server.ts isAdminPath), so Chromium logs the failed document at URL `/admin/users`, not `/api/admin/users`; the only listed allowance row matches `/api/admin/users`. If the test instead client-navigates to render admin/users.vue, its useFetch(\"/api/admin/users\") emits the 400 matching row 247, but the spec never states that navigation mode. Consequence: a direct page visit fails the diagnostics fixture or forces an unplanned allowance edit. Fix direction: state that `/admin/users` is reached by client navigation so the `/api/admin/users` row applies, or widen/change row 247 to match the `/admin/users` document 400 for direct navigation while keeping the `/api/admin/users` pattern for any API request.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:247",
+      "evidence": "spec :195-196 direct `/admin/users` table assertions; spec :247 allowance pattern only `400.*\\/api\\/admin\\/users`; src/server/middleware/auth.ts:7-26 throws 400 for `/admin` paths; src/server/utils/authorization.server.ts isAdminPath treats `/admin/users` as admin path and denies verified non-admin with 400; src/pages/admin/users.vue:6-8 fetches `/api/admin/users` only if the page renders; cypress/e2e/ux-roles.spec.ts:88-113 separates `/api/admin/users` request checks from `/admin/users` navigation behavior."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Location: docs/specs/2027-01-01-playwright-parity.md:144 and :172 (with :146). Trigger: implement the home browser-only preview loading/error tests and the what-to-watch loading/error/failed-add route-mock tests from the source fixtures, whose poster/backdrop paths are relative (`/m1.jpg`, `/m.jpg`, `/b.jpg`). The absolute guard-allowed media URL rule at :146 is headed \"Events test setup table\" and sits after home :144; what-to-watch :172 only says to \"keep the seeded Matrix single-card fixture as the success response body\" without specifying absolute URLs or a DTO conversion. Route-mock JSON carrying those relative paths renders same-origin image requests that 404 locally (src/public has no such files) and emit unallowed browser console 404s. Consequence: diagnostics failures and rework in the ported home and what-to-watch specs. Fix direction: make the absolute guard-allowed URL rule global (or repeat it in :144 and :172) and state that route-mock success bodies build poster/backdrop URLs as absolute guard-allowed URLs or derive the response through toMovieSummary/toMovieSummaryWithCount from seeded DB rows.",
+      "location": "docs/specs/2027-01-01-playwright-parity.md:144",
+      "evidence": "spec :146 scopes absolute guard-allowed URL requirement under Events test setup table; spec :144 preview loading/error uses preview route mocks without specifying media URLs; spec :172 says keep seeded Matrix fixture as success response body; cypress/e2e/member-page-fixtures.ts whatToWatchSuccessFixture/baseMovie posters `/m.jpg` and `/b.jpg`; cypress/e2e/home.cy.ts previewFixture posters `/m1.jpg`..`/m4.jpg`; src/public contains only favicon, icons, manifest, robots; test/e2e/support/test.ts:118-145 aborts only non-approved external hosts and loopback requests continue."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "This is a read-only fresh-context round-9 challenge of spec sha256 5e5512e6ae7e91b027d5b46614d5dea79f4eea4e3420d2ff35f524e82d8b22cb against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619 at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47; no tests, builds, package installs, app runs, or tracker mutations were executed.",
+      "impact": "medium",
+      "validation": "Revise F1-F2, re-check in a fresh context, then run targeted Slice 1-4 specs and full pnpm test/typecheck/lint/build/test:e2e."
+    },
+    {
+      "text": "Session refresh and server verification behavior were verified statically: src/server/api/auth/[...].ts session callback re-queries Prisma user by token.sub; @sidebase/nuxt-auth DefaultRefreshHandler with default enableOnWindowFocus true calls auth.refresh() on visibilitychange when data exists, while src/plugins/auth-visibility-refresh.client.ts:4-7 calls getSession() when data is absent. The spec session transition sequences are reachable; untested risks remain in timing and request-count assertions.",
+      "impact": "medium",
+      "validation": "After implementation run targeted public-shell/home/events/what-to-watch/profile-access specs and inspect session and active-event request counts."
+    },
+    {
+      "text": "Baseline counts and asset facts verified statically: 278 UX baseline records become 281 with three additive #371 records matching existing admin-users-admin control debt; Playwright 43 existing tests plus auth.setup = 44 baseline yields 98/133/187/221; Vitest 43 files/321 tests yields 46/332; Cypress has 19 specs with 182 static it blocks and 188 runtime tests because movie-dto-ui loops two viewport blocks; src/public has no image assets; source mock fixtures use relative poster paths while the harness image guard only allows image.tmdb.org/storage.googleapis.com. No Playwright/chromium execution occurred.",
+      "impact": "low",
+      "validation": "Run each slice pnpm test and pnpm test:e2e/check-e2e-results output and confirm exact counts, 0 skipped, 60 UX entries/474 checks/0 failed/0 stale, and diagnostics behavior for route-mocked image fixtures."
+    }
+  ],
+  "openQuestions": [
+    "For role-access.spec.ts, should `/admin/users` denial be exercised by client navigation so the `/api/admin/users` 400 allowance matches, or by direct page navigation requiring a `/admin/users` document-400 allowance?",
+    "Should the absolute guard-allowed media URL rule be moved to a shared note applying to home and what-to-watch route-mock fixtures, or should those specs derive route bodies from seeded DB rows through the movie DTO mapping?"
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context round-9 evaluated spec sha256 5e5512e6ae7e91b027d5b46614d5dea79f4eea4e3420d2ff35f524e82d8b22cb in full against approved plan sha256 69d4d837e1a373c8c890511f28390c63e9b9afd00843d99465064b712853b619, ticket #364, #229 intent, and cited code/tests/scripts/configs/docs at HEAD 55d1f12f3daa5ae6cd3957bb57b5c19240282f47. Prior round-8 findings F1 and F2 are addressed in spec text (events rows 167-168 now seed editor watch-list rows; public-shell test 12 defines publicActiveEventPayload with Stinkfest 26 and the dropdown assertion). Supported findings remain: F1 medium role-access allowance row matches /api/admin/users while the test text implies browser navigation to /admin/users, whose document-level 400 logs at /admin/users unless the page is reached client-side; F2 low home/what-to-watch route-mock media URLs are not covered by the Events-scoped absolute-URL note and source fixtures use relative poster/backdrop paths that 404 locally. Risks left open: unexecuted test recipes across events/home/what-to-watch/movie-search and diagnostics allowances; real-DB fixture cleanup/ordering and source-fixture image paths; session visibility-refresh and gate timing; single-worker 221-test runtime and UX 60/474/0 stale with three additive baselines; failed-invite WireMock status parsing and duplicate invite/log handler fixes not run; role-access and auth-recovery mock/session interactions. Missing audits: none required for the spec stage (audits_missing 0). What would raise confidence: resolve F1-F2 with explicit navigation/allowance and media-URL rules, then a fresh-context challenge and implementation runs for targeted Slice 1-4 specs plus full pnpm test/typecheck/lint/build/test:e2e confirming 46 files/332 Vitest tests, 221 Playwright tests, 60 UX entries/474 checks/0 failed/0 stale, only three new #371 baselines matched, and zero skipped. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness; no probability is reported.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Round 9 returns partial/revise with one medium finding and one low finding in the role-access diagnostics allowance and home/what-to-watch route-mock media URL recipes; spec should not be approved until revised and rechecked in a fresh context.",
+      "The human authorized continuing fixes and rechecks beyond the round cap; this report records the substantive result without treating it as an automatic release gate.",
+      "No tests, builds, or runtime verification were executed in this read-only challenge; real-DB fixture setup, route-mock fixtures, diagnostics allowances, session/gate timing, UX baselines, and suite counts still need implementation validation."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 9,
+    "challenge.confidence": 78,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 6,
+    "challenge.audits_missing": 0
+  }
+}
