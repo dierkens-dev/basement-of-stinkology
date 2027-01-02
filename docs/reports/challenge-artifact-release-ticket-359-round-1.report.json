@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #359",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read release plan docs/releases/2027-01-02-fix-new-movie-badge-overflow.md lines 1-61 in full (sha256 7d93ef1cc53bb5930fa26819f1492c11f476ed88fb4d52f4204bc38053d13e93), docs/agents/release.md lines 1-24 (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae), docs/agents/issue-tracker.md, and workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b035635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4). Alignment holds: merge to main runs Main Test/E2E (always-on ux-audit-report upload, failure artifacts retained) then Deploy Development (needs [test, e2e], Pulumi up stack dev); PR runs Pull Request Test/E2E/Preview Development (stack dev); tag pattern v[12].[0-9]+.[0-9]+ matches v1.5.33 and runs Migrate Production (Cloud SQL proxy + pnpm prisma migrate deploy), Deploy Production (needs migrate, stack production), Publish Release Notes from matching CHANGELOG section; rollback line 33 matches release.md:15; no feature flag or canary exists; 24h follow-up matches release.md:24. Read-only anchors verified: origin/main and v1.5.32 peel are aafd5caaec231b81bd5375c49ca09755f2bdbf3e; v1.5.33 absent locally and via HTTPS ls-remote; worktree branch feat/359-new-movie-badge-overflow HEAD 1bbef1a39aa450d0b00c02dd419a0c49bf8da0cf includes reviewed code head 8b7d83ae1bb11ac6a9cd0e72136d901b7e0d95da and validated full commit a652d6c3d76f0d356bb00ec22077767a03243634; git diff --name-only a652d6c..HEAD is only docs/reports/verify-change-359-new-movie-badge-overflow.report.json; origin/main...HEAD has 27 planned source/test/docs paths and no prisma, infrastructure, nuxt.config.ts, package.json, pnpm-lock.yaml, API/server, or secret files; ticket #359 OPEN with label stage:release and manual QA checklist updated; pending CHANGELOG.md modification and untracked release plan are docs-only and step 1 parks them outside the branch."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "fail",
+      "evidence": "Active plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md status active (sha256 cde0b37d776e653fa311f44caf6d9bca24c87b7ed390dd0515556699534fb7b9; challenge round 1 pass/proceed confidence 93, 0 findings, 0 missing audits); active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow-review-1.md status active (raw sha256 58306f7b64f878cdd480a0ae74a7528e9a68b69b02cdc0ab188d1afae9bae785; challenge round 1 pass/proceed 93, 0 findings, 0 missing audits); review round 1 partial/revise confidence 88 (F1 medium fixed in round 2; F2-F4 low advisories deferred under Chris Option A approval); review round 2 pass/proceed confidence 93, 0 findings, 0 missing audits on code head 8b7d83a (sha256 39e49a8c7e859d1a28e5c82cca13f6dee75f9c91fbd2e495826c162cc0c3c896 matches ticket record); validation report docs/reports/verify-change-359-new-movie-badge-overflow.report.json pass/proceed confidence 94, 0 failed criteria, 0 missing audits (sha256 7c08599cdd7b4f28730b987d01b605d91cafa2719158ad2501d640203d48bd3a matches ticket record; humanReview.required true because manual QA accepted as release-stage residual, not performed); sdlc status --ticket 359 --json shows stage release, blocked null, gates plan/spec/implement/review/validate pass, release-readiness fail missing release approval (expected pre-approval), heads implemented/reviewed 8b7d83a, validated a652d6c, cleanup null, approvals release null. Ticket #359 Manual QA has five unchecked post-release steps plus follow-up and was updated with concrete expected results; plan line 22 and step 6 line 49 record Chris accepted the checklist as release-stage/residual manual QA on 2027-01-02 and not claimed performed. Supported finding F2 remains: the plan never says the unchecked checklist is waived with no blocking manual steps for release or assigns its execution to dev/prod verification with recorded route/browser/device/result, and step 5 approval note omits the residual acceptance; release-change SKILL line 52 requires no unresolved manual QA item, creating a prerequisite stop/interpretation risk."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- prisma server is empty; branch changes no prisma/schema.prisma, migrations, seed, server API, or data files. Plan lines 13-14, 28-32, 30, 33, 59 record no schema/data/migration change and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and should report no pending migrations; stop point line 59 covers unexpected migration. No database or data side effects in planned dev/prod steps."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "git diff --name-only origin/main...HEAD -- .github infrastructure nuxt.config.ts package.json pnpm-lock.yaml prisma is empty; branch modifies only src/components/movie/Card.vue (badge class z-[1] pointer-events-none, root indicator removed), test/e2e/ux/baselines.ts (276 records, no issue 359), test/e2e/README.md:141 (current debt drops #359), and docs/reports/plans/specs. No env, secret, IAM, permission, runtime config, dependency, Nuxt config, Pulumi, or feature flag changes. src/pages/dev/ui.vue remains dev-only route with production /dev/ui 404 readback in plan; plan line 31 records no config/secret/flag changes. No secret value was read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 28-35 and action steps 1-6 define a staged flagless rollout: park CHANGELOG and release plan, commit docs/reports readiness evidence only, push ticket branch via HTTPS (no CHANGELOG/docs/releases on validated branch), PR with Refs #359 no closing keyword, wait Test/E2E/Preview Development, squash merge with --match-head-commit, Main Test/E2E/Deploy Development to dev, dev readbacks/logs/Cypress where available, docs-only release-notes PR to land CHANGELOG v1.5.33 and release plan, separate explicit Chris production approval, annotated tag v1.5.33 on final MAIN_SHA, Version Tag Migrate Production/Deploy Production/Publish Release Notes, production readbacks/logs, release completion/follow-up cleanup and 24h follow-up. No traffic split or canary exists in repo; Cloud Run production traffic moves on successful deploy. Disable path is the contract rollback. Rollout ordering itself is sound; command-form gaps are classified under release-actions."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 33 matches docs/agents/release.md:15: dev rollback reverts release merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.34) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data to revert and no data-loss path. Stop points lines 57-61 cover dirty tree/base mismatch/tag exists/workflow failure/readiness failure, dev deploy/readbacks/logs/Cypress/approval failure, post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision, no early #359 closure, and concurrent #364 baseline/edit conflict stop."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan line 34 and steps 3, 4, 5, 6 cover release.md:18-22 post-release checks: workflow job conclusions and E2E ux-audit-report artifact with 44/0 run and zero failed/stale baselines; dev/production readbacks for /, /faq markers/content, /privacy, /changelog (v1.5.32 before release-notes PR on dev then v1.5.33 after, v1.5.33 production), /sign-in, /install, missing path 404 public shell, /api/auth/providers google/credentials/email, /dev/ui 404; signed-in home hub where browser/credentials available; public header 320/360; signed-in navbar 1024/1280; signed-in drawer 360x640; deployed Cypress public-shell.cy.ts (20 passing/1 pending/0 failing), changelog.cy.ts (3), faq.cy.ts (10 passing/1 pending) against dev/prod where credentials/browser allow with pending baseline recording; dev/prod Cloud Run service revision/traffic and ERROR/5xx logs since deploy; GitHub Release v1.5.33 body; immediate checks and +23h reminder. Success and stop signals present. Manual QA residual wording is classified under release-prerequisites F2."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Worktree CHANGELOG.md diff (sha256 a04722826293bb047e8b07f4046cd4851a746600e4d42e53e854aaf733c914ad) adds '## v1.5.33 - 2027-01-02' newest-first above unchanged v1.5.32 with one user-facing bullet: the new movie badge on movie cards now sits cleanly inside the card on small screens, so adding a movie no longer causes horizontal page scrolling. No refactor, architecture, dependency, CI, database, test, internal process, or security implementation detail is included. version_tag.yml awk matches the v1.5.33 section and Publish Release Notes creates/updates GitHub Release v1.5.33 from that section. Plan line 23 and steps 1/4 park CHANGELOG and release plan outside the validated ticket branch and land them in a docs-only PR before production tag; steps 3/6 check /changelog includes v1.5.33 and GitHub Release exists. Existing docs/releases count confirms new release plan is untracked."
+    },
+    {
+      "id": "release-actions",
+      "status": "fail",
+      "evidence": "Verified anchors and executable commands: temp dirs /private/var/folders/cw/g1rg_4zd13s4wj2my535f2tw0000gn/T/opencode/bos-359-release-docs, bos-359-release-notes, bos-359-post-release absent; main checkout /Users/chris/Code/Personal/basement-of-stinkology on main at aafd5ca with no docs/reports/release-change-2027-01-02-fix-new-movie-badge-overflow.report.json collision and no docs/359-release-notes branch; HTTPS fetch/push overrides with SSH origin; gh pr create/merge --squash --match-head-commit without branch delete; full CLI path node /Users/chris/Code/Personal/skills/dist/cli.mjs in steps 1, 5, 6 first commands with --stage release --approve-release --approved-by --note --follow-up-due, --readiness-report tracked path, --release-report untracked path, --release-commit 40-hex, worktree --remove --merged-head; release-completion evidenceOnlyDelta allows only docs/reports after validated a652d6c and step 1 readiness commit preserves that; step 4 has exact git add, gpg-sign/hooks override commit, DOCS_HEAD capture and cleanup; cleanup failure branch records cleanup-pending conditionally and only records removed/cleanup removed when removal succeeded; tag.gpgSign=false tag creation; v1.5.33 absent. Supported finding F1 remains: step 4 copy and step 6 failure/post-release commands use non-executable ellipses (node ... sdlc record/status, .../ paths) instead of full CLI and absolute paths."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 35 sets 24 hours after production deploy completion, check immediately after deploy and at +23h reminder, keep #359 open at stage follow-up until pass or explicit risk acceptance; matches docs/agents/release.md:24. Step 6 schedules 24h production-follow-up automation at Deploy Production completion +23h (follow-up due +24h) with prompt from clean post-release worktree; step 5 records approval with future --follow-up-due timestamp and release-readiness gate requires due > approvedAt; line 53 creates detached post-release worktree at merged MAIN_SHA with preserved release report for post-cleanup record/status, and stop point line 60 forbids closing #359 before follow-up or risk acceptance. Recorded followUpDueAt alignment to actual deploy completion +24h is a low-impact assumption because automation is scheduled from deploy completion."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "location": "docs/releases/2027-01-02-fix-new-movie-badge-overflow.md lines 47, 51, 53 (Release actions steps 4 and 6)",
+      "summary": "Location: step 4 copy and step 6 cleanup-failure and post-release commands. Trigger: operator follows step 6 literally for release completion/follow-up cleanup or failure bookkeeping: step 6 line 53 says run `node ... sdlc record --ticket 359 --stage follow-up --worktree-status removed --cleanup removed` and `node ... sdlc status --ticket 359 --json`, copies the preserved report with `mkdir -p .../bos-359-post-release/docs/reports && cp /Users/chris/Code/Personal/basement-of-stinkology/docs/reports/release-change-2027-01-02-fix-new-movie-badge-overflow.report.json .../docs/reports/`, and later removes with `git -C /Users/chris/Code/Personal/basement-of-stinkology worktree remove --force .../bos-359-post-release`; line 51 failure branch uses `node ... sdlc record ...`, and line 47 uses `cp .../bos-359-release-docs/CHANGELOG.md .../CHANGELOG.md`. Consequence: these placeholders are not executable as written (`node ...` fails and `pnpm dev sdlc` would invoke nuxt dev, not the sdlc CLI), and `.../` paths are ambiguous, so cleanup/follow-up status can stay cleanup-pending or unverified, or the preserved release report can be omitted from the post-release worktree, blocking release completion/follow-up gate evidence after production deploy. Fix direction: replace every ellipsis with exact commands and full paths using `/Users/chris/Code/Personal/skills/dist/cli.mjs` (as used earlier in step 5 and line 51) and absolute temp paths: write the removed/removed record, status readback, report copy, and worktree removal commands explicitly, and provide the same full command in the cleanup-pending branch.",
+      "evidence": "Plan line 47: cp .../bos-359-release-docs/CHANGELOG.md .../CHANGELOG.md and mkdir -p .../docs/releases && cp .../2027-01-02-fix-new-movie-badge-overflow.md .../docs/releases/. Plan line 51: If worktree or branch removal fails or is skipped, record cleanup-pending per contract (`node ... sdlc record --ticket 359 --stage follow-up --worktree-status cleanup-pending --cleanup \"pending: <one-line evidence>\"`). Plan line 53: mkdir -p .../bos-359-post-release/docs/reports && cp .../...report.json .../docs/reports/; `node ... sdlc record --ticket 359 --stage follow-up --worktree-status removed --cleanup removed`; verify `node ... sdlc status --ticket 359 --json`; `git -C ... worktree remove --force .../bos-359-post-release`. Compare plan lines 48/51 full CLI path /Users/chris/Code/Personal/skills/dist/cli.mjs and sibling revised plan docs/releases/2027-01-01-ux-audit-suite.md lines 50-52 which gives full CLI path and explicit paths. package.json dev script is `nuxt dev`, so shorthand sdlc forms are not valid repo commands."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "location": "docs/releases/2027-01-02-fix-new-movie-badge-overflow.md lines 22, 48, 49 (Prerequisite evidence manual QA residual; steps 5 and 6)",
+      "summary": "Location: prerequisite manual QA residual wording, approval note, and production step note. Trigger: a release agent applies release-change prerequisite `Require no unresolved manual QA item` against ticket #359 Manual QA, which has five unchecked post-release checklist items plus an unchecked follow-up, while plan line 22 says only 'Chris accepted the checklist as release-stage/residual manual QA on 2027-01-02; not claimed as performed'. Consequence: the plan does not state whether the checklist is waived with no blocking manual steps for release or must be executed during dev/production verification with recorded route/browser/device/result, so the operator may stop as unresolved manual QA or may skip recording performed spot checks; step 5 approval note 'Approved v1.5.33 after dev verification' and step 6 note do not require the approval record to carry the residual acceptance, risking an incomplete release approval/report record. Fix direction: state explicitly that Chris's 2027-01-02 acceptance covers the ticket Manual QA checklist as a release-stage residual waiver with no blocking manual steps required for release, or assign execution to dev/production verification with recording of route/browser/device/result and stop on deviation, and require the release approval note and release report to record that residual acceptance and any completed spot checks without claiming unperformed ones; keep #359 open through the 24h follow-up.",
+      "evidence": "Ticket #359 Manual QA section has five unchecked '- [ ]' items after note 'Steps and expected results (run after dev/production release; real-device or viewport spot checks)' plus unchecked follow-up. Plan line 22: 'Chris accepted the checklist as release-stage/residual manual QA on 2027-01-02; not claimed as performed.' Plan line 49 step 6: 'ticket Manual QA residual (real-device/visual spot checks) accepted by Chris on 2027-01-02, not claimed performed.' Plan line 48 step 5 approval note: 'Approved v1.5.33 after dev verification'. Validation report humanReview.required true reason: manual QA checklist accepted as release-stage/residual by Chris on 2027-01-02; not claimed as performed. /Users/chris/Code/Personal/skills/skills/sdlc/release-change/SKILL.md line 52: 'Require no unresolved manual QA item. If any prerequisite fails, stop without releasing.' Prior ticket #363 round-1 F5 required explicit waiver wording or assignment with recorded result, and revised #363 plan line 22 now says 'waived with no validation manual steps required; not claimed as performed'."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Manual QA checklist on #359 remains unperformed and accepted by Chris as a release-stage residual on 2027-01-02; this challenge does not authorize release, and production tag/deploy still requires separate explicit Chris approval after dev verification. F2 asks for unambiguous waiver/recording wording, not rework of the accepted residual.",
+      "impact": "low",
+      "validation": "Clarify plan/prerequisite wording per F2, then record acceptance in the release approval note and release report without claiming the checklist performed."
+    },
+    {
+      "text": "Step 5 records release approval with a future --follow-up-due timestamp before Deploy Production, while step 6 schedules automation at Deploy Production completion +23h. Recorded followUpDueAt may not equal actual deploy completion +24h unless updated after deploy; release-readiness only requires due later than approval, and automation schedule governs the actual 24h window.",
+      "impact": "low",
+      "validation": "Optionally run sdlc record --ticket 359 --follow-up-due <deploy completion +24h ISO> at stage release after production deploy before release completion, and confirm followUp.dueAt in status readback."
+    },
+    {
+      "text": "This fresh check was static and read-only: it did not rerun pnpm test, typecheck, lint, build, E2E/Playwright/Cypress, or live dev/production readbacks; it relied on passing validation/review reports, workflows, source diffs, read-only git/gh/sdlc checks, and HTTPS ls-remote tag verification.",
+      "impact": "medium",
+      "validation": "PR Test/E2E/Preview Development, Main Test/E2E/Deploy Development for both merges, and Version Tag Migrate/Deploy/Publish Release Notes rerun CI; dev/production steps execute readbacks, deployed Cypress where available, and Cloud Run logs."
+    },
+    {
+      "text": "Branch HEAD 1bbef1a39aa450d0b00c02dd419a0c49bf8da0cf includes validated head a652d6c3d76f0d356bb00ec22077767a03243634 with only docs/reports/verify-change-359-new-movie-badge-overflow.report.json after it; step 1 readiness commit adds only docs/reports/challenge-artifact-release-ticket-359-round-*.report.json, preserving evidenceOnlyDelta.",
+      "impact": "low",
+      "validation": "After step 1 commit confirm git diff --name-only a652d6c..HEAD contains only docs/reports/*.report.json and heads.cleanup equals BRANCH_HEAD at release completion."
+    },
+    {
+      "text": "Origin remote is git@github.com; the plan correctly uses explicit HTTPS fetch/push overrides and explicit HTTPS tag push. Remote tag-absence confirmation wording does not prescribe a command; this check used HTTPS ls-remote to confirm v1.5.33 absent and v1.5.32 present.",
+      "impact": "low",
+      "validation": "Use HTTPS ls-remote or gh api for remote tag checks in steps 1 and 5, not SSH origin."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: re-read release plan docs/releases/2027-01-02-fix-new-movie-badge-overflow.md lines 1-61 in full (sha256 7d93ef1cc53bb5930fa26819f1492c11f476ed88fb4d52f4204bc38053d13e93), docs/agents/release.md lines 1-24 (sha256 761977678081b43f58edb4748ae076e2229498dbc47a0f8c03605844262556ae), docs/agents/issue-tracker.md, ticket #359 via read-only gh (OPEN, stage:release, body including updated Manual QA), active plan review-2 and active spec review-1, their challenge round 1 pass/proceed 93 reports, review round 1 partial 88 and round 2 pass proceed 93 reports, validation pass 94 report with humanReview true due manual QA residual, implementation reports, CHANGELOG.md diff, all three workflows, source diffs and baseline count 276, git status/log/anchors/tags/worktrees/main-checkout collision checks, HTTPS ls-remote, and skills CLI source for release-readiness/release-completion/follow-up/worktree cleanup/evidenceOnlyDelta/report move. Supported low findings: F1 non-executable ellipsis commands/paths in step 4 copy and step 6 cleanup/post-release recording, and F2 ambiguous manual QA residual wording versus release-change prerequisite and absent approval-note residual recording. No audits missing. Risks left open: PR/Main CI, dev deploy/readbacks and credential/browser-limited Cypress, docs-only release-notes PR ordering/merge, separate production approval/tag/deploy, production readbacks/Cypress/Cloud Run logs/GitHub Release, unperformed manual QA checklist, concurrent #364 baseline edits, cleanup outcome and 24h follow-up, and this static check did not rerun local tests or live environments. What would raise confidence: apply F1/F2 wording fixes, rerun a fresh readiness challenge, then execute dev and production gates with recorded evidence. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Revise verdict with confidence 86 and two low mechanical wording/command findings; no high or critical findings, no not_run checks, no missing audits, no round cap, and above-threshold confidence for the change itself.",
+      "Production approval remains separately required by the release plan at step 5; this challenge does not authorize release, tag, merge, or outward actions."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 86,
+    "challenge.findings_total": 2,
+    "challenge.risks_open": 7,
+    "challenge.audits_missing": 0
+  }
+}

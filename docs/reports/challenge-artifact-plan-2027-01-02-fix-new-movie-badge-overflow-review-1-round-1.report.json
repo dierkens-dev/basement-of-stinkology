@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #359 via read-only gh (OPEN, title 'Fix new movie badge causing horizontal overflow on watch list cards', stage:plan label, source artifact None, problem, intended outcome, constraints, done criteria, manual QA, follow-up; sdlc-state lastTransitionReason records the plan-stage gap about Vitest SFC support). Plan sha256 006ec51c94a8a75f0a5d6aad61a092f43483101f2bf409cd249051c8112ceb12. Plan preserves the ticket problem (DaisyUI indicator-item translate centers badge on card corner and overhangs card/viewport), intended outcome (top-right badge without overhang, no horizontal page scroll at 320/375/768/1280px, hash badge behavior and card actions/removal links unchanged), constraints (no API/DB/schema/auth/navigation/dependency change, keep badge styling/placement, no unrelated card layout change), and done criteria. Scope revision 1 drops the component test in favor of the existing Playwright watch-list-viewer-hash layout assertions with the two #359 baselines removed, which still satisfies 'Cypress or layout assertions cover the badge and page overflow'. No ticket constraint is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Verified src/components/movie/Card.vue:16-35 root classes 'shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 indicator' with data-ux-card and badge span 'indicator-item badge badge-primary badge-lg transform-none' with data-cy=movie-new-badge; node_modules/daisyui/components/indicator.css 5.8.3 sets .indicator width:max-content, display:inline-flex, position:relative and .indicator-item top/right 0, translate:var(--indicator-x,50%) var(--indicator-y,-50%), position:absolute. Chosen fix (drop indicator on root, use badge badge-primary badge-lg absolute top-2 right-2 z-10, delete both #359 baseline records, sync test/e2e/README.md:141, no component test or config/dependency change) is local and grounded; badge and indicator are not in eslint-rules/ui-primitives.mjs banned class pattern (btn/input/select/textarea/file-input/toggle/checkbox/radio/range/modal). Tradeoffs (8px inset visual change, dropping display:inline-flex/width:max-content on root, no class assertion, no Cypress duplicate) and rejected alternatives (translate-none, indicator variables, overflow-hidden, move badge, page padding, Cypress, Vue SFC test support, static source text test) are recorded."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "fail",
+      "evidence": "Most citations resolve: Card.vue:16-35; indicator.css 5.8.3; watch-list.vue:10-24,63-68 (isNewId onMounted/watch); default-watch-list.vue:28-33; events/[slug].vue:228-234 passes hash-derived is-new and overlay, :337-344 passes neither; manifest.ts:313-322 watch-list-viewer-hash with h1 Watch List and movie-new-badge required content; viewports.ts eight viewports 320x568, 360x640, 375x812, 375x667, 768x1024, 1024x768, 1099x800, 1280x800; invariants.ts:206 cards collection, :440-511 page-overflow at :454-478 and card container-bounds at :497-511; ux-invariants.spec.ts simulated #359 test at :62-90; baselines.ts:3394-3426 exactly two issue 359 records and other watch-list-viewer-hash records are #371 touch-target records (278 baseline ids total); ui-guidelines.md:66,68-78 markers; test/component specs import TSX primitives only and support/nuxt-stubs.ts provides only NuxtLinkStub; vitest.config.ts plugins only vueJsx(); package.json has @vitejs/plugin-vue-jsx but not @vitejs/plugin-vue; pnpm-lock.yaml shows @vitejs/plugin-vue@6.1.2 transitively; test/e2e/README.md:141 current-debt sentence; scripts/check-e2e-results.mjs:93-94 stale-baseline failure; verify-change-363 report records pnpm test 43 files/321 tests, E2E 44 passed/0 skipped, UX report 60 entries/474 checks/0 failed/0 stale, 278 matched baselines; static count of test/unit and test/component spec files is 43; CHANGELOG.md:5 and tag v1.5.32 point at aafd5ca; responsive-design-audit-2026-12-27.md has no badge entry. Supported defect F1 remains: plan line 112 states HEAD aafd5ca with one docs commit 78a3747, but worktree HEAD is ab5431943c805f5a4e2445e62c63dfd12706926a (ab54319 docs: record #359 plan and challenge reports) one commit above aafd5ca, and 78a3747 is not on the branch (it is an unreferenced commit with the same message whose write-plan report differs from ab54319)."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-6 are recorded with reasons: inset absolute top-2 right-2 z-10, drop DaisyUI indicator/indicator-item instead of overriding translate, delete both #359 baselines in the same slice with README:141 sync, no component test and rely on Playwright UX audit coverage (Decision 4 explicitly marks Chris's 2027-01-02 human choice after the spec-stage gap), no new primitive, no glossary/ADR. Decision 4 and the revision note match the dropped-component-test decision; retained component-test references appear only as historical facts, recorded decisions, non-goals, rejected alternatives, or the residual risk that Playwright is the only class regression guard. No retained scope or verification text requires a component test or Vitest config change."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Issue #359 settles the product outcome and constraints. The scope change dropping the component test is explicitly recorded as Chris's 2027-01-02 choice ('Drop component test (Recommended)') in the scope revision note (line 19), Decision 4 (line 83), rejected alternative (line 95), and Open questions (line 149), matching the issue sdlc-state transition reason about the spec-stage gap. Remaining choices (8px inset, z-10, baseline removal, README sync, no shared primitive) are routine reversible choices recorded as agent decisions. No product, scope, behavior, or hard-to-reverse branch is silently assumed; open questions is None."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior paths cover isNew true (badge rendered with new text and data-cy marker), isNew false or no hash (no badge), null poster (NuxtImg absent, slot and card render, badge positioned on card root), viewer vs editor bottom hover/focus overlay and removal/edit links (top-right badge does not overlap bottom action bar), hash behavior across watch-list.vue isNewId onMounted/watch and default-watch-list/events direct hash expressions, geometry regression recovery (restore root layout and stop), and no migration/state/persistence path. Caller descriptions match cited files including events/[slug].vue:337-344 passing neither is-new nor slot."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice delivers the observable outcome (badge inside top-right card corner with no phone horizontal page scroll and no badge container-bounds/page-overflow violations at all eight UX viewports) and bundles Card.vue class change, deletion of the two #359 baselines to turn debt into a hard assertion, README:141 current-debt sentence update, and no component test/config/dependency change. Value, scope, behavior/failure paths, acceptance criteria, verification, docs updates, Depends on None, and rollback/stop are explicit; independently verifiable and validly ordered."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "package.json confirms test=vitest run (vitest.config.ts includes test/unit/**/*.spec.ts and test/component/**/*.spec.ts), typecheck=nuxi typecheck, lint=eslint ., build=nuxt build, test:e2e=playwright test && node scripts/check-e2e-results.mjs. Static count of 43 unit/component spec files matches verify-change-363 report pnpm test 43 files/321 tests, so the plan's expectation of unchanged 43/321 with no new test files is grounded. check-e2e-results.mjs enforces 44 tests passed, 0 skipped, 60 manifest entries, 474 checks, 0 failed, 0 stale baselines, and no unbaselined violations; removing two #359 records leaves 276 matched baselines if all others still match, matching plan verification. Plan inspects .e2e/ux-report.json for watch-list-viewer-hash at all eight viewports, checks removed baseline ids absent and no #359 issue records, and keeps ux-baselines.spec.ts and simulated #359 invariant test. Static check did not rerun suites."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover card layout regression from dropping .indicator display:inline-flex/width:max-content (verify all viewport geometry, restore root class or reintroduce indicator while keeping badge inside, stop if geometry shifts), 8px inset visual choice, same-slice stale-baseline mismatch with #371 baselines untouched, deterministic Playwright/Postgres/Chromium environment blocker (stop and report, do not reintroduce baselines), residual risk that without a component test only the Playwright UX audit catches accidental indicator-item/transform-none reintroduction (bounded by CI geometry at eight viewports and explicit refusal to add static source text test or config change), and scope exclusion of what-to-watch.vue indicator-item usage. Rollback restores Card classes, the two #359 baselines, and README sentence; stop points are explicit."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "Verified test/e2e/README.md:141 contains 'Current debt is limited to #359 (watch-list new badge) and the four linked audit tickets created with this suite...' and baseline records are removed when a linked fix lands. Plan drops #359 (watch-list new badge) while keeping the four linked audit tickets in Scope, Approach, Decision 3, Slice scope, acceptance, docs updates, and verification. No glossary, ADR, schema, marker, or ui-guidelines change is needed: data-ux-card and data-cy=movie-new-badge stay documented and unchanged at ui-guidelines.md:72,78 and README:131,137; historical audit and release docs stay untouched; stage reports flow normally; ticket Manual QA covers post-release spot checks."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI lens and trigger paths (Card.vue template/class change and Playwright UX layout assertions). Reused pieces resolve: src/components/movie/Card.vue feature component at ui-guidelines.md:66; Tailwind relative/absolute/top-2/right-2/z-10 and existing badge badge-primary badge-lg styling; watch-list-viewer-hash manifest entry and invariants.ts; baselines.ts, check-e2e-results.mjs, test/unit/ux-baselines.spec.ts; README baseline guidance. Missing shared pieces is None; no new shared primitive, component, schema, contract, handler, or store is proposed, and no new component test file is proposed. Loading/empty/error states unchanged."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title 'Fix new movie badge overflow on movie cards (scope revision 1)' matches the filename, status draft is appropriate before explicit human approval, date 2027-01-02 matches the dated stem, and Supersedes points to existing docs/plans/2027-01-01-fix-new-movie-badge-overflow.md (follows existing Supersedes convention in docs/plans/2026-12-25-make-sign-in-recoverable.md). Earlier dated plan was not rewritten: git show ab54319 shows the original plan and its round 1-3 reports committed as a docs commit. Worktree branch feat/359-new-movie-badge-overflow is active; only untracked file before this report is the review-1 plan; docs/reports has no existing challenge reports for artifact key 2027-01-02-fix-new-movie-badge-overflow-review-1. Wrong HEAD/docs-commit hash in Repo facts is recorded as finding F1 under plan-evidence. docs/reports realpath equals the worktree docs/reports with no symlink redirect; destination did not exist and is not a symlink; this report was written through a newly created exclusive no-follow temporary file renamed into place."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "low",
+      "location": "docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md section Repo facts, line 112",
+      "summary": "Repo facts says the worktree has HEAD aafd5ca with one docs commit (78a3747), but the branch HEAD is ab54319 (full ab5431943c805f5a4e2445e62c63dfd12706926a), one docs commit above aafd5ca, and 78a3747 is an unreferenced commit with the same message and a different write-plan report. Trigger: running git rev-parse HEAD and git log in the worktree. Consequence: a reader tracing the branch baseline or looking up commit 78a3747 finds the wrong HEAD and a commit that is not on the branch; traceability is inaccurate even though the code baseline aafd5ca is correct. Fix direction: change line 112 to state HEAD ab54319 (or 'one docs commit above main aafd5ca') containing the superseded plan and its reports, and drop the stale 78a3747 hash.",
+      "evidence": "git rev-parse HEAD -> ab5431943c805f5a4e2445e62c63dfd12706926a; git log --oneline -3 -> ab54319 docs: record #359 plan and challenge reports, aafd5ca docs: add v1.5.32 release notes (#363) (#375); git branch --contains 78a3747 is empty; git diff ab54319 78a3747 --stat shows docs/reports/write-plan-2027-01-01-fix-new-movie-badge-overflow.report.json differs by 3 insertions/3 deletions. Plan line 112 also claims clean worktree except plan/report docs, which matches git status showing only untracked docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md before this report."
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Ticket #359 wording 'Keep badge styling, placement' authorizes keeping the top-right badge identity and badge-primary/badge-lg styling while moving it to an 8px inset inside the corner; it does not require keeping the corner-centered overhang.",
+      "impact": "medium",
+      "validation": "Human plan approval and ticket Manual QA at 320/375/768/1280px confirm appearance."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, issue #359 via read-only gh, cited source files, tests, DaisyUI CSS, configs, lockfile, and existing reports; no package commands, test suites, builds, code, plan, tracker, or earlier report were changed; only this round-1 report was written. Issue text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Run pnpm test, typecheck, lint, build, and test:e2e during implementation and verification."
+    },
+    {
+      "text": "Dropping .indicator from the Card.vue root does not shift card width or poster geometry because the card remains a flex item sized by its basis classes and the badge/overlays are absolutely positioned; this was not rendered in a browser during this static check.",
+      "impact": "medium",
+      "validation": "Playwright UX audit at eight viewports and the plan stop point if card or poster geometry shifts."
+    },
+    {
+      "text": "Chris's 2027-01-02 choice to drop the component test is accepted from the scope revision note and issue sdlc-state transition reason; the static inspection confirmed the technical premise (vitest.config.ts registers only vueJsx(), @vitejs/plugin-vue is not a direct dependency, no test/component spec imports a .vue SFC).",
+      "impact": "low",
+      "validation": "Issue tracker state and plan revision record; no component test or Vitest config change is planned."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All twelve plan checklist ids were evaluated in a fresh context against plan sha256 006ec51c94a8a75f0a5d6aad61a092f43483101f2bf409cd249051c8112ceb12, issue #359, and cited repo files at worktree HEAD ab54319. One low-severity traceability finding remains: F1 wrong HEAD/docs-commit hash in Repo facts line 112 (78a3747 instead of ab54319, and HEAD not aafd5ca). All other material citations resolve, the dropped component test is consistently reflected in scope, decisions, rejected alternatives, verification, and risks with no conflicting retained scope, and the single slice/verification/rollback are grounded. Risks left open: layout and geometry effect of dropping .indicator display:inline-flex is not browser-rendered in this static check; no component-level class guard now, so regression is caught only by Playwright UX audit geometry; real e2e depends on Docker/Postgres/Chromium harness and was not rerun here; add-movie flow and ticket manual QA are not performed here. Missing audits: none identified for plan stage. What would raise confidence: fix F1, then run a fresh re-check and execute pnpm test/typecheck/lint/build/test:e2e across the eight viewports during implementation verification. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 1,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "feat/359-new-movie-badge-overflow",
+  "outcome": "partial",
+  "recommendation": "revise",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full code head commit 2ef0a4b691d0cc5d5f756b4c18979b20fdbd8e21 on branch feat/359-new-movie-badge-overflow. Working tree clean; later commit aeae0d0 only adds the implement report under docs/reports/."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-02-fix-new-movie-badge-overflow-review-1-round-2.report.json pass/proceed confidence 94, zero missing audits. Spec challenge docs/reports/challenge-artifact-spec-2027-01-02-fix-new-movie-badge-overflow-round-2.report.json pass/proceed confidence 93, zero missing audits. Plan and spec both active."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "All four default lenses ran in fresh contexts against the diff, ticket #359, active plan, active spec, checker reports, and repo files: behavior-and-plan-conformance, architecture-and-maintainability, tests-and-edge-cases, security-and-data-safety."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge merged duplicate architecture/security z-10 findings into F1, accepted four findings (F1 medium fix, F2-F4 low advisory), rejected none, assessed overall confidence 88, and returned verdict revise because F1 changes the approved plan's explicit z-10 class contract and requires plan amendment plus human approval before the spec fix loop."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens finding was rejected; architecture and security findings were duplicates of the same root cause and merged into F1."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens found no supported defects. Only the three approved files changed; Card.vue markers, isNew, text, poster, slot, callers, and data-ux-card/data-cy attributes are unchanged; baselines has 276 records with no issue 359 or ux-359 entries; README line 141 drops #359; no component test/config/dependency/page/API changes; .e2e/ux-report.json matches the implement report (60 entries, 474 checks, 0 failed, 0 stale, 276 matched, violations only issues 370-373)."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "fail",
+      "evidence": "Lens finding (confidence 78) that badge z-10 ties fixed navbar z-10 in the root stacking context, so a scrolled badge can paint over the header and dropdowns; merged with security lens into accepted F1."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "fail",
+      "evidence": "Lens found three coverage gaps: no negative assertion that badge is absent when isNew false or no hash (confidence 88, F2); top-right placement not asserted so a badge moved to another corner passes (confidence 84, F3); null-poster card with only absolute badge can have zero height and be filtered from visible card containment checks (confidence 64, F4)."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "fail",
+      "evidence": "Lens finding confidence 93 with Playwright reproduction at 375x568: badge z-10 paints over fixed navbar/nav links and fixed actions; badge can receive pointer events over nav link and block click/tap, whereas previous indicator-item z-index 1 stayed below chrome. Merged with architecture finding into accepted F1."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "summary": "Disposition: fix; route plan-human then spec fix. Badge uses z-10 and participates in the root stacking context, tying the fixed navbar and fixed action buttons at z-10; because the card is later in DOM order, a scrolled badge paints above and can intercept pointer events over fixed header links, dropdowns, and bottom actions. Previously .indicator-item gave the badge z-index 1 below fixed chrome. Fix direction: keep the badge below fixed chrome with a lower stacking level, for example z-[1] matching the repo dropdown pattern and previous indicator-item z-index, or omit z-index since the absolutely positioned badge already paints above the non-positioned poster; add pointer-events-none because the badge is inert text. Verify the badge stays above the poster and a scrolled badge never covers navbar controls or fixed action buttons. Because the approved plan explicitly specifies z-10 in its approach and acceptance criteria, amend the plan with human approval, then route the class change through a spec fix revision and re-verify.",
+      "evidence": "src/components/movie/Card.vue:23 has z-10; src/layouts/default.vue:84-88 has fixed navbar z-10 before data-ux-main-content; .drawer-content has no stacking context; node_modules/daisyui/components/indicator.css .indicator-item previously set z-index:1; src/layouts/default.vue:123 and :185 use z-[1] for dropdowns; src/pages/users/me/watch-list.vue:42 and src/pages/events/[slug].vue:113, :157 use fixed z-10 actions; built CSS has .z-10 { z-index: 10 }; lens reproduction at 375x568 showed elementFromPoint at badge center returns badge over nav link with z-10 and underlying nav link with z-index 1.",
+      "location": "src/components/movie/Card.vue:23; src/layouts/default.vue:86; src/pages/users/me/watch-list.vue:42; src/pages/events/[slug].vue:113 and :157"
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "summary": "Disposition: advisory. No regression guard asserts the badge is absent when isNew is false or no hash is present; existing watch-list coverage checks card presence and absent editor links only, and the hash fixture has one card. A regression rendering the badge on every card would still pass the suite. Fix direction: add a negative assertion in existing no-hash watch-list Playwright coverage expecting zero movie-new-badge elements, or seed a second movie and assert the hash entry renders exactly one badge on the matching card, without adding Vitest config or dependencies.",
+      "evidence": "test/e2e/ux/manifest.ts:313-322 requires badge on watch-list-viewer-hash; test/e2e/ux-roles.spec.ts:199-211 checks cards and absent links only; test/e2e/support/fixtures-data.ts has a single TEST_WATCHLIST_ROW; grep for movie-new-badge in test/ and cypress/ finds only presence/visibility/overflow checks.",
+      "location": "test/e2e/ux/manifest.ts:313-322; test/e2e/ux-roles.spec.ts:199-211; src/pages/users/me/watch-list.vue:63-68"
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "summary": "Disposition: advisory. Automated invariants verify badge visibility and containment but not top-right placement; a badge moved to the left or bottom of the card while remaining inside bounds would pass the suite. Fix direction: if automated placement is desired, assert the badge sits near the card top-right inset at the hash viewports; otherwise record corner placement as manual-QA-only in plan and verification artifacts.",
+      "evidence": "test/e2e/ux/invariants.ts:497-511 compares child rects only for containment inside card; test/e2e/ux-audit.spec.ts:244-276 asserts unbaselined violations empty and required selector visibility only; .e2e/ux-report.json has no placement geometry.",
+      "location": "test/e2e/ux/invariants.ts:497-511; test/e2e/ux-audit.spec.ts:244-276; src/components/movie/Card.vue:23"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "summary": "Disposition: advisory. A null-poster card with no in-flow slot content and a matching hash has only the absolute badge, so the card can collapse to zero height; visible() requires height > 0 so the card is filtered from the cards collection and container-bounds containment is skipped. Fix direction: optionally add a Playwright null-poster hash case asserting non-zero card bounds and badge containment; if zero-height card behavior is pre-existing and out of scope, document the limitation rather than changing card layout.",
+      "evidence": "test/e2e/ux/invariants.ts:157-163 visible requires rect width and height > 0; test/e2e/ux/invariants.ts:205-218 builds cards from visible [data-ux-card]; src/components/movie/Card.vue:27-33 omits NuxtImg when movie.poster is falsy; existing null-poster Cypress test cypress/e2e/movie-dto-ui.cy.ts:628 has no hash badge.",
+      "location": "test/e2e/ux/invariants.ts:157-163 and :205-218; src/components/movie/Card.vue:18-35"
+    }
+  ],
+  "assumptions": [
+    {
+      "text": "Changing badge z-10 to a below-header stacking level and adding pointer-events-none stays within the plan's intended badge behavior and does not change card layout or data.",
+      "impact": "medium",
+      "validation": "Amend the plan with human approval, revise the spec touchpoints and verification, implement, and rerun pnpm test:e2e plus manual check of scrolled badge under fixed navbar and bottom actions."
+    },
+    {
+      "text": "Findings F2-F4 are advisory test-coverage gaps outside the three-file approved spec scope.",
+      "impact": "low",
+      "validation": "Decide in the plan amendment whether to fold coverage into scope or record manual-QA/follow-up items; record the chosen disposition."
+    },
+    {
+      "text": "Manual QA of scrolled badge behavior and corner placement was not performed in review.",
+      "impact": "low",
+      "validation": "Perform ticket Manual QA at 320, 375, 768, and 1280px after release or during implementation verification."
+    }
+  ],
+  "openQuestions": [
+    "Approve plan amendment lowering the badge stacking level below fixed z-10 chrome (for example z-[1] or omitted z-index, optionally pointer-events-none), and decide whether F2-F4 coverage gaps are added within this ticket or tracked as follow-up/manual QA."
+  ],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Fresh-context review with four lenses and judge on code head 2ef0a4b691d0cc5d5f756b4c18979b20fdbd8e21. Behavior lens clean; architecture and security lenses identified and one lens reproduced the badge z-10 versus fixed chrome z-10 stacking regression; tests lens identified three coverage gaps. All four lenses evaluated, no missing audits, overall confidence 88. Judge accepted F1 medium fix and F2-F4 low advisory, rejected none. Verdict revise because F1 changes the approved plan's explicit z-10 contract and requires plan amendment plus human approval before spec fix loop. What would raise confidence: approved plan amendment, spec fix revision, implementation of the lower stacking level with pointer-events safety, rerun of pnpm test/typecheck/lint/build/test:e2e, and manual scroll check under fixed header/actions. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Accepted finding F1 changes the approved plan's explicit z-10 badge class to a lower stacking level or removes the z-index, requiring plan amendment approval.",
+      "Manual QA should confirm badge top-right placement, scrolled badge behavior under the fixed navbar and fixed bottom actions, and null-poster card behavior at the ticket viewports after the fix."
+    ]
+  },
+  "metrics": {
+    "review.round": 1,
+    "review.lenses": 4,
+    "review.findings_reported": 5,
+    "review.findings_accepted": 4,
+    "review.findings_rejected": 0,
+    "review.confidence": 88,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}

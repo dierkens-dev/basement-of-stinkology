@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "skill": "implement-ticket",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "ticket #359",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "spec-prerequisites",
+      "status": "pass",
+      "evidence": "Recorded stage implement after spec fix revision. Active plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md hash 0e282cffc8d338ad9c7976740972504a171e28f4f71e3bb3c0c3806429ec10d7; active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow-review-1.md hash a7334479516fb2f8f38685080718e78220586fbc02780fb148171ce09b9502f0; worktree feat/359-new-movie-badge-overflow clean before edit."
+    },
+    {
+      "id": "plan-and-spec-checkers",
+      "status": "pass",
+      "evidence": "Plan challenge docs/reports/challenge-artifact-plan-2027-01-02-fix-new-movie-badge-overflow-review-2-round-1.report.json pass/proceed confidence 93 zero findings/audits. Spec challenge docs/reports/challenge-artifact-spec-2027-01-02-fix-new-movie-badge-overflow-review-1-round-1.report.json pass/proceed confidence 93 zero findings/audits."
+    },
+    {
+      "id": "tests-first",
+      "status": "pass",
+      "evidence": "Before editing Card.vue, current badge class `badge badge-primary badge-lg absolute top-2 right-2 z-10` failed the spec checks: class token check lacked z-[1] and pointer-events-none and contained z-10; one-off Playwright built-CSS/DOM scrolled check at 375x568 with badge top 12 under fixed navbar link returned scrolled {topId: badge, topTag: SPAN, zIndex: 10, pointerEvents: auto} and exited 1 against --expect-safe, reproducing review round 1 F1. Unobstructed badge was visible over poster."
+    },
+    {
+      "id": "tests-pass",
+      "status": "pass",
+      "evidence": "After changing Card.vue line 23 to `badge badge-primary badge-lg absolute top-2 right-2 z-[1] pointer-events-none`, one-off Playwright check using class read from Card.vue returned scrolled {topId: navlink, topTag: A, zIndex: 1, pointerEvents: none} and unobstructed {visible: true, badgeZIndex: 1, posterZIndex: auto} and exited 0 PASS. E2E_SKIP_BUILD=1 pnpm test:e2e exited 0: 44 passed / 0 skipped, E2E results ok 44 passed 0 skipped, UX report ok 60 entries 474 checks 0 failed 0 stale baselines. .e2e/ux-report.json: schema 1 suite ux-audit, entries 60, checks 474, summary {passed: 258, baselined: 216, failed: 0}, stale [], matched 276, no 359 matched ids, violation issues [370,371,372,373], zero badge violations."
+    },
+    {
+      "id": "repo-checks",
+      "status": "pass",
+      "evidence": "pnpm test 43 files / 321 tests passed; pnpm typecheck exited 0; pnpm lint exited 0; pnpm build exited 0; built CSS in .output/public/_nuxt contains .z-\\[1\\]{z-index:1} and .pointer-events-none{pointer-events:none}; E2E_SKIP_BUILD=1 pnpm test:e2e passed 44 tests with UX report 60/474/0/0."
+    },
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Code head commit is 8b7d83ae1bb11ac6a9cd0e72136d901b7e0d95da (Keep card new badge below fixed chrome) on branch feat/359-new-movie-badge-overflow, one file changed. Implement report committed after as docs-only evidence commit."
+    },
+    {
+      "id": "scope",
+      "status": "pass",
+      "evidence": "Diff from prior code head 2ef0a4b is exactly 1 file, 1 insertion / 1 deletion in src/components/movie/Card.vue: badge class changed from z-10 to z-[1] pointer-events-none. Root class, data markers, baselines (276, no #359), README line 141 unchanged. No component/config/manifest/fixture/invariant/dependency change; F2-F4 remain deferred per approved plan Option A."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "One-off Playwright layered DOM check using built CSS and actual Card.vue badge class verifies scrolled badge below fixed chrome and click-through without committing a test file per approved scope.",
+      "impact": "low",
+      "validation": "Performed before and after change with explicit output and exit codes; F2-F4 remain manual QA/follow-up per Option A."
+    },
+    {
+      "text": "Post-release manual QA still covers top-right placement, scrolled badge behavior, and null-poster cards at 320, 375, 768, and 1280px.",
+      "impact": "low",
+      "validation": "Ticket Manual QA remains for release stages."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All spec tests and repo checks passed on code head 8b7d83ae1bb11ac6a9cd0e72136d901b7e0d95da: pnpm test 43 files/321 tests, typecheck, lint, build, built CSS contains z-[1] z-index 1 and pointer-events-none, one-off Playwright scrolled check returns navlink with badge z-index 1 pointer-events none and badge visible over poster, E2E_SKIP_BUILD=1 pnpm test:e2e 44 passed/0 skipped with UX report 60/474/0/0, 276 matched, stale [], issues only 370-373, zero badge violations. No missing audits. Risks remaining: F2-F4 advisory coverage gaps remain deferred per approved Option A; post-release Manual QA not run; concurrent #364 branch appends #371 baselines to test/e2e/ux/baselines.ts and will need rebase check when landing. Calibration uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "implement.tests_failed_before": 1,
+    "implement.tests_passed": 321,
+    "implement.files_changed": 1,
+    "implement.fix_round": 1,
+    "implement.confidence": 93,
+    "implement.audits_missing": 0
+  }
+}

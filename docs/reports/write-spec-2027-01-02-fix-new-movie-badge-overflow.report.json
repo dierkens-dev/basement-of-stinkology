@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-spec",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "docs/specs/2027-01-02-fix-new-movie-badge-overflow.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-prerequisites",
+      "status": "pass",
+      "evidence": "Checked worktree and stage record via sdlc status: stage spec, branch feat/359-new-movie-badge-overflow, worktree .worktrees/feat/359-new-movie-badge-overflow. Approved plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md has status active, supersedes docs/plans/2027-01-01-fix-new-movie-badge-overflow.md, and has no blocking open questions. Plan approval recorded 2027-01-02 with approvedBy Chris."
+    },
+    {
+      "id": "plan-checker",
+      "status": "pass",
+      "evidence": "Plan challenge report docs/reports/challenge-artifact-plan-2027-01-02-fix-new-movie-badge-overflow-review-1-round-2.report.json is pass with recommendation proceed, confidence 94, zero findings, and zero missing audits after round 1 F1 fix."
+    },
+    {
+      "id": "repo-grounding",
+      "status": "pass",
+      "evidence": "Verified current code and docs: src/components/movie/Card.vue:16-35 (root indicator, badge indicator-item/transform-none, NuxtImg v-if movie.poster, slot), test/e2e/ux/baselines.ts:3393-3425 (two issue 359 records, next record 3426), test/e2e/README.md:141 current-debt sentence, test/e2e/ux/manifest.ts:313-322 watch-list-viewer-hash entry, test/e2e/ux/invariants.ts:206 and :440-511, test/e2e/ux-audit.spec.ts:114-276, test/e2e/ux-invariants.spec.ts:61-92 and :387-398, test/e2e/ux-roles.spec.ts:199-211 and :306-317, test/unit/ux-baselines.spec.ts, scripts/check-e2e-results.mjs:88-99, vitest.config.ts plugin only vueJsx, package.json scripts, docs/reports/verify-change-363-ux-audit-suite.report.json counts (43 files/321 tests, 44 e2e tests, 60 entries/474 checks, 278 matched baselines), CHANGELOG.md:5, tag v1.5.32, and worktree HEAD fcde4da."
+    },
+    {
+      "id": "code-touchpoints",
+      "status": "pass",
+      "evidence": "Spec names exact edits: Card.vue line 18 root class remove trailing ' indicator'; line 23 badge class replace with 'badge badge-primary badge-lg absolute top-2 right-2 z-10'; delete both issue 359 baseline records in test/e2e/ux/baselines.ts with trailing commas; update test/e2e/README.md:141 current-debt sentence dropping #359 and keeping four audit tickets. It lists untouched files and explicitly excludes test/component, vitest.config.ts, package.json, pnpm-lock.yaml, manifest, invariants, check scripts, pages, and API/server files."
+    },
+    {
+      "id": "test-cases",
+      "status": "pass",
+      "evidence": "Spec lists 7 numbered test cases with exact assertions and failure-before-implementation paths: badge containment across eight viewports via watch-list-viewer-hash UX audit unbaselined failure, page overflow at four phone viewports, hash navigation badge visibility test, simulated #359 overflow invariant test, baseline matching and stale-baseline post-check with expected 276 matched records after removing two from 278, unchanged pnpm test 43 files/321 tests with no new component test, and preserved card/role/null-poster behavior."
+    },
+    {
+      "id": "verification-commands",
+      "status": "pass",
+      "evidence": "Spec gives exact commands and expected outcomes: pnpm test 43 files/321 tests, pnpm typecheck exit 0, pnpm lint exit 0, pnpm build exit 0, pnpm test:e2e (or E2E_SKIP_BUILD=1 pnpm test:e2e after build) with 44 passed/0 skipped, UX report 60 entries/474 checks/0 failed/0 stale baselines, and .e2e/ux-report.json inspection assertions including baselines.stale empty and matched 276 records with no ux-359 ids; optional targeted ux-invariants run 11 passed."
+    },
+    {
+      "id": "no-design-decisions",
+      "status": "pass",
+      "evidence": "Spec follows the approved scope revision 1 and adds no product, scope, or behavior decisions. Component test is explicitly excluded per Chris's 2027-01-02 choice and plan revision. No spec-stage gaps were found; challenge round 1 F1 (matched baseline count wording) was fixed in round 2 pass/confidence 93. No plan gap was silently decided."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Removing DaisyUI indicator from the card root drops display:inline-flex and width:max-content, and card geometry should stay unchanged because the card is a flex item sized by its basis-* classes.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e across the eight UX viewports and inspect watch-list and event card geometry during implementation; stop if widths or poster bounds change."
+    },
+    {
+      "text": "The matched baseline count after removing the two #359 records is 276 derived from 278 matched baselines at main aafd5ca, assuming no other branch changes.",
+      "impact": "low",
+      "validation": "Run pnpm test:e2e and inspect .e2e/ux-report.json baselines.matched and baselines.stale after the baseline deletion."
+    },
+    {
+      "text": "pnpm test:e2e needs the deterministic Playwright/Postgres/Chromium harness (Docker/testcontainers and installed Chromium).",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e during implementation; stop and report the blocker if the harness cannot run."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context spec challenge round 2 passed all 10 spec checklist ids with confidence 93 and no findings after fixing round 1 F1 (matched-baseline count wording). Evidence tested includes issue #359, active review-1 plan, plan challenge round 2 pass at 94, Card.vue lines, baselines records, README line, manifest/invariants/ux specs, check-e2e-results script, vitest config, package scripts, verify-change-363 counts, and worktree HEAD fcde4da. No audits are missing. Risks left open: dropping .indicator was not browser-rendered during spec; 276 matched-baseline expectation not suite-verified; no component class test by approved scope; e2e depends on Docker/Postgres/Chromium harness; post-release Manual QA remains. What would raise confidence: run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e during implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Spec approval was required before implementation; Chris replied approve on 2027-01-02.",
+      "Runtime geometry, build, and e2e verification remain implementation-stage checks."
+    ]
+  },
+  "metrics": {
+    "spec.test_cases": 7,
+    "spec.touchpoints": 4,
+    "spec.confidence": 93,
+    "spec.audits_missing": 0,
+    "spec.gaps": 0
+  }
+}

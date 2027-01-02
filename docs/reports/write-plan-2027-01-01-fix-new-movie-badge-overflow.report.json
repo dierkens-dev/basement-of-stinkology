@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "docs/plans/2027-01-01-fix-new-movie-badge-overflow.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #359 via authenticated gh. Ticket has clear Problem, Intended outcome, Evidence, Constraints, Done criteria, Source artifact `None`, Manual QA, and Follow-up sections. Validated as a direct ticket with no source artifact checks required. Read AGENTS.md, docs/agents/issue-tracker.md, docs/agents/ui-guidelines.md, .agents/skills/primitive-first-ui/SKILL.md, GLOSSARY.md, docs/adr, relevant code, tests, and worktree state. Checked docs/plans and docs/reports: no existing #359 plan or reports. Recorded stage plan on #359 with branch feat/359-new-movie-badge-overflow and worktree .worktrees/feat/359-new-movie-badge-overflow."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified src/components/movie/Card.vue:16-35, three card callers (src/pages/users/me/watch-list.vue:63-68, src/pages/users/me/default-watch-list.vue:28-33, src/pages/events/[slug].vue:228-234 and :337-344), DaisyUI 5.8.3 node_modules/daisyui/components/indicator.css translate rule, test/e2e/ux/manifest.ts:313-322, test/e2e/ux/viewports.ts, test/e2e/ux/invariants.ts:206 and :440-511, test/e2e/ux/baselines.ts:3394-3426, test/e2e/ux-invariants.spec.ts:61-92, test/unit/ux-baselines.spec.ts, test/component setup, test/e2e/README.md:141, scripts/check-e2e-results.mjs:93-94, docs/agents/ui-guidelines.md:68-78, docs/reports/verify-change-363-ux-audit-suite.report.json, CHANGELOG.md:5, tag v1.5.32, and worktree HEAD aafd5ca. Ran pnpm test in the worktree: 43 files / 321 tests passed."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "No human product, scope, behavior, or hard-to-reverse decisions were open. The ticket settles badge containment, hash behavior, preserved controls, and viewport expectations. All routine reversible choices are recorded in Decisions: absolute top-2 right-2 z-10 inset badge inside the relative card, drop indicator/indicator-item instead of overriding translate, remove both #359 baselines and update the README current-debt sentence, add a component test, no new primitive, and no glossary or ADR edits. No grilling question round was needed."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Plan at docs/plans/2027-01-01-fix-new-movie-badge-overflow.md has frontmatter date 2027-01-01, active status after explicit approval, and sections Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices (1 vertical slice), Risks and stop points, and Open questions."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Fresh-context plan challenge round 3 passed with confidence 88 and no findings after resolving round 1 and round 2 findings (caller citation, baseline-removal rule citation, validation counts citation, README current-debt update, and invariants line citations). The plan compares removing indicator classes with translate overrides, overflow clipping, page padding, badge relocation, and a duplicate Cypress spec, and covers one template edit, baseline and README updates, and one component test."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written. The new badge is ordinary UI copy and the class fix is routine and reversible; GLOSSARY.md was unchanged and docs/adr was unchanged. No unconfirmed durable docs were created."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Removing DaisyUI indicator from the card root drops display:inline-flex and width:max-content, and card geometry should stay unchanged because the card is a flex item sized by its basis-* classes.",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e across the eight UX viewports and inspect watch-list and event card geometry during implementation; stop if widths or poster bounds change."
+    },
+    {
+      "text": "The new movie-card component test may need a NuxtImg stub from test/component/support/nuxt-stubs.ts.",
+      "impact": "low",
+      "validation": "Run pnpm test after adding test/component/movie-card.spec.ts and adapt the stub usage to the existing component test pattern."
+    },
+    {
+      "text": "pnpm test:e2e needs the deterministic Playwright/Postgres/Chromium harness (Docker/testcontainers and installed Chromium).",
+      "impact": "medium",
+      "validation": "Run pnpm test:e2e and inspect .e2e/ux-report.json for watch-list-viewer-hash across all viewports with zero failed, unbaselined, and stale checks."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 3 passed with confidence 88 and no findings after fixing round 1 findings F1-F3 and round 2 findings F1-F2. Evidence tested includes issue #359, Card.vue, DaisyUI indicator CSS, all card callers, UX manifest viewports and invariants, baseline records, README baseline debt guidance, stale-baseline post-check, verify-change-363 counts, CHANGELOG/tag v1.5.32, and component test setup. No audits are missing. Risks left open: dropping .indicator's inline-flex/width:max-content layout effect was not browser-rendered during planning; the component test may need a NuxtImg stub; e2e needs the Docker/Postgres/Chromium harness; add-movie flow and manual QA were not rerun. What would raise confidence: run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e across the eight viewports during implementation. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Plan approval is required before write-spec; Chris approved the plan on 2027-01-01.",
+      "Runtime geometry, component test, and e2e verification remain implementation-stage checks."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 0,
+    "plan.rounds": 0,
+    "plan.confidence": 88,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
