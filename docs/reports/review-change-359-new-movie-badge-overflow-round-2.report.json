@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "skill": "review-change",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "feat/359-new-movie-badge-overflow",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "head-match",
+      "status": "pass",
+      "evidence": "Reviewed full code head commit 8b7d83ae1bb11ac6a9cd0e72136d901b7e0d95da on branch feat/359-new-movie-badge-overflow. Later commit f4f73bd only adds docs/reports/implement-ticket-359-new-movie-badge-overflow-review-1.report.json; working tree clean."
+    },
+    {
+      "id": "plan-spec-checkers",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md challenge report round 1 pass/proceed confidence 93 zero findings/audits; active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow-review-1.md challenge report round 1 pass/proceed confidence 93 zero findings/audits. Review round 1 F1 fix and F2-F4 deferral align with Chris's Option A approval."
+    },
+    {
+      "id": "lenses-run",
+      "status": "pass",
+      "evidence": "All four default lenses ran in fresh contexts on round 2: behavior-and-plan-conformance, architecture-and-maintainability, tests-and-edge-cases, security-and-data-safety. All four returned zero findings."
+    },
+    {
+      "id": "judge",
+      "status": "pass",
+      "evidence": "Fresh-context judge verified ticket #359, active plan/spec and challenge reports, round 1 review, both implementation reports, git history, full branch code diff, built CSS, .e2e/ux-report.json, and .e2e/results.json. Judge returned verdict pass, overall confidence 93, zero accepted findings, zero rejected findings, zero missing audits, and no human review required."
+    },
+    {
+      "id": "judge-rejections",
+      "status": "pass",
+      "evidence": "No lens or judge findings were raised, so nothing was rejected; round 1 duplicate architecture/security F1 remains merged in the round 1 record."
+    },
+    {
+      "id": "behavior-and-plan-conformance",
+      "status": "pass",
+      "evidence": "Lens clean. Code head 8b7d83a meets plan review-2 and spec review-1 and stays in approved scope. Diff changes only Card.vue badge class in review-fix delta, retains root indicator removal, baseline deletion (276 records no issue 359), README:141 current-debt update; F1 layering fix verified, previous fixes retained, F2-F4 deferral matches Option A, .e2e/ux-report.json matches expected counts and zero badge violations."
+    },
+    {
+      "id": "architecture-and-maintainability",
+      "status": "pass",
+      "evidence": "Lens clean. Badge remains local to movie/Card.vue; z-[1] sits below fixed z-10 navbar/actions and matches repo z-[1] dropdown pattern and prior indicator-item z-index 1; pointer-events-none safe for inert presentational text; root indicator removal safe under Tailwind preflight flex sizing; no duplication or boundary violations."
+    },
+    {
+      "id": "tests-and-edge-cases",
+      "status": "pass",
+      "evidence": "Lens clean. All five spec test cases satisfied: Card.vue class and built CSS rules z-[1] z-index 1/pointer-events-none; one-off scrolled layering check fails on z-10 and passes on new class; .e2e/ux-report.json schema 1 ux-audit 60 entries 474 checks summary passed 258/baselined 216/failed 0, stale [], matched 276 no ux-359, issues only [370,371,372,373], zero badge violations; .e2e/results.json expected 44, skipped 0, unexpected 0, flaky 0; unit/invariant tests green; no test passes for wrong reason."
+    },
+    {
+      "id": "security-and-data-safety",
+      "status": "pass",
+      "evidence": "Lens clean. No auth, input, permission, secret, data, migration, or concurrency surface changed. z-[1] below z-10 chrome and pointer-events-none prevent click interception; baseline deletion exactly two #359 records and no other issue records altered; report/docs contain no secrets."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Review-1 advisories F2-F4 remain deferred under Chris's Option A approval and are covered by ticket Manual QA/follow-up rather than new automated tests.",
+      "impact": "low",
+      "validation": "Manual QA at 320, 375, 768, and 1280px covers badge absence with no hash/isNew, top-right placement, and null-poster card behavior after release."
+    },
+    {
+      "text": "The one-off Playwright scrolled layering check is verification evidence and is not committed as a test file per approved scope.",
+      "impact": "low",
+      "validation": "Implementation report records pre-fix failure on z-10 and post-fix pass on z-[1] pointer-events-none; built CSS confirms rules."
+    },
+    {
+      "text": "Gate artifact hashes recorded in sdlc status use CLI normalization that removes frontmatter status lines, while checker reports hash raw file text; differing hex values are expected and not drift.",
+      "impact": "low",
+      "validation": "Inspected artifactSha256 in skills CLI; current plan and spec shapes match approved final content and verified by judge."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context round 2 review with four lenses plus judge on code head 8b7d83ae1bb11ac6a9cd0e72136d901b7e0d95da. All four lenses returned zero findings; judge returned pass with confidence 93, zero accepted/rejected findings, zero missing audits, no human review required. Evidence tested includes issue #359, plan review-2 and challenge pass at 93, spec review-1 and challenge pass at 93, review round 1 report, both implementation reports, code diff aafd5ca..8b7d83a and review-fix delta 2ef0a4b..8b7d83a, built CSS rules, .e2e/ux-report.json 60/474 summary 258/216/0 stale [] matched 276 no #359 issues [370-373] zero badge violations, .e2e/results.json 44 expected 0 skipped unexpected flaky, and one-off scrolled Playwright pre/post evidence. Residual low risks: F2-F4 coverage deferred by approved Option A (manual QA/follow-up); layering fix has no committed automated guard (accepted per plan/spec); concurrent #364 branch appends #371 baselines and may need rebase check; artifact hash hex differences explained by CLI frontmatter normalization. What would raise confidence: post-release Manual QA and optionally follow-up tickets for F2/F4 assertions. Calibration uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "review.round": 2,
+    "review.lenses": 4,
+    "review.findings_reported": 0,
+    "review.findings_accepted": 0,
+    "review.findings_rejected": 0,
+    "review.confidence": 93,
+    "review.audits_missing": 0,
+    "review.escalations": 0
+  }
+}
