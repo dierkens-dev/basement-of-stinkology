@@ -20,7 +20,7 @@ defineProps({
   >
     <span
       v-if="isNew"
-      class="badge badge-primary badge-lg absolute top-2 right-2 z-10"
+      class="badge badge-primary badge-lg absolute top-2 right-2 z-[1] pointer-events-none"
       data-cy="movie-new-badge"
       >new</span
     >
