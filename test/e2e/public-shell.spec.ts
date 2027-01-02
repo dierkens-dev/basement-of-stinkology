@@ -1559,6 +1559,7 @@ test("keeps signed-in drawer reachable on short viewports", async ({
         innerHeight: window.innerHeight,
         left: rect.left,
         right: rect.right,
+        sideWidth: Math.round(rect.width),
         clientWidth: root.clientWidth,
         panelLeft: panelRect.left,
         panelRight: panelRect.right,
@@ -1590,6 +1591,7 @@ test("keeps signed-in drawer reachable on short viewports", async ({
     expect(metrics.bottom).toBe(metrics.innerHeight);
     expect(metrics.left).toBeGreaterThanOrEqual(0);
     expect(metrics.right).toBeLessThanOrEqual(metrics.clientWidth);
+    expect(metrics.sideWidth).toBe(metrics.clientWidth);
     expect(metrics.panelLeft).toBeGreaterThanOrEqual(0);
     expect(metrics.panelRight).toBeLessThanOrEqual(metrics.clientWidth);
     expect(metrics.panelWidth).toBe(metrics.minWidth);
