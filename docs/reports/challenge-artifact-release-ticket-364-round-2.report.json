@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "Release readiness for ticket #364",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "release-contract",
+      "status": "pass",
+      "evidence": "Read revised release plan docs/releases/2027-01-02-playwright-parity.md lines 1-60 in full (raw sha256 d5ea2447c04788cf70fc58bf0bdc6675daa47cbb42453f404ba01ebae8585419), docs/agents/release.md lines 1-24 (sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1), docs/agents/issue-tracker.md, ticket #364 via gh (OPEN, stage:release), workflows main.yml (sha256 dadbcf6a66501d3ce08227c43a4bce6b1d8127a54280a332619eb7498b446bdc), pull_request.yml (sha256 39222467319b7cda44c177d75a948d56c6f3a111fdfce1ee25d8f3609b635635), version_tag.yml (sha256 fc0f6617233e2af507871c6e045bfeb2132dbeea8cd25c3b522982a7fefea8a4), and infrastructure/app/compute/web-cloud-run.ts. Plan matches contract: main merge runs Test/E2E/Deploy Development; tag v1.5.33 matches v[12].[0-9]+.[0-9]+ and runs Migrate Production, Deploy Production, Publish Release Notes; no flags/canary; rollback line 36 matches release.md:15; 24h follow-up matches release.md:24; no-changelog expectation matches release.md:13 and version_tag.yml skip warning; post-release readbacks cover release.md:18-22 with recorded residuals. Anchors verified: remote main aafd5caaec231b81bd5375c49ca09755f2bdbf3e equals local main and base; v1.5.32 tag peels to aafd5ca; v1.5.33 absent locally, remotely, and in GitHub Releases; branch feat/364-playwright-parity HEAD f4c766bf82dca0d5046327a127421ddeceea1718 descends from code head 64dd86783dd9dcc49abc854d68e8ab185b1c8c7a and validated head ab718a5786ab1c2463c009464bfcb24752c742bb; delta ab718a57..HEAD is only docs/reports/verify-change-364-playwright-parity.report.json; branch scope has no prisma, infrastructure, .github, or nuxt.config.ts changes."
+    },
+    {
+      "id": "release-prerequisites",
+      "status": "pass",
+      "evidence": "Active plan docs/plans/2027-01-02-playwright-parity-review-1.md raw sha256 2b6af16a1f839c74869e5dd13767ce240e377b5ab9fa452b7243f16a212642c6 and status-normalized sha256 410c4a68cf1d39b474fdc3144562f968005582ae9a0e59d023dc40ad17088871 match ticket artifact record; plan challenge round 3 report 828ed6595812b7e44ad56d48083f21563dcdc45db398401c76230b9c00301ee1 pass/proceed confidence 86, 0 findings, 0 missing audits. Active spec docs/specs/2027-01-02-playwright-parity-review-1.md raw sha256 2d937e84930c7547970672524bc67133fa3290ec5a83e64649b73c38f321a40d and status-normalized sha256 d6860822819f1a3539e23cdf012ab016ca4f259367a508fa562e1178800352ba match ticket artifact record; spec challenge round 4 report 510b8f87d0977e68004e8cf3576414616b2762933e05bc50c58356b206a8559b pass/proceed confidence 88, 0 findings, 0 missing audits after human-authorized round beyond cap (round 3 cap escalation recorded in write-spec report and round 4 humanReview). Review round 2 docs/reports/review-change-364-playwright-parity-round-2.report.json sha256 4aa0c3d0c5da08a89f0162a8c51447eefd15e331b9e201268836ec66259b999f matches ticket record: pass/proceed confidence 91, 0 missing audits, 3 low advisory architecture notes outside required scope, code head 64dd8678. Validation docs/reports/verify-change-364-playwright-parity.report.json sha256 05049d4c98876d0799f8be7e74cd1df26b358583ed6d7bce5443475d33f481c9 matches ticket record: pass/proceed confidence 94 at validated commit ab718a57, 18 checks, 0 failed, 6 criteria verified, 1 manual-QA documentation confirmation, 0 missing audits. Static read-only node scripts/check-e2e-results.mjs exits 0 with 221 passed/0 skipped and UX 60 entries/474 checks/0 failed/0 stale baselines from existing .e2e files. Manual QA items are documented boundaries in test/e2e/README.md:165-167 and docs/agents/release.md:19; no physical-device run claimed. sdlc status --ticket 364 --json shows stage release, blocked null, gates plan/spec/implement/review/validate pass, heads implemented/reviewed 64dd8678, validated ab718a57, cleanup null, release approval null expected before step 6."
+    },
+    {
+      "id": "release-migrations",
+      "status": "pass",
+      "evidence": "git diff --name-only aafd5caaec231b81bd5375c49ca09755f2bdbf3e...64dd86783dd9dcc49abc854d68e8ab185b1c8c7a -- prisma infrastructure nuxt.config.ts is empty. Production source delta is limited to src/server/api/admin/users/index.post.ts (P2002 duplicate invite returns 400 form error before create/email), src/server/api/movies/log.post.ts (existing viewing returns 409 before provider fetch/create), and src/pages/events/[slug].vue (onMounted/watcher route.hash hydration state). No schema, migration, seed, auth-rule, or data change exists; plan lines 16, 34, 36, 49 and 59 state no migration and no migration rollback caveat. version_tag.yml Migrate Production still runs pnpm prisma migrate deploy and is expected to report no pending migrations; stop point line 59 covers unexpected migration."
+    },
+    {
+      "id": "release-config",
+      "status": "pass",
+      "evidence": "Branch diff modifies package.json only to remove e2e/cypress scripts and cypress devDependency, pnpm-workspace.yaml only to remove cypress from onlyBuiltDependencies, pnpm-lock.yaml with no added package keys (75 cypress-only keys removed plus debug@4.4.3 re-hoisting), .dockerignore/.gitignore/eslint.config.mjs only to remove Cypress entries, scripts/check-e2e-results.mjs only EXPECTED_TESTS 221, and current docs (.agents/skills/primitive-first-ui/SKILL.md, README.md, docs/agents/release.md) to Playwright-only. No .github workflow, infrastructure/Pulumi, nuxt.config.ts, runtime env, secret, IAM, feature flag, or production test route change exists. src/pages/dev/ui.vue still throws 404 when not import.meta.dev and validation recorded built-server /dev/ui 404. src/server/api/auth/[...].ts configures credentials, email, and conditional Google provider consistent with planned google/credentials/email readback. No secret values were read or emitted."
+    },
+    {
+      "id": "release-rollout",
+      "status": "pass",
+      "evidence": "Plan lines 13-16, 29-38, 40-53 and 57-60 define a staged flagless rollout: park untracked release plan, preflight allowing only expected untracked readiness reports, commit readiness reports, push ticket branch via HTTPS, open PR with Refs #364 and no closing keyword, wait PR checks, squash merge with --match-head-commit, watch Main Test/E2E/Deploy Development to dev, add release plan through docs-only PR and watch Main again, verify dev, request explicit separate Chris production approval, create/push annotated tag v1.5.33 on verified main, watch Version Tag Migrate/Deploy/Publish Release Notes, verify production readbacks/logs, record release report/follow-up/cleanup. No traffic-splitting or canary configuration exists in repo; Cloud Run production traffic changes on successful deploy; disable path is contract rollback. Exact action details verified under release-actions."
+    },
+    {
+      "id": "release-rollback",
+      "status": "pass",
+      "evidence": "Plan line 36 matches docs/agents/release.md:15: dev rollback reverts feature merge commit on main to redeploy dev; production rollback reverts release commit(s) on main and pushes next patch tag (for example v1.5.34) to redeploy production, or routes Cloud Run production traffic to previous revision after owner confirmation. No migrations or data changes exist, so rollback has no migration caveat and loses no data. Stop points lines 57-60 cover pre-push/merge dirty tree/base-tag mismatch/readiness failure/workflow or PR check failure, pre-tag dev/readback/log/docs-PR/main-workflow/approval failure, post-tag migration/deploy/release-notes/readback/log failure with human retry/rollback decision, and keeping #364 open until 24h follow-up or explicit risk acceptance."
+    },
+    {
+      "id": "release-observability",
+      "status": "pass",
+      "evidence": "Plan lines 37, 48 and 50 now define workflow job conclusions (Pull Request Test/E2E/Preview Development; Main Test/E2E/Deploy Development; Version Tag Migrate/Deploy/Publish Release Notes), E2E ux-audit-report artifact 221/0 and UX 60/474/0 failed/0 stale, dev/prod readbacks for /, /faq, /privacy, /changelog containing v1.5.32, /sign-in, /install, missing path 404 public shell, /dev/ui 404, /api/auth/providers credentials/email/google; signed-out / markers data-cy=\"public-sign-in\" href=\"/sign-in\" and data-cy=\"public-footer-faq\" href=\"/faq\"; /faq data-cy=\"faq-page\" and FAQ content/links; if local configured browser credentials are available signed-in / data-cy=\"home-hub\" and signed-in FAQ links data-cy=\"nav-faq-desktop\" and data-cy=\"signed-in-footer-faq\", otherwise recorded accepted residual backed by CI E2E and local Playwright coverage; Cloud Run service names bos-web-service-180a962 (dev) and bos-web-service-a1b0a08 (production) revisions/traffic and ERROR/5xx logs; GitHub Release v1.5.33 absent with skipped-release warning. Source markers verified in PublicHeader.vue:93,103, PublicFooter.vue:10, faq.vue:25, HomeHub.vue:107, layouts/default.vue:152,259; service names match prior verified repo evidence/docs. Plan explicitly records deployed changed-flow residual (duplicate-log 409, duplicate-invite 400, events hydration, member flows verified by local Playwright/CI E2E rather than credentialed production mutations, relying on public readbacks, logs, and recorded acceptance) in lines 37, 48, 50 and 52, resolving round 1 F3 with residual risk noted in uncertainty."
+    },
+    {
+      "id": "release-notes",
+      "status": "pass",
+      "evidence": "Plan line 25 records no CHANGELOG section for v1.5.33 with expanded rationale: approved spec explicitly states no release notes change; Chris approved plan option A on 2027-01-02 and the review-fix spec on 2027-01-02 (ticket record approvals plan 2027-01-02T01:15:46Z and spec 2027-01-02T03:20:47Z, spec line 286); branch is a Playwright/Cypress test migration plus two small guard responses reusing existing inline copy (Couldn't invite this user. Try again.; Couldn't log this movie. Try again.) and an events-page hydration fix removing a console mismatch while keeping the existing new-movie badge, with no new member-facing feature, screen, or copy; Publish Release Notes is expected to skip with summary warning and /changelog remains v1.5.32; release approval overview will explicitly restate this skipped-notes rationale and require Chris to approve the release including no changelog entry. CHANGELOG.md remains unchanged with top v1.5.32 (sha256 ed7d3d2b96db0959ab657e307c37b8cd80b08711deea4380cbc0f4db4e901aae), and version_tag.yml skips publishing with summary warning when no matching section exists. This matches contract release.md:13 and the round 1 F4 no-section rationale-plus-human-acceptance path; no-section human acceptance remains recorded at release approval/report."
+    },
+    {
+      "id": "release-actions",
+      "status": "pass",
+      "evidence": "Verified environment and commands statically: temp dirs bos-364-release-docs, bos-364-release-plan, bos-364-post-release absent; docs/reports is real directory in worktree and main checkout with destination absent; main checkout /Users/chris/Code/Personal/basement-of-stinkology is on main aafd5ca with no collision at docs/reports/release-change-2027-01-02-playwright-parity.report.json; branch docs/364-release-plan absent; no open PR; gh 2.103.2; global commit.gpgsign true and core.hooksPath .husky, so -c commit.gpgsign=false -c core.hooksPath=/dev/null overrides are appropriate; HTTPS push/fetch URL overrides, tag.gpgSign=false, and full node /Users/chris/Code/Personal/skills/dist/cli.mjs paths used. Round 1 findings fixed: step 1 line 44 moves release plan then allows only expected untracked docs/reports/challenge-artifact-release-ticket-364-round-*.report.json and defers clean tree to step 2 line 45; step 4 line 47 includes explicit worktree add, mkdir/cp source/destination, git add, commit, DOCS_HEAD, push, PR merge, fetch/MAIN_SHA, and cleanup git worktree remove --force plus branch -D; step 7 lines 52-53 include exact report path, sdlc record --stage follow-up --release-report ... --release-commit \"$MAIN_SHA\", worktree --remove feat/364-playwright-parity --merged-head \"$BRANCH_HEAD\", absence/fallback cp/worktree remove/branch -D, cleanup-pending exact CLI, detached post-release worktree creation, preserved report mkdir/cp, removed status record, status verification, follow-up report cp, and temp worktree removal. CLI source confirms release-readiness requires recorded approval plus future followUpDue and latest round report, evidenceOnlyDelta allows only docs/reports after validated head, release-completion validates release-change report with exact subject ticket #364, all checks pass, confidence >=80, audits_missing 0, and release-result check, worktree --remove matches worktree branch head to --merged-head and moves untracked docs/reports/*.report.json to main. Operator-supplied placeholders <n>, <pr>, <temp-body>, and <ISO-8601 future timestamp> follow prior accepted release plans; no action defect found."
+    },
+    {
+      "id": "release-follow-up-window",
+      "status": "pass",
+      "evidence": "Plan line 38 sets 24 hours after production Deploy Production completion, with immediate post-deploy check and +23h reminder, keep #364 open at stage follow-up until pass or explicit human risk acceptance, matching docs/agents/release.md:24. Step 6 records future --follow-up-due with release approval; step 7 line 52 schedules 24h production-follow-up automation at Deploy Production completion +23h (due +24h) to operate from clean post-release worktree; line 53 creates detached post-release worktree at MAIN_SHA with preserved release report, records removed/cleanup-pending state, and stop point line 60 forbids closing #364 before follow-up or explicit risk acceptance. Recorded followUpDueAt recorded before deploy may drift from actual deploy completion +24h because automation is scheduled from deploy completion; low-impact assumption recorded."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "This fresh round 2 challenge was static and read-only: it did not rerun pnpm test, typecheck, lint, build, Playwright E2E, install packages, or live dev/production readbacks, and did not modify code, release plan, docs, or tracker state except writing this report. It relied on the passing validation report, committed review/validation evidence, workflows, source diffs, existing .e2e report files checked by scripts/check-e2e-results.mjs, and read-only git/gh/sdlc state.",
+      "impact": "medium",
+      "validation": "PR Test/E2E/Preview Development, Main Test/E2E/Deploy Development for both merges, Version Tag Migrate/Deploy/Publish Release Notes, and dev/production readbacks/logs rerun checks after release plan and readiness-report commits."
+    },
+    {
+      "text": "Round 1 findings F1-F5 are verified fixed in the revised release plan: preflight tolerates expected untracked readiness reports and asserts clean tree after committing them; docs-only PR step contains explicit mkdir/cp/git add/commit/push and cleanup commands; post-release checks cover signed-out Sign in link, FAQ markers, signed-in home/FAQ markers where credentials are available plus recorded residuals; no-changelog rationale cites approved spec/human approval and release approval restatement; step 7 post-release report/cleanup/follow-up commands use exact paths and CLI invocations.",
+      "impact": "medium",
+      "validation": "Execute steps 1-7 exactly as written and record resulting hashes, job conclusions, readbacks, residuals, and cleanup state in the release report and ticket follow-up."
+    },
+    {
+      "text": "No-changelog decision for v1.5.33 relies on the expanded non-notable rationale plus human acceptance of the approved spec (which records no release notes change) and explicit release approval restatement requiring Chris to approve the release including no changelog entry; Publish Release Notes skip warning and /changelog remaining at v1.5.32 are expected and checked.",
+      "impact": "low",
+      "validation": "Release approval overview restates the skipped-notes rationale and records Chris approval including no changelog entry; release report and production checks confirm skipped summary and /changelog v1.5.32."
+    },
+    {
+      "text": "Signed-in deployed browser checks and deployed changed-flow checks rely on local browser credentials availability or recorded accepted residual backed by CI E2E 221/0 and local Playwright; the residual acceptance must be recorded in dev/production verification evidence and the release report/approval rather than claimed as a deployed mutation check.",
+      "impact": "medium",
+      "validation": "If credentials are available, run signed-in / and /faq checks on dev and production; otherwise record the named residual and Chris release approval in the release report release-approval and release-action evidence."
+    },
+    {
+      "text": "Step 6 records release approval with a future --follow-up-due placeholder before Deploy Production, while step 7 schedules 24h automation at Deploy Production completion +23h (due +24h). Recorded followUpDueAt may not equal actual deploy completion +24h; release-readiness only requires due later than approvedAt, and automation schedule governs actual follow-up window.",
+      "impact": "low",
+      "validation": "Optionally update followUpDueAt after production deploy with sdlc record at stage release using deploy completion +24h before recording release completion; confirm followUp.dueAt in status readback."
+    },
+    {
+      "text": "The ticket branch merges by squash, so branch HEAD will not be an ancestor of main; sdlc worktree --remove matches worktree head directly to --merged-head and release-completion validates cleanup head as a docs/reports-only descendant of validated head. Main checkout local main remains at aafd5ca while origin/main advances after fetches; cleanup commands use MAIN_SHA and git worktree/branch removal without requiring main checkout checkout.",
+      "impact": "low",
+      "validation": "Keep BRANCH_HEAD captured after step 2 unchanged; pass it to worktree --remove; verify heads.cleanup equals BRANCH_HEAD and status reports worktree removed/cleanup removed."
+    },
+    {
+      "text": "Exact release status readbacks after release remain future work: clean post-release automation executes from detached MAIN_SHA worktree, release report moved to main checkout docs/reports, and #234-#255 spec-link closure occurs after CI pass per mapping; #364 remains open through 24h follow-up or explicit risk acceptance.",
+      "impact": "low",
+      "validation": "Record release report and follow-up automation schedule at production deploy completion; verify status cleanup removed and issue closure readback after follow-up pass or explicit risk acceptance."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "medium",
+    "basis": "Tested evidence: read revised release plan docs/releases/2027-01-02-playwright-parity.md lines 1-60 in full (raw sha256 d5ea2447c04788cf70fc58bf0bdc6675daa47cbb42453f404ba01ebae8585419), docs/agents/release.md (sha256 52108556f7840a5d584ff9e06ef96aa73d97364908a8ce8284864326c54f01c1), docs/agents/issue-tracker.md, ticket #364 body/labels/stage state and sdlc status via read-only gh/node, active plan and spec with raw and status-normalized hashes matching ticket records, plan round 3 and spec round 4 challenge reports, review round 2 and validation reports with hash matches, CHANGELOG.md, all three workflows, branch diff/scope including three production source files and Cypress removal diffs, package/lock diff no added package keys, source markers and auth/dev-ui routes, existing .e2e report files via scripts/check-e2e-results.mjs (221/0, UX 60/474/0/0), remote/local base/tag/ref state, missing v1.5.33 tag/release, worktree list, temp path absence, docs/reports containment and destination absence, main checkout status and report collision absence, docs branch absence, no open PRs, gh/CLI versions, and skills CLI source for release-readiness, release-completion, evidenceOnlyDelta, worktree remove/report moves, and report schema. Supported findings: none remain; F1-F5 fixes verified. No audits missing. Risks left open: PR/Main CI on new head; docs-only release-plan PR sequence; dev deploy/readbacks/logs; optional signed-in dev/prod browser checks or recorded residual; deployed changed-flow residual acceptance via CI/local rather than deployed mutations; explicit separate production approval, tag push, and Version Tag migrations/deploy/skipped-release jobs; production readbacks/logs and GitHub Release skip-warning verification; post-release report move/worktree cleanup/automation/24h follow-up and #234-#255 closures; and this static check did not rerun tests/build or live environments. What would raise confidence: execute steps 1-7 with exact outcomes, record signed-in/residual acceptance and approval in release report, verify CI E2E 221/0 with UX 60/474/0-stale artifact on both main merges, and complete 24h follow-up readbacks.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": [
+      "Clean pass with confidence 88: all ten release checklist checks pass, zero findings remain, no check is not_run, and zero audits are missing.",
+      "Round 1 findings F1-F5 are verified fixed in the revised plan; production approval and any signed-in/deployed-flow residual acceptance remain separately required at step 6."
+    ]
+  },
+  "metrics": {
+    "challenge.round": 2,
+    "challenge.confidence": 88,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 8,
+    "challenge.audits_missing": 0
+  }
+}
