@@ -3391,39 +3391,6 @@ export const UX_BASELINES: readonly UxBaselineRecord[] = [
       "Standalone control touch target debt tracked by #371 until the control reaches 44x44.",
   },
   {
-    id: "ux-359-watch-list-viewer-hash-container-bounds-c346847d",
-    entry: "watch-list-viewer-hash",
-    viewports: [
-      "320x568",
-      "360x640",
-      "375x812",
-      "375x667",
-      "768x1024",
-      "1024x768",
-      "1099x800",
-      "1280x800",
-    ],
-    invariant: "container-bounds",
-    target: '[data-cy="movie-new-badge"]',
-    issue: 359,
-    issueUrl:
-      "https://github.com/dierkens-dev/basement-of-stinkology/issues/359",
-    reason:
-      "Watch-list new badge overflow debt tracked by #359 until the badge stays inside the card and viewport.",
-  },
-  {
-    id: "ux-359-watch-list-viewer-hash-page-overflow-0677d229",
-    entry: "watch-list-viewer-hash",
-    viewports: ["320x568", "360x640", "375x812", "375x667"],
-    invariant: "page-overflow",
-    target: '[data-cy="movie-new-badge"]',
-    issue: 359,
-    issueUrl:
-      "https://github.com/dierkens-dev/basement-of-stinkology/issues/359",
-    reason:
-      "Watch-list new badge overflow debt tracked by #359 until the badge stays inside the card and viewport.",
-  },
-  {
     id: "ux-371-watch-list-viewer-hash-touch-target-e12a44f5",
     entry: "watch-list-viewer-hash",
     viewports: ["1280x800"],
