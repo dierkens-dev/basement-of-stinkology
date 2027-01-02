@@ -1,6 +1,6 @@
 ---
 title: Fix new movie badge overflow on movie cards (scope revision 1)
-status: active
+status: superseded
 date: 2027-01-02
 Supersedes: docs/plans/2027-01-01-fix-new-movie-badge-overflow.md
 ---

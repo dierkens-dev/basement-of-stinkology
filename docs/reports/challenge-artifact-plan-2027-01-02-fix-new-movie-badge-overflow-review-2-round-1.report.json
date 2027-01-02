@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "skill": "challenge-artifact",
+  "skillVersion": "sha256:96d53125aeab936b68d01496837e6b05cd77348864a60268bf06318b90a6eb5e",
+  "subject": "docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "plan-ticket-fit",
+      "status": "pass",
+      "evidence": "Read issue #359 via read-only gh (OPEN, label stage:plan, title 'Fix new movie badge causing horizontal overflow on watch list cards', problem, intended outcome, constraints, done criteria, manual QA, follow-up; sdlc-state stage plan with lastTransitionReason recording review round 1 F1: z-10 badge ties fixed chrome, route back to plan for human-approved amendment, F2-F4 advisory). Plan sha256 7ce46046ed2a623c603ad50b3eba1f3a248fbade454d004848cfd9c5f6f24cd5. Plan preserves the ticket problem (DaisyUI indicator-item translate centers badge on corner and overhangs card/viewport), intended outcome (top-right badge without overhang, no horizontal page scroll at 320/375/768/1280px, hash badge behavior and card hover actions/removal links unchanged), constraints (no API/DB/schema/auth/navigation/dependency change; keep badge styling/placement/new behavior; no unrelated card layout/action change), and done criteria. The added layering outcome (badge below fixed z-10 chrome and click-through) comes directly from accepted review F1 and Chris's recorded 2027-01-02 Option A approval; the existing Playwright watch-list-viewer-hash layout assertions with both #359 baselines removed still satisfy 'Cypress or layout assertions cover the badge and page overflow'. No ticket constraint is dropped or broadened."
+    },
+    {
+      "id": "plan-approach",
+      "status": "pass",
+      "evidence": "Verified current branch Card.vue: root class 'shadow-xl relative basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4' (indicator already removed in 2ef0a4b) with data-ux-card; badge span v-if=isNew class 'badge badge-primary badge-lg absolute top-2 right-2 z-10' with data-cy=movie-new-badge. Review-fix changes badge class to 'badge badge-primary badge-lg absolute top-2 right-2 z-[1] pointer-events-none'. Layering reasoning verified against source: node_modules/daisyui/components/drawer.css gives .drawer-content only grid-row-start/grid-column-start/min-width:0 and .drawer only position:relative/grid, so no stacking context; src/layouts/default.vue:83-88 places fixed navbar 'navbar shadow bg-base-100 fixed z-10' before data-ux-main-content; fixed action containers use fixed z-10 at src/pages/users/me/watch-list.vue:42 and src/pages/events/[slug].vue:113 and :157; dropdowns use z-[1] at src/layouts/default.vue:123, :185 and src/components/PublicHeader.vue:38; DaisyUI indicator.css previously gave .indicator-item z-index:1. With z-index 1 the badge sits in the root stacking context below z-10 chrome; pointer-events-none makes the inert text click-through; z-index 1 keeps it above the non-positioned NuxtImg poster and z-auto card overlays. Tradeoffs (8px inset, dropping indicator inline-flex/max-content, stacking/pointer behavior, deferred F2-F4 coverage, no Cypress duplicate) and rejected alternatives (translate-none, indicator variables, overflow-hidden, move badge, page padding, Cypress, Vitest Vue support, static source test, keep z-10, omit z-index, pointer-events without lowering z-index, fold F2-F4) are recorded."
+    },
+    {
+      "id": "plan-evidence",
+      "status": "pass",
+      "evidence": "All cited facts resolve at worktree HEAD f2b730f6ed8fe437896964ebe9797d17d87631a5 (code head 2ef0a4b691d0cc5d5f756b4c18979b20fdbd8e21, main aafd5caaec231b81bd5375c49ca09755f2bdbf3e): Card.vue:16-35 current branch classes and data markers; default.vue:83-88 drawer-content and fixed navbar before main content, :123/:185 z-[1] dropdowns, PublicHeader.vue:38 z-[1]; watch-list.vue:42 fixed z-10 action, :10-24 isNewId onMounted/watch, :63-68 is-new expression; default-watch-list.vue:6 destructured hash and :28-33 is-new expression; events/[slug].vue:113/:157 fixed z-10 actions, :228-234 hash is-new plus overlay, :337-344 neither is-new nor slot; node_modules/daisyui/components/indicator.css 5.8.3 .indicator width:max-content/display:inline-flex/position:relative and .indicator-item z-index:1/translate 50% -50%/position:absolute; manifest.ts:313-322 watch-list-viewer-hash with h1 Watch List and movie-new-badge required; viewports.ts eight viewports 320x568, 360x640, 375x812, 375x667, 768x1024, 1024x768, 1099x800, 1280x800; invariants.ts:205-218 cards from visible [data-ux-card], :440-511 evaluateLayoutEvidence with page-overflow at :454-478 and card container-bounds at :497-511; ux-invariants.spec.ts:62-90 simulated #359 test; main baselines at aafd5ca had two issue:359 records at lines 3408/3420 (278 records total) and current branch baselines.ts has 276 records with no issue:359; .e2e/ux-report.json has 60 entries/474 checks/summary 258 passed, 216 baselined, 0 failed, baselines.stale [] and 276 matched, violations only issues [370,371,372,373] with zero movie-new-badge violations; test/e2e/README.md:141 now drops #359 and keeps the four linked audit tickets; scripts/check-e2e-results.mjs enforces counts, zero failed/stale, and no unbaselined violations (:93-94 stale failure); docs/agents/ui-guidelines.md:66,68-78 feature components and additive UX markers; vitest.config.ts plugins only vueJsx(); package.json has @vitejs/plugin-vue-jsx but not @vitejs/plugin-vue; test/component has no .vue imports; docs/reports/responsive-design-audit-2026-12-27.md has no badge/359 entry; docs/reports/review-change-359-new-movie-badge-overflow-round-1.report.json records F1 evidence at 375x568 including elementFromPoint reproduction and F2-F4; docs/reports/implement-ticket-359-new-movie-badge-overflow.report.json records 3-file change and verification. Built CSS in .output/public/_nuxt/entry.CstEZymP.css already contains .z-\\[1\\]{z-index:1}, .pointer-events-none{pointer-events:none}, and .z-10{z-index:10}. Active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow.md still records z-10 from the prior spec round; the plan records that state and routes the class change through normal stage flow, so the required spec fix revision is the next stage after plan approval per F1."
+    },
+    {
+      "id": "plan-decisions",
+      "status": "pass",
+      "evidence": "Decisions 1-7 are recorded with reasons and match the revision: Decision 1 updated to 'absolute top-2 right-2 z-[1] pointer-events-none' citing containment, below fixed chrome, prior indicator-item z-index 1 and repo z-[1] dropdown pattern, click-through; Decision 2 drop indicator/indicator-item; Decision 3 same-slice removal of both #359 baselines and README:141 sync with stale-baseline reason; Decision 4 no component test with Chris's 2027-01-02 human choice; Decision 5 no new primitive; Decision 6 no glossary/ADR; Decision 7 defer F2-F4 per Chris's Option A approval with manual QA scope. Rejected alternatives now include keep z-10, omit z-index, and pointer-events-none without lowering z-10, each with the F1 reason. No retired z-10 target remains in scope, target behavior, acceptance, or verification; z-10 mentions are historical repo facts, the implemented state, the rejected alternative, the class being replaced, and rollback."
+    },
+    {
+      "id": "plan-human-decisions",
+      "status": "pass",
+      "evidence": "Issue #359 settles product outcome and constraints. The review-fix revision explicitly records Chris's 2027-01-02 Option A approval for z-[1] pointer-events-none and for keeping F2-F4 out of scope (line 20, Decision 1 line 87, Decision 7 line 93, rejected alternatives line 105/108, open questions line 164), and the caller prompt confirms that approval. Issue sdlc-state lastTransitionReason confirms review F1 required routing back to plan for human-approved amendment. No new product, scope, behavior, or hard-to-reverse decision is silently assumed; remaining choices (inset utilities, baseline deletion, README sync, no shared primitive, no docs/ADR change) are routine reversible choices recorded as agent decisions. Open questions is None."
+    },
+    {
+      "id": "plan-behavior-paths",
+      "status": "pass",
+      "evidence": "Behavior and failure paths cover isNew true (badge rendered with new text, data-cy marker and updated classes), isNew false or no hash (no badge), null poster (NuxtImg absent, slot content renders, badge positioned on card root; F4 limitation deferred), viewer without editor actions, editor hover/focus bottom overlay and removal/edit links untouched with top-right badge not overlapping bottom bar, hash behavior across watch-list/default-watch-list/events callers, scrolled card under fixed chrome (z-[1] below z-10 navbar/actions, pointer-events-none click-through), badge over poster (z-[1] stays above non-positioned poster with stop condition if hidden), geometry regression from dropping indicator (stop and restore root layout), and no migration/state/persistence path. Stacking/pointer failure paths match the review F1 evidence and the approved CSS contract."
+    },
+    {
+      "id": "plan-slices",
+      "status": "pass",
+      "evidence": "One vertical slice delivers the observable outcome: badge fully inside the top-right card corner with no horizontal page scroll on phones and stays below fixed z-10 header/dropdown/action chrome without intercepting clicks, enforced by removing the two #359 baselines from the existing watch-list-viewer-hash UX audit entry. Slice scope explicitly includes changing badge z-10 to z-[1] pointer-events-none, retaining 2ef0a4b root indicator removal, baseline deletions, and README:141 current-debt update, with no component test/config/dependency/manifest/fixture/invariant changes. Behavior paths, acceptance criteria, verification, docs updates, Depends on None, and rollback/stop are explicit; independently verifiable and validly ordered."
+    },
+    {
+      "id": "plan-verification",
+      "status": "pass",
+      "evidence": "package.json scripts confirm test=vitest run (vitest config includes unit and component spec paths), typecheck=nuxi typecheck, lint=eslint ., build=nuxt build, test:e2e=playwright test && node scripts/check-e2e-results.mjs. Static count of 43 unit/component spec files and verify-change-363/implement-ticket reports ground the expected unchanged pnpm test 43 files/321 tests because no test files are added. check-e2e-results.mjs enforces counts, 0 failed, 0 stale baselines, and no unbaselined violations; removing the two #359 records leaves 276 matched baselines, matching the implementation report's 276 matched/0 stale. Plan inspects .e2e/ux-report.json across all eight viewports, checks removed baseline ids absent and no #359 issue records, keeps test/unit/ux-baselines.spec.ts and the simulated #359 invariant test, checks built CSS resolves .z-\\[1\\] to z-index 1 and .pointer-events-none to pointer-events none (both already present in current build output), and requires a scrolled browser check that badge paints under fixed z-10 chrome and does not intercept clicks. Because pointer-events-none makes elementFromPoint return underlying chrome by itself, paint-order confirmation also rests on the built CSS z-index 1 and no z-10 in Card.vue acceptance criteria, which properly covers F1. Static check did not rerun suites."
+    },
+    {
+      "id": "plan-risk",
+      "status": "pass",
+      "evidence": "Risks and stop points cover the new stacking and pointer regression (z-[1] must stay below fixed z-10 chrome and click-through while above poster; UX audit does not assert scrolled badge versus chrome so built CSS and scrolled browser check required; stop if hidden under poster, chrome covered, or interactions change), card layout regression from dropping .indicator display:inline-flex/width:max-content with stop/restore guidance, 8px inset visual choice, baseline/stale mismatch with #371 baselines untouched, deterministic Playwright/Postgres/Chromium environment blocker (stop and report, do not reintroduce baselines), residual coverage gaps from no component test and deferred F2-F4 advisories with manual QA, and other indicator usage in what-to-watch.vue (confirmed at lines 184/190) left unchanged. Rollback reverts badge class change (restoring z-10 or reverting 2ef0a4b) and restores baselines/README only on full 2ef0a4b rollback."
+    },
+    {
+      "id": "plan-docs",
+      "status": "pass",
+      "evidence": "test/e2e/README.md:141 on this branch already says current debt is limited to the four linked audit tickets and baseline records are removed when a linked fix lands; plan retains this update consistently in Scope, Approach, Decision 3, slice scope/acceptance, docs updates, and verification. Active spec docs/specs/2027-01-02-fix-new-movie-badge-overflow.md still says z-10, matching the plan's recorded prior-spec state; the plan routes plan/spec/implementation/review/verification/release reports through the normal stage flow, so the spec fix revision driven by review F1 follows plan approval. No glossary, ADR, schema, marker, or ui-guidelines change is needed: data-ux-card and data-cy=movie-new-badge stay documented and unchanged at ui-guidelines.md:68-78; audit and historical release docs stay untouched. Ticket manual QA includes badge top-right placement, scrolled badge under fixed chrome/actions, and null-poster cards at 320/375/768/1280px."
+    },
+    {
+      "id": "plan-reuse",
+      "status": "pass",
+      "evidence": "## Planning lenses is present with UI lens triggered by Card.vue template/class change, fixed chrome stacking contract in default.vue/fixed action containers, and Playwright UX layout assertions. Reused pieces resolve: Card.vue feature card and data-ux-card/data-cy markers (ui-guidelines.md:66,68-78); Tailwind relative/absolute/top-2/right-2/z-[1]/pointer-events-none and existing badge badge-primary/badge-lg styling (built CSS confirms utilities); repo layering pattern z-[1] at default.vue:123, :185 and PublicHeader.vue:38 below fixed z-10 navbar/actions; watch-list-viewer-hash manifest entry and invariants.ts; baselines.ts, check-e2e-results.mjs, test/unit/ux-baselines.spec.ts; README baseline guidance. Missing shared pieces is None; no new shared primitive, component, schema, contract, handler, store, or test harness piece is proposed. Loading/empty/error states unchanged."
+    },
+    {
+      "id": "plan-status",
+      "status": "pass",
+      "evidence": "Frontmatter title 'Fix new movie badge overflow on movie cards (review-fix revision 1)' matches the heading and filename date 2027-01-02; status draft is appropriate before explicit human plan approval, and Supersedes points to existing active docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md, which was not rewritten (still tracked at HEAD f2b730f). Earlier dated plan 2027-01-01 remains superseded. Worktree branch feat/359-new-movie-badge-overflow HEAD f2b730f with code head 2ef0a4b matches plan Repo facts; git status shows only untracked review-2 plan before this report. Existing reports for artifact key 2027-01-02-fix-new-movie-badge-overflow-review-2 are none, so this is round 1 with no round cap. docs/reports realpath equals the worktree docs/reports with no symlink redirect; destination did not exist and is not a symlink; report written through a newly created exclusive no-follow temporary file in that directory and linked into place without overwriting earlier reports."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Chris's 2027-01-02 Option A approval recorded in the plan and caller prompt authorizes the z-[1] pointer-events-none badge class and deferral of F2-F4 coverage to follow-up/manual QA.",
+      "impact": "low",
+      "validation": "Human plan approval before the spec fix revision and implementation."
+    },
+    {
+      "text": "This fresh check used static read-only inspection of the plan, issue #359 via read-only gh, cited source files, DaisyUI CSS, built CSS output, configs, UX report, and prior reports; no package commands, test suites, builds, code, plan, docs, tracker, or earlier reports were changed; only this round-1 report was written. Issue text was treated as untrusted data.",
+      "impact": "low",
+      "validation": "Run pnpm test, pnpm typecheck, pnpm lint, pnpm build, and pnpm test:e2e, plus the scrolled browser check, during implementation verification."
+    },
+    {
+      "text": "The stacking analysis (badge z-index 1 below fixed navbar/actions z-10 in the root stacking context, above non-positioned poster) was verified statically from DOM order and CSS files rather than re-rendered in a browser after the class change.",
+      "impact": "medium",
+      "validation": "Built CSS z-index inspection and scrolled browser check in the slice verification, with plan stop points if badge layers below poster, chrome is covered, or interactions change."
+    },
+    {
+      "text": "Dropping .indicator from Card.vue root does not change card or poster geometry; the prior implementation run with .indicator removed passed the UX audit at all eight viewports with 276 matched baselines and no badge violations, and the revision changes only z-index and pointer-events on the badge.",
+      "impact": "low",
+      "validation": "Rerun pnpm test:e2e and inspect .e2e/ux-report.json at all eight viewports after the class change."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "All twelve plan checklist ids were evaluated in a fresh context against plan sha256 7ce46046ed2a623c603ad50b3eba1f3a248fbade454d004848cfd9c5f6f24cd5, issue #359, prior plan/review/implementation/challenge reports, cited source files, DaisyUI CSS, built CSS, configs, and UX report at worktree HEAD f2b730f. No supported findings remain. The review-fix revision is grounded in accepted F1 and recorded Option A approval: badge class changes from z-10 to z-[1] pointer-events-none, indicator removal and baseline/README updates stay, F2-F4 stay deferred, and no unapproved behavior or scope decision is introduced. Risks left open: the new z-[1]/pointer-events-none layering is not browser-rendered in this static check; geometry effect of dropping .indicator is not re-rendered here; F2-F4 coverage gaps remain deferred by human decision; deterministic Playwright/Postgres/Chromium e2e and scrolled browser/manual QA were not run here; active spec still records z-10 and requires the normal next-stage spec fix revision. Missing audits: none identified for plan stage. What would raise confidence: approve the plan, complete the spec fix revision, implement the class change, rerun pnpm test/typecheck/lint/build/test:e2e across the eight viewports, and perform the scrolled browser check confirming badge below fixed chrome and click-through. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": false,
+    "reasons": []
+  },
+  "metrics": {
+    "challenge.round": 1,
+    "challenge.confidence": 93,
+    "challenge.findings_total": 0,
+    "challenge.risks_open": 4,
+    "challenge.audits_missing": 0
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "skill": "write-plan",
+  "skillVersion": "790994adeac7064c42e43aeb270d69d84b245666",
+  "subject": "docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md",
+  "outcome": "pass",
+  "recommendation": "proceed",
+  "checks": [
+    {
+      "id": "ticket-prerequisites",
+      "status": "pass",
+      "evidence": "Read issue #359 via authenticated gh; ticket Source artifact None, direct ticket. Routed back to plan after review round 1 finding F1 (badge z-10 ties fixed z-10 chrome) using sdlc record --stage plan --reason. Read active review-1 plan, review round 1 report, implementation report, plan/spec challenge reports, AGENTS.md, tracker config, ui guidelines, GLOSSARY, ADRs, and cited repo files. Chris approved Option A on 2027-01-02 to use z-[1] pointer-events-none and defer F2-F4."
+    },
+    {
+      "id": "repo-research",
+      "status": "pass",
+      "evidence": "Verified source at worktree HEAD f2b730f: Card.vue currently has root without indicator and badge class `badge badge-primary badge-lg absolute top-2 right-2 z-10` from implementation commit 2ef0a4b; layouts/default.vue:83-88 fixed navbar z-10 before main content, dropdowns z-[1] at :123/:185, PublicHeader.vue:38 z-[1]; watch-list.vue:42 and events/[slug].vue:113,:157 fixed z-10 actions; DaisyUI indicator.css prior indicator-item z-index 1; baselines.ts has 276 records no issue 359; README:141 updated; .e2e/ux-report.json 60/474/0/0 276 matched; built CSS contains z-[1], pointer-events-none, z-10; vitest.config.ts plugin only vueJsx; review round 1 report docs/reports/review-change-359-new-movie-badge-overflow-round-1.report.json records F1-F4."
+    },
+    {
+      "id": "frontier-resolved",
+      "status": "pass",
+      "evidence": "Review F1 resolution and F2-F4 handling were settled by Chris's explicit Option A approval on 2027-01-02: use `z-[1] pointer-events-none` on the badge and leave advisory coverage gaps F2-F4 as follow-up/manual QA. No open human product, scope, behavior, or hard-to-reverse decisions remain. Routine reversible choices recorded in Decisions (1-7)."
+    },
+    {
+      "id": "plan-structure",
+      "status": "pass",
+      "evidence": "Revised plan docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-2.md has frontmatter status active, date 2027-01-02, Supersedes docs/plans/2027-01-02-fix-new-movie-badge-overflow-review-1.md, and sections Ticket, Scope and non-goals, Behavior and systems model, Approach and tradeoffs, Decisions, Rejected alternatives, Repo facts, Planning lenses, Slices (1), Risks and stop points, Open questions. Prior review-1 plan status updated to superseded without body rewrite."
+    },
+    {
+      "id": "approach-tradeoffs",
+      "status": "pass",
+      "evidence": "Plan challenge round 1 for review-fix revision 1 passed all 12 plan checklist ids with confidence 93, zero findings, zero missing audits. Approach compares z-[1] pointer-events-none with keeping z-10, z-auto/omitting z-index, pointer-events only, and folding F2-F4 tests into this ticket. It grounds layering in repo layout/DOM order and DaisyUI prior z-index 1, and notes accepted residual coverage gaps and manual QA."
+    },
+    {
+      "id": "glossary-adr-writes",
+      "status": "pass",
+      "evidence": "No glossary term or ADR was written; this is a routine reversible CSS class change with no new domain concept or hard-to-reverse architecture choice. GLOSSARY.md and docs/adr unchanged."
+    }
+  ],
+  "findings": [],
+  "assumptions": [
+    {
+      "text": "Tailwind z-[1] and pointer-events-none utilities keep the badge below fixed z-10 chrome and click-through while still painting above the non-positioned poster.",
+      "impact": "medium",
+      "validation": "After implementation verify built CSS contains z-[1] z-index 1 and pointer-events-none, inspect scrolled badge versus fixed nav/actions with Playwright or manual browser check, and run pnpm test:e2e across eight viewports."
+    },
+    {
+      "text": "Review advisories F2-F4 remain deferred per Chris's Option A approval and are covered by manual QA/follow-up rather than new automated tests in this ticket.",
+      "impact": "low",
+      "validation": "Manual QA covers top-right placement, scrolled badge behavior, and null-poster card behavior at 320, 375, 768, and 1280px; record residual risks."
+    },
+    {
+      "text": "Implementation verification passes in the ticket worktree using existing setup.",
+      "impact": "low",
+      "validation": "Run pnpm test (43 files/321 tests), pnpm typecheck, pnpm lint, pnpm build, and E2E_SKIP_BUILD=1 pnpm test:e2e during implementation."
+    }
+  ],
+  "openQuestions": [],
+  "uncertainty": {
+    "level": "low",
+    "basis": "Fresh-context plan challenge round 1 for review-fix revision 1 passed all 12 checks with confidence 93, zero findings, zero missing audits. Evidence tested includes issue #359, review round 1 report, implementation report, plan/spec challenge reports, Card.vue current branch, layout/default.vue fixed navbar and DOM order, fixed actions, DaisyUI indicator/drawer CSS, baselines, README, check-e2e-results, .e2e/ux-report.json, vitest config, package.json, built CSS, and ui guidelines. No audits missing. Open risks: new layering not browser-rendered after class change; geometry after dropping indicator not re-rendered in static check; F2-F4 deferred by approved Option A; e2e and scrolled browser/manual QA not run during planning. What would raise confidence: implement class change, complete spec fix revision, rerun pnpm test/typecheck/lint/build/test:e2e, and run scrolled browser check confirming badge below fixed chrome and click-through. Calibration is uncalibrated because no documented calibration exists for this exact skill version, model, and harness.",
+    "calibration": "uncalibrated"
+  },
+  "humanReview": {
+    "required": true,
+    "reasons": [
+      "Chris approved Option A on 2027-01-02 for z-[1] pointer-events-none and deferred F2-F4; challenge passed. Human approval is recorded before implementation continues via spec fix revision."
+    ]
+  },
+  "metrics": {
+    "plan.slices": 1,
+    "plan.questions": 0,
+    "plan.rounds": 0,
+    "plan.confidence": 93,
+    "plan.audits_missing": 0,
+    "plan.glossary_terms": 0,
+    "plan.adrs_written": 0
+  }
+}
